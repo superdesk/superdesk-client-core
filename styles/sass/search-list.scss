@@ -19,7 +19,7 @@
 
     .search-list-content {
         position: absolute;
-        z-index: $zindexDropdown;
+        z-index: var(--z-index-dropdown);
         inset-block-start: 100%;
         width: 100%;
         margin: 0px;

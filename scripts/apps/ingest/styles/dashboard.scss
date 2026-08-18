@@ -30,10 +30,10 @@
         }
         .header {
             height: 110px;
-            background: var(--sd-colour-bg--02);
+            background: var(--color-surface-dark);
             padding: 16px;
             color: $white;
-            border-radius: var(--b-radius--medium) var(--b-radius--medium) 0 0;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
             .title {
                 padding-block-end: 6px;
                 font-weight: 500;
@@ -53,13 +53,13 @@
             min-height: 36px;
             box-sizing: content-box;
             .time {
-                font-size: 11px;
+                font-size: 12px;
             }
             &.opened {
-                background: #107401;
+                background-color: var(--color-success-default);
             }
             &.closed {
-                background: #970000;
+                background-color: var(--color-alert-default);
             }
             .uppercase {
                 padding-inline-end: .3em;
@@ -68,25 +68,25 @@
         .ingested-count {
             padding: 10px 16px;
             text-align: center;
-            border-block-end: 1px  solid var(--sd-colour-line--light);
+            border-block-end: 1px  solid var(--color-line-light);
             .count {
                 font-size: 30px;
                 line-height: 34px;
                 font-weight: 500;
             }
             .text {
-                font-size: 11px;
-                color: var(--color-text-light);
+                font-size: 12px;
+                color: var(--color-text-muted);
             }
         }
         .update-time {
             padding: 0 15px 10px 15px;
-            border-block-end: 1px  solid var(--sd-colour-line--light);
+            border-block-end: 1px  solid var(--color-line-light);
             .text {
                 margin-block-start: 10px;
                 font-size: 12px;
                 text-transform: uppercase;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 font-weight: 500;
             }
             .time {
@@ -95,7 +95,7 @@
         }
         .error {
             word-wrap: break-word;
-            color: $red;
+            color: var(--color-alert-text);
             padding: 5px;
         }
         .toggle-box {
@@ -109,9 +109,6 @@
                 }
                 i {
                     opacity: 0.6;
-                }
-                .chevron {
-                    background-color: hsl(0, 0%, 100%);
                 }
             }
         }

@@ -75,7 +75,7 @@ export class WeekView extends React.PureComponent<IProps, IState> {
                     }).sort((a, b) => compareUsers(users[a], users[b]));
 
                     return (
-                        <WeeklyCalendarGrid style={{padding: 'var(--space--2)'}}>
+                        <WeeklyCalendarGrid style={{padding: 'var(--space-2)'}}>
                             {/* grid headers */}
                             <WeeklyCalendarGridItem /> {/** spacer for user column */}
                             {days.map((day, i) => (

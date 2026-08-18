@@ -41,13 +41,13 @@
 
 // top menu
 #top-menu {
-    background: var(--sd-colour-top-menu);
-    height: $nav-height;
+    background: var(--top-menu-color-bg);
+    height: var(--nav-height);
     position: fixed;
     inset-inline-end: 0;
     inset-inline-start: 0;
     inset-block-start: 0;
-    z-index: $zindexFixedNavbar;
+    z-index: var(--z-index-fixed-navbar);
     margin-block-end: 0; // remove 18px margin for static navbar
     transition: all 0.3s ease;
     &.menu-open {
@@ -55,10 +55,6 @@
         inset-inline-end: 0 !important;
         .collapse-nav {
             margin-inline-start: -48px;
-            background-color: var(--sd-colour-bg--02) !important;
-            &:hover {
-                background-color: var(--sd-colour-bg--01) !important;
-            }
         }
     }
     &.test-environment {
@@ -73,14 +69,13 @@
         }
     }
     .current-user__button {
-        width: $nav-height;
-        height: $nav-height;
+        width: var(--nav-height);
+        height: var(--nav-height);
         position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
         box-shadow: none;
-        background-color: var(--sd-colour-bg--01);
         transition: background-color ease-in-out 0.2s;
         .badge {
             position: absolute;
@@ -90,23 +85,23 @@
             z-index: 1;
         }
         &:hover {
-            background-color: var(--sd-colour-bg--00);
+            cursor: pointer;
+            sd-user-avatar {
+                pointer-events: none;
+            }
         }
     }
 
     #hamburger-menu {
         a, button {
-            height: $nav-height;
+            height: var(--nav-height);
             display: inline-block;
-            line-height: $nav-height;
+            line-height: var(--nav-height);
             padding: 0 25px;
-            background: var(--sd-colour-bg--01);
             border:0;
-            @include text-normal();
 
             &:hover {
                 text-decoration: none;
-                background: var(--sd-colour-bg--00);
             }
 
             &.main-link {
@@ -116,13 +111,14 @@
 
             //main nav toggle button
             &.collapse-nav {
-                width: $nav-height !important;
+                width: var(--nav-height) !important;
                 text-align: center;
                 padding: 0;
                 line-height: 0;
                 transition: all 0.3s ease;
+                background: var(--top-menu-button-color-bg-default);
                 &:hover {
-                    background: var(--sd-colour-bg--00);
+                    background: var(--top-menu-button-color-bg-hover);
                     cursor: pointer;
                 }
             }
@@ -131,73 +127,18 @@
     }
 
     .top-nav {
-        height: $nav-height;
+        height: var(--nav-height);
         float: inline-start;
     }
     .dropdown {
         &.open {
             .dropdown__toggle {
-                background-color: var(--color-dropdown-menu-Bg);
+                background-color: var(--menu-color-bg);
                 color: var(--sd-colour-interactive);
                 z-index: 1001 !important;
             }
         }
     }
-    // .dropdown {
-    //     position: relative;
-    //     float: inline-start;
-    //     &.navbtn {
-    //         box-shadow: none;
-    //         border: none;
-    //         width: auto;
-    //         .name {
-    //             display: block;
-    //             float: inline-start;
-    //             min-width: 155px;
-    //             max-width: 200px;
-    //             overflow: hidden;
-    //             white-space: nowrap;
-    //             text-overflow: ellipsis;
-    //             text-align: start;
-    //             text-transform: uppercase;
-    //         }
-    //     }
-    //     &.open {
-    //         .dropdown__toggle {
-    //             background-color: var(--color-dropdown-menu-Bg);
-    //             color: var(--sd-colour-interactive);
-    //             z-index: 1001 !important;
-    //             .dropdown__caret {
-    //                 border-top-color: $sd-text-light;
-    //             }
-    //             &.workspace {
-    //                 background-color: var(--color-dropdown-menu-Bg);
-    //                 color: $purple;
-    //             }
-    //             &.desk--closed {
-    //                 background-color: var(--color-dropdown-menu-Bg);
-    //                 color: $red;
-    //             }
-    //         }
-    //     }
-    //     .dropdown__toggle {
-    //         background-color: hsla(160, 50%, 50%, 0.16);
-    //         color: $white;
-    //         padding: 0 15px;
-    //         font-size: 12px;
-    //         overflow: hidden;
-    //         .dropdown__caret {
-    //             border-top-color: $white;
-    //         }
-    //         &.workspace {
-    //             background-color: hsla(306, 25%, 49%, 0.24);
-    //         }
-    //         &.desk--closed {
-    //             background-color: $red;
-    //         }
-    //     }
-
-    // }
     .top-menu__content-block {
         display: flex;
         align-items: center;
@@ -241,7 +182,7 @@
         }
     }
     #unread-count {
-        box-shadow: 0 0 0 2px var(--sd-colour-top-menu);
+        box-shadow: 0 0 0 2px var(--top-menu-color-bg);
     }
 }
 
@@ -267,18 +208,18 @@
         }
         &.open {
             .dropdown__toggle {
-                background-color: var(--color-dropdown-menu-Bg);
+                background-color: var(--menu-color-bg);
                 color: var(--sd-colour-interactive);
                 z-index: 1001 !important;
                 .dropdown__caret {
-                    border-top-color: $sd-text-light;
+                    border-top-color: var(--color-text-muted);
                 }
                 &.workspace {
-                    background-color: var(--color-dropdown-menu-Bg);
+                    background-color: var(--menu-color-bg);
                     color: $purple;
                 }
                 &.desk--closed {
-                    background-color: var(--color-dropdown-menu-Bg);
+                    background-color: var(--menu-color-bg);
                     color: $red;
                 }
             }
@@ -316,11 +257,11 @@
         margin: 0;
         padding: 0;
         z-index: 4;
-        background-color: var(--color-dropdown-menu-Bg);
+        background-color: var(--menu-color-bg);
         .dropdown__menu-label {
             padding: 8px 16px;
             margin-block-start: 8px;
-            border-block-start: 1px solid var(--sd-colour-line--light);
+            border-block-start: 1px solid var(--color-line-light);
             &:first-of-type {
                 margin-block-start: 0;
                 border-block-start: 0;
@@ -328,8 +269,8 @@
         }
         .no-desk {
             width: 100%;
-            background-color: var(--color-dropdown-menu-Bg);
-            color: var(--color-text-lighter);
+            background-color: var(--menu-color-bg);
+            color: var(--color-text-subdued);
             border: none;
             height: auto;
             font-size: 1.4rem;
@@ -369,8 +310,8 @@
                 padding: 12px 15px;
                 height: 4.8rem;
                 text-transform: none;
-                color: var(--color-text-light) !important;
-                border-block-start: 1px solid var(--sd-colour-line--light);
+                color: var(--color-text-muted) !important;
+                border-block-start: 1px solid var(--color-line-light);
                 i {
                     color: var(--sd-colour-interactive) !important;
                 }
@@ -428,21 +369,21 @@
         .dropdown__toggle {
             z-index: 10 !important;
             .dropdown__caret {
-                border-top-color: var(--color-text) !important;
+                border-top-color: var(--color-text-default) !important;
             }
         }
     }
 }
 .current-user__dropdown {
     .current-user__display-name {
-        color: var(--color-text);
+        color: var(--color-text-default);
         text-align: center;
         font-size: 1.8rem;
         font-weight: 400;
         margin: 16px auto 4px;
     }
     .current-user__username {
-        color: var(--color-text-light);
+        color: var(--color-text-muted);
         text-align: center;
         font-size: 1.4rem;
     }
@@ -481,7 +422,7 @@
         background-color: rgba(255,255,255,0.1);
     }
     &--active {
-        color: $sd-text;
+        color: var(--color-text-default);
         background-color: rgba(255,255,255,1);
         &:not([disabled]):hover {
             background-color: rgba(255,255,255,1);
@@ -498,7 +439,7 @@
 
 .top-menu-dropdown-button--active {
     &.top-menu-dropdown-button--pulsate {
-        color: $sd-text;
+        color: var(--color-text-default);
         background-color: rgba(255,255,255,1);
         animation: none;
         &:hover {
@@ -510,13 +451,12 @@
 #side-menu {
     position: absolute;
     width: $sidebar-width;
-    inset-block-start: $nav-height;
+    inset-block-start: var(--nav-height);
     inset-inline-start: 0;
     inset-block-end: $authoring-opened-articles;
-    background-color: $sidebar-background;
-    z-index: $zindexFixedNavbar - 1;
-    box-shadow: 2px 0 5px 0 rgba(0,0,0,0.25);
-    @include transition( all 0.3s ease);
+    background-color: var(--sidebar-menu-color-bg-1);
+    z-index: calc(var(--z-index-fixed-navbar) - 1);
+    transition: all 0.3s ease;
     &.menu-open {
         inset-inline-start: $sf-main-menu-width !important;
         inset-inline-end: 0 !important;
@@ -524,7 +464,7 @@
     hr {
         width: $sidebar-width / 2;
         margin: 18px $sidebar-width / 4;
-        border-block-start: 1px dotted var(--sd-colour-line--medium);
+        border-block-start: 1px dotted var(--color-line-medium);
         border-block-end: 0;
     }
     i {
@@ -673,15 +613,15 @@
         z-index: 1;
         display: flex;
         align-items: center;
-        height: $nav-height;
+        height: var(--nav-height);
         box-shadow: 0 2px 3px rgba(0, 0, 0, 0.24);
-        border-block-end: 1px solid var(--sd-colour-line--x-light);
+        border-block-end: 1px solid var(--color-line-x-light);
     }
     .main-menu__heading {
         font-size: 1.6rem;
         font-weight: 300;
         color: hsla(214, 13%, 70%, 1);
-        padding-inline-start: $sd-base-increment * 3;
+        padding-inline-start: var(--space-3);
     }
     .content, .main-menu__content {
         grid-column: 1/2;
@@ -692,15 +632,15 @@
             list-style-type: none;
             margin:0;
             padding: 0;
-            margin-block-start: $sd-base-increment * 2;
+            margin-block-start: var(--space-2);
             li, .main-menu__list-item {
                 a, .main-menu__menu-item {
                     @include user-select(none);
                     display: flex;
                     align-items: center;
                     position: relative;
-                    padding-inline-start: $sd-base-increment * 5;
-                    height: $sd-base-increment * 5;
+                    padding-inline-start: var(--space-5);
+                    height: calc(var(--base-increment) * 5);
                     font-size: 14px;
                     color: inherit;
                     text-decoration: none;
@@ -738,7 +678,7 @@
         grid-column: 1/2;
         grid-row: 3/4;
         z-index: 2;
-        border-block-start: 1px solid var(--sd-colour-line--x-light);
+        border-block-start: 1px solid var(--color-line-x-light);
         box-shadow: 0 -2px 3px 0px hsla(0, 0%, 0%, 0.24);
         text-align: center;
         .icon-superdesk {
@@ -756,7 +696,7 @@
             letter-spacing:0.08em;
             padding: 8px 0 6px;
             text-align: center;
-            border-block-end: 1px solid var(--sd-colour-line--x-light);
+            border-block-end: 1px solid var(--color-line-x-light);
         }
         .about {
             display: flex;
@@ -770,7 +710,7 @@
             height: 3.2rem;
             font-weight: 300;
             letter-spacing:0.05em;
-            border-block-start: 1px solid var(--sd-colour-line--x-light);
+            border-block-start: 1px solid var(--color-line-x-light);
             a {
               color: hsla(214, 13%, 90%, 1);
               cursor: pointer;

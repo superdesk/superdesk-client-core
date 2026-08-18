@@ -49,7 +49,7 @@
         .widget-header {
             height: 48px;
             box-sizing: border-box;
-            background-color: var(--sd-item__main-Bg);
+            background-color: var(--color-item-bg-default);
             .widget-icon {
                 display: none;
             }
@@ -75,7 +75,7 @@
             inset-inline-end: 35px;
         }
         .widget-content {
-            background-color: var(--sd-colour-panel-bg--100);
+            background-color: var(--color-surface-muted);
             margin-block-start: 0;
             overflow: auto;
             inset-block-end: 0;
@@ -92,15 +92,15 @@
                 }
             }
             span.chevron {
-                background-color: $sd-background;
+                background-color: var(--color-surface-muted);
                 ~ h6 {
-                    background-color: $sd-background;
+                    background-color: var(--color-surface-muted);
                 }
             }
             .nav-tabs {
                 padding: 0 6px;
-                background-color: var(--sd-item__main-Bg);
-                box-shadow: 0 1px 0 0 var(--sd-colour-line--light);
+                background-color: var(--color-item-bg-default);
+                box-shadow: 0 1px 0 0 var(--color-line-light);
                 grid-row: 1 / 2;
                 position: relative;
                 z-index: 1;

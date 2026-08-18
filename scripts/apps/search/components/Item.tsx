@@ -392,7 +392,7 @@ export class Item extends React.Component<IProps, IState> {
                     }
 
                     return (
-                        <div className="sd-list-item-nested__childs sd-shadow--z1">
+                        <div className="sd-list-item-nested__childs shadow--z1">
                             {this.state.nested.map((childItem) => (
                                 <Item
                                     item={childItem}

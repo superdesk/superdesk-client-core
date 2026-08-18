@@ -855,7 +855,7 @@ export class GenericListPageComponent<T extends object, P>
                                             marginBlockStart: -20,
                                             display: 'flex',
                                             flexDirection: 'row',
-                                            gap: 'var(--space--0-5)',
+                                            gap: 'var(--space-0-5)',
                                         }}
                                         data-test-id="list-page--filters-active"
                                     >

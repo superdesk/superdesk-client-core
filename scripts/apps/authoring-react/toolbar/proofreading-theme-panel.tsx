@@ -66,12 +66,12 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <Spacer justifyContent="start" alignItems="center" gap="4" noGrow>
                                 {
                                     (() => {
-                                        let badgeClasses: string = 'proofreading-panel__badge';
+                                        let badgeClasses: string = 'badge';
 
                                         if (this.props.badgeColor === 'green') {
-                                            badgeClasses += ' proofreading-panel__badge--green';
+                                            badgeClasses += ' badge--success';
                                         } else if (this.props.badgeColor === 'grey') {
-                                            badgeClasses += ' proofreading-panel__badge--grey';
+                                            badgeClasses += ' badge--light';
                                         } else {
                                             assertNever(this.props.badgeColor);
                                         }

@@ -10,7 +10,7 @@ class ThinSpaceComponent extends React.Component<IPropsDraftDecorator> {
             position: 'relative',
             color: 'var(--sd-colour-interactive)',
             display: 'inline-grid',
-            padding: '0 var(--space--0-5)',
+            padding: '0 var(--space-0-5)',
         };
 
         const contentStyle: CSSProperties = {

@@ -232,7 +232,7 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                     />
                 )}
                 body={widgetBody}
-                background="grey"
+                background="subdued"
                 footer={widgetFooter}
             />
         );

@@ -1,6 +1,6 @@
-$toggleButtonTextColor: $sd-text-light;
-$toggleButtonBorderColor: var(--sd-colour-line--medium);
-$toggleButtonBorderColorHover: var(--sd-colour-line--strong);
+$toggleButtonTextColor: var(--color-text-muted);
+$toggleButtonBorderColor: var(--color-line-medium);
+$toggleButtonBorderColorHover: var(--color-line-strong);
 
 // .toggle-button {
 //     display: inline-block;
@@ -19,7 +19,7 @@ $toggleButtonBorderColorHover: var(--sd-colour-line--strong);
 //     @include transition(all 0.2s ease-out);
 //     &:hover {
 //         text-decoration: none;
-//         color: $sd-text;
+//         color: var(--color-text-default);
 //         border-color: $toggleButtonBorderColorHover;
 //         box-shadow: 0 1px 4px hsla(0, 0%, 0%, 0.2);
 //     }

@@ -53,24 +53,24 @@ export class SpellcheckerContextMenuComponent extends React.Component<IProps> {
         return (
             <Card
                 paddingBase="0"
-                paddingBlockStart="var(--space--1)"
-                paddingBlockEnd="var(--space--0-5)"
+                paddingBlockStart="var(--space-1)"
+                paddingBlockEnd="var(--space-0-5)"
                 style={{display: 'flex', flexDirection: 'column', maxWidth: 300, maxHeight: 500, zIndex: 9999}}
                 data-test-id="spellchecker-menu"
             >
                 {explanation != null && (
                     <React.Fragment>
-                        <div className="form-label" style={{margin: '0 var(--space--1)'}}>
+                        <div className="form-label" style={{margin: '0 var(--space-1)'}}>
                             {gettext('Explanation')}
                         </div>
 
                         <div
                             style={{
-                                padding: '0 var(--space--1)',
+                                padding: '0 var(--space-1)',
                                 maxHeight: '5lh',
                                 flexShrink: 0,
                                 overflowY: 'auto',
-                                marginBottom: 'var(--space--0-5)',
+                                marginBottom: 'var(--space-0-5)',
                             }}
                         >
                             {explanation}
@@ -80,14 +80,14 @@ export class SpellcheckerContextMenuComponent extends React.Component<IProps> {
                     </React.Fragment>
                 )}
 
-                <div className="form-label" style={{margin: '0 var(--space--1)'}}>
+                <div className="form-label" style={{margin: '0 var(--space-1)'}}>
                     {gettext('Suggestions')}
                 </div>
 
                 {
                     suggestions.length === 0
                         ? (
-                            <div style={{margin: '0 var(--space--1)', marginBottom: 'var(--space--0-5)'}}>
+                            <div style={{margin: '0 var(--space-1)', marginBottom: 'var(--space-0-5)'}}>
                                 {gettext('No suggestions available')}
                             </div>
                         )
@@ -116,7 +116,7 @@ export class SpellcheckerContextMenuComponent extends React.Component<IProps> {
                         <div style={{flexGrow: 1}}>
                             <div className="divider" style={{marginBlockStart: 0}} />
 
-                            <div className="form-label" style={{margin: '0 var(--space--1)'}}>
+                            <div className="form-label" style={{margin: '0 var(--space-1)'}}>
                                 {gettext('Actions')}
                             </div>
 

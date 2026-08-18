@@ -58,7 +58,7 @@
 .subnav--authoring {
     z-index: 3;
     position: absolute;
-    inset-block-start: $subnav-height;
+    inset-block-start: var(--subnav-height);
     inset-inline-start: 0;
     inset-inline-end: 0;
     background-color: $subnav-authoring;
@@ -90,7 +90,7 @@
         font-weight: 300;
         letter-spacing: 0.035em;
         line-height: 34px;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         border: 0;
         background-color: transparent;
         text-transform: uppercase;
@@ -100,7 +100,7 @@
         white-space: nowrap;
         overflow: hidden;
         b {
-            color: $sd-text;
+            color: var(--color-text-default);
             font-weight: 500;
         }
     }
@@ -177,7 +177,7 @@ $bottom-bar-item-border-color-active: transparent;
     inset-inline-end: 0;
     inset-block-end: 0;
     background: var(--sd-colour-bottom-bar);
-    z-index: $zindexFixedNavbar;
+    z-index: var(--z-index-fixed-navbar);
     white-space: nowrap;
     max-width: 100vw;
     display: grid;
@@ -194,7 +194,7 @@ $bottom-bar-item-border-color-active: transparent;
     }
     .opened-articles-bar__item {
         flex: 0 1 24rem;
-        border-inline-end: 1px solid var(--sd-colour-line--x-light);
+        border-inline-end: 1px solid var(--color-line-x-light);
         padding: 0 0.4rem 0 1.2rem;
         position: relative;
         line-height: 3.2rem;
@@ -205,7 +205,7 @@ $bottom-bar-item-border-color-active: transparent;
         text-overflow: ellipsis;
         white-space: nowrap;
         transition: all 0.2s ease-in-out;
-        gap: $sd-base-increment / 2;
+        gap: var(--gap-0-5);
         .opened-articles-bar__item-close {
             height: 2.2rem;
             width: 2.2rem;
@@ -239,7 +239,7 @@ $bottom-bar-item-border-color-active: transparent;
             font-size: 1.2rem;
             transition: color 0.2s ease-in-out;
             opacity: 0.75;
-            gap: $sd-base-increment / 2;
+            gap: var(--gap-0-5);
             i {
                 margin-inline-end: 0.4rem;
             }
@@ -257,7 +257,6 @@ $bottom-bar-item-border-color-active: transparent;
                 cursor: default;
             }
             &:active {
-                background: var(--sd-colour-bg--01);
                 color: var(--sd-colour-interactive--active);
             }
             .opened-articles-bar__item-title {
@@ -268,7 +267,7 @@ $bottom-bar-item-border-color-active: transparent;
         }
         &--teal { // use this outside the <ul>, as a single item
             border-inline-end: none;
-            border-inline-start: 1px solid var(--sd-colour-line--x-light);
+            border-inline-start: 1px solid var(--color-line-x-light);
             margin-inline-end: 1px;
             &:hover {
                 background: hsla(174, 100%, 20%, 0.2);
@@ -296,7 +295,6 @@ $bottom-bar-item-border-color-active: transparent;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: var(--sd-colour-bg--00);
         border: 0;
         height: 3.2rem;
         width: 4.8rem;
@@ -367,7 +365,7 @@ $bottom-bar-item-border-color-active: transparent;
             position: absolute;
             inset-block-end: 15px;
             inset-inline-start: 20px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             font-size: 12px;
             width: 80%;
             height:14%;
@@ -375,7 +373,7 @@ $bottom-bar-item-border-color-active: transparent;
         }
         .text {
             font-size: 12px;
-            color: $sd-text;
+            color: var(--color-text-default);
             line-height: 18px;
         }
         .close {
@@ -464,7 +462,7 @@ $authoring-toolbar-spacing: 10px;
         color: $sd-gray-text;
     }
     dd {
-        color: $sd-text;
+        color: var(--color-text-default);
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
@@ -478,10 +476,10 @@ $authoring-toolbar-spacing: 10px;
 
 // ---- Sticky header ----
 .authoring-sticky {
-    height:$sd-base-increment * 6;
+    height: calc(var(--base-increment) * 6);
     margin: 0 auto;
     padding: 4px 20px;
-    background-color: var(--sd-colour-panel-bg--100);
+    background-color: var(--color-surface-muted);
     z-index: 3;
     transition: all .5s ease;
     display: flex;
@@ -502,14 +500,14 @@ $authoring-toolbar-spacing: 10px;
         > dl + dl, .authoring-sticky__from-extensions {
             margin-inline-start: $authoring-toolbar-spacing;
             padding-inline-start: $authoring-toolbar-spacing;
-            border-inline-start: 1px solid var(--sd-colour-line--light);
+            border-inline-start: 1px solid var(--color-line-light);
         }
         dt {
             font-size: 12px;
-            color: $sd-text-lighter;
+            color: var(--color-text-subdued);
         }
         dd {
-            color: $sd-text;
+            color: var(--color-text-default);
             text-overflow: ellipsis;
             white-space: nowrap;
             overflow: hidden;
@@ -556,7 +554,7 @@ $authoring-toolbar-spacing: 10px;
         margin-block-end: 2px;
         padding-inline-start: $spacing;
         padding-inline-end: $spacing;
-        border-inline-end: 1px solid var(--sd-colour-line--medium);
+        border-inline-end: 1px solid var(--color-line-medium);
 
         // equal spacing between children
         > * {
@@ -571,18 +569,18 @@ $authoring-toolbar-spacing: 10px;
 
     [class^="filetype-icon-"],
     [class*="filetype-icon-"] {
-        color: $sd-text-light;
+        color: var(--color-text-muted);
     }
 
     .authoring-header__label {
         font-size: 10px;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         letter-spacing: 0.06em;
     }
 
     .authoring-header__label-2 {
         font-size: 12px;
-        color: $sd-text-label;
+        color: var(--color-text-muted);
     }
 
     .authoring-header__value {
@@ -591,9 +589,9 @@ $authoring-toolbar-spacing: 10px;
         text-transform: lowercase;
         select {
             border: 1px solid var(--color-input-border);
-            border-radius: var(--b-radius--x-small);
-            background-color: var(--sd-item__main-Bg);
-            color: var(--color-text);
+            border-radius: var(--radius-xs);
+            background-color: var(--color-item-bg-default);
+            color: var(--color-text-default);
             height: 20px !important;
             font-size: 12px !important;
             padding: 0 2px !important;
@@ -731,7 +729,7 @@ $authoring-toolbar-spacing: 10px;
     padding: 2px;
     align-items: center;
     justify-content: center;
-    border-radius: var(--b-radius--full);
+    border-radius: var(--radius-full);
     [class^="icon-"], [class*=" icon-"] {
         --icon-base-size: var(--icon-size);
         color: inherit;
@@ -839,7 +837,7 @@ $authoring-toolbar-spacing: 10px;
     line-height: 1.2;
     font-weight: 500;
     margin: 0;
-    color: $sd-text-label;
+    color: var(--color-text-muted);
     text-transform: uppercase;
     padding-inline-end: 8px;
     flex-shrink: 1;
@@ -850,7 +848,7 @@ $authoring-toolbar-spacing: 10px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-height: var(--space--4);
+    min-height: var(--space-4);
 }
 
 .authoring-header__input-holder {
@@ -1000,11 +998,11 @@ $authoring-toolbar-spacing: 10px;
         width: 260px;
         max-height: 275px;
         padding: 0;
-        border-radius: 0 0 3px 3px;
+        border-radius: 0 0 var(--menu-radius) var(--menu-radius);
         .input-term {
             padding: 8px;
-            border-block-end: 1px solid var(--sd-colour-line--light);
-            //box-shadow: 0 1px 0 var(--sd-colour-line--light);
+            border-block-end: 1px solid var(--color-line-light);
+            //box-shadow: 0 1px 0 var(--color-line-light);
             input {
                 box-shadow: none!important;
                 background-color: transparent;
@@ -1018,7 +1016,7 @@ $authoring-toolbar-spacing: 10px;
         }
 
         .main-list {
-            background-color: var(--color-dropdown-menu-Bg);
+            background-color: var(--menu-color-bg);
             max-height: 215px;
             padding: 8px 0;
             overflow: auto;
@@ -1040,7 +1038,7 @@ $authoring-toolbar-spacing: 10px;
             align-items: center;
             padding: 5px;
             margin-block-end: 1px;
-            box-shadow: 0 1px 0 var(--sd-colour-line--light);
+            box-shadow: 0 1px 0 var(--color-line-light);
             z-index: 1;
             i.backlink {
                 flex-grow: 0;
@@ -1085,7 +1083,7 @@ $authoring-toolbar-spacing: 10px;
         align-items: center;
         position: relative;
         font-size: 12px;
-        color: var(--color-text);
+        color: var(--color-text-default);
         background-color: var(--sd-colour__tag-label-Bg--1);
         margin-inline-end: 3px;
         margin-block-end: 3px;
@@ -1101,7 +1099,7 @@ $authoring-toolbar-spacing: 10px;
             padding: 1px;
             margin-inline-start: 4px;
             margin-inline-end: -8px;
-            color: var(--color-text);
+            color: var(--color-text-default);
             opacity: 0.25;
             background-color: hsla(0, 0%, 100%, 0.25);
             border-radius: 9999px;
@@ -1149,27 +1147,23 @@ $authoring-toolbar-spacing: 10px;
     }
 }
 [sd-meta-terms] {
-    border-block-end: 1px solid var(--color-input-border);
-    transition: border linear 0.2s, box-shadow linear 0.2s, background-color linear 0.2s;
-    border-radius: var(--b-radius--x-small) var(--b-radius--x-small) 0 0;
-    &.sd-terms--boxed {
-        background-color: var(--color-input-bg);
-        border-radius: 2px;
-        padding-block-start: 3px;
-        padding-inline-start: 3px;
-    }
+    border: var(--input-border-width) solid var(--input-color-border-default);
+    background-color: var(--color-input-bg);
+    transition: var(--input-transition);
+    min-height: var(--input-height-md);
+    border-radius: var(--input-radius);
+    padding-block-start: 3px;
+    padding-inline-start: 3px;
+
     &:hover {
-        border-color: var(--color-input-border-hover);
-        &.sd-terms--boxed {
-            background-color: var(--color-input-bg--hover);
-        }
+        border-color: var(--input-color-border-hover) !important;
+        background-color: var(--input-color-bg-hover) !important;
     }
     &:focus {
-        border-color: var(--sd-colour-interactive);
-        box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
-        &.sd-terms--boxed {
-            background-color: var(--sd-colour-interactive--alpha-20);
-        }
+        outline: none;
+        box-shadow: var(--input-shadow-focus);
+        border-color: var(--input-color-border-focus) !important;
+        background-color: var(--input-color-bg-focus) !important;
     }
 }
 
@@ -1605,7 +1599,7 @@ $authoring-toolbar-spacing: 10px;
 .item-association {
     border: 2px dashed hsla(0, 0%, 60%, 0.3);
     background-color:  hsla(0, 0%, 60%, 0.06);
-    border-radius: var(--b-radius--small);
+    border-radius: var(--radius-sm);
     color: inherit;
     &:focus {
         border-color: var(--sd-colour-interactive--active);
@@ -1719,7 +1713,7 @@ feature-image {
     margin-inline-end: 20px;
     cursor: pointer;
     font-weight: 400 !important;
-    color: var(--color-text-light) !important;
+    color: var(--color-text-muted) !important;
     :hover {
         border-block-end: 2px solid #3299b7;
     }

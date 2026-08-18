@@ -1,27 +1,13 @@
 // variables/dimensions.scss
 // -----------------------------------------------------
 
-// Navbar
-// -------------------------
-$navbarHeight:40px;
-
 // Superdesk special vars
 // --------------------------------------------------
 $sf-main-menu-width: 300px;
 
-:root {
-    --top-navigation-height: 48px;
-}
-
-$nav-height: 48px;
-
 // Positioning
 // -------------------------
-$topspace : $nav-height;
-$subnav-height: 48px;  /*was 65*/
 $subnav-mobile-height: 45px;
-$subnav-level2: 40px;
-$main-content-padding: 20px;
 
 // Tablists and Tabpanes
 // -------------------------
@@ -50,4 +36,3 @@ $archive-sidebar-width: 300px;
 $generic-searchbar: 320px;
 
 
-$sd-base-increment: 0.8rem;

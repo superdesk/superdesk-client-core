@@ -41,8 +41,8 @@
 				padding-block-start: 16px;
 				height: 90px;
 				width: 90px;
-				background-color: var(--sd-item__main-Bg);
-				border-radius: var(--b-radius--full);
+				background-color: var(--color-item-bg-default);
+				border-radius: var(--radius-full);
 				margin: 0 auto;
 				box-shadow: 0 0 6px 1px rgba(0,0,0,0.12);
 
@@ -52,13 +52,13 @@
 					height: 48px;
 					margin: 1.4rem auto 0 auto;
 					font-size: 5.2rem;
-					color: var(--color-text-light);
+					color: var(--color-text-muted);
 				}
 			}
 
 			.subtext {
 				margin: 16px 0;
-				color: var(--color-text-lighter);
+				color: var(--color-text-subdued);
 			}
 		}
 	}

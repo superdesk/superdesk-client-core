@@ -24,7 +24,7 @@
             border-radius: 9999px;
             padding: 0em 1em 0em 1em;
             background-color: var(--sd-colour__tag-label-Bg--1);
-            color: var(--color-text);
+            color: var(--color-text-default);
             margin: 0 4px 4px 0;
             float: inline-start;
             position: relative;
@@ -42,7 +42,7 @@
                 font-weight: 500;
                 margin-inline-end: 4px;
                 text-transform: uppercase;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 opacity: 0.8;
             }
             button {
@@ -60,13 +60,13 @@
                 text-align: center;
                 vertical-align: middle;
                 background-color: var(--sd-colour__tag-label-remove-Bg);
-                color: var(--color-text);
+                color: var(--color-text-default);
                 cursor: pointer;
                 transition: background-color .2s ease-out, color .1s ease-out, opacity .1s ease-out;
                 margin-inline-end: -1rem;
                 margin-inline-start:  0.8rem;
                 [class^="icon-"], [class*=" icon-"] {
-                    color: var(--color-text-light);
+                    color: var(--color-text-muted);
                     font-size: 1.6rem;
                     flex-grow: 0;
                     flex-shrink: 0;
@@ -204,7 +204,7 @@ $priority-label-color-6 : #c0c9a1;
     font-size: 0.9rem;
     letter-spacing: 0.125em;
     text-transform: uppercase;
-    border-radius: var(--b-radius--full);
+    border-radius: var(--radius-full);
     padding-inline: 0.8rem;
     border: 1px solid;
     align-items: center;
@@ -286,7 +286,7 @@ $priority-label-color-6 : #c0c9a1;
 .profile-label {
     @extend .state-label;
     background-color: var(--sd-colour-bg-translucent--08);
-    color: $sd-text;
+    color: var(--color-text-default);
     border: none !important;
 }
 

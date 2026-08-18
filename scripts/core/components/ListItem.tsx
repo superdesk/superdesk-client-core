@@ -73,7 +73,7 @@ export class ListItem extends React.Component<IListItemProps> {
                         {
                             'inactive': this.props.inactive,
                             'sd-list-item--no-hover': this.props.noHover,
-                            'sd-shadow--z1': this.props.noShadow !== true,
+                            'shadow--z1': this.props.noShadow !== true,
                         },
                     )
                 }

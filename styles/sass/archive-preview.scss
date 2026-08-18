@@ -88,7 +88,7 @@
     .item-locked {
         border-radius: 9999px;
         height: 3.2rem;
-        margin: $sd-base-increment 0 $sd-base-increment * 3 0;
+        margin: var(--space-1) 0 var(--space-3) 0;
         .lock-sign {
             width: 3.2rem;
             height: 3.2rem;
@@ -117,7 +117,7 @@
         }
         time {
             font-size: 12px;
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
             display: inline-block;
         }
         .text {
@@ -141,7 +141,7 @@
             font-weight: 500;
         }
         &:hover {
-            background: $sd-background;
+            background: var(--color-surface-muted);
             .btn {
                 visibility: visible;
                 display: inline-flex;
@@ -179,7 +179,7 @@
             }
         }
         .nav-space {
-            height: $nav-height;
+            height: var(--nav-height);
         }
         .rewrite {
             margin-block-start: 15px;
@@ -191,7 +191,7 @@
             @include text-semibold();
             margin-block-start: 15px;
             margin-block-end: 20px;
-            color: $sd-text;
+            color: var(--color-text-default);
 
             &.condensed {
                 padding-inline-end: 15px;
@@ -234,7 +234,7 @@
             }
             .description {
                 font-style: italic;
-                color: $sd-text-light;
+                color: var(--color-text-muted);
                 margin-block-start: 15px;
             }
             .picture-preview, .graphic-preview {
@@ -247,7 +247,7 @@
                 &.loading {
                     width: 100%;
                     height: 200px;
-                    background: $sd-background url(~images/loading-large.gif) center center no-repeat;
+                    background: var(--color-surface-muted) url(~images/loading-large.gif) center center no-repeat;
                 }
             }
             figure {
@@ -304,7 +304,7 @@
             }
             .body-footer {
                 font-size: 13px;
-                color: $sd-text-light;
+                color: var(--color-text-muted);
                 line-height: 1.5;
                 margin-block-start: 30px;
             }
@@ -313,10 +313,10 @@
                 border-collapse: collapse;
                 resize: both;
                 table-layout: auto;
-                border: 1px solid var(--sd-colour-line--light);
+                border: 1px solid var(--color-line-light);
                 margin: 16px 0;
                 td, th {
-                    border: 1px solid var(--sd-colour-line--light);
+                    border: 1px solid var(--color-line-light);
                     padding: 5px 8px;
                     font-size: 14px;
                     font-weight: 300;
@@ -362,7 +362,7 @@
                 @include text-semibold();
                 margin-block-start: 15px;
                 margin-block-end: 20px;
-                color: $sd-text;
+                color: var(--color-text-default);
 
                 &.condensed {
                     padding-inline-end: 15px;
@@ -412,14 +412,14 @@
             font-size: 1.3rem;
             font-weight: 300;
             opacity: 0.75;
-            border-block-end: 1px dotted var(--sd-colour-line--light);
+            border-block-end: 1px dotted var(--color-line-light);
         }
     }
 }
 
 .metadata-view {
     div {
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        border-block-end: 1px solid var(--color-line-light);
     }
     div:last-child {
         border: 0px;
@@ -436,7 +436,7 @@
             width: 140px;
             font-size: 11px;
             text-transform: uppercase;
-            color: $sd-text-lighter;
+            color: var(--color-text-subdued);
             line-height: 20px;
             font-weight: 500;
         }
@@ -455,7 +455,7 @@
 .related-item-view, .mediaUsed {
     .related-item, .mediaUsed--Item {
         margin-top : 16px;
-        border-block-end: 1px solid var(var(--sd-colour-line--light));
+        border-block-end: 1px solid var(var(--color-line-light));
         padding-block-end: 16px;
 
         .item {
@@ -463,7 +463,7 @@
         }
         .container {
             @include text-semibold();
-            color: $sd-text;
+            color: var(--color-text-default);
             margin-inline-end: 16px;
         }
         .keyword {
@@ -480,7 +480,7 @@
             margin-inline-end: 12px;
         }
         .headline {
-            color: $sd-text;
+            color: var(--color-text-default);
 
         }
     }
@@ -496,7 +496,7 @@
 .preview-backdrop {
     position: absolute;
     width: $sidepreview-width;
-    inset-block-start: $nav-height+1;
+    inset-block-start: calc(var(--nav-height) + 1px);
     inset-inline-end: 0; inset-block-end: 0;
     background: #fff;
     @include opacity(0);
@@ -511,7 +511,7 @@
         position: absolute;
         inset-inline-end: $sidepreview-width;
         width: 250px;
-        inset-block-start: $nav-height+1;
+        inset-block-start: calc(var(--nav-height) + 1px);
         inset-block-end: 0;
         background: #fff;
         border-inline-end: 1px solid #dbdbdb;
@@ -523,7 +523,7 @@
         .title {
             font-size: 17px;
             @include text-light();
-            color: $sd-text;
+            color: var(--color-text-default);
             padding: 10px 15px;
         }
         .context-list {
@@ -537,11 +537,11 @@
                 line-height: 21px;
                 margin-block-end:7px;
                 font-size: 14px;
-                color: var(--color-text);
+                color: var(--color-text-default);
                 @include border-radius(2px);
                 i {
                     font-style: normal;
-                    color: var(--color-text-light);
+                    color: var(--color-text-muted);
                     @include text-light();
                 }
                 &:hover, &.selected {
@@ -584,7 +584,7 @@ $lightbox-composite-condensed : 100px;
         inset-inline-end: 0;
         inset-block-start: 0;
         inset-block-end:0;
-        background: $background-main;
+        background: var(--color-surface-muted);
         padding: 15px;
         //info boxes
         .lightbox-title {
@@ -822,7 +822,7 @@ $lightbox-composite-condensed : 100px;
             position: absolute;
             inset-block-start: 50px; inset-inline-start: 50px; inset-inline-end: 50px; inset-block-end: 50px;
             .lightbox-text {
-                background: var(--sd-item__main-Bg);
+                background: var(--color-item-bg-default);
                 max-width: 800px;
                 margin: 0px auto;
                 height: 100%;
@@ -836,7 +836,7 @@ $lightbox-composite-condensed : 100px;
                     height: 55px;
                     font-size: 18px;
                     line-height: 24px;
-                    border-block-end: 5px solid var(--sd-colour-line--light);
+                    border-block-end: 5px solid var(--color-line-light);
                 }
                 .lightbox-fulltext {
                     position: absolute;
@@ -846,7 +846,7 @@ $lightbox-composite-condensed : 100px;
                     inset-block-end: 20px;
                     overflow: auto;
                     small {
-                        color: var(--color-text-light);
+                        color: var(--color-text-muted);
                     }
                     .lightbox-fullcontent {
                         margin: 20px 0;
@@ -1105,11 +1105,11 @@ $lightbox-composite-condensed : 100px;
 // ---------------------
 
 :root {
-    --previewHeaderBG: var(--sd-colour-panel-bg--000);
+    --previewHeaderBG: var(--color-surface-base);
 
 }
 [data-theme="dark-ui"] {
-    --previewHeaderBG: var(--sd-colour-panel-bg--000);
+    --previewHeaderBG: var(--color-surface-base);
 }
 
 .preview-header {
@@ -1152,13 +1152,13 @@ $lightbox-composite-condensed : 100px;
             display: inline-block;
             vertical-align: top;
             font-size: 11px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             padding-inline-end: .4em;
             margin: 0;
             font-weight: 300;
         }
     b {
-        color: $sd-text;
+        color: var(--color-text-default);
         font-size: 11px;
         font-weight: 400;
         text-overflow: ellipsis;
@@ -1169,7 +1169,7 @@ $lightbox-composite-condensed : 100px;
         .preview-header__border-block {
             margin-inline-start: 8px;
             padding-inline-start: 8px;
-            border-inline-start: 1px solid var(--sd-colour-line--medium);
+            border-inline-start: 1px solid var(--color-line-medium);
 
         }
         .preview-header__flex-container {
@@ -1187,14 +1187,14 @@ $lightbox-composite-condensed : 100px;
             flex-direction: column;
             [class*=filetype-icon-],
             [class^=filetype-icon-] {
-                color: $sd-text-light;
+                color: var(--color-text-muted);
             }
         }
         .preview-header__main-block,
         .preview-header__side-block {
             box-sizing: border-box;
             padding-inline-start: 12px;
-            border-inline-start: 1px solid var(--sd-colour-line--medium);
+            border-inline-start: 1px solid var(--color-line-medium);
             //display: flex;
             //flex-direction: column;
             text-align: end;
@@ -1226,18 +1226,18 @@ $lightbox-composite-condensed : 100px;
             line-height: 16px;
             min-width: 0;
             margin: 0;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             @include text-overflow();
             b {
                 font-size: 12px;
                 line-height: 12px;
-                color: $sd-text-light;
+                color: var(--color-text-muted);
                 padding-inline-end: .2em;
             }
         }
         .data {
             font-size: 12px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
         }
         .inline-label {
             display: inline;
@@ -1245,14 +1245,14 @@ $lightbox-composite-condensed : 100px;
             text-transform: uppercase;
             font-size: 11px;
             margin: 0 6px 0 0;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             line-height: 116.6%;
         }
         .takekey, company-codes {
             display: inline;
             //.text-overflow();
             font-size: 12px;
-            color: $sd-text;
+            color: var(--color-text-default);
             line-height: 116.6%;
         }
 
@@ -1268,7 +1268,7 @@ $lightbox-composite-condensed : 100px;
             font-weight: 300;
             letter-spacing: 0.035em;
             line-height: 29px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             border: 0;
             background-color: transparent;
             text-transform: uppercase;
@@ -1278,7 +1278,7 @@ $lightbox-composite-condensed : 100px;
             white-space: nowrap;
             overflow: hidden;
             b {
-              color: $sd-text;
+              color: var(--color-text-default);
               font-weight: 600;
             }
           }

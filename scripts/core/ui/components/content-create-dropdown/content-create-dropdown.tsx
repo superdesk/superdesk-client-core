@@ -15,7 +15,6 @@ const defaultButton = ({onClick}: IPropsAddContentCustomButton) => (
         type="primary"
         icon="plus-large"
         text={gettext('new item')}
-        size="small"
         shape="round"
         iconOnly={true}
         onClick={onClick}

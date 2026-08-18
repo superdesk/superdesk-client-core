@@ -18,7 +18,7 @@ export const RequiredIndicatorForHeader = () => (
 export const RequiredIndicatorForContent = () => (
     <span
         style={{
-            fontSize: 'var(--text-size--base)',
+            fontSize: 'var(--text-size-base)',
             fontStyle: 'italic',
         }}
     >

@@ -1,4 +1,4 @@
-import {reactToAngular1} from 'superdesk-ui-framework';
+import {reactToAngular1, IconV2} from 'superdesk-ui-framework';
 import {GlobalMenuHorizontal} from './GlobalMenuHorizontal';
 import {appConfig} from 'appConfig';
 import {addInternalEventListener} from 'core/internal-events';
@@ -74,6 +74,10 @@ angular.module('superdesk.core.menu', [
     .component(
         'sdAuthoringSwitch',
         reactToAngular1(AuthoringSwitch),
+    )
+    .component(
+        'sdIconV2',
+        reactToAngular1(IconV2, ['name', 'ariaLabel'], [], 'display: contents'),
     )
 
     // set flags for other directives
@@ -284,6 +288,11 @@ angular.module('superdesk.core.menu', [
 
                     scope.toggleBeta = function() {
                         betaService.toggleBeta();
+                    };
+
+                    scope.toggleTheme = function(theme) {
+                        body.attr('data-theme', theme);
+                        preferencesService.update({'application:theme': {theme: theme}});
                     };
 
                     function setActiveMenuItem(route) {

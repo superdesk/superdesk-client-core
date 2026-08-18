@@ -31,7 +31,7 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                 h
                 gap="4"
                 style={{
-                    backgroundColor: 'var(--sd-colour-panel-bg--000)',
+                    backgroundColor: 'var(--color-surface-base)',
                     paddingInline: 'calc(2 * var(--base-increment))',
                     paddingBlock: 'calc(1 * var(--base-increment))',
                     animation: 'dropOut2 0.3s cubic-bezier(0.695, 0.105, 0.285, 1.275) 1',

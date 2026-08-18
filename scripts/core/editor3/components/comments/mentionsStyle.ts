@@ -5,7 +5,7 @@ export default ({
         control: {
             backgroundColor: 'var(--sd-colour-bg__searchbar)',
             fontWeight: 'normal',
-            borderRadius: 'var(--b-radius--small)',
+            borderRadius: 'var(--radius-sm)',
             width: '100%',
             margin: 0,
         },
@@ -25,7 +25,7 @@ export default ({
 
         '&multiLine': {
             control: {
-                border: '1px solid var(--sd-colour-line--light)',
+                border: '1px solid var(--color-line-light)',
             },
 
             highlighter: {
@@ -45,14 +45,14 @@ export default ({
 
         suggestions: {
             list: {
-                backgroundColor: 'var(--color-dropdown-menu-Bg)',
-                border: 'var(--sd-shadow__dropdown)',
-                borderRadius: 'var(--b-radius--small)',
+                backgroundColor: 'var(--menu-color-bg)',
+                border: 'var(--menu-shadow)',
+                borderRadius: 'var(--radius-sm)',
             },
 
             item: {
                 padding: '5px 15px',
-                borderBottom: '1px solid var(--sd-colour-line--x-light)',
+                borderBottom: '1px solid var(--color-line-x-light)',
 
                 '&focused': {
                     backgroundColor: 'var(--sd-colour-interactive--alpha-20)',

@@ -171,7 +171,7 @@ export class OverviewComponent extends React.Component<IProps, IState> {
                                 <span className="stage-header__number label-total">{this.getStageTotal(stage)}</span>
                             </div>
                             <div className="sd-board__content sd-padding-t--1">
-                                <ul className="sd-list-item-group sd-shadow--z2 inline-content-items">
+                                <ul className="sd-list-item-group shadow--z1 inline-content-items">
                                     <ListItemsComponent
                                         items={this.getStageItems(stage)}
                                         total={this.getStageTotal(stage)}
@@ -207,7 +207,7 @@ export class OverviewComponent extends React.Component<IProps, IState> {
                                                 <div className="sd-board__subheader">
                                                     <h5 className="sd-board__subheader-title">{stage.name}</h5>
                                                 </div>
-                                                <ul className="sd-list-item-group sd-shadow--z2 inline-content-items">
+                                                <ul className="sd-list-item-group shadow--z1 inline-content-items">
                                                     <ListItemsComponent
                                                         items={this.getStageItems(stage)}
                                                         total={this.getStageTotal(stage)}

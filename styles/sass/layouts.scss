@@ -11,8 +11,8 @@ body {
     font-family: $baseFontFamily;
     font-size: $baseFontSize;
     line-height: $baseLineHeight;
-    color: $sd-text;
-    background-color: $sd-background;
+    color: var(--color-text-default);
+    background-color: var(--color-surface-muted);
     overflow: hidden;
     height:100%;
 }
@@ -41,8 +41,8 @@ body {
     }
 
     .main-section {
-        // excludes $subnav-height
-        inset-block-start: $topspace;
+        // excludes var(--subnav-height)
+        inset-block-start: var(--nav-height);
     }
 }
 
@@ -54,9 +54,9 @@ body {
     inset-inline-end: 0;
     inset-inline-start: 0;
     inset-block-end: 0;
-    padding-block-start: $topspace;
+    padding-block-start: var(--nav-height);
     @include box-sizing(border-box);
-    background: $background-main;
+    background: var(--color-surface-muted);
     overflow: hidden;
     @include transition(all 0.3s ease);
 
@@ -66,7 +66,7 @@ body {
 
     &.authoring {
         #workspace-container {
-            box-shadow: 2px 0 10px 0 rgba(0,0,0,0.3);
+            //box-shadow: 2px 0 10px 0 rgba(0,0,0,0.3);
             inset-inline-end: 44%;
             z-index:100;
             border-inline-end: 3px solid var(--sd-colour__splitter);
@@ -128,7 +128,7 @@ body {
     @include box-sizing(border-box);
     inset-block-end: $authoring-opened-articles;
     inset-inline-start: $sidebar-width;
-    background-color: $sd-background;
+    background-color: var(--color-surface-muted);
 }
 
 /**
@@ -137,7 +137,7 @@ body {
 */
 #workspace-container > sd-extension-page {
     display: block;
-    padding-block-start: $nav-height;
+    padding-block-start: var(--nav-height);
     height: 100%;
 }
 
@@ -154,14 +154,14 @@ body {
 
 .main-section {
     position:absolute;
-    inset-block-start: $subnav-height+$topspace;
+    inset-block-start: calc(var(--subnav-height) + var(--nav-height));
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
     z-index:1;
     &.with-subnav {
         .preview-layout {
-            top : $nav-height;
+            top : var(--nav-height);
             .preview-pane {
                 .actions {
                     padding: 15px 20px;
@@ -175,14 +175,14 @@ body {
     }
 }
 .main-section.filter {
-    inset-block-start: $subnav-height+$topspace;
+    inset-block-start: calc(var(--subnav-height) + var(--nav-height));
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
     z-index:1;
     &.with-subnav {
         .preview-layout {
-            top : $nav-height;
+            top : var(--nav-height);
             .preview-pane {
                 .actions {
                     padding: 15px 20px;
@@ -196,7 +196,7 @@ body {
     }
 }
 .main-section.search {
-    inset-block-start: $topspace;
+    inset-block-start: var(--nav-height);
     .archive-sidebar {
         inset-block-start:48px;
     }
@@ -244,9 +244,9 @@ body {
     height: 48px;
     background: transparent;
     z-index: 1;
-    padding: $sd-base-increment $sd-base-increment * 1.5;
+    padding: var(--space-1) var(--space-1-5);
     transition: all ease 0.35s;
-    border-block-end: 1px solid var(--sd-colour-line--light);
+    border-block-end: 1px solid var(--color-line-light);
     display: flex;
     align-items: center;
     &.show {
@@ -261,10 +261,10 @@ body {
     @include transition(right ease 0.2s);
     .list-pane, .preview-pane {
         > header {
-            height: $nav-height;
+            height: var(--nav-height);
             position: absolute;
             inset-inline-start: 0; inset-inline-end: 0; inset-block-start: 0;
-            box-shadow: 0 1px 0 0 var(--sd-colour-line--x-light);
+            box-shadow: 0 1px 0 0 var(--color-line-x-light);
             z-index: 1;
             padding-inline-end: 3.6rem;
             .nav-tabs {
@@ -273,7 +273,7 @@ body {
         }
         > .content {
             position: absolute;
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             inset-inline-start: 0;
             inset-block-end: 0;
             inset-inline-end: 0;
@@ -281,7 +281,7 @@ body {
     }
     .list-pane {
         position:absolute;
-        background: $background-main;
+        background: var(--color-surface-muted);
         inset-block-start: 0;
         inset-inline-end: 0;
         inset-inline-start: 0; inset-block-end:0;
@@ -292,7 +292,7 @@ body {
             padding: 20px;
         }
         > header {
-            background-color:$sd-background;
+            background-color:var(--color-surface-muted);
         }
         > .content {
             overflow: auto;
@@ -303,7 +303,7 @@ body {
         width: $sidepreview-width;
         inset-block-start: 48px;
         inset-inline-end: 0; inset-block-end: 0;
-        background: var(--sd-colour-panel-bg--000);
+        background: var(--color-surface-base);
         overflow-y: auto;
         @include transition(right ease 0.2s);
         z-index: 2;
@@ -324,7 +324,7 @@ body {
         }
         > .content {
             .additional-info {
-                border-block-end: 1px solid var(--sd-colour-line--light);
+                border-block-end: 1px solid var(--color-line-light);
                 padding: 10px 20px;
             }
             .action-menu {
@@ -333,7 +333,7 @@ body {
                 align-items: center;
                 justify-content: center;
                 inset-block-start: 0;
-                inset-inline-end: $sd-base-increment;
+                inset-inline-end: var(--space-1);
                 width: 3.2rem;
                 height: 4.8rem;
                 z-index: 2;
@@ -350,12 +350,12 @@ body {
 
 .ingest-container {
     .list-pane {
-        inset-block-start:-$nav-height;
+        inset-block-start: calc(var(--nav-height) * -1);
     }
 }
 .archive-container {
     .archive-sidebar {
-        inset-block-start:$nav-height;
+        inset-block-start:var(--nav-height);
     }
 }
 
@@ -363,7 +363,7 @@ body {
 // ---------------------------------------------
 
 .sd-overlay-panel {
-    z-index: $zindexSlidePane !important;
+    z-index: var(--z-index-slide-pane) !important;
 }
 
 .workspace .main-section {
@@ -398,23 +398,23 @@ $slide-pane-width: 400px;
 
     width: $slide-pane-width;
     background-color: $white;
-    z-index: $zindexSlidePane;
+    z-index: var(--z-index-slide-pane);
     @include border-box();
     display: flex;
     flex-direction: column;
 
     &.slide-pane--inset {
-        inset-block-start: $nav-height * 2;
+        inset-block-start: calc(var(--nav-height) * 2);
         inset-block-end: 30px;
     }
     &.open { inset-inline-end: 0; }
 
     > .slide-pane__header {
-        height: $nav-height;
+        height: var(--nav-height);
         border-block-end: 1px solid #424242;
         h3 {
             font-size: 20px;
-            line-height: $nav-height;
+            line-height: var(--nav-height);
             color: $black;
             @include text-light();
             float: inline-start;
@@ -430,7 +430,7 @@ $slide-pane-width: 400px;
     > .slide-pane__content {
         flex-grow: 1;
         width: 100%;
-        inset-block-start: $nav-height;
+        inset-block-start: var(--nav-height);
         overflow: auto;
         padding: 20px 15px 0 20px;
         @include border-box();
@@ -508,13 +508,13 @@ $slide-pane-width: 400px;
     > .nav, > .header, > header {
         position: absolute;
         inset-block-start: 0; inset-inline-start: 0; inset-inline-end: 0;
-        height: $nav-height;
+        height: var(--nav-height);
         border-block-end: 1px solid #f0f0f0;
         @include border-box();
     }
     > .content {
         position: absolute;
-        inset-block-start: $nav-height;
+        inset-block-start: var(--nav-height);
         inset-inline-start: 0;
         inset-inline-end: 0;
         inset-block-end: 0;
@@ -631,7 +631,7 @@ $slide-pane-width: 400px;
     width:$tabpane-width;
     inset-block-start:0;
     inset-block-end:0;
-    background: var(--sd-colour-panel-bg--100);
+    background: var(--color-surface-muted);
     border-color:$tabpane-border;
     border-style: solid;
     z-index:15;
@@ -673,17 +673,17 @@ $slide-pane-width: 400px;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
     position: fixed;
-    color: var(--color-text);
-    inset-block-start: $nav-height;
+    color: var(--color-text-default);
+    inset-block-start: var(--nav-height);
     inset-block-end: 32px;
     inset-inline-end: -$notification-pane-width - 16px;
     width: $notification-pane-width;
     background: hsla(214, 13%, 12, 0.82);
     backdrop-filter: blur(6px);
-    box-shadow: 0 2px 12px hsla(0, 0%, 0%, 0.32), 0 1px 4px hsla(0, 0%, 0%, 0.32), 0 0 0 1px var(--sd-colour-line--light);
+    box-shadow: 0 2px 12px hsla(0, 0%, 0%, 0.32), 0 1px 4px hsla(0, 0%, 0%, 0.32), 0 0 0 1px var(--color-line-light);
     z-index: 100;
     transition: right 0.3s ease-in-out;
-    border-radius: var(--b-radius--x-large);
+    border-radius: var(--radius-xl);
     margin: 12px 0;
     z-index: 1050;
     &.show {
@@ -694,7 +694,7 @@ $slide-pane-width: 400px;
         grid-column: 1 / 2;
         height: 48px;
         width: 100%;
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        border-block-end: 1px solid var(--color-line-light);
         padding-inline-start: 10px;
         padding-inline-end: 10px;
         display: flex;
@@ -706,21 +706,21 @@ $slide-pane-width: 400px;
             padding-block-start: 12px;
             padding-block-end: 2px;
             .name {
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 font-size: 12px;
                 display: block;
                 line-height: 12px;
             }
             .displayname {
                 font-size: 11px;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 display: block;
                 line-height: 12px;
                 margin-block-start: 2px;
             }
         }
         .icn-btn {
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
         }
         .actions {
             height: 20px;
@@ -729,7 +729,7 @@ $slide-pane-width: 400px;
             }
             a, button {
                 font-size: 10px;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 text-decoration: none;
                 text-transform: uppercase;
                 line-height: 20px;
@@ -741,7 +741,7 @@ $slide-pane-width: 400px;
                     border:0;
                 }
                 &:hover {
-                    color: var(--color-text);
+                    color: var(--color-text-default);
                 }
             }
         }
@@ -749,7 +749,7 @@ $slide-pane-width: 400px;
     }
     .notification-pane__title {
         font-size: 16px;
-        color: var(--color-text);
+        color: var(--color-text-default);
         padding: 10px;
         font-weight: 300;
         margin-inline-end: auto;
@@ -763,7 +763,7 @@ $slide-pane-width: 400px;
             margin-block-start: 20px;
             .title {
                 font-size: 16px;
-                color:var(--color-text);
+                color:var(--color-text-default);
                 padding: 10px;
                 @include text-light();
             }
@@ -784,12 +784,12 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
     position: relative;
     border-radius: 4px;
     box-shadow: 0 1px 4px 0 rgba(0,0,0,0.2);
-    background-color: var(--sd-item__main-Bg);
+    background-color: var(--color-item-bg-default);
     font-size: 13px;
-    color: $sd-text;
+    color: var(--color-text-default);
     &--with-click {
         &:hover {
-            background-color: var(--sd-item__main-Bg--hover);
+            background-color: var(--color-item-bg-hover);
             box-shadow: 0 1px 8px 0 rgba(0, 0, 0, 0.5);
         }
     }
@@ -867,7 +867,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
 
     &.active {
         .card-box__header {
-            background-color: var(--sd-item__main-Bg--activated);
+            background-color: var(--color-item-bg-activated);
         }
     }
 
@@ -895,10 +895,10 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         }
     }
     .card-box__sub-heading {
-        background-color: var(--sd-colour-panel-bg--100);
+        background-color: var(--color-surface-muted);
         font-size: 11px;
         font-weight: 500;
-        color: $sd-text;
+        color: var(--color-text-default);
         text-transform: uppercase;
         padding: 4px 16px;
         &.success {
@@ -930,10 +930,10 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         padding-block-start: 8px;
         line-height: 0;
         & + .heading {
-            background-color: var(--sd-colour-panel-bg--200);
+            background-color: var(--color-surface-subdued);
             font-weight: 500;
             text-align: center;
-            color: $sd-text;
+            color: var(--color-text-default);
             padding: 10px 16px;
         }
     }
@@ -943,7 +943,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         h4 {
             text-transform: uppercase;
             font-size: 11px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             letter-spacing: 0.04em;
             margin-block-end: 4px;
             &.with-value {
@@ -966,7 +966,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
             .value-label {
                 float: inline-end;
                 font-size: 13px;
-                color: $sd-text;
+                color: var(--color-text-default);
                 font-weight: 400;
                 text-transform: none;
                 letter-spacing: 0em;
@@ -989,7 +989,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         font-weight: 300;
         font-size: 1.2rem;
 
@@ -1005,7 +1005,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
 
         li, .card-box__content-list-item {
             padding: 16px;
-            border-block-end: 1px solid var(--sd-colour-line--light);
+            border-block-end: 1px solid var(--color-line-light);
             &--inline {
                 display: flex;
                 h4 { flex: 1 1; }
@@ -1022,7 +1022,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
             }
             &--border-bottom {
                 &:last-child {
-                    border-block-end: 1px solid var(--sd-colour-line--light);
+                    border-block-end: 1px solid var(--color-line-light);
                 }
             }
             &--small {
@@ -1035,7 +1035,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         .creation-time {
             display: block;
             font-size: 12px;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             i {
                 display: inline-block;
                 opacity: 0.5;
@@ -1054,7 +1054,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
     }
     .card-box__time-date {
         font-size: 11px;
-        color: $sd-text-lighter;
+        color: var(--color-text-subdued);
         font-weight: 300;
         &--reverse-color {
             color: rgba(255,255,255, 0.6);
@@ -1069,11 +1069,11 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
     }
     .card-box__footer {
         padding: 14px 16px;
-        border-block-start: 1px solid var(--sd-colour-line--medium);
-        background-color: var(--sd-item__main-Bg);
+        border-block-start: 1px solid var(--color-line-medium);
+        background-color: var(--color-item-bg-default);
         border-radius: 0 0 4px 4px;
         &--light {
-            background-color: var(--sd-item__main-Bg);
+            background-color: var(--color-item-bg-default);
         }
     }
     .card-box__full-click {
@@ -1475,11 +1475,11 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
         line-height: 33px;
         text-align: center;
         text-transform: uppercase;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         background-color: transparent;
         border: 0;
-        border-block-end: 1px solid var(--sd-colour-line--medium);
-        border-inline-end: 1px solid var(--sd-colour-line--medium);
+        border-block-end: 1px solid var(--color-line-medium);
+        border-inline-end: 1px solid var(--color-line-medium);
 
         &:last-of-type {
             border-inline-end: 0;
@@ -1487,7 +1487,7 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
 
         &--active {
             color: var(--sd-colour-interactive);
-            border-block-start: 1px solid var(--sd-colour-line--medium);
+            border-block-start: 1px solid var(--color-line-medium);
             border-block-end: 0;
         }
     }

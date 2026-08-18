@@ -61,7 +61,7 @@ class VersionsAndItemHistoryWidget extends React.PureComponent<IArticleSideWidge
                         assertNever(this.state.selectedTab);
                     }
                 })()}
-                background="grey"
+                background="subdued"
             />
         );
     }

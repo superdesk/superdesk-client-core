@@ -149,7 +149,7 @@ TASK PAGE
         header {
             text-transform: uppercase;
             font-size: 11px;
-            color: $sd-text;
+            color: var(--color-text-default);
             line-height: 24px;
             @include text-semibold();
             border-block-end: 4px solid $gray;
@@ -179,7 +179,7 @@ TASK PAGE
                     line-height: 20px;
                     max-height: 40px;
                     overflow: hidden;
-                    color: $sd-text;
+                    color: var(--color-text-default);
                     min-height: 24px;
                     white-space: nowrap;
                     text-overflow: ellipsis;
@@ -218,7 +218,7 @@ TASK PAGE
 //         }
 //         header {
 //             p {
-//                 line-height: $nav-height;
+//                 line-height: var(--nav-height);
 //                 color: $grayLight;
 //                 max-width: 345px;
 //                 overflow: hidden;
@@ -243,7 +243,7 @@ TASK PAGE
 //             font-size: 16px;
 //             @include text-semibold();
 //             line-height: 24px;
-//             color: $sd-text;
+//             color: var(--color-text-default);
 //             margin: 0 0 15px 0;
 //         }
 
@@ -251,7 +251,7 @@ TASK PAGE
 //             font-size: 14px;
 //             margin-block-end: 15px;
 //             line-height: 22px;
-//             color:$sd-text;
+//             color:var(--color-text-default);
 //         }
 
 //         .assignee-container {
@@ -314,7 +314,7 @@ TASK PAGE
 
         .title {
             border: 0 !important;
-            border-block-end: 1px solid var(--sd-colour-line--light) !important;
+            border-block-end: 1px solid var(--color-line-light) !important;
             padding: 5px 20px;
             @include text-normal();
             height: 40px;
@@ -339,7 +339,7 @@ TASK PAGE
                 }
                 label {
                     float: inline-start;
-                    background: $sd-background;
+                    background: var(--color-surface-muted);
                     padding: 0 10px 0 0;
                     margin: -10px 15px 10px;
                     font-weight: bold;
@@ -386,7 +386,7 @@ TASK PAGE
     a, button {
         background: #fff;
         border-color: #d7d7d7 !important;
-        color: var(--color-text) !important;
+        color: var(--color-text-default) !important;
         &:hover {
             border-color: #505050 !important;
             @include box-shadow(0px 1px 3px 0px rgba(0,0,0,0.3));
@@ -415,7 +415,7 @@ TASK PAGE
 .add-comment-box {
     width: 100%;
     @include box-sizing(border-box);
-    background: $background-main;
+    background: var(--color-surface-muted);
     border: 1px solid #e1e1e1;
     padding: 10px;
     @include border-radius(5px);

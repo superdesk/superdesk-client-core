@@ -42,7 +42,7 @@ time.Datetime {
         li {
             cursor: not-allowed !important;
             &:hover {
-                color: var(--color-text);
+                color: var(--color-text-default);
             }
         }
     }

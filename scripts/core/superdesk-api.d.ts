@@ -726,7 +726,7 @@ declare module 'superdesk-api' {
         footer?: JSX.Element;
 
         // only works react based authoring
-        background?: 'light' | 'grey';
+        background?: 'base' | 'muted' | 'subdued';
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
     }
 

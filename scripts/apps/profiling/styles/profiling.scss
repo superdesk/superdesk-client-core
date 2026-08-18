@@ -6,7 +6,7 @@
 @import '~variables.scss';
 
 .profiling-data {
-    inset-block-start: $subnav-height;
+    inset-block-start: var(--subnav-height);
     header {
         .refresh-box {
             span {

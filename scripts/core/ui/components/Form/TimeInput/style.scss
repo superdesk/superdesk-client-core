@@ -74,13 +74,13 @@
 
     &__select-area {
         margin-block-start: 15px;
-        border-block-start: 1px solid var(--sd-colour-line--light) !important;
+        border-block-start: 1px solid var(--color-line-light) !important;
         .header {
             margin-block-start: -10px;
             float: inline-start;
-            background: var(--color-dropdown-menu-Bg) !important;
+            background: var(--menu-color-bg) !important;
             text-transform: uppercase;
-            color: var(--color-text-lighter) !important;
+            color: var(--color-text-subdued) !important;
             font-size: 11px;
             padding-inline-end: 10px;
         }

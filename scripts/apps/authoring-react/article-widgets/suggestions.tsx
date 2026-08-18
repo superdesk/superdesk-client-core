@@ -220,7 +220,7 @@ class SuggestionsWidget extends React.PureComponent<IArticleSideWidgetComponentT
                     />
                 )}
                 body={widgetBody}
-                background="grey"
+                background="subdued"
             />
         );
     }

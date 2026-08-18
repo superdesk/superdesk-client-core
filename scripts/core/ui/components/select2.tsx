@@ -48,15 +48,15 @@ const arrowDownStyles = {
     verticalAlign: 'middle',
     borderLeft: '0.4rem solid transparent',
     borderRight: '0.4rem solid transparent',
-    borderTop: '0.4rem solid var(--color-text)',
+    borderTop: '0.4rem solid var(--color-text-default)',
     opacity: 0.3,
 };
 
 // copied from https://github.com/reactjs/react-autocomplete/blob/master/lib/Autocomplete.js#L178
 const menuStyleDefault: React.CSSProperties = {
     borderRadius: '3px',
-    boxShadow: 'var(--sd-shadow__dropdown)',
-    background: 'var(--color-dropdown-menu-Bg)',
+    boxShadow: 'var(--menu-shadow)',
+    background: 'var(--menu-color-bg)',
     padding: '1rem 0',
     fontSize: '100%',
     position: 'fixed',

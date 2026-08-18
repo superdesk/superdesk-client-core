@@ -20,7 +20,7 @@ export class ListItemNested extends React.PureComponent<IProps> {
 
         const childClass = classNames(
             'sd-list-item-nested__childs',
-            {[`sd-shadow--z${this.props.shadow}`]: this.props.shadow},
+            {[`shadow--z${this.props.shadow}`]: this.props.shadow},
         );
 
         return (

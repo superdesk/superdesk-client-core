@@ -76,7 +76,7 @@
 
     .details-info {
         flex-grow: 1;
-        padding: $sd-base-increment * 3;
+        padding: var(--space-3);
     }
 
     .alert-info-msg {

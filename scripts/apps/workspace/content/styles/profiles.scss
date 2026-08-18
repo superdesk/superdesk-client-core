@@ -17,7 +17,7 @@ sd-content-schema-editor {
             }
             > li.schema-item {
                 cursor: grab;
-                border: 1px solid var(--sd-colour-line--x-light);
+                border: 1px solid var(--color-line-x-light);
                 padding: 20px;
                 margin-block-end: 12px;
                 border-radius: 6px;
@@ -54,7 +54,7 @@ sd-content-schema-editor {
                 }
 
                 &:hover {
-                    background: var(--sd-item__main-Bg);
+                    background: var(--color-item-bg-default);
                     .header button {
                         opacity: 1
                     }

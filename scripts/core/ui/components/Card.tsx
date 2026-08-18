@@ -8,7 +8,7 @@ export class Card extends React.PureComponent<IPropsCard> {
 
         return (
             <div
-                className="sd-shadow--z2"
+                className="shadow--z2"
                 style={{
                     background: this.props.background ?? '#fff',
                     padding: spacing,

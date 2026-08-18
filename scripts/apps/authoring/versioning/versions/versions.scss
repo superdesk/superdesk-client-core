@@ -8,7 +8,7 @@
 .sd-widget.versioning {
 
     .widget-content {
-        background: var(--sd-colour-panel-bg--100);
+        background: var(--color-surface-muted);
     }
 
     // .article-versions {
@@ -20,7 +20,7 @@
     //                 font-size: 12px;
     //                 .user {
     //                     float: inline-end;
-    //                     color: $sd-text-light;
+    //                     color: var(--color-text-muted);
     //                 }
     //             }
     //               .desk-details {
@@ -31,7 +31,7 @@
     //                 display: flex;
     //                 align-items: center;
     //                 em {
-    //                     color: $sd-text-lighter;
+    //                     color: var(--color-text-subdued);
     //                 }
     //                 .state-label {
     //                     float: none;
@@ -42,20 +42,20 @@
     //                 @include text-semibold();
     //                 font-size: 15px;
     //                 height: 18px;
-    //                 color: $sd-text;
+    //                 color: var(--color-text-default);
     //                 overflow: hidden;
     //                 white-space: nowrap;
     //                 text-overflow: ellipsis;
     //                 text-transform: none;
     //                 margin: 5px 0;
     //                 &.no-title {
-    //                     color: $sd-text-lighter;
+    //                     color: var(--color-text-subdued);
     //                     font-weight: normal;
     //                 }
     //             }
     //             .content {
     //                 font-size: 13px;
-    //                 color: $sd-text-light;
+    //                 color: var(--color-text-muted);
     //                 line-height: 20px;
     //                 max-height: 40px;
     //                 overflow: hidden;
@@ -69,7 +69,7 @@
 
     //         &.draft {
     //             background: none;
-    //             border-color: var(--sd-colour-line--light);
+    //             border-color: var(--color-line-light);
 
     //             &.selected {
     //                 background: hsla(0, 0%, 20%, 0.1);

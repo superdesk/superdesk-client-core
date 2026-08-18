@@ -10,7 +10,7 @@ export class PreviewComponent extends React.Component<IProps, {}> {
         return (
             <div className="sd-main-content-grid__preview open-preview">
                 <div className="side-panel__container">
-                    <div className="side-panel side-panel--bg-00 side-panel--shadow-right">
+                    <div className="side-panel side-panel--shadow-right">
                         <div className="side-panel__header">
                             <div className="sd-nav-tabs">
                                 <button className="sd-nav-tabs__tab sd-nav-tabs__tab--active">

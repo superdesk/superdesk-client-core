@@ -56,7 +56,7 @@ export class WidgetsConfig extends React.Component<IProps, IState> {
                 <div className="sd-alert sd-alert--hollow sd-alert--small" style={{marginBlockStart: 20}}>
                     {gettext('Show or hide the widgets in the right toolbar in the editor workspace.')}
                 </div>
-                <ul className="sd-list-item-group sd-shadow--z2">
+                <ul className="sd-list-item-group shadow--z1">
                     {
                         authoringWidgets.map((widget, i) => (
                             <li className="sd-list-item" key={i}>

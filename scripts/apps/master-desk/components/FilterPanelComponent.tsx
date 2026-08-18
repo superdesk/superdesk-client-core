@@ -94,7 +94,7 @@ export class FilterPanelComponent extends React.Component<IProps, IState> {
         return (
             <div className={'sd-main-content-grid__filter' + (this.props.open ? ' open-filters' : '')}>
                 <div className="side-panel__container side-panel__container--small">
-                    <div className="side-panel side-panel--shadow-left side-panel--bg-00">
+                    <div className="side-panel side-panel--shadow-left">
                         <div className="side-panel__header side-panel__header--border-b">
                             <h3 className="side-panel__heading">Filters</h3>
                         </div>

@@ -129,7 +129,7 @@ class ItemBase extends React.PureComponent<{wrapper: IPropsItem}> {
 
         return (
             <div
-                className={'sd-list-item sd-shadow--z1' + (inEditMode ? ' sd-list-item--activated' : '')}
+                className={'sd-list-item shadow--z1' + (inEditMode ? ' sd-list-item--activated' : '')}
                 onClick={(e: any) => {
                     if (
                         querySelectorParent(e.target, 'select', {self: true}) == null

@@ -509,7 +509,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                         </Layout.MainPanel>
 
                         <Layout.RightPanel open={rundownItemAction != null}>
-                            <Layout.Panel side="right" background="grey">
+                            <Layout.Panel side="right" background="subdued">
                                 <Layout.PanelContent>
                                     {
                                         rundownItemAction != null && (

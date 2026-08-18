@@ -27,12 +27,11 @@ $yellow:                #ffc40d;
 $orange:                #f89406;
 $purple:                #9c5e96;
 
-$sd-background:         var(--sd-colour-panel-bg--100);
-$sd-archived-bg:        var(--sd-colour-panel-bg--100);
+$sd-background:         var(--color-surface-muted);
 
-$sd-text:               var(--color-text);
-$sd-text-light:         var(--color-text-light);
-$sd-text-lighter:       var(--color-text-lighter);
+$sd-text:               var(--color-text-default);
+$sd-text-light:         var(--color-text-muted);
+$sd-text-lighter:       var(--color-text-subdued);
 $sd-slugline:           var(--sd-slugline-color);
 $sd-slugline-darkUI:    hsl(196, 19%, 50%);
 
@@ -48,7 +47,7 @@ $label-medium:          #bababa;
 $label-prime:           #61a9c6;
 $label-snap:            #9761A0;
 
-$sd-text-label:         $sd-text-light;
+$sd-text-label:         var(--color-text-muted);
 
 $todo-color :           #b70000;
 $inprogress-color :     #cc7800;
@@ -73,10 +72,7 @@ $headingsColor:                 inherit; // empty to use BS default, $textColor
 
 // Tables
 // -------------------------
-$tableBackground:               var(--sd-item__main-Bg); // overall background-color
-$tableBackgroundAccent:         var(--sd-item__main-Bg--alternate); // for striping
-$tableBackgroundHover:          var(--sd-item__main-Bg--hover); // for hover
-$tableBorder:                   var(--sd-colour-line--medium); // table and cell border
+$tableBorder:                   var(--color-line-medium); // table and cell border
 
 // Icon circle
 // -------------------------
@@ -90,11 +86,11 @@ $inputDisabledBackground:       $grayLighter;
 
 // Dropdowns
 // -------------------------
-$dropdownBackground:            var(--color-dropdown-menu-Bg);
-$dropdownBorder:                var(--sd-colour-line--light);
-$dropdownLinkColor:             var(--color-text);
-$dropdownLinkColorHover:        var(--color-text);
-$dropdownLinkBackgroundHover:   var(--sd-colour-interactive--alpha-20);
+// $dropdownBackground:            var(--color-dropdown-menu-Bg);
+// $dropdownBorder:                var(--color-line-light);
+// $dropdownLinkColor:             var(--color-text-default);
+// $dropdownLinkColorHover:        var(--color-text-default);
+// $dropdownLinkBackgroundHover:   var(--sd-colour-interactive--alpha-20);
 
 // Input placeholder text color
 // -------------------------
@@ -138,9 +134,6 @@ $infoText:             #3a87ad;
 $infoBackground:       #d9edf7;
 $infoBorder:           darken(adjust-hue($infoBackground, -10), 7%);
 
-// Theme
-// -------------------------
-$background-main:      $sd-background;
 
 // Tablists and Tabpanes
 // -------------------------
@@ -149,7 +142,7 @@ $tablist-background:   var(--sd-colour-panel-bg--100);
 $tabpane-background:   var(--sd-colour-panel-bg--100);
 $tabpane-border:       var(--sd-colour__side-panel-border);
 
-$sidebar-background:   var(--sd-colour-sidebar-menu--00);
+$sidebar-background:   var(--sidebar-menu-color-bg-1);
 $archive-sidebar-bg:   var(--sd-colour-panel-bg--100);
 
 //State colors

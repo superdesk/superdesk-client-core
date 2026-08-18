@@ -316,7 +316,7 @@ export class RundownsPage extends React.PureComponent<IProps, IState> {
                                     </Layout.HeaderPanel>
 
                                     <Layout.LeftPanel open={this.state.filtersOpen}>
-                                        <Layout.Panel side="left" background="grey">
+                                        <Layout.Panel side="left" background="subdued">
                                             <Layout.PanelHeader
                                                 title={gettext('Advanced filters')}
                                                 onClose={() => {

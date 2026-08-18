@@ -17,7 +17,7 @@ export class AuthoringWidgetLayoutComponent extends React.PureComponent<IAuthori
         };
 
         return (
-            <Layout.Panel side="right" open={true} size="x-small" background={this.props.background ?? 'light'}>
+            <Layout.Panel side="right" open={true} size="x-small" background={this.props.background ?? 'base'}>
                 {header && <React.Fragment>{header}</React.Fragment>}
 
                 <Layout.PanelContent>

@@ -1,8 +1,8 @@
 .editor3-custom-block {
     .table-block table td {
         border: 1px solid var(--sd-editor-colour__controls-border) !important;
-        border-radius: 0 var(--b-radius--large) var(--b-radius--large);
-        padding: var(--space--1-5) !important;
+        border-radius: 0 var(--radius-lg) var(--radius-lg);
+        padding: var(--space-1-5) !important;
     }
 
     .table-inside table {
@@ -27,12 +27,12 @@
     --handle-height: 14px;
 
     display: flex;
-    padding: var(--space--0-5) var(--space--1);
+    padding: var(--space-0-5) var(--space-1);
     gap: var(--gap-1);
     align-items: center;
     cursor: grab;
-    border-start-start-radius: var(--b-radius--medium);
-    border-start-end-radius: var(--b-radius--medium);
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
     background: var(--sd-editor-colour__controls-border);
     opacity: 0.8;
     transition: opacity 0.2s ease;

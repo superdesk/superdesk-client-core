@@ -37,7 +37,7 @@ export class UserListComponent extends React.Component<IProps> {
                 <div className="sd-board__subheader">
                     <h5 className="sd-board__subheader-title">{this.props.role?.name ?? gettext('No role')}</h5>
                 </div>
-                <ul className="sd-list-item-group sd-shadow--z2">
+                <ul className="sd-list-item-group shadow--z1">
                     {this.props.users.map((user, index) => (
                         <li className="sd-list-item" key={index} onClick={() => this.selectUser(user)}>
                             <div className="sd-list-item__border" />

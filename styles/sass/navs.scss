@@ -63,7 +63,7 @@
 
 //Make the list-items overlay the bottom border
 .nav-tabs {
-    height: $nav-height;
+    height: var(--nav-height);
     > li {
         margin-block-end: -1px;
     }
@@ -76,13 +76,13 @@
     margin: 0 10px;
     line-height: 30px;
     font-size: 14px;
-    height: $nav-height;
+    height: var(--nav-height);
     background: none;
-    color: $sd-text-light;
+    color: var(--color-text-muted);
     border:0;
     border-block-end: 3px solid transparent;
     &:hover {
-        border-bottom-color: var(--sd-colour-line--strong);
+        border-bottom-color: var(--color-line-strong);
         background: none;
         text-decoration: none;
     }
@@ -96,7 +96,7 @@
     background: none;
     border-bottom-color: var(--sd-colour-interactive);
     cursor: default;
-    color: $sd-text;
+    color: var(--color-text-default);
 }
 
 
@@ -325,7 +325,7 @@
 .subnav__page-title,
 .page-nav-title {
     padding: 10px 20px;
-    color: $sd-text;
+    color: var(--color-text-default);
     opacity: 0.8;
     font-size: 18px;
     line-height: 28px;
@@ -353,16 +353,13 @@
 .subnav__desk-stage {
     flex-grow: 1;
 }
-.subnav--white-background {
-    background-color: $white;
-}
 
 .subnav.level2 {
     position: absolute;
-    background: #f5f5f5;
+    background: var(--subnav-color-bg-muted);
     inset-block-start:0;
     inset-inline-start: 0 !important;
-    height: $subnav-height;
+    height: var(--subnav-height);
     z-index: 2;
     @include box-shadow(none);
 }
@@ -375,7 +372,7 @@
 }
 
 .button-stack {
-    height:$subnav-height !important;
+    height:var(--subnav-height) !important;
     position: relative;
     margin: 0 20px 0 0;
     float: inline-start;
@@ -387,8 +384,8 @@
         float: inline-end;
         margin: 0 0 0 5px;
         .navbtn {
-            border-inline-start: 1px solid rgba(0,0,0,0.1) !important;
-            border-inline-end: 0 !important;
+            // border-inline-start: 1px solid rgba(0,0,0,0.1) !important;
+            // border-inline-end: 0 !important;
             .dropdown__toggle {
                 width: 100%;
             }
@@ -432,8 +429,6 @@
     &--custom-buttons {
         margin: 0 auto;
         padding: 10px 12px;
-        border: 1px solid rgba(0,0,0,0.1);
-        border-width: 0 1px;
         box-sizing: border-box;
         display: flex;
         max-width: 100%;

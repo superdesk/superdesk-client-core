@@ -48,7 +48,7 @@ export class CorrespondentAvailability extends React.PureComponent<IProps, IStat
             <Spacer v gap="16" style={{width: '100%', height: '100%', overflow: 'auto'}} data-test-id={dataTestId}>
                 <div
                     style={{
-                        background: 'var(--sd-item__main-Bg)',
+                        background: 'var(--color-item-bg-default)',
                         borderBlockEnd: '1px solid var(--color-border-line--light)',
                         paddingBlock: 'var(--gap-1)',
                     }}

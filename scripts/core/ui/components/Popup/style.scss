@@ -3,7 +3,7 @@
 
 .popup {
     &__menu {
-        z-index: $zindexDropdown;
+        z-index: var(--z-index-dropdown);
         min-width: 100px;
         padding-block-start: 1rem;
         margin: 0;
@@ -21,7 +21,7 @@
         height: 1px;
         margin: 0.8rem 0;
         overflow: hidden;
-        background-color: var(--sd-colour-line--light);
+        background-color: var(--color-line-light);
     }
 
     &__menu-label {
@@ -60,9 +60,9 @@
     &__menu-header {
         font-weight: 300;
         font-size: 1.5rem;
-        color: var(--color-text-light);
+        color: var(--color-text-muted);
         padding: 1rem 1rem 0 1rem;
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        border-block-end: 1px solid var(--color-line-light);
 
         &--no-border {
             border-block-end: none;
@@ -76,7 +76,7 @@
     &__menu-footer {
         padding: 1rem;
         margin-block-start: 0.6rem;
-        border-block-start: 1px solid var(--sd-colour-line--light);
+        border-block-start: 1px solid var(--color-line-light);
         display: inline-block;
         width: 100%;
 

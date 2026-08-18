@@ -228,7 +228,7 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                     />
                 )}
                 body={widgetBody}
-                background="grey"
+                background="subdued"
             />
         );
     }

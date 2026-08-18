@@ -3,9 +3,9 @@
     max-width: 250px;
     max-height: inherit;
     flex-direction: column;
-    box-shadow: var(--sd-shadow__dropdown);
-    background-color: var(--color-dropdown-menu-Bg);
-    border-radius: var(--b-radius--small);
+    box-shadow: var(--menu-shadow);
+    background-color: var(--menu-color-bg);
+    border-radius: var(--radius-sm);
     padding-top: 8px;
     padding-bottom: 8px;
 }

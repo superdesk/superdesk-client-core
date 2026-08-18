@@ -25,7 +25,7 @@
             <ul class="simple-list simple-list--comfortable simple-list--fixedW-large simple-list--users">
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start">
                     <h3 id="feature-preview" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3" translate>Feature preview</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <ul class="simple-list simple-list--comfortable simple-list--dotted simple-list--no-border-b simple-list--no-border-t sd-padding--2">
                             <li class="simple-list__item simple-list__item--stacked">
                                 <div sd-info-item>
@@ -41,7 +41,7 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start">
                     <h3 id="view-formats" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3" translate>View formats</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <p class="sd-text sd-text--normal sd-text-align--left sd-text--sans sd-text-color--light">Select the prefered default view format for specific areas of Superdesks interface. The sections
                             will always open in the selected view format, but can be always changed using the view option dropdown in each section.</p>
                         <ul class="simple-list simple-list--compact simple-list--dotted  sd-margin-t--3 sd-margin-b--0 sd-padding-b--0">
@@ -68,7 +68,7 @@
 
                 <li ng-if="preferencesLoaded === true" class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start">
                     <h3 id="notifications" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3" translate>Notifications</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div class="sd-switch__group sd-switch__group--vertical">
                             <div sd-info-item>
                                 <span
@@ -101,7 +101,7 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start" ng-hide="profileConfig.defaults === false">
                     <h3 id="article-defaults" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3" translate>Article Defaults</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div class="sd-display--contents" sd-info-item ng-if="preferencesLoaded === true" ng-hide="profileConfig.located === false">
                             <div class="form-label">{{ 'Dateline'  | translate}} / {{ :: preferences['dateline:located'].label | translate}}</div>
                             <div class="form__group form__group--default form__group--mb-3">
@@ -135,7 +135,7 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start" ng-hide="profileConfig.category === false">
                     <h3 id="prefered-categories" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3 sd-txt-transform--capitalize">{{ preferences['categories:preferred'].category }}</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div sd-info-item>
                             <h4 class="sd-heading sd-text-align--left sd-text--sans sd-heading--h4 sd-margin-b--0-5">
                                 {{ :: preferences['categories:preferred'].label | translate}}
@@ -177,7 +177,7 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start" ng-hide="profileConfig.desks === false">
                     <h3 id="prefered-desks" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3 sd-txt-transform--capitalize">{{ :: preferences['desks:preferred'].category }}</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div sd-info-item>
                             <h4 class="sd-heading sd-text-align--left sd-text--sans sd-heading--h4 sd-margin-b--0-5">
                                 {{ :: preferences['desks:preferred'].label | translate}}
@@ -201,7 +201,7 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start" ng-if="showPlanning()">
                     <h3 id="planning-prefs" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3 sd-txt-transform--capitalize" translate>Planning</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div sd-info-item ng-if="calendars.length" class="sd-display--contents">
                             <label class="form-label" translate>Default Calendar</label>
                             <div class="form__group form__group--default form__group--mb-1">
@@ -246,14 +246,14 @@
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start" ng-if="profileConfig.desks !== false">
                     <h3 id="vocabulary-values" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3 sd-txt-transform--capitalize" translate>Vocabulary values</h3>
-                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 sd-shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
+                    <div class="sd-container sd-container--flex sd-container--gap-none sd-container--direction-column sd-radius--medium sd-panel-bg--000 shadow--z2 sd-padding--3 sd-state--focus sd-margin-b--1">
                         <div class="sd-display--contents" sd-info-item sd-prefered-cv-items-config ng-model="preferences['cvs:preferred_items'].value"></div>
                     </div>
                 </li>
 
                 <li class="simple-list__item simple-list__item--stacked simple-list__item--justify-flex-start">
                     <h3 id="appearance" class="sd-heading sd-text-align--left sd-text--sans sd-heading--h3" translate>Appearance</h3>
-                    <div class="sd-container sd-container--flex sd-container--direction-column sd-panel-bg--000 sd-container--gap-madium sd-shadow--z2 sd-radius--large sd-padding--2">
+                    <div class="sd-container sd-container--flex sd-container--direction-column sd-panel-bg--000 sd-container--gap-madium shadow--z2 sd-radius--large sd-padding--2">
                         <h4 class="sd-heading sd-text-align--left sd-text--sans sd-heading--h4 sd-margin-b--0-5" translate>Themes</h4>
                         <p class="sd-text sd-text--normal sd-text-align--left sd-text--sans sd-text-color--light" translate>Change the appearance of Superdesk across the whole application.</p>
                         <div class="sd-theme-selector__list  sd-theme-selector__list--small">
@@ -261,8 +261,8 @@
                                 <figure class="sd-theme-selector__item-thumb" data-theme="light-ui" aria-hidden="true">
                                     <svg viewBox="0 0 156 94" xmlns="http://www.w3.org/2000/svg">
                                         <g fill="none" fill-rule="evenodd">
-                                            <path d="m0 0h156v94h-156z" fill="var(--sd-colour-panel-bg--100)"></path>
-                                            <circle cx="144" cy="33" fill="var(--color-text-lighter)" r="4"></circle>
+                                            <path d="m0 0h156v94h-156z" fill="var(--color-surface-muted)"></path>
+                                            <circle cx="144" cy="33" fill="var(--color-text-subdued)" r="4"></circle>
                                             <rect fill="var(--sd-colour-interactive)" height="15" rx="2" width="58" x="91" y="71"></rect>
                                             <g fill="var(--sd-colour-btn-bg-neutral)">
                                                 <rect height="15" rx="2" width="58" x="29" y="52"></rect>
@@ -273,7 +273,7 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="77"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="77"></rect>
                                             </g>
-                                            <g fill="var(--color-text-light)">
+                                            <g fill="var(--color-text-muted)">
                                                 <rect height="3" rx="1.5" width="9" x="37" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="11" x="68" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="48" y="58"></rect>
@@ -284,12 +284,12 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="58"></rect>
                                             </g>
-                                            <g fill="var(--color-text)">
+                                            <g fill="var(--color-text-default)">
                                                 <rect height="4" rx="2" width="11" x="29" y="31"></rect>
                                                 <rect height="4" rx="2" width="14" x="70" y="31"></rect>
                                                 <rect height="4" rx="2" width="23" x="43" y="31"></rect>
                                             </g>
-                                            <path d="m0 22h22v72h-22z" fill="var(--sd-colour-sidebar-menu--00)"></path>
+                                            <path d="m0 22h22v72h-22z" fill="var(--sidebar-menu-color-bg-1)"></path>
                                             <circle cx="11" cy="52" fill="var(--sd-colour-interactive)" r="6"></circle>
                                             <g fill="var(--color-icon-default)" opacity=".75">
                                                 <circle cx="11" cy="34" r="6"></circle>
@@ -301,7 +301,7 @@
                                                 <rect height="4" rx="2" width="11" x="31" y="9"></rect>
                                                 <rect height="4" rx="2" width="23" x="45" y="9"></rect>
                                             </g>
-                                            <path d="m22 44h134v1h-134z" fill="var(--sd-colour-line--medium)"></path>
+                                            <path d="m22 44h134v1h-134z" fill="var(--color-line-medium)"></path>
                                             <path d="m0 0h22v22h-22z" fill="var(--sd-colour-top-menu__btn)"></path>
                                             <path d="m15 13v1h-8v-1zm0-3v1h-8v-1zm0-3v1h-8v-1z" fill="#fff"></path>
                                         </g>
@@ -318,8 +318,8 @@
                                 <figure class="sd-theme-selector__item-thumb" data-theme="dark-ui" aria-hidden="true">
                                     <svg viewBox="0 0 156 94" xmlns="http://www.w3.org/2000/svg">
                                         <g fill="none" fill-rule="evenodd">
-                                            <path d="m0 0h156v94h-156z" fill="var(--sd-colour-panel-bg--100)"></path>
-                                            <circle cx="144" cy="33" fill="var(--color-text-lighter)" r="4"></circle>
+                                            <path d="m0 0h156v94h-156z" fill="var(--color-surface-muted)"></path>
+                                            <circle cx="144" cy="33" fill="var(--color-text-subdued)" r="4"></circle>
                                             <rect fill="var(--sd-colour-interactive)" height="15" rx="2" width="58" x="91" y="71"></rect>
                                             <g fill="var(--sd-colour-btn-bg-neutral)">
                                                 <rect height="15" rx="2" width="58" x="29" y="52"></rect>
@@ -331,7 +331,7 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="77"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="77"></rect>
                                             </g>
-                                            <g fill="var(--color-text-light)">
+                                            <g fill="var(--color-text-muted)">
                                                 <rect height="3" rx="1.5" width="9" x="37" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="11" x="68" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="48" y="58"></rect>
@@ -342,12 +342,12 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="58"></rect>
                                             </g>
-                                            <g fill="var(--color-text)">
+                                            <g fill="var(--color-text-default)">
                                                 <rect height="4" rx="2" width="11" x="29" y="31"></rect>
                                                 <rect height="4" rx="2" width="14" x="70" y="31"></rect>
                                                 <rect height="4" rx="2" width="23" x="43" y="31"></rect>
                                             </g>
-                                            <path d="m0 22h22v72h-22z" fill="var(--sd-colour-sidebar-menu--00)"></path>
+                                            <path d="m0 22h22v72h-22z" fill="var(--sidebar-menu-color-bg-1)"></path>
                                             <circle cx="11" cy="52" fill="var(--sd-colour-interactive)" r="6"></circle>
                                             <g fill="var(--color-icon-default)" opacity=".75">
                                                 <circle cx="11" cy="34" r="6"></circle>
@@ -359,7 +359,7 @@
                                                 <rect height="4" rx="2" width="11" x="31" y="9"></rect>
                                                 <rect height="4" rx="2" width="23" x="45" y="9"></rect>
                                             </g>
-                                            <path d="m22 44h134v1h-134z" fill="var(--sd-colour-line--medium)"></path>
+                                            <path d="m22 44h134v1h-134z" fill="var(--color-line-medium)"></path>
                                             <path d="m0 0h22v22h-22z" fill="var(--sd-colour-top-menu__btn)"></path>
                                             <path d="m15 13v1h-8v-1zm0-3v1h-8v-1zm0-3v1h-8v-1z" fill="#fff"></path>
                                         </g>
@@ -376,8 +376,8 @@
                                 <figure class="sd-theme-selector__item-thumb" data-theme="contrast-light-ui" aria-hidden="true">
                                     <svg viewBox="0 0 156 94" xmlns="http://www.w3.org/2000/svg">
                                         <g fill="none" fill-rule="evenodd">
-                                            <path d="m0 0h156v94h-156z" fill="var(--sd-colour-panel-bg--100)"></path>
-                                            <circle cx="144" cy="33" fill="var(--color-text-lighter)" r="4"></circle>
+                                            <path d="m0 0h156v94h-156z" fill="var(--color-surface-muted)"></path>
+                                            <circle cx="144" cy="33" fill="var(--color-text-subdued)" r="4"></circle>
                                             <rect fill="var(--sd-colour-interactive)" height="15" rx="2" width="58" x="91" y="71"></rect>
                                             <g fill="var(--sd-colour-btn-bg-neutral)">
                                                 <rect height="15" rx="2" width="58" x="29" y="52"></rect>
@@ -389,7 +389,7 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="77"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="77"></rect>
                                             </g>
-                                            <g fill="var(--color-text-light)">
+                                            <g fill="var(--color-text-muted)">
                                                 <rect height="3" rx="1.5" width="9" x="37" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="11" x="68" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="48" y="58"></rect>
@@ -400,12 +400,12 @@
                                                 <rect height="3" rx="1.5" width="11" x="130" y="58"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="58"></rect>
                                             </g>
-                                            <g fill="var(--color-text)">
+                                            <g fill="var(--color-text-default)">
                                                 <rect height="4" rx="2" width="11" x="29" y="31"></rect>
                                                 <rect height="4" rx="2" width="14" x="70" y="31"></rect>
                                                 <rect height="4" rx="2" width="23" x="43" y="31"></rect>
                                             </g>
-                                            <path d="m0 22h22v72h-22z" fill="var(--sd-colour-sidebar-menu--00)"></path>
+                                            <path d="m0 22h22v72h-22z" fill="var(--sidebar-menu-color-bg-1)"></path>
                                             <circle cx="11" cy="52" fill="var(--sd-colour-interactive)" r="6"></circle>
                                             <g fill="var(--color-icon-default)" opacity=".75">
                                                 <circle cx="11" cy="34" r="6"></circle>
@@ -417,7 +417,7 @@
                                                 <rect height="4" rx="2" width="11" x="31" y="9"></rect>
                                                 <rect height="4" rx="2" width="23" x="45" y="9"></rect>
                                             </g>
-                                            <path d="m22 44h134v1h-134z" fill="var(--sd-colour-line--medium)"></path>
+                                            <path d="m22 44h134v1h-134z" fill="var(--color-line-medium)"></path>
                                             <path d="m0 0h22v22h-22z" fill="var(--sd-colour-top-menu__btn)"></path>
                                             <path d="m15 13v1h-8v-1zm0-3v1h-8v-1zm0-3v1h-8v-1z" fill="#fff"></path>
                                         </g>

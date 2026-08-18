@@ -31,7 +31,7 @@
         <ul class="sd-list-item-group sd-list-item-group--space-between-items" style="max-width: 1000px;">
             <li
                 ng-repeat="subscriber in subscribers | subscribersBy:search as filtered_subscribers track by subscriber._id"
-                class="sd-list-item sd-shadow--z1"
+                class="sd-list-item shadow--z1"
                 data-test-id="subscriber-item"
                 data-test-value="{{ subscriber.name }}"
             >
@@ -55,7 +55,7 @@
                     <button class="icn-btn" ng-click="edit(subscriber)" data-test-id="edit-subscriber-button" title="{{:: 'Edit Subscriber' | translate }}"><i class="icon-pencil"></i></button>
                 </div>
             </li>
-            <li ng-show="subscribers.length > 0 && !filtered_subscribers.length" class="sd-list-item sd-list-item--no-hover sd-shadow--z1">
+            <li ng-show="subscribers.length > 0 && !filtered_subscribers.length" class="sd-list-item sd-list-item--no-hover shadow--z1">
                 <div class="sd-list-item__border"></div>
                 <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                     <div class="sd-list-item__row">
@@ -273,7 +273,7 @@
                         <div class="field" ng-controller="SubscriberTokenCtrl as tokens">
                             <label translate>Authentication Token</label>
                             <ul class="sd-list-item-group sd-list-item-group--space-between-items">
-                                <li ng-repeat="token in tokens.tokens track by token._id" class="sd-list-item sd-shadow--z1">
+                                <li ng-repeat="token in tokens.tokens track by token._id" class="sd-list-item shadow--z1">
                                     <div class="sd-list-item__border"></div>
                                     <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                                         <div class="sd-list-item__row">
@@ -294,7 +294,7 @@
                                     </div>
                                 </li>
 
-                                <li  ng-show="tokens.tokens.length === 0" class="sd-list-item sd-list-item--no-hover sd-shadow--z1">
+                                <li  ng-show="tokens.tokens.length === 0" class="sd-list-item sd-list-item--no-hover shadow--z1">
                                     <div class="sd-list-item__border"></div>
                                     <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                                         <div class="sd-list-item__row">

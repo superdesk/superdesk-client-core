@@ -24,7 +24,7 @@
 // Webkit-style focus
 // ------------------
 @mixin tab-focus() {
-    outline: thin dotted var(--color-text-light);
+    outline: thin dotted var(--color-text-muted);
     outline-offset: -2px;
 }
 
@@ -261,7 +261,7 @@
     height: 1px;
     margin: (($baseLineHeight / 2) - 1) 1px; // 8px 1px
     overflow: hidden;
-    background-color: var(--sd-colour-line--medium);
+    background-color: var(--color-line-medium);
     //border-block-end: 1px solid $white;
 }
 
@@ -282,23 +282,15 @@
 @mixin reset-button {
     border: 0;
     background: 0;
-    color: var(--color-text);
+    color: var(--color-text-default);
 }
 
 
 //--------------------- SHADOW BOXES ---------------------------------
 @mixin shadow-box {
-    background-color: var(--sd-item__main-Bg--alternate);
+    background-color: var(--color-surface-muted);
     border-radius: 4px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
-}
-
-// Navbar vertical align
-// -------------------------
-// Vertically center elements in the navbar.
-// Example: an element has a height of 30px, so write out `.navbarVerticalAlign(30px);` to calculate the appropriate top margin.
-@mixin navbarVerticalAlign($elementHeight) {
-    margin-block-start: ($navbarHeight - $elementHeight) / 2;
 }
 
 
@@ -527,22 +519,22 @@ $enable-transitions: true !default;
 }
 
 @mixin basic-input {
-    border: 1px solid var(--sd-colour-line--light);
+    border: 1px solid var(--color-line-light);
     border-radius: 3px;
     padding-inline-end: 5px;
     padding-inline-start: 5px;
     transition: all 0.2s ease;
-    color: var(--color-text);
+    color: var(--color-text-default);
     background-color: var(--sd-colour-bg__searchbar);
     &:hover {
-        border: 1px solid var(--sd-colour-line--strong);
+        border: 1px solid var(--color-line-strong);
     }
     &:focus {
         border: 1px solid var(--sd-colour-interactive--alpha-70);
         box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-20);
     }
     &[disabled] {
-        border-color: var(--sd-colour-line--x-light);
+        border-color: var(--color-line-x-light);
         background-color: var(--sd-colour-bg__searchbar);
     }
 }
@@ -559,7 +551,7 @@ $enable-transitions: true !default;
     background-color: var(--toggleBG);
     z-index: 3;
     line-height: 0;
-    border-radius: 0 0 var(--b-radius--full) var(--b-radius--full);
+    border-radius: 0 0 var(--radius-full) var(--radius-full);
     box-shadow: 0 -2px 0 0 var(--toggleBG), 0 1px 3px 0 rgba(0,0,0,0.3);
     border: 1px solid var(--toggleBorderColor);
     border-block-start: 0;
@@ -569,7 +561,7 @@ $enable-transitions: true !default;
     transition: all 0.12s ease-in;
     i { 
         height: 15px;
-        color: $sd-text;
+        color: var(--color-text-default);
         opacity: 0.75;
         transition: all 0.5s;
     }

@@ -3,7 +3,7 @@
 
 .monitoring {
     position: absolute;
-    inset-block-start: $nav-height;
+    inset-block-start: var(--nav-height);
     inset-inline-start: 0;
     inset-inline-end: 0;
     inset-block-end: 0;
@@ -83,10 +83,11 @@
             .stage-content {
                 max-height: 100%;
                 overflow-y: auto;
-                box-shadow: $block-shadow-depth-2;
+                box-shadow: var(--shadow-z1);
+                border-radius: var(--radius-md);
                 &:focus {
                     box-shadow: 0 0 10px 0 hsla(0, 0%, 0%, 0.32);
-                    outline: 1px solid var(--sd-colour-line--strong);
+                    outline: 1px solid var(--color-line-strong);
                 }
                 .compact-view, .mlist-view {
                     box-shadow: none;
@@ -104,7 +105,7 @@
                     //         align-items: center;
                     //         justify-content: center;
                     //         text-align: center;
-                    //         color: var(--color-text-lighter);
+                    //         color: var(--color-text-subdued);
                     //     }
                     // }
                 }
@@ -200,7 +201,7 @@
         }
         &.search-page-container {
             .content-item-preview {
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             }
         }
         &.search {
@@ -335,13 +336,13 @@
         @include text-semibold();
         text-transform: uppercase;
         font-size: 13px;
-        color: $sd-text;
+        color: var(--color-text-default);
     }
 
     li {
         display: block;
         padding: 5px 15px 5px 20px;
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        border-block-end: 1px solid var(--color-line-light);
 
         .slugline {
             font-weight: 500;

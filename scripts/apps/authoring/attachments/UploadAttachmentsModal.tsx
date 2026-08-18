@@ -147,7 +147,7 @@ export class UploadAttachmentsModal extends React.PureComponent<IProps, IState> 
                     <div className="upload-edit">
                         <ul className={ulClass}>
                             {this.state.items.map((item, index) => (
-                                <li className="flex-grid__item sd-shadow--z3 sd-card" key={item.file.name}>
+                                <li className="flex-grid__item shadow--z3 sd-card" key={item.file.name}>
                                     <div className="thumb sd-card__thumbnail">
                                         <div className="holder"><i className="big-icon--text" /></div>
                                         <span className="remove" onClick={() => this.cancelItem(index)}>

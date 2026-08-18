@@ -80,24 +80,25 @@
 
 ul.list-view.list-without-items {
     li {
-        height: 40px;
+        min-height: 60px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
-        color: var(--color-text-lighter);
+        color: var(--color-text-subdued);
+        box-shadow: var(--shadow-z1)
     }
 }
 
 .sd-grid-list.list-without-items {
     li {
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1), 0 1px 5px rgba(0, 0, 0, 0.16);
+        box-shadow: var(--shadow-z1);
+        min-height: 60px;
         display: flex;
-        line-height: 38px;
         align-content: center;
         justify-content: center;
         text-align: center;
-        color: var(--color-text-lighter);
+        color: var(--color-text-subdued);
         border-radius: 3px;
     }
 
@@ -307,7 +308,7 @@ ul.list-view.list-without-items {
 }
 
 .multi-edit-add-button {
-    background-color: var(--sd-colour-bg--06);
+    background-color: var(--color-surface-deep);
     height: 100%;
     align-items: center;
     display: flex;
