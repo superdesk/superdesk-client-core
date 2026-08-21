@@ -61,7 +61,7 @@
     inset-block-start: var(--subnav-height);
     inset-inline-start: 0;
     inset-inline-end: 0;
-    background-color: $subnav-authoring;
+    background-color: var(--color-surface-subdued);
     .highlights-toggle, .marks-toggle {
         .dropdown__menu {
             max-height: calc(100vh - 350px);

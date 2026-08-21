@@ -189,14 +189,14 @@ $pulsateBG-off:  hsla(14, 100%, 57%, 0.1);
 $pulsateBG-on:   hsla(14, 100%, 57%, 0.8);
 
 :root {
-    --authoringHeaderBG: var(--sd-colour-panel-bg--100);
+    --authoringHeaderBG: var(--color-surface-muted);
     --sd-colour--locked-info: hsla(350, 70%, 50%, 1);
     --sd-colour--locked-subnav: hsla(350, 70%, 90%, 1);
 
     --sd-state-colour--navy: hsl(240, 92%, 43%);
 }
 [data-theme="dark-ui"] {
-    --authoringHeaderBG: var(--sd-colour-panel-bg--100);
+    --authoringHeaderBG: var(--color-surface-muted);
     --sd-colour--locked-info: hsla(350, 55%, 40%, 1);
     --sd-colour--locked-subnav: hsla(350, 40%, 25%, 1);
 
