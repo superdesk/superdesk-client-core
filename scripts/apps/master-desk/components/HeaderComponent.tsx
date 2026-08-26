@@ -183,7 +183,7 @@ export class HeaderComponent extends React.Component<IProps, IState> {
 
                     {this.props.isFilterAllowed && this.props.selectedDesk == null ? (
                         <button
-                            className={'sd-navbtn sd-navbtn--left sd-navbtn--darker' +
+                            className={'sd-navbtn' +
                                 (this.props.isFilterOpened ? ' sd-navbtn--active' : '')}
                             onClick={() => this.openFilter()}
                         >

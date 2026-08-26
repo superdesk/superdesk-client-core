@@ -1,7 +1,7 @@
 
 .sd-line-input.sd-line-input--boxed {
     .sd-line-input__input.plain-text-editor {
-        background-color: var(--color-input-bg);
+        background-color: var(--input-color-bg-default);
         border-block-end: 1px solid var(--color-input-border);
         color: rgba(255, 255, 255, 0.8);
         padding: 0.6rem 0.8rem 0 0.8rem;
@@ -15,7 +15,7 @@
 
         &:hover {
             border-color: var(--color-input-border-hover);
-            background-color: var(--color-input-bg--hover);
+            background-color: var(--input-color-bg-hover);
         }
 
         &.focus {

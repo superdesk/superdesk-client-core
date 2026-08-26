@@ -33,10 +33,10 @@
     </div>
     <div class="top-menu__content-block top-menu__content-block--right">
         <div sd-top-menu-info-placeholder></div>
-        <button ng-if="privileges.feature_preview" ng-click="toggleBeta()" class="beta-switch">
-            <span class="stable" ng-hide="beta"
+        <button data-theme="dark-ui" ng-if="privileges.feature_preview" ng-click="toggleBeta()" class="beta-switch">
+            <span class="label label--large label--no-transform label--translucent" ng-hide="beta"
                 title="{{ :: 'Switch to feature preview' | translate }}">stable</span>
-            <span class="beta" ng-show="beta" sd-tooltip="{{ :: 'Turn off feature preview' | translate }}"
+            <span class="label label--large label--no-transform label--success label--translucent" ng-show="beta" sd-tooltip="{{ :: 'Turn off feature preview' | translate }}"
                 flow="down">feature preview</span>
         </button>
         <div style="float: inline-right">

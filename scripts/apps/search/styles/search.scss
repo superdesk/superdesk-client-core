@@ -68,25 +68,34 @@
 }
 
 .filter-trigger {
-    width: 48px;
-    height: 48px;
-    line-height: 54px;
+    --item-size: 32px;
+    width: var(--item-size);
+    height: var(--item-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    background: hsla(214, 13%, 45%, 0.1);
+    background: transparent;
     flex-shrink: 0;
-    @include transition(all ease 0.1s);
+    transition: all ease 0.2s;
     overflow: hidden;
+    margin: var(--space-1);
+    border-radius: var(--radius-md);
     i {
-        @include opacity(60);
-        color: var(--color-icon-default);
+        opacity: 0.85;
+        color: var(--color-text-muted);
     }
     &:hover {
         cursor: pointer;
-    }
-    &--active {
-        background: var(--sd-colour-interactive--active);
         i {
-            color:white;
+            opacity: 1;
+        }
+    }
+    &.filter-trigger--active {
+        background: var(--color-interactive-default);
+        i {
+            color: var(--color-text-ondark);
+            opacity: 1;
         }
     }
 }
@@ -155,8 +164,6 @@
 }
 
 .item-searchbar {
-    border-inline-start: 1px solid var(--color-line-light);
-    border-inline-end: 1px solid var(--color-line-light);
     position: relative;
     transition: all 0.2s ease;
     &:hover {

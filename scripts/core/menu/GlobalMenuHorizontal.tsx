@@ -14,7 +14,7 @@ export class GlobalMenuHorizontal extends React.PureComponent {
         );
 
         return (
-            <div style={{display: 'flex', height: 48, alignItems: 'stretch'}}>
+            <div className="d-flex items-stretch">
                 {globalMenuHorizontalItems.map((Component, i) => (<Component key={i} />))}
             </div>
         );

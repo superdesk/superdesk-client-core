@@ -371,7 +371,7 @@ media uploader
                         display: block;
                         &:hover {
                             border-color: var(--color-input-border-hover);
-                            background-color: var(--color-input-bg--hover);
+                            background-color: var(--input-color-bg-hover);
                         }
                         &:focus {
                             box-shadow: 0 1px 0 0 var(--sd-colour-interactive);

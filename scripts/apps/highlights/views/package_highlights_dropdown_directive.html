@@ -1,7 +1,7 @@
 <div id="highlightPackage">
     <button class="dropdown__toggle sd-sidebar-menu__btn" ng-click="hideMonitoring(currentRoute.href === '/workspace/highlights', $event)" dropdown__toggle aria-label="{{ 'Highlights' | translate }}">
         <span class="sd-sidebar-menu__main-icon element-with-badge">
-            <i class="big-icon--marked-star"></i>
+            <sd-icon-v2 name="'star'" size="'medium'"></sd-icon-v2>
     
             <span
                 ng-if="badges[item.id] != null"

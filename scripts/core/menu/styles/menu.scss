@@ -16,27 +16,6 @@
     background: none !important;
     border-inline-end: none !important;
     margin-inline-end: 8px;
-    span {
-        height: 14px;
-        font-size: 10px;
-        letter-spacing: 0.04em;
-        padding: 4px 8px;
-        border: 1px solid;
-        background-color: rgba(0,0,0,0.12);
-        transition: background-color ease-in-out 0.2s;
-        @include border-radius(2px);
-        &:hover {
-            background-color: rgba(0,0,0,0.5);
-        }
-        &.stable {
-            color: rgba(255,255,255,0.4);
-            border-color: rgba(255,255,255,0.2);
-        }
-        &.beta {
-            color: rgba(0,184,119,1);
-            border-color: rgba(0,184,119,0.4);
-        }
-    }
 }
 
 // top menu
@@ -190,56 +169,58 @@
     &.dropdown {
         position: relative;
         float: inline-start;
+        margin-inline-start: var(--space-1);
+        margin-block: var(--space-1);
         &.navbtn {
             box-shadow: none;
             border: none;
             width: auto;
+            height: calc(var(--nav-height) - var(--space-2));
             .name {
                 display: block;
                 float: inline-start;
-                min-width: 155px;
+                min-width: 100px;
                 max-width: 200px;
                 overflow: hidden;
                 white-space: nowrap;
                 text-overflow: ellipsis;
                 text-align: start;
-                text-transform: uppercase;
+                font-size: var(--text-size-sm);
             }
         }
         &.open {
             .dropdown__toggle {
                 background-color: var(--menu-color-bg);
-                color: var(--sd-colour-interactive);
+                color: var(--color-interactive-text);
                 z-index: 1001 !important;
-                .dropdown__caret {
-                    border-top-color: var(--color-text-muted);
-                }
+                outline: 1px solid var(--color-interactive-translucent-strong);
+                outline-offset: -1px;
                 &.workspace {
                     background-color: var(--menu-color-bg);
-                    color: $purple;
+                    color: var(--color-highlight-text);
                 }
                 &.desk--closed {
                     background-color: var(--menu-color-bg);
-                    color: $red;
+                    background-color: var(--color-alert-default);
                 }
             }
         }
         .dropdown__toggle {
-            background-color: hsla(160, 50%, 50%, 0.16);
-            background-color: var(--sd-colour-bg__desk-select);
-            color: $white;
-            padding: 0 15px;
-            font-size: 12px;
+            display: flex;
+            align-items: center;
+            background-color: var(--top-menu-workspace-select-color-bg-desk);
+            color: var(--color-text-ondark);
+            padding: 0 var(--space-1) 0 var(--space-1-5);
+            font-size: var(--text-size-sm);
+            height: calc(var(--nav-height) - var(--space-2));
+            border-radius: var(--radius-md);
+            line-height: 1;
             overflow: hidden;
-            .dropdown__caret {
-                border-top-color: $white;
-            }
             &.workspace {
-                background-color: hsla(306, 25%, 49%, 0.24);
-                background-color: var(--sd-colour-bg__desk-select--worspace);
+                background-color: var(--top-menu-workspace-select-color-bg-custom);
             }
             &.desk--closed {
-                background-color: $red;
+                background-color: var(--color-alert-default);
             }
         }
 
@@ -258,6 +239,8 @@
         padding: 0;
         z-index: 4;
         background-color: var(--menu-color-bg);
+        border-radius: var(--menu-radius);
+        margin-block-start: var(--space-0-5);
         .dropdown__menu-label {
             padding: 8px 16px;
             margin-block-start: 8px;
@@ -407,12 +390,13 @@
 
 
 .top-menu-dropdown-button {
-    padding-inline-start: 1.6rem;
-    padding-inline-end: 1.6rem;
+    height: calc(var(--nav-height) - var(--space-2));
+    padding-inline: var(--space-1) var(--space-2);
     z-index: 2;
-    color: $white;
+    color: var(--color-text-ondark);
     background-color: rgba(255,255,255,0.06);
     transition: background-color ease-in-out 0.2s;
+    border-radius: var(--radius-md);
 
     &:disabled {
         cursor: default;
@@ -423,9 +407,11 @@
     }
     &--active {
         color: var(--color-text-default);
-        background-color: rgba(255,255,255,1);
+        background-color: var(--menu-color-bg);
+        outline: 1px solid var(--color-interactive-translucent-strong);
+        outline-offset: -1px;
         &:not([disabled]):hover {
-            background-color: rgba(255,255,255,1);
+            background-color: var(--menu-color-bg);
         }
     }
     &--pulsate {
@@ -440,10 +426,10 @@
 .top-menu-dropdown-button--active {
     &.top-menu-dropdown-button--pulsate {
         color: var(--color-text-default);
-        background-color: rgba(255,255,255,1);
+        background-color: var(--menu-color-bg);
         animation: none;
         &:hover {
-            background-color: rgba(255,255,255,1);
+            background-color: var(--menu-color-bg);
         }
     }
 }
@@ -468,50 +454,53 @@
         border-block-end: 0;
     }
     i {
-      opacity: 1;
+        opacity: 1;
     }
     li {
-      text-align: center;
+        text-align: center;
     }
     a, .dropdown__toggle {
-      display: block;
-      margin: 6px auto;
-      border-radius: 50%;
-      height:36px;
-      width: 36px;
-      overflow: hidden;
-      transition: opacity 0.2s, background-color 0.2s;
-
-      position: relative;
+        --item-size: 36px;
+        color: var(--color-text-default);
+        display: block;
+        margin: 6px auto;
+        border-radius: 50%;
+        height: var(--item-size);
+        width: var(--item-size);
+        overflow: hidden;
+        transition: opacity 0.2s, background-color 0.2s;
+        position: relative;
     }
     a:hover, .dropdown__toggle:hover {
-      opacity: 1;
+        opacity: 1;
     }
     a:active, .dropdown__toggle:active {
-      opacity: 1;
+        opacity: 1;
     }
     .main-icon {
-      position: absolute;
-      inset-block-start: 6px;
-      inset-inline-start: 4px;
-      transition: left 0.2s ease-out;
+        position: absolute;
+        inset-block-start: 6px;
+        inset-inline-start: 4px;
+        transition: left 0.2s ease-out;
     }
     .helper-icon {
-      position: absolute;
-      inset-block-start: 6px;
-      inset-inline-start: 30px;
-      transition: left 0.2s ease-out, transform 0.2s;
+        position: absolute;
+        inset-block-start: 6px;
+        inset-inline-start: 30px;
+        transition: left 0.2s ease-out, transform 0.2s;
     }
     .active {
-      a, .dropdown__toggle {
-        opacity: 1;
-      }
+            a,
+            .dropdown__toggle {
+            opacity: 1;
+            color: var(--color-text-ondark);
+        }
     }
     .dropdown--dropright {
-      display: block;
-      .dropdown__menu {
-        inset-block-start: -10px;
-      }
+        display: block;
+            .dropdown__menu {
+            inset-block-start: -10px;
+        }
     }
     li.active {
         .sd-sidebar-menu__btn {
@@ -522,33 +511,40 @@
 }
 
 #side-menu {
-  a {
-    overflow: visible!important;
-  }
+    a {
+        overflow: visible!important;
+    }
 
-  .sd-sidebar-menu__helper-icon {
-    inset-inline-start: 4rem;
-  }
+    .sd-sidebar-menu__helper-icon {
+        inset-inline-start: 4rem;
+    }
 
-  .sd-sidebar-menu__main-icon {
-    width: 26px;
-    height: 26px;
-  }
+    .sd-sidebar-menu__main-icon {
+        // matches IconV2 size="medium"; legacy icon-font fallbacks still render at 26px
+        width: 24px;
+        height: 24px;
+    }
 
-  .sd-sidebar-menu__chevron_wrapper {
-      display: block;
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 100px;
-      overflow: hidden;
-  }
+    // <sd-icon-v2> is a custom element with no default display, so the svg would sit on the
+    // text baseline and hang a couple of pixels low inside the icon box.
+    sd-icon-v2 {
+        display: block;
+    }
+
+    .sd-sidebar-menu__chevron_wrapper {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-full);
+        overflow: hidden;
+    }
 
   .authoring-active,
   .full-width-toggle-available {
     .active {
         .sd-sidebar-menu__main-icon, .sd-sidebar-menu__helper-icon {
-            color: $white;
+            color: var(--color-text-onark);
         }
         &:hover {
             .sd-sidebar-menu__main-icon {
@@ -589,7 +585,8 @@
     }
 }
 
-.sd-sidetab-menu,
+// The framework starts the side menu below the nav bar; superdesk's layout puts it at the top.
+// `.sd-sidetab-menu` is not listed here: the framework already sets it to 0.
 .sd-sidebar-menu {
     inset-block-start: 0;
 }

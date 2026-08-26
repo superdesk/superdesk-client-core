@@ -1,10 +1,12 @@
 <h1 id="workspace-heading" class="a11y-only"><span translate>Workspace:</span> {{ selected.name }}</h1>
 <div id="workspace-dropdown" class="dropdown navbtn">
     <button data-toggle="dropdown" class="dropdown__toggle {{workspaceType}} pull-left" data-test-id="monitoring--selected-desk" ng-if="initialized">
-        <span class="name" ng-if="selected.name">{{ selected.name | uppercase }}</span>
+        <span class="name" ng-if="selected.name">{{ selected.name }}</span>
         <span class="name" ng-if="!selected" translate>Select Workspace</span>
         <span class="name" ng-if="selected && !selected.name && workspaceType">{{ :: 'Untitled' | translate }}</span>
-        <span class="dropdown__caret"></span>
+        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
+            <use href="#icon-chevron-down"></use>
+        </svg>
     </button>
 
     <ul id="select-desk-menu" class="dropdown__menu" role="menu" data-test-id="monitoring--select-desk-options">

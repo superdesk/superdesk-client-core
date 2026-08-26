@@ -588,14 +588,14 @@
         transition: border linear 0.2s, box-shadow linear 0.2s, background-color linear 0.2s;
         border: none;
         border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-        background-color: var(--color-input-bg);
+        background-color: var(--input-color-bg-default);
         border-block-end: 1px solid var(--color-input-border);
         font-size: 1.4rem;
         padding-inline-start: 1rem;
         color: var(--color-text-default);
         &:hover {
             border-bottom-color: var(--color-input-border-hover);
-            background-color: var(--color-input-bg--hover);
+            background-color: var(--input-color-bg-hover);
         }
         &:focus {
             box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
@@ -639,7 +639,7 @@
 
         width: 100%;
         border: var(--input-border-width) solid var(--input-color-border-default);
-        background-color: var(--color-input-bg);
+        background-color: var(--input-color-bg-default);
         transition: var(--input-transition);
         padding-inline-end: 3.2rem;
         padding-inline-start: 1.2rem;
@@ -1969,7 +1969,7 @@ body > .sd-list-item {
 
             width: 100%;
             border: var(--input-border-width) solid var(--input-color-border-default);
-            background-color: var(--color-input-bg);
+            background-color: var(--input-color-bg-default);
             transition: var(--input-transition);
             padding-inline: var(--input-padding-inline-md);
             min-height: var(--input-height-md);
@@ -2239,17 +2239,6 @@ sd-icon-v2 {
 }
 .workqueue .main-section--pinned-tabs .widget-wrapper.active-right .tabpane.right-tabpane {
     display: none !important;
-}
-
-.pinned {
-    .sd-sidetab-menu__btn {
-        background: rgba(0, 0, 0, 0.12);
-        pointer-events: none;
-        [class^="big-icon-"],
-        [class*=" big-icon-"] {
-            color: rgba(255, 255, 255, 0.4) !important;
-        }
-    }
 }
 
 .sd-line-input input.sd-line-input__input,

@@ -3,7 +3,13 @@
     class="sd-sidebar-menu__btn" ng-class="{'sd-sidebar-menu__btn--active': currentRoute.href === item.href}"
 >
     <span class="sd-sidebar-menu__main-icon element-with-badge">
-        <i class="big-icon--{{ item.icon }}"></i>
+        <sd-icon-v2
+            ng-if="getSpriteIcon(item.icon) != null"
+            name="getSpriteIcon(item.icon)"
+            size="'medium'"
+        ></sd-icon-v2>
+        <!-- LEGACY_ICON_FONT_FALLBACK: icon name has no sprite equivalent -->
+        <i ng-if="getSpriteIcon(item.icon) == null" class="big-icon--{{ item.icon }}"></i>
     
         <span
             ng-if="badges[item.id] != null"

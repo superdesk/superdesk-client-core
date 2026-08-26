@@ -77,7 +77,7 @@ angular.module('superdesk.core.menu', [
     )
     .component(
         'sdIconV2',
-        reactToAngular1(IconV2, ['name', 'ariaLabel'], [], 'display: contents'),
+        reactToAngular1(IconV2, ['name', 'size', 'ariaLabel'], [], 'display: contents'),
     )
 
     // set flags for other directives

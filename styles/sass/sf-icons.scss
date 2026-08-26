@@ -14,19 +14,6 @@
         color: white;
     }
 }
-.sd-sidetab-menu--right {
-    .active {
-        [class^="big-icon-"],
-        [class*=" big-icon-"],
-        button:hover [class^="big-icon-"],
-            button:hover [class*=" big-icon-"],
-            a:hover [class^="big-icon-"],
-            a:hover [class*=" big-icon-"] {
-            color: var(--sd-colour-interactive--active) !important;
-            opacity: 1;
-        }
-    }
-}
 
 [class^="filetype-icon-"], [class*="filetype-icon-"] {
     display: inline-block;

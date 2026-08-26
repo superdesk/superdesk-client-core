@@ -768,6 +768,10 @@ $authoring-toolbar-spacing: 10px;
     align-items: flex-start;
     gap: var(--gap-1-5);
     row-gap: 0;
+    margin-block-start: var(--space-0-5);
+    .authoring-header__hint {
+        margin-block-start: 0 !important;
+    }
 }
 
 .editor3-invalid-chars-error {
@@ -1148,7 +1152,7 @@ $authoring-toolbar-spacing: 10px;
 }
 [sd-meta-terms] {
     border: var(--input-border-width) solid var(--input-color-border-default);
-    background-color: var(--color-input-bg);
+    background-color: var(--input-color-bg-default);
     transition: var(--input-transition);
     min-height: var(--input-height-md);
     border-radius: var(--input-radius);

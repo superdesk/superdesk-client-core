@@ -6,6 +6,7 @@ import {isKilled} from 'apps/archive/utils';
 import {AuthoringWorkspaceService} from '../authoring/services/AuthoringWorkspaceService';
 import {IArticle, IAuthoringWidgetLayoutProps, IContentProfile} from 'superdesk-api';
 import {appConfig, extensions} from 'appConfig';
+import {getSpriteIcon} from 'superdesk-ui-framework';
 import {WidgetHeaderComponent} from './WidgetHeaderComponent';
 import {WidgetLayoutComponent} from './WidgetLayoutComponent';
 
@@ -459,6 +460,13 @@ function AuthoringWidgetsDir(desks, commentsService, $injector) {
         link: function(scope) {
             scope.widget = null;
             scope.pinnedWidget = null;
+
+            /*
+             * Widgets still register legacy icon-font names. The template uses this to pick the
+             * matching SVG sprite symbol, and falls back to the icon font when it returns null.
+             * `SideBarTabs` does the same lookup internally for the authoring-react sidebar.
+             */
+            scope.getSpriteIcon = getSpriteIcon;
 
             scope.userLookup = desks.userLookup;
 

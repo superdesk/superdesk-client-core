@@ -927,34 +927,50 @@ $editor-styleButton-size: 			3rem;
 	}
 }
 
-.table-controls.Editor3-controls{
+.table-controls.Editor3-controls {
 	position: sticky;
 	top: 0;
 	left: auto;
 	right: auto;
 	z-index: 10;
-	box-shadow: 0px 1px 5px #00000066;
+	box-shadow: 0px 1px 5px lch(0% 0 0 / 0.4);
 }
+.sd-input-style {
+	.Editor3-root {
+		background: var(--input-color-bg-default);
+		color: var(--color-text-default);
+		border: var(--input-border-width) solid var(--input-color-border-default);
+		background-color: var(--input-color-bg-default);
+		transition: var(--input-transition);
+		border-radius: var(--input-radius);
+		font-size: var(--input-font-size-md);
+		line-height: var(--l-height-md);
+		&.read-only {
+			opacity: 0.5;
+			pointer-events: none;
+		}
 
-.sd-input-style .Editor3-root {
-	background: var(--color-input-bg);
-	color: var(--color-text-default);
-	border: none;
-	border-bottom: 1px solid var(--color-input-border);
-	border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-	font-size: 14px;
-	line-height: 30px;
+		.public-DraftEditor-content {
+			transition: var(--input-transition);
+			padding: var(--space-1);
+			
 
-	&.read-only {
-		opacity: 0.5;
-	}
-
-	.public-DraftEditor-content {
-		padding: 0 0.8rem;
-
-		// not selector avoids drop indicators being hidden
-		[data-block="true"]:not(.unstyled__block--over) {
-			border: 0;
+			// not selector avoids drop indicators being hidden
+			[data-block="true"]:not(.unstyled__block--over) {
+				border: 0;
+			}
+		}
+		&:focus-within {
+			border-color: var(--input-color-border-focus);
+			box-shadow: none;
+			background-color: var(--input-color-bg-focus);
+			.public-DraftEditor-content {
+				box-shadow: var(--input-shadow-focus);
+			}
+		}
+		.Editor3-controls {
+			background-color: var(--color-surface-faded);
+			border-bottom-color: var(--color-line-x-light)
 		}
 	}
 }
