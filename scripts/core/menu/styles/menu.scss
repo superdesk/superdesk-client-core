@@ -83,11 +83,6 @@
                 text-decoration: none;
             }
 
-            &.main-link {
-                font-size: 15px;
-                color: #aaa;
-            }
-
             //main nav toggle button
             &.collapse-nav {
                 width: var(--nav-height) !important;
@@ -96,6 +91,7 @@
                 line-height: 0;
                 transition: all 0.3s ease;
                 background: var(--top-menu-button-color-bg-default);
+                border-radius: var(--radius-lg);
                 &:hover {
                     background: var(--top-menu-button-color-bg-hover);
                     cursor: pointer;
@@ -597,12 +593,12 @@
     inset-inline-start:0;
     inset-block-end: 0;
     width: $sf-main-menu-width;
-    background: var(--sd-colour-bg--02);
-    color: hsla(214, 13%, 90%, 1);
+    background: var(--color-surface-base);
+    color: var(--color-text-default);
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
-    @include user-select(none);
+    user-select: none;
     box-shadow: inset -5px 0 5px -0px hsla(0, 0%, 0%, 0.26);
     .header, .main-menu__header {
         grid-column: 1/2;
@@ -611,13 +607,11 @@
         display: flex;
         align-items: center;
         height: var(--nav-height);
-        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.24);
-        border-block-end: 1px solid var(--color-line-x-light);
     }
     .main-menu__heading {
         font-size: 1.6rem;
         font-weight: 300;
-        color: hsla(214, 13%, 70%, 1);
+        color: var(--color-text-subdued);
         padding-inline-start: var(--space-3);
     }
     .content, .main-menu__content {
@@ -675,42 +669,42 @@
         grid-column: 1/2;
         grid-row: 3/4;
         z-index: 2;
-        border-block-start: 1px solid var(--color-line-x-light);
-        box-shadow: 0 -2px 3px 0px hsla(0, 0%, 0%, 0.24);
+        box-shadow: var(--shadow-z2);
         text-align: center;
+        margin-inline: var(--space-1-5);
+        margin-block-end: var(--space-1-5);
+        background-color: var(--color-surface-muted);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
         .icon-superdesk {
             background: url(~images/superdesk-logo.svg) no-repeat 0 0;
             background-size: contain;
             width: 130px;
             height: 42px;
-            margin: 14px auto 10px;
+            margin: var(--space-1-5) auto var(--space-2);
         }
         .powered {
             display: block;
-            color: hsla(214, 13%, 60%, 0.8);
-            font-size: 10px;
+            color: var(--color-text-subdued);
+            font-size: var(--text-size-2xs);
             font-weight: 300;
-            letter-spacing:0.08em;
-            padding: 8px 0 6px;
+            letter-spacing:0.05em;
+            padding: var(--space-1) 0;
             text-align: center;
-            border-block-end: 1px solid var(--color-line-x-light);
         }
         .about {
             display: flex;
             align-items: center;
             justify-content: center;
-            color: hsla(214, 13%, 90%, 1);
-            background-color: rgba(0,0,0,0.1);
-            font-size: 12px;
-            font-weight: 300;
-            padding: 0 16px;
-            height: 3.2rem;
-            font-weight: 300;
+            color: var(--color-text-muted);
+            font-size: var(--text-size-xs);
+            font-weight: 400;
+            padding: 0 var(--space-2);
+            height: var(--space-4);
             letter-spacing:0.05em;
-            border-block-start: 1px solid var(--color-line-x-light);
             a {
-              color: hsla(214, 13%, 90%, 1);
-              cursor: pointer;
+                color: var(--color-text-muted);
+                cursor: pointer;
             }
 
         }
@@ -720,15 +714,15 @@
 // About modal content
 
 .about-content {
-  position: relative;
-  .sf-logo {
-    width: 110px;
-    background-size: 110px;
-    opacity: 0.5;
-    position: absolute;
-    inset-block-start:0;
-    inset-inline-end:0;
-  }
+    position: relative;
+    .sf-logo {
+        width: 110px;
+        background-size: 110px;
+        opacity: 0.5;
+        position: absolute;
+        inset-block-start:0;
+        inset-inline-end:0;
+    }
 }
 
 

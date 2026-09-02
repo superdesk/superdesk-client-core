@@ -5,7 +5,7 @@
         <div class="preview-layout monitoring-preview-layout" sd-media-query min-width="700" element-class="narrowList" data-test-id="monitoring-view">
             <div class="content-list monitoring__content" ng-class="{'sd-loader': aggregate.loading}">
                 <div class="monitoring__toolbar-container" ng-if="hideMonitoringToolbar1 !== true || hideMonitoringToolbar2 !== true">
-                    <div class="subnav" ng-if="hideMonitoringToolbar1 !== true">
+                    <div class="subnav subnav--boxed subnav--muted my-0" ng-if="hideMonitoringToolbar1 !== true">
                         <div class="monitoring-backlink" ng-if="monitoring.singleGroup">
                             <button sd-tooltip="{{ 'Back to original view' | translate }}" flow="right" class="navbtn navbtn--left" ng-click="monitoring.viewMonitoringHome()">
                                 <i class="icon-arrow-left"></i>
@@ -80,12 +80,12 @@
                         <!-- search not implemented for usage with custom data source -->
                         <div ng-if="customDataSource == null" class="flat-searchbar extended monitoring-flat-searchbar">
                             <div class="search-handler" ng-class="{'search-handler--left-border': !monitoring.singleGroup}">
-                                <label for="search-input" class="trigger-icon"><i class="icon-search"></i></label>
+                                <label for="search-input" class="trigger-icon"><svg class="sd-icon-v2" width="18" height="18" focusable="false" aria-hidden="true"><use href="#icon-search"></use></svg></label>
                                 <input id="search-input" type="text" placeholder="{{ 'Search' | translate }}" ng-model="query"
                                        ng-keyup="aggregate.searchOnEnter($event, query)">
-                                <button class="search-close" ng-click="aggregate.search(query = null)" ng-class="{visible: query}" aria-label="{{ 'Clear search' | translate }}"><i class="icon-remove-sign"></i></button>
+                                <button class="search-close" ng-click="aggregate.search(query = null)" ng-class="{visible: query}" aria-label="{{ 'Clear search' | translate }}"><svg class="sd-icon-v2" width="16" height="16" focusable="false" aria-hidden="true"><use href="#icon-circle-x"></use></svg></button>
                                 <button class="search-start" ng-click="aggregate.search(query);" ng-class="{visible: query}" aria-label="{{ 'Start search' | translate }}">
-                                    <i class="icon-chevron-right-thin"></i>
+                                    <svg class="sd-icon-v2" width="18" height="18" focusable="false" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
                                 </button>
                             </div>
                         </div>
@@ -132,7 +132,7 @@
                     </div>
 
                     <!-- hide-monitoring-toolbar-2 is used for spike and highlights view -->
-                    <div ng-hide="hideMonitoringToolbar2 === true" sd-media-query min-width="700" class="subnav">
+                    <div ng-hide="hideMonitoringToolbar2 === true" sd-media-query min-width="700" class="subnav subnav--boxed subnav--faded my-0">
 
                         <!-- filtering by file type not implemented for usage with custom data source -->
                         <div ng-if="(!elementState || elementState === 'comfort') && customDataSource == null" class="button-list button-list--padded">

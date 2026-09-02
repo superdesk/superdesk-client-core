@@ -1,10 +1,13 @@
-<div class="item-searchbar" ng-class="{focused: focused}" ng-click="$event.stopPropagation();">
+<div class="sd-searchbar" ng-class="{'sd-searchbar--focused': focused}" ng-click="$event.stopPropagation();">
 
-    <label for="search-input" class="search-icon">
-        <i class="icon-search"></i>
+    <label for="search-input" class="sd-searchbar__icon">
+        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
+            <use href="#icon-search"></use>
+        </svg>
     </label>
 
     <input id="search-input"
+        class="sd-searchbar__input"
         type="text"
         placeholder="{{ 'Search'|translate }}"
         ng-keyup="searchOnEnter($event)"
@@ -12,12 +15,14 @@
         tabindex="1"
         ng-focus="focused = true">
 
-    <button class="search-cancel" ng-click="cancel();" ng-if="query">
+    <button class="sd-searchbar__cancel" ng-click="cancel();" ng-if="query">
         <i class="icon-remove-sign"></i>
     </button>
 
-    <button id="search-button" ng-click="search();" class="search-start" aria-label="{{ 'Start search' | translate }}" ng-if="focused" tabindex="2">
-        <i class="icon-chevron-right-thin"></i>
+    <button id="search-button" ng-click="search();" class="sd-searchbar__search-btn" aria-label="{{ 'Start search' | translate }}" ng-if="focused" tabindex="2">
+        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
+            <use href="#icon-chevron-right"></use>
+        </svg>
     </button>
 
 </div>

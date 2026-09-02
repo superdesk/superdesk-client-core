@@ -65,6 +65,7 @@
             >.content {
                 overflow: auto;
                 inset-inline-end: 400px;
+                inset-block-start: calc(var(--subnav-height) + var(--space-1));
             }
         }
         &.closed {

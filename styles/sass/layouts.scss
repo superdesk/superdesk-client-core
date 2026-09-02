@@ -196,7 +196,7 @@ body {
     }
 }
 .main-section.search {
-    inset-block-start: var(--nav-height);
+    inset-block-start: calc(var(--nav-height) + var(--space-1));
     .archive-sidebar {
         inset-block-start:48px;
     }

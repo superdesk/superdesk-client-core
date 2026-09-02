@@ -158,52 +158,41 @@ export class HeaderComponent extends React.Component<IProps, IState> {
 
         return (
             <div className="sd-main-content-grid__header">
-                <div className="subnav">
+                <div className="subnav subnav--boxed subnav--faded mb-0">
                     {this.props.selectedDesk != null ? (
                         <React.Fragment>
-                            <div className="flat-searchbar">
-                                <button
-                                    className="navbtn navbtn--left"
-                                    onClick={() => this.props.onDeskChange(null)}
-                                >
-                                    <i className="icon-arrow-left" />
-                                </button>
-                            </div>
-                            <ButtonGroup align="inline">
-                                {/* <Dropdown items={this.deskDropdownItems}>
-                                    <NavButton
-                                        type="default"
-                                        text={this.props.selectedDesk.name}
-                                        onClick={() => false}
-                                    />
-                                </Dropdown> */}
-                            </ButtonGroup>
+                            <button
+                                className="navbtn"
+                                onClick={() => this.props.onDeskChange(null)}
+                            >
+                                <i className="icon-arrow-left" />
+                            </button>
                         </React.Fragment>
                     ) : null}
-
-                    {this.props.isFilterAllowed && this.props.selectedDesk == null ? (
-                        <button
-                            className={'sd-navbtn' +
-                                (this.props.isFilterOpened ? ' sd-navbtn--active' : '')}
-                            onClick={() => this.openFilter()}
-                        >
-                            <i className="icon-filter-large" />
-                        </button>
-                    ) : null}
-
-                    <ButtonGroup align="end" padded={true}>
-                        <CheckButtonGroup>
-                            <RadioButtonGroup
-                                value={this.props.activeTab}
-                                options={tabs}
-                                onChange={(value: IMasterDeskTab) => this.changeTab(value)}
-                            />
-                        </CheckButtonGroup>
-                    </ButtonGroup>
+                    <div style={{minWidth: 'var(--space-6)'}}> {/* Keeps the space so the RadioButtonGroup doesn't move */}
+                        {this.props.isFilterAllowed && this.props.selectedDesk == null ? (
+                            <button
+                                className={'sd-navbtn' +
+                                    (this.props.isFilterOpened ? ' sd-navbtn--active' : '')}
+                                onClick={() => this.openFilter()}
+                            >
+                                <i className="icon-filter-large" />
+                            </button>
+                        ) : null}
+                    </div>
+                    <div className="d-flex justify-content-center mx-auto">
+                        <RadioButtonGroup
+                            value={this.props.activeTab}
+                            variant="segmented"
+                            options={tabs}
+                            group={{align:'center'}}
+                            onChange={(value: IMasterDeskTab) => this.changeTab(value)}
+                        />
+                    </div>
 
                     {this.props.selectedDesk != null &&
                         this.isDeskMember(this.props.selectedDesk) ? (
-                            <ButtonGroup align="end">
+                            <ButtonGroup align="inline">
                                 <Button
                                     text={gettext('Go To Desk')}
                                     style="hollow"

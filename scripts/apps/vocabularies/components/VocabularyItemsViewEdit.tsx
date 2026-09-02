@@ -12,6 +12,7 @@ import {Menu} from 'core/ui/components/Dropdown/Menu';
 import {dataApi} from 'core/helpers/CrudManager';
 import {ILanguage} from 'superdesk-interfaces/Language';
 import {ManageVocabularyItemTranslations} from '../ManageVocabularyItemTranslations';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface ISchemaField {
     key: string;
@@ -342,7 +343,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 htmlFor="vocabulary-search"
                                 aria-label={gettext('Toggle search')}
                             >
-                                <i className="icon-search" />
+                                <IconV2 name="search" size="small" />
                             </label>
                             <input
                                 id="vocabulary-search"

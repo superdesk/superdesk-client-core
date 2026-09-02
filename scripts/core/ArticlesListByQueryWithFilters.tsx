@@ -230,7 +230,7 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
         const sortFilterToolbar = (
             <ResizeObserverComponent position="relative">
                 {(dimensions) => (
-                    <SubNav>
+                    <SubNav boxed={true} color="faded" className="my-0">
                         {getTypeFilteringComponent(dimensions.width < COMPACT_WIDTH)}
 
                         <SortBar
@@ -338,34 +338,25 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
                     const header = (itemsCount: number): JSX.Element => {
                         return (
                             <div data-test-id="articles-list--toolbar">
-                                <SubNav>
-                                    <div className="space-between">
+                                <SubNav boxed={true} color="default" className="my-0">
+                                    <div className="d-flex items-center me-2">
                                         <h3
-                                            className="subnav__page-title sd-flex-no-grow"
+                                            className="subnav__page-title sd-flex-no-grow pe-1"
                                             data-test-id="articles-list--heading"
                                         >
                                             {this.props.heading}
                                         </h3>
                                         <Badge type="default">{itemsCount}</Badge>
                                     </div>
-                                    <div
-                                        className={classNames(
-                                            'sd-display--flex',
-                                            'sd-flex--grow',
-                                            'sd-flex--align-self-stretch',
-                                            'sd-margin-start--2',
-                                        )}
-                                    >
-                                        <SearchBar
-                                            allowCollapsed={false}
-                                            extendOnOpen={false}
-                                            onSearch={(fullTextSearch) => {
-                                                this.setState({fullTextSearch});
-                                            }}
-                                            initialValue={this.state.fullTextSearch}
-                                        />
-                                    </div>
 
+                                    <SearchBar
+                                        allowCollapsed={false}
+                                        extendOnOpen={false}
+                                        onSearch={(fullTextSearch) => {
+                                            this.setState({fullTextSearch});
+                                        }}
+                                        initialValue={this.state.fullTextSearch}
+                                    />
                                     {
                                         extraButtons == null ? null : (
                                             <ButtonGroup padded={true} align="end">

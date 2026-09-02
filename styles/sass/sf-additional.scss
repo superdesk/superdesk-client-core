@@ -195,35 +195,45 @@
     }
 }
 
+// Reads the framework's --searchbar-* tokens so it matches the flush
+// (non-boxed) .sd-searchbar. Element roles map as:
+// .trigger-icon → __icon, input → __input, .search-close → __cancel,
+// .search-start → __search-btn.
+
 .flat-searchbar {
     display: flex;
     align-items: stretch;
-    align-self: stretch;
-    display: flex;
     flex-grow: 1;
-    transition: all ease 0.2s;
+    max-width: 60vw;
+    height: 100%; // adapts to the height of the parent element, usually .subnav.
+    min-height: var(--searchbar-height-min);
+    max-height: var(--searchbar-height-sm);
+    background-color: var(--searchbar-color-bg-default);
+    border-radius: var(--searchbar-radius);
+    border: var(--searchbar-border-width) solid var(--searchbar-color-border-default);
+    transition: var(--searchbar-transition);
+
     .search-handler {
         flex-grow: 1;
-        min-width: 48px;
-        padding: 4px 10px 4px 14px;
+        min-width: var(--space-6);
+        padding-inline: var(--space-0-5) 0;
         background: none;
         display: flex !important;
         align-items: center;
         white-space: nowrap;
-        transition: all 0.3s ease;
-        gap: 4px;
+        transition: var(--searchbar-transition);
         input {
-            font-size: 14px;
+            font-size: var(--searchbar-font-size);
             border: 0 !important;
             width: 100%;
             padding: 0;
+            padding-inline-end: var(--space-1);
             color: var(--color-text-default);
             background-color: transparent;
-            transition: all 0.3s ease;
+            transition: var(--searchbar-transition);
             flex-grow: 1;
             &:focus {
                 box-shadow: none;
-
             }
             &::placeholder {
                 color: var(--color-text-subdued);
@@ -232,17 +242,25 @@
             }
         }
         .trigger-icon {
-            @include user-select(none);
-            width: 28px;
-            height: 28px;
-            display: block;
-            opacity: 0.5;
-            margin: 0;
-            flex-shrink: 0;
+            user-select: none;
+            width: var(--space-4);
             flex-grow: 0;
+            flex-shrink: 0;
+            margin: 0;
+            padding: 0;
+            opacity: var(--searchbar-icon-opacity);
+            color: var(--color-text-default);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            .sd-icon-v2 {
+                width: var(--searchbar-icon-size);
+                height: var(--searchbar-icon-size);
+            }
+            // LEGACY_ICON_FONT_FALLBACK
             i {
-                padding: 7px 3px 4px 6px;
-                color: var(--color-icon-default);
+                font-size: var(--searchbar-icon-size);
+                color: inherit;
             }
         }
     }
@@ -256,29 +274,38 @@
     .search-close {
         border: 0;
         background: none;
-        display: inline-block;
-        height: 1.6rem;
-        width: 1.6rem;
+        height: var(--searchbar-cancel-size);
+        width: var(--searchbar-cancel-size);
         align-self: center;
         flex-grow: 0;
         flex-shrink: 0;
-        margin: 0 1rem 0 0;
+        margin: 0;
+        margin-inline-end: var(--space-1);
         padding: 0;
-        opacity: 0.35;
-        transition: opacity 0.2s ease-out;
-        color: var(--color-text-default);
+        transition: var(--searchbar-transition);
         opacity: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-text-default);
+        .sd-icon-v2 {
+            width: var(--searchbar-cancel-size);
+            height: var(--searchbar-cancel-size);
+        }
+        // LEGACY_ICON_FONT_FALLBACK
+        i {
+            display: block;
+            color: var(--color-text-default);
+        }
         &.visible {
-            opacity: 0.4;
+            opacity: var(--searchbar-cancel-opacity-default);
             &:hover {
-                opacity: 0.8;
+                opacity: var(--searchbar-cancel-opacity-hover);
             }
             &:active {
                 opacity: 1;
+                color: var(--color-interactive-default);
             }
-        }
-        i {
-            display: block;
         }
     }
 
@@ -287,18 +314,8 @@
         .search-handler {
             box-shadow: none !important;
             input {
-                flex-grow: 1;
                 flex-shrink: 1;
-                width: 100%;
-                font-size: 1.4rem;
-                padding: 0;
-                padding-inline-end: 0px;
-                color: inherit;
                 align-self: auto;
-                background-color: transparent;
-                border: 0;
-                box-shadow: none !important;
-                padding-inline-end: 1rem;
                 height: auto;
             }
         }
@@ -306,79 +323,75 @@
             margin-inline-start: 14px;
         }
         .search-close {
-            display: inline-block;
+            display: flex;
         }
         &:focus-within {
-            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
-            background-color: var(--sd-colour-bg__searchbar);
+            background-color: var(--searchbar-color-bg-focus);
+            border-color: var(--searchbar-color-border-focus);
+            box-shadow: var(--searchbar-shadow-focus);
         }
         .trigger-icon,
         .trigger-icon:hover {
-            opacity: 0.5;
+            opacity: var(--searchbar-icon-opacity);
             margin: 0;
             pointer-events: none;
         }
     }
 
-    &:focus-within {
-        box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
-        background-color: var(--sd-colour-bg__searchbar);
-        outline: none;
-    }
     &:hover {
-        background-color: var(--sd-colour-bg__searchbar);
+        background-color: var(--searchbar-color-bg-hover);
+        border-color: var(--searchbar-color-border-hover);
+    }
+    &:focus-within {
+        background-color: var(--searchbar-color-bg-focus);
+        border-color: var(--searchbar-color-border-focus);
+        box-shadow: var(--searchbar-shadow-focus);
+        outline: none;
     }
 }
 
 .search-start {
-    height: 2.8rem;
-    width: 2.8rem;
+    height: var(--searchbar-search-btn-size);
+    width: var(--searchbar-search-btn-size);
     flex-grow: 0;
     flex-shrink: 0;
     align-self: center;
-    margin: 0 0.8rem 0 0;
+    margin: 0;
+    margin-inline-end: var(--searchbar-search-btn-margin-inline-end);
     padding: 0;
-    transition: all 0.2s ease-out;
-    background-color: var(--sd-colour-interactive--alpha-40);
-    border-radius: 9999px;
-    display: flex;
+    transition: var(--searchbar-transition);
+    background-color: var(--searchbar-btn-color-bg-default);
+    border-radius: var(--searchbar-radius);
     align-items: center;
     justify-content: center;
     opacity: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     display: none;
+    .sd-icon-v2 {
+        width: var(--searchbar-icon-size);
+        height: var(--searchbar-icon-size);
+    }
+    .sd-icon-v2, i {
+        transition: var(--searchbar-transition);
+        color: var(--searchbar-btn-color-icon-default);
+    }
+    // LEGACY_ICON_FONT_FALLBACK
     i {
-        transition: color 0.2s ease-out;
-        color: var(--sd-colour-interactive--alpha-80);
+        font-size: var(--searchbar-icon-size);
     }
     &.visible {
         opacity: 1;
         display: flex;
         &:hover {
-            background-color: var(--sd-colour-interactive--alpha-80);
-            i {
-                color: $white;
+            background-color: var(--searchbar-btn-color-bg-hover);
+            .sd-icon-v2, i {
+                color: var(--searchbar-btn-color-icon-active);
             }
         }
         &:active {
-            background-color: var(--sd-colour-interactive);
-            i {
-                color: $white;
+            background-color: var(--searchbar-btn-color-bg-active);
+            .sd-icon-v2, i {
+                color: var(--searchbar-btn-color-icon-active);
             }
-        }
-    }
-    &:hover {
-        background-color: var(--sd-colour-interactive--alpha-80);
-        i {
-            color: $white;
-        }
-    }
-    &:active {
-        background-color: var(--sd-colour-interactive);
-        i {
-            color: $white;
         }
     }
 }

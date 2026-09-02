@@ -74,18 +74,8 @@ class DefaultItemsContainerComponent extends React.PureComponent {
 
 const subNavWrapper: React.ComponentType = (props) => (
     <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
-        <div className="subnav">
-            <div
-                style={{
-                    display: 'flex',
-                    width: '100%',
-                    height: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                }}
-            >
-                {props.children}
-            </div>
+        <div className="subnav subnav--boxed subnav--faded mb-0">
+            {props.children}
         </div>
     </div>
 );
@@ -677,9 +667,8 @@ export class GenericListPageComponent<T extends object, P>
 
         return (
             <div
+                className="d-flex flex-col surface-color-muted"
                 style={{
-                    display: 'flex',
-                    flexDirection: 'column',
                     width: '100%',
                     height: '100%',
                 }}
@@ -720,18 +709,12 @@ export class GenericListPageComponent<T extends object, P>
                     }
 
                     <OnlyWithChildren
-                        style={{
-                            display: 'flex',
-                            marginInlineStart: 'auto',
-                            gap: '10px',
-                            paddingInline: 20,
-                        }}
+                        className="d-flex flex-row ms-auto px-2 gap-1-5"
                     >
                         {(this.props.hideItemsCount !== true && this.props.crudManager._meta.total != null) && (
-                            <span style={{display: 'flex', alignItems: 'center'}}>
+                            <span className="d-flex items-center gap-1">
                                 <span>{gettext('Total:')}</span>
-                                &nbsp;
-                                <span><span className="badge">{this.props.crudManager._meta.total}</span></span>
+                                <span className="badge">{this.props.crudManager._meta.total}</span>
                             </span>
                         )}
 
@@ -849,14 +832,6 @@ export class GenericListPageComponent<T extends object, P>
                                 Object.keys(activeFilters).length < 1 ? null : (
                                     <div
                                         className="subnav"
-                                        style={{
-                                            background: 'transparent',
-                                            boxShadow: 'none',
-                                            marginBlockStart: -20,
-                                            display: 'flex',
-                                            flexDirection: 'row',
-                                            gap: 'var(--space-0-5)',
-                                        }}
                                         data-test-id="list-page--filters-active"
                                     >
                                         {
