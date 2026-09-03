@@ -7,6 +7,7 @@ import {getLabelForStage} from 'apps/workspace/content/constants';
 import {getExtensionSections} from '../services/CardsService';
 import {IAggregateCtrl} from './types';
 import {FILTER_PREFIX, listFiltersConfig} from '../directives/utils';
+import {getSpriteIcon} from 'superdesk-ui-framework';
 
 AggregateCtrl.$inject = [
     '$scope',
@@ -54,9 +55,14 @@ export function AggregateCtrl(
     };
 
     /**
-     * All available content types
+     * All available content types, each carrying the sprite symbol the file type filter renders.
+     * Resolved here rather than in `getItemTypes` because `core/utils` is reachable from the
+     * `init` entry, which loads before angular and must not pull in the ui-framework bundle.
      */
-    this.fileTypes = getItemTypes();
+    this.fileTypes = getItemTypes().map((itemType) => ({
+        ...itemType,
+        icon: itemType.type === 'all' ? null : getSpriteIcon(itemType.type),
+    }));
     this.monitoringSearch = false;
     this.searchQuery = null;
     this.isOutputType = desks.isOutputType;

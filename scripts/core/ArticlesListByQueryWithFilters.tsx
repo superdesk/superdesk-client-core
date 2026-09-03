@@ -17,6 +17,7 @@ import {getMultiActions} from 'apps/search/controllers/get-multi-actions';
 import {Button} from 'superdesk-ui-framework';
 import {ButtonGroup} from 'superdesk-ui-framework';
 import {SubNav} from 'superdesk-ui-framework';
+import {IconV2, getSpriteIcon} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {getBulkActions} from 'apps/search/controllers/get-bulk-actions';
 import {ResizeObserverComponent} from './components/resize-observer-component';
@@ -169,24 +170,16 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
         const getTypeFilteringComponent = (compact: boolean) => {
             interface IFileTypeOption {
                 label: string;
-                icon?: string;
+                icon: string | null;
                 selected: boolean;
                 onSelect: () => void;
             }
-
-            const filterAll: IFileTypeOption = {
-                label: gettext('All'),
-                selected: this.hasFilter('type') === false,
-                onSelect: () => {
-                    this.removeFilter('type');
-                },
-            };
 
             const options: Array<IFileTypeOption> =
             getItemTypes().map((itemType) => {
                 return {
                     label: itemType.label,
-                    icon: itemType.type !== 'all' ? `filetype-icon-${itemType.type}` : null,
+                    icon: itemType.type !== 'all' ? getSpriteIcon(itemType.type) : null,
                     selected: itemType.type !== 'all' ?
                         this.hasFilter('type', itemType.type) :
                         this.hasFilter('type') === false,
@@ -217,7 +210,7 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
                             >
                                 {
                                     icon != null
-                                        ? <i className={`toggle-button__icon ${icon}`} />
+                                        ? <IconV2 name={icon} size="small" />
                                         : label
                                 }
                             </button>

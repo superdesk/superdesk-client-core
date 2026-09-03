@@ -138,7 +138,7 @@
                         <div ng-if="(!elementState || elementState === 'comfort') && customDataSource == null" class="button-list button-list--padded">
                             <a href="" ng-repeat="fileType in aggregate.fileTypes" ng-click="aggregate.setFileFilter(fileType.type)" class="toggle-button" ng-class="{'toggle-button--active': aggregate.hasFileType(fileType.type)}" title="{{ fileType.label }}" aria-label="{{ fileType.label }}">
                                 <span ng-if="fileType.type === 'all'" class="toggle-button__text toggle-button__text--all">{{ fileType.label }}</span>
-                                <i ng-if="fileType.type !== 'all'" class="toggle-button__icon filetype-icon-{{fileType.type}}" aria-hidden="true"></i>
+                                <sd-icon-v2 ng-if="fileType.type !== 'all'" name="fileType.icon"></sd-icon-v2>
                             </a>
 
                             <a
@@ -165,7 +165,7 @@
                                         title="{{ fileType.label }}">
                                         <button>
                                             <span ng-if="fileType.type === 'all'" class="toggle-button__text--all" translate>all</span>
-                                            <span ng-if="fileType.type !== 'all'"><i class="filetype-icon-{{fileType.type}}"></i>&nbsp;{{fileType.label}}</span>
+                                            <span ng-if="fileType.type !== 'all'"><sd-icon-v2 name="fileType.icon"></sd-icon-v2>&nbsp;{{fileType.label}}</span>
                                         </button>
                                     </li>
                                 </ul>
