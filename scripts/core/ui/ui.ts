@@ -8,6 +8,7 @@ import {AuthoringWorkspaceService} from 'apps/authoring/authoring/services/Autho
 import {appConfig} from 'appConfig';
 import {reactToAngular1} from 'superdesk-ui-framework';
 import {Spinner, IconPicker} from 'superdesk-ui-framework/react';
+import {IconWithFallback} from './components/IconWithFallback';
 import {DatePickerWrapper} from './components/DatePickerWrapper';
 import {VideoComponent} from './components/video';
 import {TextAreaInput} from './components/Form';
@@ -1344,6 +1345,18 @@ export default angular.module('superdesk.core.ui', [
         reactToAngular1(
             IconPicker,
             ['value', 'onChange'],
+        ),
+    )
+
+    // Renders the sprite where it has the icon and the icon font where it does not, so templates
+    // do not each carry their own `getSpriteIcon` branch. Prefer this over `<sd-icon-v2>` for any
+    // name that is not a hardcoded sprite symbol.
+    .component('sdIcon',
+        reactToAngular1(
+            IconWithFallback,
+            ['name', 'size', 'ariaLabel', 'className'],
+            [],
+            'display: contents',
         ),
     )
 

@@ -151,7 +151,7 @@
                                 title="{{ profile.label }}"
                                 aria-label="{{ profile.label }}"
                             >
-                                <i class="toggle-button__icon icon-{{profile.icon}}" aria-hidden="true"></i>
+                                <sd-icon name="profile.icon"></sd-icon>
                             </a>
                         </div>
 
@@ -164,8 +164,8 @@
                                         ng-class="{'dropdown__menu-item--active': aggregate.hasFileType(fileType.type)}"
                                         title="{{ fileType.label }}">
                                         <button>
-                                            <span ng-if="fileType.type === 'all'" class="toggle-button__text--all" translate>all</span>
-                                            <span ng-if="fileType.type !== 'all'"><sd-icon-v2 name="fileType.icon"></sd-icon-v2>&nbsp;{{fileType.label}}</span>
+                                            <span class="d-contents" ng-if="fileType.type === 'all'" class="toggle-button__text--all" translate>all</span>
+                                            <span class="d-contents" ng-if="fileType.type !== 'all'"><sd-icon-v2 name="fileType.icon"></sd-icon-v2>&nbsp;{{fileType.label}}</span>
                                         </button>
                                     </li>
                                 </ul>

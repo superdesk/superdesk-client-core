@@ -2282,15 +2282,6 @@ sd-icon-v2 {
         a:not(.btn), button:not(.btn):not(.dropdown__menu-close):not(.toggle-button) {
             color: var(--color-text-default) !important;
             background-color: transparent !important;
-            > i[class^="icon-"], i[class*=" icon-"], i[class^="filetype-icon-"] {
-                color: var(--color-text-muted) !important;
-            }
-            > i[class^="icon-"] {
-                color: var(--color-icon-default) !important;
-            }
-            // &.disabled, &[disabled] {
-            //     opacity: .5 ;
-            // }
         }
         a:not(.btn), button:not(.btn):not(.dropdown__menu-close):not(.toggle-button) {
             &:hover, &:focus {

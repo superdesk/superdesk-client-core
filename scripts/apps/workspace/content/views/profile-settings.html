@@ -50,7 +50,13 @@
                         </div>
                         <div class="card-box__heading sd-d-flex sd-flex-align-items-center">
                             <i ng-if="type.icon == null" class="icon--white sd-margin-r--1 {{getContentProfileIconByProfileType(type.type)}}"></i>
-                            <i ng-if="type.icon != null" class="icon--white sd-margin-r--1 icon-{{type.icon}}" data-test-id="icon" data-test-value="{{type.icon}}"></i>
+                            <sd-icon
+                                ng-if="type.icon != null"
+                                name="type.icon"
+                                class-name="'icon--white sd-margin-r--1'"
+                                data-test-id="icon"
+                                data-test-value="{{type.icon}}"
+                            ></sd-icon>
                             {{ type.label}}
                         </div>
                     </div>
