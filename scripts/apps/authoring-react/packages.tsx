@@ -10,9 +10,8 @@ import {httpRequestJsonLocal} from 'core/helpers/network';
 import {openArticle} from 'core/get-superdesk-api-implementation';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Label, Text, BoxedList, BoxedListItem, IconButton} from 'superdesk-ui-framework/react';
+import {Label, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
 import {Spacer} from 'core/ui/components/Spacer';
-import Icon from 'core/ui/components/Icon';
 import {DateTime} from 'core/ui/components/DateTime';
 
 interface IState {
@@ -95,7 +94,7 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
                                     this.state.packages.map((packageItem) => (
                                         <BoxedListItem key={packageItem._id}>
                                             <Spacer h gap="16" noWrap>
-                                                <Icon icon="big-icon--package" />
+                                                <Icon name="package" size="big" />
                                                 <Spacer v gap="4">
                                                     <DateTime dateTime={packageItem.versioncreated} />
                                                     <Text>

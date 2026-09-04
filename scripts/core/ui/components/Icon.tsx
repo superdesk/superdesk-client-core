@@ -3,17 +3,15 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {values} from 'lodash';
 
-import {OverlayTrigger, Tooltip} from 'react-bootstrap';
-
 import {ICON_COLORS} from './constants';
 
 /**
  * @ngdoc react
  * @name Icon
- * @description Generic Icon component with tooltip
+ * @description Generic icon component taking a full icon-font class name
  */
-const Icon: React.StatelessComponent<any> = ({icon, doubleSize, big, className, tooltip, color}) => {
-    const iconElement = (
+const Icon: React.StatelessComponent<any> = ({icon, doubleSize, big, className, color}) => {
+    return (
         <i
             className={classNames(
                 icon,
@@ -26,17 +24,6 @@ const Icon: React.StatelessComponent<any> = ({icon, doubleSize, big, className, 
             )}
         />
     );
-
-    return tooltip ? (
-        <OverlayTrigger
-            overlay={
-                <Tooltip id="icon_list_item">{tooltip}</Tooltip>
-            }
-        >
-            {iconElement}
-        </OverlayTrigger>
-    ) :
-        iconElement;
 };
 
 Icon.propTypes = {
@@ -44,7 +31,6 @@ Icon.propTypes = {
     big: PropTypes.bool,
     doubleSize: PropTypes.bool,
     className: PropTypes.string,
-    tooltip: PropTypes.string,
     color: PropTypes.oneOf(values(ICON_COLORS)),
 };
 

@@ -18,7 +18,6 @@ import Button from './Button';
 import ButtonList from './ButtonList';
 import IconButton from './IconButton';
 import Icon from './Icon';
-import IconMix from './IconMix';
 import {Dropdown} from './dropdown';
 import {DropdownMenuDivider} from './dropdown-menu-divider';
 import {NavTabs} from './nav-tabs';
@@ -47,7 +46,6 @@ export {
     ButtonList,
     IconButton,
     Icon,
-    IconMix,
     Dropdown,
     DropdownMenuDivider,
     NavTabs,
