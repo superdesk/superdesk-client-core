@@ -132,45 +132,22 @@
                     </div>
 
                     <!-- hide-monitoring-toolbar-2 is used for spike and highlights view -->
-                    <div ng-hide="hideMonitoringToolbar2 === true" sd-media-query min-width="700" class="subnav subnav--boxed subnav--faded my-0">
+                    <div ng-hide="hideMonitoringToolbar2 === true" class="subnav subnav--boxed subnav--faded my-0 ps-1-5">
 
                         <!-- filtering by file type not implemented for usage with custom data source -->
-                        <div ng-if="(!elementState || elementState === 'comfort') && customDataSource == null" class="button-list button-list--padded">
-                            <a href="" ng-repeat="fileType in aggregate.fileTypes" ng-click="aggregate.setFileFilter(fileType.type)" class="toggle-button" ng-class="{'toggle-button--active': aggregate.hasFileType(fileType.type)}" title="{{ fileType.label }}" aria-label="{{ fileType.label }}">
-                                <span ng-if="fileType.type === 'all'" class="toggle-button__text toggle-button__text--all">{{ fileType.label }}</span>
-                                <sd-icon-v2 ng-if="fileType.type !== 'all'" name="fileType.icon"></sd-icon-v2>
-                            </a>
+                        <sd-monitoring-file-type-filters
+                            ng-if="customDataSource == null"
+                            file-types="aggregate.fileTypes"
+                            active-profiles="aggregate.activeProfiles"
+                            active-filters="aggregate.activeFilters"
+                            has-file-type="aggregate.hasFileType"
+                            set-file-filter="aggregate.setFileFilter"
+                            is-content-profile-filter-active="aggregate.isContentProfileFilterActive"
+                            toggle-content-profile-filter="aggregate.toggleContentProfileFilter"
+                        ></sd-monitoring-file-type-filters>
 
-                            <a
-                                href=""
-                                ng-repeat="profile in aggregate.activeProfiles"
-                                ng-if="profile.icon != null"
-                                ng-click="aggregate.toggleContentProfileFilter(profile)"
-                                class="toggle-button"
-                                ng-class="{'toggle-button--active': aggregate.isContentProfileFilterActive(profile._id)}"
-                                title="{{ profile.label }}"
-                                aria-label="{{ profile.label }}"
-                            >
-                                <sd-icon name="profile.icon"></sd-icon>
-                            </a>
-                        </div>
-
-                        <div class="dropdown dropdown--align-left dropdown--compact-state" dropdown  ng-if="elementState === 'compact'" sd-tooltip="{{ 'Filter file types' | translate }}" flow="right">
-                                <button class="navbtn dropdown__toggle" dropdown__toggle aria-label="{{ 'More actions' | translate }}"><i class="icon-dots"></i></button>
-                                <ul class="dropdown__menu">
-                                    <li><span class="dropdown__menu-label" translate>File types</span></li>
-                                    <li ng-repeat="fileType in aggregate.fileTypes"
-                                        ng-click="aggregate.setFileFilter(fileType.type)"
-                                        ng-class="{'dropdown__menu-item--active': aggregate.hasFileType(fileType.type)}"
-                                        title="{{ fileType.label }}">
-                                        <button>
-                                            <span class="d-contents" ng-if="fileType.type === 'all'" class="toggle-button__text--all" translate>all</span>
-                                            <span class="d-contents" ng-if="fileType.type !== 'all'"><sd-icon-v2 name="fileType.icon"></sd-icon-v2>&nbsp;{{fileType.label}}</span>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        <div class="subnav__stretch-bar"></div>
+                        <!-- the filters stretch to fill the bar, so the gap is only needed without them -->
+                        <div class="subnav__stretch-bar" ng-if="customDataSource != null"></div>
 
                         <!-- sorting not implemented for usage with custom data source -->
                         <div sd-item-sortbar class="sortbar-container"></div>

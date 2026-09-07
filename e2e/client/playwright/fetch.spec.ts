@@ -110,7 +110,7 @@ test('bulk-fetching an ingest item via the multi-action bar', async ({page}) => 
     await page.locator(s(`article-item=${INGEST_ITEM}`, 'multi-select-checkbox')).click();
 
     await expect(page.locator(s('multi-action-bar'))).toBeVisible();
-    await page.locator(s('multi-action-bar', 'multi-actions-inline', 'Fetch')).click();
+    await page.locator(s('multi-action-bar', 'multi-actions', 'Fetch')).click();
 
     await page.goto('/#/workspace/monitoring');
     await expect(
@@ -131,7 +131,7 @@ test('bulk-removing an ingest item via the multi-action bar', async ({page}) => 
     await page.locator(s(`article-item=${INGEST_ITEM}`, 'multi-select-checkbox')).click();
 
     await expect(page.locator(s('multi-action-bar'))).toBeVisible();
-    await page.locator(s('multi-action-bar', 'multi-actions-inline', 'Remove')).click();
+    await page.locator(s('multi-action-bar', 'multi-actions', 'Remove')).click();
 
     await expect(page.locator(s(`article-item=${INGEST_ITEM}`))).not.toBeVisible();
 });

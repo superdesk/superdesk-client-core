@@ -15,19 +15,24 @@ async function multiSelect(article: Locator): Promise<void> {
 }
 
 async function clickBulkAction(page: import('@playwright/test').Page, label: string): Promise<void> {
-    // The multi-action bar renders either as multi-actions-inline (wide layout)
-    // or multi-actions-dropdown (compact). Wait generously: the bar shows up
-    // once an AngularJS digest cycle picks up multi.toggle from the React click.
-    const inline = page.locator(s('multi-actions-inline', label));
-    const compactToggle = page.locator(s('multi-actions-dropdown', 'dropdown-toggle'));
+    // Wait generously: the bar shows up once an AngularJS digest cycle picks up
+    // multi.toggle from the React click.
+    const container = page.locator(s('multi-actions'));
 
-    await expect(inline.or(compactToggle)).toBeVisible({timeout: 30000});
+    await expect(container).toBeVisible({timeout: 30000});
 
-    if ((await inline.count()) > 0) {
+    const inline = container.locator(s(label));
+    const overflowToggle = container.locator(s('multi-actions--indicator'));
+
+    // Auto overflow keeps the items that did not fit mounted but hidden, so presence in the DOM
+    // is not enough to know an action is clickable.
+    if (await inline.isVisible()) {
         await inline.click();
     } else {
-        await compactToggle.click();
-        await page.locator(s('multi-actions-dropdown', label)).click();
+        await overflowToggle.click();
+
+        // The popover is portalled to document.body, so it is not nested under the bar.
+        await page.locator(s('multi-actions--popover', label)).click();
     }
 }
 

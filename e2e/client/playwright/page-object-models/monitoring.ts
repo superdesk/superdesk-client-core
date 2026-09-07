@@ -86,7 +86,7 @@ export class Monitoring {
             await this.page.locator(s(`article-item=${selectedArticle}`, 'multi-select-checkbox')).check();
         }
 
-        await this.page.locator(s('multi-action-bar', 'multi-actions-inline', action)).click();
+        await this.page.locator(s('multi-action-bar', 'multi-actions', action)).click();
     }
 
     async createArticleFromTemplate(template: string, options?: {slugline?:string, body_html?: string}): Promise<void> {

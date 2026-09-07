@@ -90,7 +90,7 @@ export interface IAggregateCtrl {
     toggleContentProfileFilter: (profile: IContentProfile) => void;
     isContentProfileFilterActive: (id: IContentProfile['_id']) => boolean;
     setCustomFilter: (filter: IMonitoringFilter) => void;
-    setFileFilter: (filterValue: string, $event?: any) => void;
+    setFileFilter: (filterValue: string) => void;
     removeFilter: (filter?: string, type?: string) => void;
     preview: (item: any) => void;
     edit: (currentStep?: string, displayOnlyCurrentStep?: boolean) => void;

@@ -6,11 +6,10 @@
           translate-n="multi.count"
           translate-plural="{{ multi.count}} Items selected">{{ multi.count}} Item selected</span>
 
-    <div class="pull-right">
+    <div class="multi-action-bar__actions">
         <sd-multi-action-bar-react
             data-articles="multi.getItems()"
             data-get-core-actions="getActions"
-            data-compact="elementState === 'compact'"
             data-hide-multi-action-bar="hideMultiActionBar"
         ></sd-multi-action-bar-react>
     </div>

@@ -115,16 +115,41 @@
 
 .multi-action-bar {
     position: absolute;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
     inset-block-start: 0;
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
     z-index: 3;
-    line-height: 48px;
-    padding: 0 16px;
+    padding: 0 var(--space-2);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     animation: dropOut2 .3s cubic-bezier(0.695, 0.105, 0.285, 1.275) 1;
-    background-color: var(--sd-colour-bg__sliding-toolbar);
-    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.2);
+    background-color: var(--color-item-bg-selected);
+    box-shadow: var(--shadow-z2);
+
+    // The actions take whatever the label leaves, and may shrink below their own content -
+    // that remainder is the width OverflowStack measures to decide what still fits.
+    .multi-action-bar__actions {
+        display: flex;
+        justify-content: flex-end;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
+    // reactToAngular1 puts two elements between the flex area and the stack: the component
+    // element itself, and the div it renders React into. Both size to their content by
+    // default, which pins the stack to the width of its own items - it then measures that
+    // and concludes everything fits, whatever the bar's real width. They have to pass the
+    // available width down instead.
+    .multi-action-bar__actions sd-multi-action-bar-react,
+    .multi-action-bar__actions sd-multi-action-bar-react > div:first-child {
+        display: flex;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
     .navbtn {
         border: none;
         vertical-align: bottom;
@@ -152,14 +177,6 @@
     }
     .right-stack {
         margin-inline-end: -16px;
-    }
-}
-
-.multi-action-bar-inline {
-    display: flex;
-
-    .navbtn {
-        border: none;
     }
 }
 

@@ -5,7 +5,6 @@ import {IArticle, ISortOption, IRestApiResponse, ISuperdeskQuery, IAndOperator, 
 import {toElasticQuery} from './query-formatting';
 import {ArticlesListByQuery} from './ArticlesListByQuery';
 import {Set, Map} from 'immutable';
-import classNames from 'classnames';
 import {gettext, gettextPlural, getItemTypes} from './utils';
 import {getArticleSortOptions, generateTrackByIdentifier} from 'apps/search/services/SearchService';
 import {SearchBar} from './ui/components';
@@ -17,15 +16,12 @@ import {getMultiActions} from 'apps/search/controllers/get-multi-actions';
 import {Button} from 'superdesk-ui-framework';
 import {ButtonGroup} from 'superdesk-ui-framework';
 import {SubNav} from 'superdesk-ui-framework';
-import {IconV2, getSpriteIcon} from 'superdesk-ui-framework/react';
+import {Checkbox, CheckboxButton, OverflowStack} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {getBulkActions} from 'apps/search/controllers/get-bulk-actions';
-import {ResizeObserverComponent} from './components/resize-observer-component';
 import {httpRequestJsonLocal} from './helpers/network';
 import {MultiSelect} from './ArticlesListV2MultiSelect';
 import {ARTICLE_RELATED_RESOURCE_NAMES} from './constants';
-
-const COMPACT_WIDTH = 700;
 
 type IFilterValue = string | number;
 
@@ -88,7 +84,50 @@ function getQueryWithFilters(
     };
 }
 
+interface IPropsLiveCheckbox {
+    label: string;
+    isSelected(): boolean;
+    onToggle(): void;
+    subscribe(onFiltersChanged: () => void): () => void;
+}
+
+/**
+ * A checkbox that reads whether it is ticked at the moment it draws, rather than being told once.
+ *
+ * The overflow popover is drawn outside the toolbar, and in this view the toolbar is thrown away
+ * and rebuilt whenever the query changes - which is what picking a filter does. The rebuilt
+ * toolbar has no connection to the popover already on screen, so nothing refreshes it and the
+ * ticks freeze at whatever they were when it opened. Subscribing to the filters instead keeps
+ * every row right, including the ones another row changes: `all` clears the rest.
+ */
+class LiveCheckbox extends React.Component<IPropsLiveCheckbox> {
+    private unsubscribe: (() => void) | null = null;
+
+    componentDidMount() {
+        this.unsubscribe = this.props.subscribe(() => {
+            this.forceUpdate();
+        });
+    }
+
+    componentWillUnmount() {
+        this.unsubscribe?.();
+    }
+
+    render() {
+        return (
+            <Checkbox
+                checked={this.props.isSelected()}
+                label={{text: this.props.label}}
+                onChange={this.props.onToggle}
+            />
+        );
+    }
+}
+
 export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, IState> {
+    // an array rather than a Set: the `Set` in scope here is immutable.js's
+    private filterSubscribers: Array<() => void> = [];
+
     constructor(props: IProps) {
         super(props);
 
@@ -102,6 +141,27 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
         this.setFilter = this.setFilter.bind(this);
         this.hasFilter = this.hasFilter.bind(this);
         this.toggleFilter = this.toggleFilter.bind(this);
+        this.subscribeToFilters = this.subscribeToFilters.bind(this);
+    }
+
+    /**
+     * Rows in the overflow popover outlive the toolbar that opened them, so they listen here
+     * rather than waiting to be re-rendered with new props.
+     */
+    subscribeToFilters(onFiltersChanged: () => void): () => void {
+        this.filterSubscribers.push(onFiltersChanged);
+
+        return () => {
+            this.filterSubscribers = this.filterSubscribers.filter((fn) => fn !== onFiltersChanged);
+        };
+    }
+
+    componentDidUpdate(prevProps: IProps, prevState: IState) {
+        if (prevState.activeFilters !== this.state.activeFilters) {
+            this.filterSubscribers.forEach((onFiltersChanged) => {
+                onFiltersChanged();
+            });
+        }
     }
     setFilter(key: string, value: IFilterValue) {
         const {activeFilters} = this.state;
@@ -167,22 +227,36 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
          */
         const toolbar2Height = 50;
 
-        const getTypeFilteringComponent = (compact: boolean) => {
+        const getTypeFilteringComponent = () => {
             interface IFileTypeOption {
                 label: string;
+
+                /**
+                 * `all` is a reset rather than a type of its own, so it has no icon and shows
+                 * its label in the bar where the others show an icon.
+                 */
                 icon: string | null;
                 selected: boolean;
+
+                /**
+                 * The same answer as `selected`, asked again at draw time. Rows in the popover
+                 * outlive the props they were built with - see `LiveCheckbox`.
+                 */
+                isSelected: () => boolean;
                 onSelect: () => void;
             }
 
             const options: Array<IFileTypeOption> =
             getItemTypes().map((itemType) => {
+                const isSelected = () => itemType.type !== 'all' ?
+                    this.hasFilter('type', itemType.type) :
+                    this.hasFilter('type') === false;
+
                 return {
                     label: itemType.label,
-                    icon: itemType.type !== 'all' ? getSpriteIcon(itemType.type) : null,
-                    selected: itemType.type !== 'all' ?
-                        this.hasFilter('type', itemType.type) :
-                        this.hasFilter('type') === false,
+                    icon: itemType.type !== 'all' ? itemType.type : null,
+                    selected: isSelected(),
+                    isSelected,
                     onSelect: () => {
                         itemType.type !== 'all' ?
                             this.toggleFilter('type', itemType.type) :
@@ -191,51 +265,53 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
                 };
             });
 
-            // TODO: Implement compact mode when multi select component is available in UI framework.
-
             return (
-                <div className="sd-display--contents">
-                    <ButtonGroup padded={true} align="start">
-                        {options.map(({label, icon, selected, onSelect}) => (
-                            <button
-                                key={label}
-                                className={classNames(
-                                    'toggle-button',
-                                    {'toggle-button--active': selected},
-                                )}
-                                onClick={() => {
-                                    onSelect();
-                                }}
-                                aria-label={label}
-                            >
-                                {
-                                    icon != null
-                                        ? <IconV2 name={icon} size="small" />
-                                        : label
-                                }
-                            </button>
-                        ))}
-                    </ButtonGroup>
-                </div>
+                <OverflowStack
+                    type="data"
+                    items={options}
+                    overflow={{type: 'auto'}}
+                    showOnlyHiddenInPopover={true}
+                    gap="loose"
+                    data-test-id="filetype-filters"
+                    renderVisibleItem={(option: IFileTypeOption) => (
+                        <CheckboxButton
+                            checked={option.selected}
+                            toolTipFlow="down"
+                            label={option.icon == null
+                                ? {text: option.label}
+                                : {text: option.label, icon: option.icon, hidden: true}
+                            }
+                            onChange={option.onSelect}
+                        />
+                    )}
+                    /**
+                     * Every option keeps toggling filters from inside the popover, so it stays
+                     * open — `closePopup` goes unused on purpose.
+                     */
+                    renderHiddenItem={(option: IFileTypeOption) => (
+                        <LiveCheckbox
+                            label={option.label}
+                            isSelected={option.isSelected}
+                            onToggle={option.onSelect}
+                            subscribe={this.subscribeToFilters}
+                        />
+                    )}
+                />
             );
         };
 
         const sortFilterToolbar = (
-            <ResizeObserverComponent position="relative">
-                {(dimensions) => (
-                    <SubNav boxed={true} color="faded" className="my-0">
-                        {getTypeFilteringComponent(dimensions.width < COMPACT_WIDTH)}
+            <SubNav boxed={true} color="faded" className="my-0 px-1-5">
+                {getTypeFilteringComponent()}
 
-                        <SortBar
-                            sortOptions={getArticleSortOptions()}
-                            selected={this.state.sortOption}
-                            onSortOptionChange={(sortOption) => {
-                                this.setState({sortOption});
-                            }}
-                        />
-                    </SubNav>
-                )}
-            </ResizeObserverComponent>
+                <SortBar
+                    sortOptions={getArticleSortOptions()}
+                    selected={this.state.sortOption}
+                    onSortOptionChange={(sortOption) => {
+                        this.setState({sortOption});
+                    }}
+                />
+            </SubNav>
         );
 
         return (
@@ -295,36 +371,29 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
                         );
 
                         return (
-                            <ResizeObserverComponent>
-                                {(dimensions) => (
-                                    <div className="sliding-toolbar sliding-toolbar--static">
-                                        <div className="sliding-toolbar__inner">
-                                            <Button
-                                                text={gettext('Cancel')}
-                                                onClick={() => {
-                                                    multiSelectOptions.unselectAll();
-                                                }}
-                                            />
-                                            <h4 className="sliding-toolbar__info-text">
-                                                {gettextPlural(
-                                                    articles.length,
-                                                    '1 item selected',
-                                                    '{{number}} items selected',
-                                                    {number: articles.length},
-                                                )}
-                                            </h4>
-                                        </div>
-                                        <div>
-                                            <MultiActionBarReact
-                                                articles={multiSelectOptions.selected.toArray()}
-                                                getCoreActions={() => actions}
-                                                compact={dimensions.width < COMPACT_WIDTH}
-                                                hideMultiActionBar={() => multiSelectOptions.unselectAll()}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                            </ResizeObserverComponent>
+                            <div className="sliding-toolbar sliding-toolbar--static">
+                                <div className="sliding-toolbar__inner">
+                                    <Button
+                                        text={gettext('Cancel')}
+                                        onClick={() => {
+                                            multiSelectOptions.unselectAll();
+                                        }}
+                                    />
+                                    <h4 className="sliding-toolbar__info-text">
+                                        {gettextPlural(
+                                            articles.length,
+                                            '1 item selected',
+                                            '{{number}} items selected',
+                                            {number: articles.length},
+                                        )}
+                                    </h4>
+                                </div>
+                                <MultiActionBarReact
+                                    articles={multiSelectOptions.selected.toArray()}
+                                    getCoreActions={() => actions}
+                                    hideMultiActionBar={() => multiSelectOptions.unselectAll()}
+                                />
+                            </div>
                         );
                     };
 

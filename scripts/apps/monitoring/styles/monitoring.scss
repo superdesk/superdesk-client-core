@@ -419,3 +419,13 @@
     margin-inline: var(--space-1);
     gap: var(--gap-1)
 }
+
+// The file type filters measure the room they are given, so the element and the div the react
+// bridge renders into both have to take the space the toolbar has left rather than fit their
+// content — otherwise the stack only ever measures the width of its own toggles.
+sd-monitoring-file-type-filters,
+sd-monitoring-file-type-filters > div:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}

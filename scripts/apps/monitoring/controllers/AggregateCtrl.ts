@@ -7,7 +7,6 @@ import {getLabelForStage} from 'apps/workspace/content/constants';
 import {getExtensionSections} from '../services/CardsService';
 import {IAggregateCtrl} from './types';
 import {FILTER_PREFIX, listFiltersConfig} from '../directives/utils';
-import {getSpriteIcon} from 'superdesk-ui-framework';
 
 AggregateCtrl.$inject = [
     '$scope',
@@ -54,15 +53,7 @@ export function AggregateCtrl(
         return `${group.header ?? group.name} / ${group.subheader ?? group.type}`;
     };
 
-    /**
-     * All available content types, each carrying the sprite symbol the file type filter renders.
-     * Resolved here rather than in `getItemTypes` because `core/utils` is reachable from the
-     * `init` entry, which loads before angular and must not pull in the ui-framework bundle.
-     */
-    this.fileTypes = getItemTypes().map((itemType) => ({
-        ...itemType,
-        icon: itemType.type === 'all' ? null : getSpriteIcon(itemType.type),
-    }));
+    this.fileTypes = getItemTypes();
     this.monitoringSearch = false;
     this.searchQuery = null;
     this.isOutputType = desks.isOutputType;
@@ -459,6 +450,7 @@ export function AggregateCtrl(
 
         persistFiltersInLocalStorage();
         updateFilteringCriteria();
+        $scope.$apply();
     };
 
     this.isContentProfileFilterActive = (profileId: IContentProfile['_id']): boolean => {
@@ -489,10 +481,7 @@ export function AggregateCtrl(
         $scope.$apply();
     };
 
-    this.setFileFilter = (
-        filterValue: string,
-        $event?,
-    ) => {
+    this.setFileFilter = (filterValue: string) => {
         if (filterValue === 'all') {
             this.activeFilters.fileType = [];
         } else {
@@ -507,11 +496,7 @@ export function AggregateCtrl(
 
         persistFiltersInLocalStorage();
         updateFilteringCriteria();
-
-        if ($event?.ctrlKey) {
-            $event.stopPropagation();
-            return null;
-        }
+        $scope.$apply();
     };
 
     this.removeFilter = (value: string | null, fieldId?: string) => {
