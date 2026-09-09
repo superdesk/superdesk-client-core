@@ -37,7 +37,7 @@
 }
 
 // Publish Queue
-.multi-action-bar {
+.sliding-toolbar {
     .btn.btn--primary {
         margin-block-start: 10px !important;
     }
@@ -50,7 +50,8 @@
 }
 
 .publish-queue {
-    inset-block-start: var(--subnav-height);
+    // Its subnav is inside the section, not above it, so there is nothing to clear.
+    inset-block-start: 0;
     header {
         .refresh-box {
             span {

@@ -113,25 +113,12 @@
     }
 }
 
-.multi-action-bar {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    inset-block-start: 0;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    inset-inline-end: 0;
-    z-index: 3;
-    padding: 0 var(--space-2);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    animation: dropOut2 .3s cubic-bezier(0.695, 0.105, 0.285, 1.275) 1;
-    background-color: var(--color-item-bg-selected);
-    box-shadow: var(--shadow-z2);
-
+// The bar's visuals and positioning come from the framework's .sliding-toolbar. What stays here
+// is the flex plumbing OverflowStack needs, and legacy button styling with no framework equivalent.
+.sliding-toolbar {
     // The actions take whatever the label leaves, and may shrink below their own content -
     // that remainder is the width OverflowStack measures to decide what still fits.
-    .multi-action-bar__actions {
+    .sliding-toolbar__actions {
         display: flex;
         justify-content: flex-end;
         flex: 1 1 auto;
@@ -143,8 +130,8 @@
     // default, which pins the stack to the width of its own items - it then measures that
     // and concludes everything fits, whatever the bar's real width. They have to pass the
     // available width down instead.
-    .multi-action-bar__actions sd-multi-action-bar-react,
-    .multi-action-bar__actions sd-multi-action-bar-react > div:first-child {
+    .sliding-toolbar__actions sd-multi-action-bar-react,
+    .sliding-toolbar__actions sd-multi-action-bar-react > div:first-child {
         display: flex;
         flex: 1 1 auto;
         min-inline-size: 0;
@@ -156,7 +143,7 @@
     }
 
     #multi-select-count {
-        margin-inline-start: 15px;
+        margin-inline-start: var(--space-2);
     }
 
     .toggle {
@@ -164,19 +151,20 @@
         height: 23px;
         border: 0;
         padding: 0;
-        margin-inline-end: 10px;
+        margin-inline-end: var(--space-1-5);
         z-index: 3;
         line-height: 0;
         @include border-radius(23px);
-        box-shadow: 0 0 7px 0 rgba(0,0,0,0.3);
+        box-shadow: var(--shadow-z2);
         @include transition(transform 0.5s);
         i { height: 15px; }
         &.active {
             @include rotate(180deg);
         }
     }
+
     .right-stack {
-        margin-inline-end: -16px;
+        margin-inline-end: calc(var(--space-2) * -1);
     }
 }
 

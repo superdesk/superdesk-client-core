@@ -273,7 +273,7 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
             <React.Fragment>
                 {(this.props.selectedAssetIds?.length !== 0) ? (
                     <SubNav>
-                        <div className="multi-action-bar">
+                        <div className="sliding-toolbar">
                             <button className="toggle" onClick={this.props.closeMultiActionBar}>
                                 <i className="icon-chevron-up-thin" />
                             </button>

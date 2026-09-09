@@ -371,29 +371,33 @@ export class ArticlesListByQueryWithFilters extends React.PureComponent<IProps, 
                         );
 
                         return (
-                            <div className="sliding-toolbar sliding-toolbar--static">
-                                <div className="sliding-toolbar__inner">
-                                    <Button
-                                        text={gettext('Cancel')}
-                                        onClick={() => {
-                                            multiSelectOptions.unselectAll();
-                                        }}
+                            // Mounted inside a subnav like every other sliding toolbar, so it
+                            // overlays that bar and takes its box rather than imitating one.
+                            <SubNav boxed={true} color="default" className="my-0">
+                                <div className="sliding-toolbar">
+                                    <div className="sliding-toolbar__inner">
+                                        <Button
+                                            text={gettext('Cancel')}
+                                            onClick={() => {
+                                                multiSelectOptions.unselectAll();
+                                            }}
+                                        />
+                                        <h4 className="sliding-toolbar__info-text">
+                                            {gettextPlural(
+                                                articles.length,
+                                                '1 item selected',
+                                                '{{number}} items selected',
+                                                {number: articles.length},
+                                            )}
+                                        </h4>
+                                    </div>
+                                    <MultiActionBarReact
+                                        articles={multiSelectOptions.selected.toArray()}
+                                        getCoreActions={() => actions}
+                                        hideMultiActionBar={() => multiSelectOptions.unselectAll()}
                                     />
-                                    <h4 className="sliding-toolbar__info-text">
-                                        {gettextPlural(
-                                            articles.length,
-                                            '1 item selected',
-                                            '{{number}} items selected',
-                                            {number: articles.length},
-                                        )}
-                                    </h4>
                                 </div>
-                                <MultiActionBarReact
-                                    articles={multiSelectOptions.selected.toArray()}
-                                    getCoreActions={() => actions}
-                                    hideMultiActionBar={() => multiSelectOptions.unselectAll()}
-                                />
-                            </div>
+                            </SubNav>
                         );
                     };
 

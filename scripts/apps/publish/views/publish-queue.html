@@ -79,7 +79,7 @@
                     <button class="navbtn" ng-click="reload()" tooltip="{{:: 'Refresh' | translate}}" tooltip-placement="left"><i class="icon-refresh"></i></button>
                 </div>
 
-                <div class="multi-action-bar" ng-show="multiSelectCount > 0">
+                <div class="sliding-toolbar" ng-show="multiSelectCount > 0">
                     <button class="btn" ng-click="cancelSelection(false)" ng-show="multiSelectCount > 0">{{ :: 'Cancel Selection' | translate}}</button>
                     <span id="multi-select-count"
                             ng-show="multiSelectCount > 0"
