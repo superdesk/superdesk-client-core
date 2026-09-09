@@ -3,7 +3,7 @@
     top: var(--nav-height);
     left: 0;
     width: 100%;
-    height: calc(100% - var(--nav-height) - #{$authoring-opened-articles});
+    height: 100%;
     overflow-y: auto;
     z-index: 100;
     background: $white;

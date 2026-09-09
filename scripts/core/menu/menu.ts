@@ -11,6 +11,7 @@ function SuperdeskFlagsService() {
     this.flags = {
         menu: false,
         notifications: false,
+        assistantPanel: false,
     };
 
     Object.keys(appConfig.ui).filter((key) => key !== 'authoring').forEach((key) => {
@@ -284,6 +285,10 @@ angular.module('superdesk.core.menu', [
 
                     scope.toggleNotifications = function() {
                         ctrl.flags.notifications = !ctrl.flags.notifications;
+                    };
+
+                    scope.toggleAssistantPanel = function() {
+                        ctrl.flags.assistantPanel = !ctrl.flags.assistantPanel;
                     };
 
                     scope.toggleBeta = function() {

@@ -3,7 +3,9 @@ import {coreMenuGroups} from 'core/activity/activity';
 import {gettext} from 'core/utils';
 import {ProductionApiKeys} from './ProductionApiKeys';
 
-const styles = 'display: flex; height: calc(100% - 48px)';
+// Takes the remainder of the page column beside the fixed-height .sd-page__header, rather
+// than hardcoding that header's height. min-height keeps the list's own scrolling working.
+const styles = 'display: flex; flex: 1; min-height: 0';
 
 angular.module('superdesk.apps.production-api-keys', [])
     .component('sdProductionApiKeys', reactToAngular1(ProductionApiKeys, [], [], styles))

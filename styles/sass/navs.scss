@@ -312,15 +312,17 @@
     }
 }
 
+// These cleared the top menu back when the page container started at the viewport top. The
+// toolbar is a grid row now, so the container already begins below it.
 .subnav--absolute {
     position: absolute;
-    inset-block-start:48px;
+    inset-block-start: 0;
     inset-inline-start:0;
     inset-inline-end:0;
     z-index: 10;
 }
 .subnav--top {
-    inset-block-start: 48px;
+    inset-block-start: 0;
 }
 .subnav__page-title,
 .page-nav-title {

@@ -18,22 +18,58 @@
     margin-inline-end: 8px;
 }
 
+// The app shell grid comes from the framework (.sd-app-shell). Superdesk renders its chrome
+// through nested directives, so the wrappers between the grid and the chrome are flattened —
+// #top-menu, #main-menu and #side-menu then place themselves in the named grid lines below.
+.sd-app-shell__chrome,
+[sd-menu-wrapper] {
+    display: contents;
+}
+
+// Overlays that live in the chrome branch but paint themselves fixed. Kept out of the grid so
+// they don't get auto-placed into an implicit row.
+[sd-notifications],
+sd-system-messages {
+    display: contents;
+}
+
+// Hoisted out of #main-container so it can take the footer row. `display: contents` lets the bar
+// itself be the grid item, which leaves Planning's own copy of .opened-articles-bar untouched.
+#superdesk-workqueue {
+    display: contents;
+
+    > .opened-articles-bar {
+        position: static;
+        grid-column: contentContainer;
+        grid-row: footerBar;
+        max-width: none;
+        z-index: 2;
+    }
+}
+
+// The framework places its slots as direct children of .sd-app-shell. Superdesk renders the panel
+// through the menu wrapper, so it is a grandchild and has to place itself; the inner element's
+// sizing and transition still come from the framework.
+.sd-assistant-panel {
+    grid-column: assistantPanel;
+    grid-row: 1/-1;
+    z-index: 3;
+}
+
 // top menu
 #top-menu {
+    grid-column: contentContainer;
+    grid-row: mainToolbar;
     background: var(--top-menu-color-bg);
     height: var(--nav-height);
-    position: fixed;
-    inset-inline-end: 0;
-    inset-inline-start: 0;
-    inset-block-start: 0;
-    z-index: var(--z-index-fixed-navbar);
+    z-index: 2;
     margin-block-end: 0; // remove 18px margin for static navbar
-    transition: all 0.3s ease;
+    // The close button is pulled back over the open menu's trailing edge, as the framework does
+    // it (.sd-top-menu__collapse-nav.is-active). It stays visible because this cell is stacked
+    // above the slide-in navigation, not because it sits outside it.
     &.menu-open {
-        inset-inline-start: $sf-main-menu-width !important;
-        inset-inline-end: 0 !important;
         .collapse-nav {
-            margin-inline-start: -48px;
+            margin-inline-start: calc(var(--sidebar-menu-width) * -1);
         }
     }
     &.test-environment {
@@ -89,6 +125,7 @@
                 text-align: center;
                 padding: 0;
                 line-height: 0;
+                position: relative;
                 transition: all 0.3s ease;
                 background: var(--top-menu-button-color-bg-default);
                 border-radius: var(--radius-lg);
@@ -430,19 +467,18 @@
     }
 }
 
+// Out of flow, so it sizes no track and #workspace-container keeps its own inline-start offset.
+// Giving it a definite grid position makes the content area its containing block, which is what
+// removes the nav-height, footer-height and menu-open offsets it used to carry.
 #side-menu {
     position: absolute;
-    width: $sidebar-width;
-    inset-block-start: var(--nav-height);
+    grid-column: contentContainer;
+    grid-row: contentContainer;
+    inset-block: 0;
     inset-inline-start: 0;
-    inset-block-end: $authoring-opened-articles;
+    width: var(--sidebar-menu-width);
     background-color: var(--sidebar-menu-color-bg-1);
-    z-index: calc(var(--z-index-fixed-navbar) - 1);
-    transition: all 0.3s ease;
-    &.menu-open {
-        inset-inline-start: $sf-main-menu-width !important;
-        inset-inline-end: 0 !important;
-    }
+    z-index: 2;
     hr {
         width: $sidebar-width / 2;
         margin: 18px $sidebar-width / 4;
@@ -587,131 +623,61 @@
     inset-block-start: 0;
 }
 
-#main-menu, .main-menu {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline-start:0;
-    inset-block-end: 0;
-    width: $sf-main-menu-width;
-    background: var(--color-surface-base);
-    color: var(--color-text-default);
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
-    user-select: none;
-    box-shadow: inset -5px 0 5px -0px hsla(0, 0%, 0%, 0.26);
-    .header, .main-menu__header {
-        grid-column: 1/2;
-        grid-row: 1/2;
-        z-index: 1;
+// The main menu is styled by the framework's .sd-main-menu. Only two things stay here: the grid
+// placement, which the framework scopes to direct children, and the item list, which has no
+// framework equivalent — LeftMenu renders no hrefs, titles or beta marks.
+#main-menu {
+    grid-column: slideInNavigation;
+    grid-row: 1/-1;
+
+    .main-menu__list {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        margin-block-start: var(--space-2);
+    }
+
+    .main-menu__menu-item {
+        @include user-select(none);
         display: flex;
         align-items: center;
-        height: var(--nav-height);
-    }
-    .main-menu__heading {
-        font-size: 1.6rem;
-        font-weight: 300;
-        color: var(--color-text-subdued);
-        padding-inline-start: var(--space-3);
-    }
-    .content, .main-menu__content {
-        grid-column: 1/2;
-        grid-row: 2/3;
-        overflow: auto;
+        position: relative;
+        padding-inline-start: var(--space-5);
+        height: calc(var(--base-increment) * 5);
+        font-size: var(--text-size-sm);
+        color: inherit;
+        text-decoration: none;
+        border-inline-start: 4px solid transparent;
+        transition: all 0.2s ease-in-out;
 
-        ul, .main-menu__list {
-            list-style-type: none;
-            margin:0;
-            padding: 0;
-            margin-block-start: var(--space-2);
-            li, .main-menu__list-item {
-                a, .main-menu__menu-item {
-                    @include user-select(none);
-                    display: flex;
-                    align-items: center;
-                    position: relative;
-                    padding-inline-start: var(--space-5);
-                    height: calc(var(--base-increment) * 5);
-                    font-size: 14px;
-                    color: inherit;
-                    text-decoration: none;
-                    border-inline-start: 4px solid transparent;
-                    transition: all 0.2s ease-in-out;
-                    &:hover {
-                        background: var(--sd-colour-interactive--alpha-20);
-                        cursor: pointer;
-                    }
-                    sup {
-                        padding-inline-start: 4px;
-                        opacity: 0.7;
-                        font-weight: 300;
-                        letter-spacing: 0.05em;
-                    }
-                }
-                &.active, &.main-menu__list-item--active {
-                    a, .main-menu__menu-item {
-                        background: var(--sd-colour-interactive--alpha-10);
-                        color: var(--sd-colour-interactive--active);
-                        border-inline-start: 4px solid var(--sd-colour-interactive--active);
-                    }
-                }
-            }
-            .main-menu__group-header {
-                font-size: 11px;
-                text-transform: uppercase;
-                padding: 12px 0 4px 24px;
-                color: hsla(214, 13%, 60%, 1);
-                letter-spacing: 0.06em;
-            }
+        &:hover {
+            background: var(--sd-colour-interactive--alpha-20);
+            cursor: pointer;
         }
-    }
-    .footer, .main-menu__footer {
-        grid-column: 1/2;
-        grid-row: 3/4;
-        z-index: 2;
-        box-shadow: var(--shadow-z2);
-        text-align: center;
-        margin-inline: var(--space-1-5);
-        margin-block-end: var(--space-1-5);
-        background-color: var(--color-surface-muted);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        .icon-superdesk {
-            background: url(~images/superdesk-logo.svg) no-repeat 0 0;
-            background-size: contain;
-            width: 130px;
-            height: 42px;
-            margin: var(--space-1-5) auto var(--space-2);
-        }
-        .powered {
-            display: block;
-            color: var(--color-text-subdued);
-            font-size: var(--text-size-2xs);
+
+        // beta marker
+        sup {
+            padding-inline-start: var(--space-0-5);
+            opacity: 0.7;
             font-weight: 300;
-            letter-spacing:0.05em;
-            padding: var(--space-1) 0;
-            text-align: center;
+            letter-spacing: 0.05em;
         }
-        .about {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--color-text-muted);
-            font-size: var(--text-size-xs);
-            font-weight: 400;
-            padding: 0 var(--space-2);
-            height: var(--space-4);
-            letter-spacing:0.05em;
-            a {
-                color: var(--color-text-muted);
-                cursor: pointer;
-            }
+    }
 
-        }
+    .main-menu__list-item--active .main-menu__menu-item {
+        background: var(--sd-colour-interactive--alpha-10);
+        color: var(--sd-colour-interactive--active);
+        border-inline-start: 4px solid var(--sd-colour-interactive--active);
+    }
+
+    .main-menu__group-header {
+        font-size: var(--text-size-xs);
+        text-transform: uppercase;
+        padding: var(--space-1-5) 0 var(--space-0-5) var(--space-3);
+        color: var(--color-text-subdued);
+        letter-spacing: 0.06em;
     }
 }
-
-// About modal content
 
 .about-content {
     position: relative;

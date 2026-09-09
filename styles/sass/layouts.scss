@@ -32,37 +32,26 @@ body {
         display: none;
     }
 
-    .monitoring {
-        inset-block-start: 0;
+    // The toolbar row is a fixed track, so hiding the menu has to collapse it as well.
+    .sd-app-shell {
+        grid-template-rows: [mainToolbar] 0 [contentContainer] 1fr [footerBar] auto;
     }
 
     .subnav--authoring {
         inset-block-start: 0;
-    }
-
-    .main-section {
-        // excludes var(--subnav-height)
-        inset-block-start: var(--nav-height);
     }
 }
 
 // main container
 // ------------------------------------
 #main-container {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inset-inline-start: 0;
-    inset-block-end: 0;
-    padding-block-start: var(--nav-height);
+    grid-column: contentContainer;
+    grid-row: contentContainer;
+    // Stays the containing block for the absolutely positioned workspace/authoring panes inside.
+    position: relative;
     @include box-sizing(border-box);
     background: var(--color-surface-muted);
     overflow: hidden;
-    @include transition(all 0.3s ease);
-
-    &.menu {
-        inset-inline-start: $sf-main-menu-width;
-    }
 
     &.authoring {
         #workspace-container {
@@ -120,24 +109,38 @@ body {
     }
 }
 
+// Pages built on the framework's basic page grid size themselves to the viewport, which is right
+// when they are the whole page. Nested in a shell cell they have to fill the cell instead,
+// otherwise they overflow by the height of the chrome around them.
+#workspace-container > .sd-page-grid--basic,
+#main-container > .sd-page-grid--basic {
+    height: 100%;
+}
+
+// The framework's .sd-page clears a top menu that used to overlap it. The shell's toolbar row
+// already does that, so inside the content area it starts at the top.
+#main-container .sd-page,
+#workspace-container .sd-page {
+    inset-block-start: 0;
+}
+
 // authoring sidebar container
 #workspace-container {
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
     @include box-sizing(border-box);
-    inset-block-end: $authoring-opened-articles;
+    inset-block-end: 0;
     inset-inline-start: $sidebar-width;
     background-color: var(--color-surface-muted);
 }
 
-/**
-    Prevent top nav from rendering on top of an extension page.
-    Only needed when sidebar is shown (flags.workspace is true)
-*/
-#workspace-container > sd-extension-page {
+// Custom elements default to inline, which breaks the `height: 100%` chain between the content
+// area and the React root mounted inside them. Only needed when the sidebar is shown
+// (flags.workspace is true), which is the branch these pages render in.
+#workspace-container > sd-extension-page,
+#workspace-container > sd-master-desk {
     display: block;
-    padding-block-start: var(--nav-height);
     height: 100%;
 }
 
@@ -154,7 +157,9 @@ body {
 
 .main-section {
     position:absolute;
-    inset-block-start: calc(var(--subnav-height) + var(--nav-height));
+    // Sits at the top of the content area. Pages that put an absolute subnav above it get the
+    // offset from the sibling rule below, rather than every page paying for it.
+    inset-block-start: 0;
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
@@ -174,8 +179,12 @@ body {
         }
     }
 }
+.subnav--absolute ~ .main-section {
+    inset-block-start: var(--subnav-height);
+}
+
 .main-section.filter {
-    inset-block-start: calc(var(--subnav-height) + var(--nav-height));
+    inset-block-start: var(--subnav-height);
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
@@ -196,7 +205,7 @@ body {
     }
 }
 .main-section.search {
-    inset-block-start: calc(var(--nav-height) + var(--space-1));
+    inset-block-start: var(--space-1);
     .archive-sidebar {
         inset-block-start:48px;
     }
@@ -1504,11 +1513,13 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
     }
 }
 
-// Fix for height on master desk panel
+// The content area fills its cell. It used to subtract the top menu (48px) and the workqueue bar
+// (32px) from the viewport; the shell grid puts both in their own rows, so the cell is already
+// the right height.
 .sd-content-wrapper__main-content-area {
     grid-column: contentArea;
     overflow: auto;
-    height: calc(100vh - 80px);
+    height: 100%;
 }
 
 .sd-main-content-grid__content-inner {

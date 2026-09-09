@@ -58,7 +58,7 @@
 .subnav--authoring {
     z-index: 3;
     position: absolute;
-    inset-block-start: var(--subnav-height);
+    inset-block-start: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
     background-color: var(--color-surface-subdued);
@@ -170,6 +170,9 @@
 $bottom-bar-item-border-color: rgba(255,255,255,0.1);
 $bottom-bar-item-border-color-active: transparent;
 
+// Planning renders its own .opened-articles-bar inside the page rather than as a shell child,
+// so the fixed positioning stays the default here. Only the hoisted #superdesk-workqueue takes
+// the grid footer row below.
 .opened-articles-bar {
     position: fixed;
     height: $authoring-opened-articles;
@@ -183,7 +186,6 @@ $bottom-bar-item-border-color-active: transparent;
     display: grid;
     grid-template-rows: 32px;
     grid-template-columns: $sidebar-width 1fr auto auto;
-    transition: left 0.3s ease;
     .opened-articles-bar__list {
         display: flex;
         flex-grow: 1;
@@ -326,10 +328,7 @@ $bottom-bar-item-border-color-active: transparent;
             border-radius: 0 !important;
         }
     }
-    &.menu-open {
-        inset-inline-start: $sf-main-menu-width !important;
-        inset-inline-end: 0 !important;
-    }
+
 }
 
 

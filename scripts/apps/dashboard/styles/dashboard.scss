@@ -9,7 +9,7 @@
     inset-inline-start: 0;
     inset-inline-end: 0;
     inset-block-end: 0;
-    inset-block-start: calc(var(--nav-height) + var(--subnav-height) + var(--space-1));
+    inset-block-start: calc(var(--subnav-height) + var(--space-1));
     overflow-y: auto;
     > .content {
         padding: 0 2.4rem $bottom-view-padding 0;
