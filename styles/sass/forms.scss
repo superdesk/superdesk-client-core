@@ -656,8 +656,8 @@ form, ng-form {
                     border-color: var(--color-line-strong);
                 }
                 &:active, &:focus {
-                    border-color: var(--sd-colour-interactive);
-                    box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-30);
+                    border-color: var(--color-interactive-default);
+                    box-shadow: inset 0 0 0 3px var(--color-interactive-translucent-strong);
                 }
             }
         }
@@ -1131,9 +1131,9 @@ textarea {
 //             background-color: var(--input-color-bg-hover) !important;
 //         }
 //         &:focus {
-//             box-shadow: 0 1px 0 0 var(--sd-colour-interactive) !important;
-//             border-color: var(--sd-colour-interactive) !important;
-//             background-color: var(--sd-colour-interactive--alpha-20) !important;
+//             box-shadow: 0 1px 0 0 var(--color-interactive-default) !important;
+//             border-color: var(--color-interactive-default) !important;
+//             background-color: var(--color-interactive-translucent-subtle) !important;
 //         }
 //     }
 // }
@@ -1283,7 +1283,7 @@ input {
     }
     &:focus {
         box-shadow: none;
-        border-color: var(--sd-colour-interactive);
+        border-color: var(--color-interactive-default);
         background-color: transparent;
     }
     &--side-padding {
@@ -1421,8 +1421,8 @@ input {
         border: 1px solid var(--color-line-strong);
     }
     &:focus {
-        border: 1px solid var(--sd-colour-interactive--alpha-70);
-        box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-20);
+        border: 1px solid var(--color-interactive-translucent-strong);
+        box-shadow: inset 0 0 0 3px var(--color-interactive-translucent-subtle);
     }
     &[disabled] {
         border-color: var(--color-line-x-light);

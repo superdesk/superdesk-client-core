@@ -1,7 +1,7 @@
 <div class="main-list" ng-class="{wrap: selected, 'existing-items': !options.searchEnabled}" sd-loading="loading">
 
     <div class="search-box" ng-class="{blank: related}" ng-show="options.searchEnabled">
-        <i class="icon-search search-box__icon"></i>
+        <sd-icon-v2 name="'search'" class-name="'search-box__icon'"></sd-icon-v2>
         <input type="text" placeholder="{{ :: 'Search' | translate }}" ng-keypress="($event.which === 13)?refresh():null"
             ng-model="itemListOptions.keyword">
         <button id="search-related-items" type="button" class="btn btn--small search-box__btn" ng-click="refresh()" ng-disabled="!hasKeywords()" translate>Search</button>
@@ -44,7 +44,7 @@
                     </div>
                     <div class="boxed-list__static-actions">
                         <div class="dropdown more-actions pull-right" ng-if="options.searchEnabled" ng-click="$event.preventDefault" dropdown>
-                            <button class="icn-btn dropdown__toggle" dropdown__toggle><i class="icon-dots-vertical"></i></button>
+                            <button class="icn-btn dropdown__toggle" dropdown__toggle><sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2></button>
                             <div class="dropdown__menu pull-right">
                                 <ul>
                                     <li ng-repeat="action in actions">

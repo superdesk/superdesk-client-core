@@ -3,8 +3,8 @@
       <div sd-item-searchbar class="searchbar-flex-handler"></div>
       <div sd-contacts-sort-bar data-total="total" class="sortbar-flex-handler"></div>
       <div class="view-select">
-          <button sd-tooltip="{{ :: 'Switch to grid view' | translate }}" flow="left" ng-show="view !== 'photogrid'" ng-click="setView('photogrid')"><i class="icon-th"></i></button>
-          <button sd-tooltip="{{ :: 'Switch to list view' | translate }}" flow="left" ng-show="view !== 'compact'" ng-click="setView('compact')"><i class="icon-th-list"></i></button>
+          <button sd-tooltip="{{ :: 'Switch to grid view' | translate }}" flow="left" ng-show="view !== 'photogrid'" ng-click="setView('photogrid')"><sd-icon-v2 name="'table'"></sd-icon-v2></button>
+          <button sd-tooltip="{{ :: 'Switch to list view' | translate }}" flow="left" ng-show="view !== 'compact'" ng-click="setView('compact')"><sd-icon-v2 name="'list'"></sd-icon-v2></button>
       </div>
       <div ng-if="privileges.contacts"
         sd-tooltip="{{ :: 'Create contact' | translate }}" flow="left">
@@ -20,7 +20,7 @@
             aria-label="{{ :: 'Filters' | translate }}"
             ng-click="openAdvanceSearch = !openAdvanceSearch"
             ng-class="{'filter-trigger--active': openAdvanceSearch}">
-            <i class="icon-filter-large"></i>
+            <sd-icon-v2 name="'funnel'"></sd-icon-v2>
         </button>
         <div class="dropdown" dropdown>
             <button class="dropdown__toggle navbtn navbtn--text-only" dropdown__toggle>
@@ -47,6 +47,6 @@
     </header>
 </div>
 <section class="main-section search-page-container contacts-section" ng-class="{'sidebar-open': openAdvanceSearch}">
-    <div sd-contacts-search-panel data-items="items" class="archive-sidebar" style="top:48px"></div>
+    <div sd-contacts-search-panel data-items="items" class="archive-sidebar"></div>
     <div sd-contacts-search-results class="archive-content"></div>
 </section>

@@ -168,7 +168,7 @@ export class DateInput extends React.Component<any, any> {
                         value={value}
                         onChange={this.onChange}
                         close={this.toggleOpenDatePicker}
-                        target="icon-calendar"
+                        target="sd-icon-v2"
                         popupContainer={popupContainer}
                     />
                 )}

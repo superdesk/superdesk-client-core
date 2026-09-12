@@ -1048,7 +1048,7 @@ $modalMaxImageHeight : 250px;
         border-color: var(--color-line-light) !important;
         color: var(--color-text-muted);
         &:focus {
-            border-color:  var(--sd-colour-interactive--alpha-80) !important;
+            border-color:  var(--color-interactive-translucent-strong) !important;
             color: var(--color-text-default);
         }
     }
@@ -1231,7 +1231,7 @@ $modalMaxImageHeight : 250px;
         opacity: 1;
         // background-color: rgba(155, 155, 155, 0.3);
         i {
-            color: var(--sd-colour-interactive);
+            color: var(--color-interactive-default);
             opacity: 1;
         }
     }

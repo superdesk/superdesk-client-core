@@ -190,8 +190,8 @@
     }
     &:focus {
         transition: box-shadow 0.2s ease-out;
-        border-color: var(--sd-colour-interactive--alpha-70);
-        box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 4px var(--sd-colour-interactive--alpha-20);
+        border-color: var(--color-interactive-translucent-strong);
+        box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 4px var(--color-interactive-translucent-subtle);
     }
 }
 
@@ -611,9 +611,9 @@
             background-color: var(--input-color-bg-hover);
         }
         &:focus {
-            box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
-            border-color: var(--sd-colour-interactive);
-            background-color: var(--sd-colour-interactive--alpha-20);
+            box-shadow: 0 1px 0 0 var(--color-interactive-default);
+            border-color: var(--color-interactive-default);
+            background-color: var(--color-interactive-translucent-subtle);
         }
     }
 
@@ -791,12 +791,12 @@
                             color: var(--color-text-subdued);
                         }
                         &:hover {
-                            box-shadow: 0 0 0 1px var(--sd-colour-interactive) !important;
+                            box-shadow: 0 0 0 1px var(--color-interactive-default) !important;
                             background: transparent;
                         }
                         &.active {
                             color: white !important;
-                            background-color: var(--sd-colour-interactive);
+                            background-color: var(--color-interactive-default);
                         }
 
                         &.btn--primary, &.btn--primary.active {
@@ -873,12 +873,12 @@
                     @include user-select(none);
                     border-radius: var(--radius-sm);
                     &:hover {
-                        box-shadow: 0 0 0 1px var(--sd-colour-interactive) !important;
+                        box-shadow: 0 0 0 1px var(--color-interactive-default) !important;
                         background: transparent;
                     }
                     &.active {
                         color: white !important;
-                        background-color: var(--sd-colour-interactive);
+                        background-color: var(--color-interactive-default);
                     }
                 }
             }
@@ -914,8 +914,8 @@
             box-shadow: none;
         }
         &:focus {
-            box-shadow: 0 1px 0 0 var(--sd-colour-interactive) !important;
-            border-color: var(--sd-colour-interactive) !important;
+            box-shadow: 0 1px 0 0 var(--color-interactive-default) !important;
+            border-color: var(--color-interactive-default) !important;
             background-color: transparent !important;
         }
     }
@@ -960,7 +960,7 @@
         color: $white;
     }
     &:hover {
-        color: var(--sd-colour-interactive);
+        color: var(--color-interactive-default);
         text-decoration: none !important;
         &:before {
             text-decoration: none !important;
@@ -1078,15 +1078,15 @@
             }
             a {
                 cursor: pointer;
-                color: var(--sd-colour-interactive);
+                color: var(--color-interactive-default);
                 &:hover {
                     text-decoration: none;
-                    color: var(--sd-colour-interactive--hover);
+                    color: var(--color-interactive-highlight);
                 }
             }
         }
         &.unread {
-            border-color: var(--sd-colour-interactive--alpha-50);
+            border-color: var(--color-interactive-translucent-strong);
         }
         &.important {
             border: 1px solid hsla(0, 99%, 33%, 0.8) !important;
@@ -1320,7 +1320,7 @@
     > li {
         .name {
             font-size: 13px;
-            color: var(--sd-colour-interactive);
+            color: var(--color-interactive-default);
         }
     }
 }
@@ -1340,7 +1340,7 @@
 
     &.active {
         > div {
-            background-color: var(--sd-colour-interactive--alpha-20);
+            background-color: var(--color-interactive-translucent-subtle);
             cursor: pointer;
         }
     }
@@ -1359,13 +1359,13 @@
             color: var(--color-text-default);
         }
         &:hover, :focus {
-            background: var(--sd-colour-interactive--alpha-20);
+            background: var(--color-interactive-translucent-subtle);
         }
         &:active {
-            background: var(--sd-colour-interactive--alpha-30);
+            background: var(--color-interactive-translucent-strong);
         }
         &.active {
-            background: var(--sd-colour-interactive--alpha-30);
+            background: var(--color-interactive-translucent-strong);
         }
         &.inactive {
             color: var(--color-text-muted);
@@ -1479,7 +1479,7 @@
             background-color: var(--color-item-bg-hover);
         }
         &.active {
-            background: var(--sd-colour-interactive--active);
+            background: var(--color-interactive-default);
             box-shadow: inset 0 2px 0 hsla(0, 0%, 0%, 0.1);
             &:not(.editable) {
                 color: $white;
@@ -1893,7 +1893,7 @@
     height: auto;
     text-transform: none;
     &.label--active {
-        color: var(--sd-colour-interactive);
+        color: var(--color-interactive-default);
     }
 }
 
@@ -2100,7 +2100,7 @@ sd-icon-v2 {
     text-align: start;
 
     &:hover {
-        background-color: var(--sd-colour-interactive--alpha-20) !important;
+        background-color: var(--color-interactive-translucent-subtle) !important;
     }
 }
 
@@ -2117,7 +2117,7 @@ sd-icon-v2 {
     }
     &--emphasise {
         background-color: var(--color-item-bg-default);
-        border: 1px solid var(--sd-colour-interactive--alpha-50);
+        border: 1px solid var(--color-interactive-translucent-strong);
     }
 }
 
@@ -2173,7 +2173,7 @@ sd-icon-v2 {
     position: absolute;
     inset-inline-end: 48px;
     inset-block-start:0;
-    inset-block-end: 32px;
+    inset-block-end: 0;
     z-index: 1;
 }
 
@@ -2268,7 +2268,7 @@ sd-icon-v2 {
 /// needed for testing purposes
 
 .dropdown__caret {
-    border-top-color: var(--color-text-default) !important;
+    color: var(--color-text-default) !important;
 }
 
 .dropdown__menu-divider {
@@ -2285,10 +2285,10 @@ sd-icon-v2 {
         }
         a:not(.btn), button:not(.btn):not(.dropdown__menu-close):not(.toggle-button) {
             &:hover, &:focus {
-                background-color: var(--sd-colour-interactive--alpha-20) !important;
+                background-color: var(--color-interactive-translucent-subtle) !important;
             }
             &:active {
-                background-color: var(--sd-colour-interactive--alpha-30) !important;
+                background-color: var(--color-interactive-translucent-strong) !important;
             }
             &.disabled:hover, &[disabled]:hover {
                 background-color: none !important;
@@ -2296,7 +2296,7 @@ sd-icon-v2 {
             }
         }
         .preferred-desk {
-            background-color: var(--sd-colour-interactive--lighten-30) !important;
+            background-color: var(--color-interactive-surface-selected) !important;
         }
     }
     .dropdown__menu-header {

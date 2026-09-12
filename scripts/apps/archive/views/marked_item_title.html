@@ -12,7 +12,7 @@
         <li>
             <div class="dropdown__menu-label" translate>Marked For</div>
             <button class="dropdown__menu-close" dropdown-toggle>
-                <i class="icon-close-small icon--white"></i>
+                <sd-icon-v2 name="'x'" class-name="'icon--white'"></sd-icon-v2>
             </button>
         </li>
         <li ng-repeat="mark in markObjects | orderBy: 'name' track by mark._id" title="{{ :: mark.name }}">

@@ -38,7 +38,7 @@ import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
 import {OnlyWithChildren} from '../only-with-children';
 import {connectCrudManagerHttp} from 'core/helpers/crud-manager-http';
-import {Button as UiFrameworkButton, ButtonGroup, Modal} from 'superdesk-ui-framework/react';
+import {Button as UiFrameworkButton, ButtonGroup, Modal, IconV2} from 'superdesk-ui-framework/react';
 import {Header} from 'core/ui/components/List/Header';
 import {showModal} from '@sourcefabric/common';
 import {showConfirmationPrompt} from 'core/ui/show-confirmation-prompt';
@@ -756,7 +756,7 @@ export class GenericListPageComponent<T extends object, P>
                                                 className="icn-btn"
                                                 onClick={() => this.setFiltersVisibility(false)}
                                             >
-                                                <i className="icon-close-small" />
+                                                <IconV2 name="x" />
                                             </button>
                                         </SidePanelTools>
                                     </SidePanelHeader>

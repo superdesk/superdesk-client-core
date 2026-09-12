@@ -3,7 +3,7 @@
     
     <span class="sd-page__element-grow"></span>
     <button class="btn btn--primary" ng-click="editFilter()">
-        <i class="icon-plus-sign icon--white"></i><span translate>Add New</span>
+        <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2><span translate>Add New</span>
     </button>
 </div>
 
@@ -16,9 +16,9 @@
                 <span ng-if="filter.is_archived_filter" class="label label--warning label--hollow">Archived Block</span>
                 <span ng-if="filter.api_block" class="label label--warning label--hollow">Block API</span>
                 <div class="actions">
-                    <button ng-click="productionTest(filter)" title="{{:: 'Test Filter Against Content' | translate }}"><i class="icon-ok"></i></button>
-                    <button ng-click="editFilter(filter)" title="{{:: 'Edit Content Filter' | translate }}"><i class="icon-pencil"></i></button>
-                    <button ng-click="remove(filter)" title="{{:: 'Remove Content Filter' | translate }}"><i class="icon-trash"></i></button>
+                    <button ng-click="productionTest(filter)" title="{{:: 'Test Filter Against Content' | translate }}"><sd-icon-v2 name="'check'"></sd-icon-v2></button>
+                    <button ng-click="editFilter(filter)" title="{{:: 'Edit Content Filter' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                    <button ng-click="remove(filter)" title="{{:: 'Remove Content Filter' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </div>
         </li>
@@ -31,7 +31,7 @@
         <div class="modal__header modal__header--flex">
             <h3 class="modal__heading" ng-show="contentFilter._id"><span translate>Edit Content Filter</span> <span>"{{:: origContentFilter.name }}"</span></h3>
             <h3 class="modal__heading" translate ng-hide="contentFilter._id">Add New Content Filter</h3>
-            <a href="" class="icn-btn" ng-click="close()"><i class="icon-close-small"></i></a>
+            <a href="" class="icn-btn" ng-click="close()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
         </div>
         <div class="modal__body">
             <form name="editForm" ng-submit="saveFilter()">
@@ -65,7 +65,7 @@
                         <div class="flex-header">
                             <div class="flex-header-name"><span translate>Filter Statement</span> <span class="lighten-text">{{$index+1}}</span></div>
                             <div class="flex-space"></div>
-                            <a href="" class="close" ng-click="removeStatement($index)"><i class="icon-close-small"></i></a>
+                            <a href="" class="close" ng-click="removeStatement($index)"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
                         </div>
 
                          <div class="grid grid--padding-fix">
@@ -100,12 +100,12 @@
                             <ul>
                                 <li ng-repeat="filter in filterRow.expression.fc">
                                     <div class="inline-tag" title="{{'Filter Condition' | translate}}: {{filterConditionLookup[filter].name}}">
-                                        <span>FC:</span>{{filterConditionLookup[filter].name}}<button type="button" ng-click="removeFilter(filterRow, filter, 'fc')"><i class="icon-close-small"></i></button>
+                                        <span>FC:</span>{{filterConditionLookup[filter].name}}<button type="button" ng-click="removeFilter(filterRow, filter, 'fc')"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
                                     </div>
                                 </li>
                                 <li ng-repeat="filter in filterRow.expression.pf">
                                     <div class="inline-tag tag-darker" title="{{'Content Filter' | translate}}: {{contentFiltersLookup[filter].name}}">
-                                        <span>CF:</span>{{contentFiltersLookup[filter].name}}<button type="button" ng-click="removeFilter(filterRow, filter, 'pf')"><i class="icon-close-small"></i></button>
+                                        <span>CF:</span>{{contentFiltersLookup[filter].name}}<button type="button" ng-click="removeFilter(filterRow, filter, 'pf')"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
                                     </div>
                                 </li>
                             </ul>
@@ -142,8 +142,8 @@
                         ng-class="{'sd-alert--alert': !test.match_results, 'sd-alert--success': test.match_results}"
                         class="sd-alert sd-alert--hollow sd-alert--small sd-alert--no-margin sd-margin-t--2"
                         ng-if="test.content_tested">
-                        <i ng-if="!test.match_results" class="icon-ban-circle sd-margin-end--1"></i>
-                        <i ng-if="test.match_results" class="icon-ok sd-margin-end--1"></i>
+                        <sd-icon-v2 ng-if="!test.match_results" name="'ban'" class-name="'sd-margin-end--1'"></sd-icon-v2>
+                        <sd-icon-v2 ng-if="test.match_results" name="'check'" class-name="'sd-margin-end--1'"></sd-icon-v2>
                         <span ng-if="test.match_results" translate>Does match</span>
                         <span ng-if="!test.match_results" translate>Doesn't match</span>
                     </div>

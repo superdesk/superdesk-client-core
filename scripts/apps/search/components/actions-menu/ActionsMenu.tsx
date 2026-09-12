@@ -26,7 +26,7 @@ export class ActionsMenu extends React.PureComponent<IProps> {
 
         // eslint-disable-next-line react/no-find-dom-node
         const icon = (ReactDOM.findDOMNode(this) as HTMLElement)
-            .getElementsByClassName('icon-dots-vertical')[0];
+            .getElementsByClassName('sd-icon-v2')[0];
 
         openActionsMenu(
             <MenuItems

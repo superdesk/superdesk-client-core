@@ -2,6 +2,7 @@ import React from 'react';
 import {ISortOption} from 'superdesk-api';
 import {DropdownTree} from '../dropdown-tree';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export interface ISortFields {
     label: string;
@@ -65,7 +66,7 @@ export class SortBar extends React.Component<IProps, any> {
                                 title={gettext('Ascending')}
                                 data-test-id="sortbar--sort-ascending"
                             >
-                                <i className="icon-ascending" />
+                                <IconV2 name="arrow-down-narrow-wide" />
                             </button>
                         )
                         : (
@@ -77,7 +78,7 @@ export class SortBar extends React.Component<IProps, any> {
                                 title={gettext('Descending')}
                                 data-test-id="sortbar--sort-descending"
                             >
-                                <i className="icon-descending" />
+                                <IconV2 name="arrow-down-wide-narrow" />
                             </button>
                         )
                 }

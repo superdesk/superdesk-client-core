@@ -3,7 +3,7 @@ import {showModal} from '@sourcefabric/common';
 import {IAttachment} from 'superdesk-api';
 import {attachmentsApi} from './attachmentsService';
 import {gettext} from 'core/utils';
-import {Button, ButtonGroup, Input, Modal, Spacer, Switch} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, Input, Modal, Spacer, Switch, IconV2} from 'superdesk-ui-framework/react';
 import {noop} from 'lodash';
 
 interface IProps {
@@ -149,9 +149,9 @@ export class UploadAttachmentsModal extends React.PureComponent<IProps, IState> 
                             {this.state.items.map((item, index) => (
                                 <li className="flex-grid__item shadow--z3 sd-card" key={item.file.name}>
                                     <div className="thumb sd-card__thumbnail">
-                                        <div className="holder"><i className="big-icon--text" /></div>
+                                        <div className="holder"><IconV2 name="file-text" size="medium" /></div>
                                         <span className="remove" onClick={() => this.cancelItem(index)}>
-                                            <i className="icon-close-small" />
+                                            <IconV2 name="x" />
                                         </span>
                                     </div>
                                     <div className="sd-card__content">

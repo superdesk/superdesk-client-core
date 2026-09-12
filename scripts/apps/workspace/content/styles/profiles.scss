@@ -73,7 +73,7 @@ sd-content-schema-editor {
                     }
                 }
                 &.ui-sortable-helper {
-                    border-color: var(--sd-colour-interactive--alpha-50);
+                    border-color: var(--color-interactive-translucent-strong);
                     box-shadow: 0 2px 8px hsla(0, 0%, 0%, 0.24), 0 0 1px hsla(0, 0%, 0%, 0.1);
                     cursor: grabbing !important;
                     .dropdown--add-more {

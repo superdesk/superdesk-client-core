@@ -1,5 +1,6 @@
 import React from 'react';
 import {IEditorComponentProps} from 'superdesk-api';
+import {Icon} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc React
@@ -33,7 +34,7 @@ export const IconButton: React.FunctionComponent<IProps> = ({onClick, iconName, 
                 onClick(e);
             }}
         >
-            <i className={`icon-${iconName}`} />
+            <Icon name={iconName} ariaHidden />
         </span>
     </div>
 );

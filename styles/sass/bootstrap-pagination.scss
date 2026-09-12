@@ -20,7 +20,7 @@
   min-width: 3rem;
   text-decoration: none;
   text-align: center;
-  color: var(--sd-colour-interactive);
+  color: var(--color-interactive-default);
   background-color: transparent;
   border: 2px solid var(--color-line-medium);
   margin: 0 2px;
@@ -39,15 +39,15 @@
 .bs-pagination > li > a:focus,
 .bs-pagination > li > span:focus {
   z-index: 2;
-  color: var(--sd-colour-interactive--hover);
+  color: var(--color-interactive-highlight);
   background-color: transparent;
-  border-color: var(--sd-colour-interactive--alpha-50);
+  border-color: var(--color-interactive-translucent-strong);
 }
 .bs-pagination > li > a:active,
 .bs-pagination > li > span:active,
 .bs-pagination > li > a:focus-visible,
 .bs-pagination > li > span:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-30);
+  box-shadow: inset 0 0 0 3px var(--color-interactive-translucent-strong);
 }
 .bs-pagination > .active > a,
 .bs-pagination > .active > span,
@@ -57,8 +57,8 @@
 .bs-pagination > .active > span:focus {
   z-index: 3;
   color: hsl(0, 0%, 100%);
-  background-color: var(--sd-colour-interactive);
-  border-color: var(--sd-colour-interactive);
+  background-color: var(--color-interactive-default);
+  border-color: var(--color-interactive-default);
   cursor: default;
   box-shadow: none;
 }

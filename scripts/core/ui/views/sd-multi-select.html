@@ -1,7 +1,7 @@
 <div class="dropdown dropdown--dropright dropdown-terms" dropdown sd-dropdown-focus sd-dropdown-position>
 
     <button class="dropdown__toggle" dropdown__toggle ng-disabled="disabled" ng-if="!disabled" aria-label="{{ 'Add new' | translate }}">
-        <i class="icon--white icon-plus-large"></i>
+        <sd-icon-v2 name="'plus'" class-name="'icon--white'"></sd-icon-v2>
     </button>
 
     <ul class="dropdown__menu nested-menu pull-right">
@@ -25,6 +25,6 @@
 
 <ul class="terms-list" ng-if="selectedItems.length">
     <li class="pull-left" ng-repeat="item in selectedItems" ng-click="removeItem(item)">
-        {{ :: item}} <i role="button" aria-label="{{'Remove item'| translate }}" class="icon-close-small"></i>
+        {{ :: item}} <sd-icon-v2 name="'x'" aria-label="'Remove item' | translate"></sd-icon-v2>
     </li>
 </ul>

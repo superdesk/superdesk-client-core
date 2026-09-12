@@ -49,12 +49,12 @@
 </div>
 
 <div class="dropdown dropdown--bigger card-list__controls" dropdown data-test-id="ingest-dashboard-widget--settings">
-    <button class="dropdown__toggle" dropdown__toggle data-test-id="ingest-dashboard-widget--settings-toggle"><i class="icon--white icon-dots-vertical"></i></button>
+    <button class="dropdown__toggle" dropdown__toggle data-test-id="ingest-dashboard-widget--settings-toggle"><sd-icon-v2 name="'ellipsis-vertical'" class-name="'icon--white'"></sd-icon-v2></button>
         <ul class="dropdown__menu">
             <li>
             <div class="dropdown__menu-label">
                 {{ :: 'Show' | translate }}
-                <button class="dropdown__menu-close"><i class="icon-close-small"></i></button>
+                <button class="dropdown__menu-close"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
             </div>
             </li>
             <li class="dropdown__menu-divider"></li>
@@ -106,7 +106,7 @@
                 </div>
             </li>
             <li class="dropdown__menu-divider"></li>
-            <li class="dropdown__menu-item" ng-if="showIngest"><a class="uppercase" ng-href="#/settings/ingest?_id={{item._id}}" data-test-id="ingest-dashboard-widget--edit-source"><i class="icon-pencil"></i><span translate>Edit Ingest Source</span></a></li>
+            <li class="dropdown__menu-item" ng-if="showIngest"><a class="uppercase" ng-href="#/settings/ingest?_id={{item._id}}" data-test-id="ingest-dashboard-widget--edit-source"><sd-icon-v2 name="'pencil'"></sd-icon-v2><span translate>Edit Ingest Source</span></a></li>
         </ul>
 </div>
 

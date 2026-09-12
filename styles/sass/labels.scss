@@ -65,7 +65,7 @@
                 transition: background-color .2s ease-out, color .1s ease-out, opacity .1s ease-out;
                 margin-inline-end: -1rem;
                 margin-inline-start:  0.8rem;
-                [class^="icon-"], [class*=" icon-"] {
+                [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                     color: var(--color-text-muted);
                     font-size: 1.6rem;
                     flex-grow: 0;
@@ -77,14 +77,14 @@
                 &:hover {
                     text-decoration: none;
                     background-color: var(--sd-colour__tag-label-remove-Bg--hover);
-                    [class^="icon-"], [class*=" icon-"] {
+                    [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                         opacity: 0.85;
                     }
                 }
                   &:active {
                     background-color: var(--sd-colour__tag-label-remove-Bg--hover);
-                    [class^="icon-"], [class*=" icon-"] {
-                      color: var(--sd-colour-interactive);
+                    [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
+                      color: var(--color-interactive-default);
                       opacity: 1;
                     }
                 }

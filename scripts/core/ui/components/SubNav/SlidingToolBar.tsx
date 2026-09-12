@@ -13,16 +13,16 @@ import './style.scss';
 export const SlidingToolBar: React.StatelessComponent<any> = ({hide, innerInfo, innerTools, tools, onCancel}) => (
     <div
         className={classNames(
-            'subnav__sliding-toolbar',
+            'sliding-toolbar',
             {'ng-hide': hide},
         )}
     >
-        <div className="sliding-toolbar__inner">
-            <Button onClick={onCancel} text={gettext('Cancel')} />
-            <span className="sliding-toolbar__info-text">{innerInfo}&nbsp;</span>
-            <span className="sliding-toolbar__info-tools">{innerTools}</span>
+        <Button onClick={onCancel} text={gettext('Cancel')} />
+        <span className="sliding-toolbar__info-text">{innerInfo}&nbsp;</span>
+        <span className="sliding-toolbar__info-tools">{innerTools}</span>
+        <div className="sliding-toolbar__right">
+            {tools}
         </div>
-        {tools}
     </div>
 );
 

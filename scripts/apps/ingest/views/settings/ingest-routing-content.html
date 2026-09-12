@@ -3,7 +3,7 @@
         <sd-search-handler ng-model="query.name" data-debounce="200"></sd-search-handler>
         <span class="sd-page__element-grow"></span>
         <button class="btn btn--primary" ng-click="edit({})">
-            <i class="icon-plus-sign icon--white"></i><span translate>Add New</span>
+            <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2><span translate>Add New</span>
         </button>
     </div>
     <div class="sd-page__content">
@@ -16,8 +16,8 @@
                     </div>
                 </div>
                 <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
-                    <button class="icn-btn" ng-click="edit(scheme)" title="{{:: 'Edit scheme' | translate }}"><i class="icon-pencil"></i></button>
-                    <button class="icn-btn" ng-click="remove(scheme)" title="{{:: 'Remove scheme' | translate }}"><i class="icon-trash"></i></button>
+                    <button class="icn-btn" ng-click="edit(scheme)" title="{{:: 'Edit scheme' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                    <button class="icn-btn" ng-click="remove(scheme)" title="{{:: 'Remove scheme' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </li>
         </ul>
@@ -29,7 +29,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" translate ng-show="editScheme._id" translate>Edit Scheme</h3>
         <h3 class="modal__heading" translate ng-hide="editScheme._id" translate>Add New Scheme</h3>
-        <a href="" class="icn-btn close" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn close" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
 
     <div class="modal__body">
@@ -65,10 +65,10 @@
 
                                             <div class="actions">
                                                 <button ng-click="editRule(schemeRule)" sd-tooltip="{{ :: 'Edit Rule' | translate }}">
-                                                    <i class="icon-pencil"></i>
+                                                    <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                                                 </button>
                                                 <button ng-click="removeRule(schemeRule)" sd-tooltip="{{ :: 'Delete Rule' | translate }}">
-                                                    <i class="icon-trash"></i>
+                                                    <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                                 </button>
                                             </div>
                                         </li>
@@ -82,7 +82,7 @@
                                                 ng-disabled="!editScheme.name"
                                         >
                                             <button class="btn btn--primary btn--icon-only btn--icon-only-circle" sd-tooltip="{{ :: 'Add Rule' | translate }}" flow="right" dropdown__toggle data-test-id="add-routing-rule-button">
-                                                <i class="icon-plus-large"></i>
+                                                <sd-icon-v2 name="'plus'"></sd-icon-v2>
                                             </button>
                                             <ul class="dropdown__menu nested-menu">
                                                 <li class="main-list">
@@ -103,7 +103,7 @@
                                 <div class="col-heading" ng-if="editScheme.rules.length" translate>Scheme details</div>
 
                                 <div class="column" ng-if="!selectedRule && !rule && editScheme.rules.length">
-                                    <i class="icon-info-sign icon--blue"></i><span class="helper-text helper-text--after-icon">{{ :: 'Click on a Scheme rules on the left to view details.' | translate }}</span>
+                                    <sd-icon-v2 name="'info'" class-name="'icon--blue'"></sd-icon-v2><span class="helper-text helper-text--after-icon">{{ :: 'Click on a Scheme rules on the left to view details.' | translate }}</span>
                                 </div>
 
                                 <div class="column" ng-if="selectedRule && !rule">

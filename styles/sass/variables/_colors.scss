@@ -63,8 +63,8 @@ $item-background-published:     lighten($state-border--published, 60%);
 
 // Links
 // -------------------------
-$linkColor:                     var(--sd-colour-interactive);
-$linkColorHover:                var(--sd-colour-interactive--hover);
+$linkColor:                     var(--color-interactive-default);
+$linkColorHover:                var(--color-interactive-highlight);
 
 // Typography
 // -------------------------
@@ -90,7 +90,7 @@ $inputDisabledBackground:       $grayLighter;
 // $dropdownBorder:                var(--color-line-light);
 // $dropdownLinkColor:             var(--color-text-default);
 // $dropdownLinkColorHover:        var(--color-text-default);
-// $dropdownLinkBackgroundHover:   var(--sd-colour-interactive--alpha-20);
+// $dropdownLinkBackgroundHover:   var(--color-interactive-translucent-subtle);
 
 // Input placeholder text color
 // -------------------------

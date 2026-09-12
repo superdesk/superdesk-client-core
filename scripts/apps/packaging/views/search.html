@@ -7,7 +7,7 @@
 
         <div class="filter-list">
             <div class="dropdown group-select pull-right" ng-if="multiSelected.length" dropdown>
-                <div class="btn dropdown__toggle" dropdown__toggle><i class="icon-package-plus"></i> {{'Add items' | translate}}</div>
+                <div class="btn dropdown__toggle" dropdown__toggle><sd-icon-v2 name="'package-plus'"></sd-icon-v2> {{'Add items' | translate}}</div>
                 <ul class="dropdown__menu pull-right">
                     <li ng-repeat="t in groupList">
                         <button option="{{ t | uppercase  }}" ng-click="addMultiItemsToGroup(t);">{{ t | uppercase | translate }}</button>
@@ -23,7 +23,7 @@
                     ng-if="pitem._id !== item._id"
                     sd-widget-prevent-preview>
                     <div class="select-box">
-                        <i class="filetype-icon-{{pitem.type}}"></i>
+                        <sd-icon name="pitem.type" class-name="'filetype-icon-' + pitem.type"></sd-icon>
                         <span ng-if="!itemInPackage(pitem)" ng-click="addToSelected(pitem)" class="select" sd-check ng-model="pitem.multi"></span>
                     </div>
 
@@ -32,7 +32,7 @@
                     <ul class="item-functions" ng-if="!itemInPackage(pitem) && !pitem.multi">
                     <li class="dropdown group-select" dropdown>
                         <button title="{{ 'Add to package' | translate }}" class="dropdown__toggle" dropdown__toggle>
-                            <i class="icon-package-plus"></i>
+                            <sd-icon-v2 name="'package-plus'"></sd-icon-v2>
                         </button>
                         <ul class="dropdown__menu pull-right">
                             <li ng-repeat="t in groupList">

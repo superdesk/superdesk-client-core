@@ -1,6 +1,6 @@
 import React from 'react';
 import {gettext} from 'core/utils';
-import {Button, ButtonGroup} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     open: boolean;
@@ -114,7 +114,7 @@ export class FilterPanelComponent extends React.Component<IProps, IState> {
                                                 className="sd-inset-search__cancel"
                                                 onClick={() => this.clearDeskFilter()}
                                             >
-                                                <i className="icon-remove-sign" />
+                                                <IconV2 name="circle-x" />
                                             </button>
                                         </div>
                                     </div>

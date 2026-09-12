@@ -167,7 +167,7 @@ $split-modal-sidebar : 200px;
                 border: 0;
                 margin-block-start: 2px;
                 -webkit-appearance: none;
-                [class^="icon-"], [class*=" icon-"] {
+                [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                     width: 24px;
                     height: 24px;
                     font-size: 24px;
@@ -318,9 +318,9 @@ $split-modal-sidebar : 200px;
 
 $sd-leftNav-bgColor: var(--color-surface-muted);
 $sd-leftNav-borderColor: var(--color-line-light);
-$sd-leftNavBtn-bgHoverColor: var(--sd-colour-interactive--alpha-20);
-$sd-leftNavBtn-bgActiveColor: var(--sd-colour-interactive--alpha-10);
-$sd-leftNavBtn-borderActive: 4px solid var(--sd-colour-interactive--active);
+$sd-leftNavBtn-bgHoverColor: var(--color-interactive-translucent-subtle);
+$sd-leftNavBtn-bgActiveColor: var(--color-interactive-translucent-subtle);
+$sd-leftNavBtn-borderActive: 4px solid var(--color-interactive-text);
 $sd-leftNavBtn-transition: background-color 0.2s ease-out, color 0.1s ease-out;
 
 .modal__body--with-navigation {

@@ -7,6 +7,7 @@ import {isMediaEditable} from 'core/config';
 import * as actions from '../../actions';
 import {PlainTextEditor} from 'core/ui/components';
 import {ContentBlock, ContentState} from 'draft-js';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 function getTranslationForAssignRights(value) {
     if (value === 'single-usage') {
@@ -138,7 +139,7 @@ export class MediaBlockComponent extends React.Component<IProps> {
                 {
                     readOnly ? null : (
                         <a className="icn-btn image-block__remove" onClick={this.onClickDelete}>
-                            <i className="icon-close-small" />
+                            <IconV2 name="x" />
                         </a>
                     )
                 }
@@ -174,7 +175,7 @@ export class MediaBlockComponent extends React.Component<IProps> {
                                                     this.onClick('view');
                                                 }}
                                             >
-                                                <i className="icon-pencil" />
+                                                <IconV2 name="pencil" />
                                             </a>
 
                                             <a
@@ -184,7 +185,7 @@ export class MediaBlockComponent extends React.Component<IProps> {
                                                     this.onClick('image-edit');
                                                 }}
                                             >
-                                                <i className="icon-switches" />
+                                                <IconV2 name="sliders-horizontal" />
                                             </a>
 
                                             <a
@@ -194,7 +195,7 @@ export class MediaBlockComponent extends React.Component<IProps> {
                                                     this.onClick('crop');
                                                 }}
                                             >
-                                                <i className="icon-crop" />
+                                                <IconV2 name="crop" />
                                             </a>
                                         </div>
                                     )

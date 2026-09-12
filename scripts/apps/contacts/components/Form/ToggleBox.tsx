@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {KEYCODES} from '../../../contacts/constants';
 import {onEventCapture} from '../../../contacts/helpers';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export class ToggleBox extends React.Component<any, any> {
     static propTypes: any;
@@ -74,7 +75,7 @@ export class ToggleBox extends React.Component<any, any> {
                     onClick={this.toggle}
                     onKeyDown={this.handleKeyDown}
                 >
-                    <div className="toggle-box__chevron"><i className="icon-chevron-right-thin" /></div>
+                    <div className="toggle-box__chevron"><IconV2 name="chevron-right" /></div>
                     <div className="toggle-box__label">{title}</div>
                     <div className="toggle-box__line" />
                 </div>

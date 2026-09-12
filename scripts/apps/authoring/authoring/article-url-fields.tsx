@@ -1,5 +1,6 @@
 import React from 'react';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IUrl {
     url: string;
@@ -79,7 +80,7 @@ export class ArticleUrlFields extends React.Component<IProps, IState> {
                                 className="sd-editor__default-input"
                             />
                             <button disabled={!editable} type="button" onClick={() => this.removeUrl(i)}>
-                                <i className="icon-remove-sign" style={{display: 'block'}} />
+                                <IconV2 name="circle-x" className="d-block" />
                             </button>
                         </div>
                         <textarea

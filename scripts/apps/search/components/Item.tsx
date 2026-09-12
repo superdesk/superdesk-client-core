@@ -22,6 +22,7 @@ import {IActivityService} from 'core/activity/activity';
 import {IActivity} from 'superdesk-interfaces/Activity';
 import {IRelatedEntities} from 'core/getRelatedEntities';
 import {dragStart} from 'utils/dragging';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export function isButtonClicked(event): boolean {
     // don't trigger the action if a button inside a list view is clicked
@@ -44,7 +45,7 @@ const actionsMenuDefaultTemplate = (toggle, stopEvent) => (
             aria-label={gettext('Item actions')}
             data-test-id="context-menu-button"
         >
-            <i className="icon-dots-vertical" />
+            <IconV2 name="ellipsis-vertical" />
         </button>
     </div>
 );

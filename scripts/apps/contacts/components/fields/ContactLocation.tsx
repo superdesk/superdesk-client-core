@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {ItemContainer} from 'apps/contacts/components';
 import {some, isEmpty} from 'lodash';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * ContactLocation - to display address/location of a contact item
@@ -13,7 +14,7 @@ export const ContactLocation: React.StatelessComponent<any> = ({item}) => {
 
     return (
         <div key="contact-location" className="container link">
-            {canShow && <i className="icon-map-marker" />}
+            {canShow && <IconV2 name="map-pin" />}
             {
                 canShow &&
                 (<ItemContainer item={item} field="location" />)

@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import {IWidgetIntegrationComponentProps} from './widgets';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * Uses markup/styles from angular-based authoring and is intended to be rendered there.
@@ -23,17 +24,17 @@ export class WidgetHeaderComponent extends React.PureComponent<IWidgetIntegratio
                             }}
                             aria-label={gettext('Pin/Unpin')}
                         >
-                            <i className="icon-pin" />
+                            <IconV2 name="pin" />
                         </button>
                     </span>
                 </div>
 
                 {
                     this.props.editMode && (
-                        <div
-                            className="widget__sliding-toolbar widget__sliding-toolbar--right widget-heading--children"
-                        >
-                            {this.props.children}
+                        <div className="widget__sliding-toolbar widget-heading--children">
+                            <div className="sliding-toolbar__right">
+                                {this.props.children}
+                            </div>
                         </div>
                     )
                 }

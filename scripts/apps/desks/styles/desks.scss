@@ -431,8 +431,8 @@ $desk-width: 270px;
                 li.editable {
                     box-shadow: none;
                     border-radius: 2px;
-                    outline: 1px solid var(--sd-colour-interactive);
-                    background-color: var(--sd-colour-interactive--alpha-20);
+                    outline: 1px solid var(--color-interactive-default);
+                    background-color: var(--color-interactive-translucent-subtle);
                     margin-block-end: 10px;
                 }
                 li:not(.editable) {
@@ -488,7 +488,7 @@ $desk-width: 270px;
 }
 
 .user-email {
-    color: var(--sd-colour-interactive);
+    color: var(--color-interactive-default);
     font-weight: 300;
     display: inline-block;
     padding: 0 2rem;
@@ -613,7 +613,7 @@ $desk-width: 270px;
     }
     &--active {
         background: var(--color-item-bg-activated);
-        border-right-color: var(--sd-colour-interactive);
+        border-right-color: var(--color-interactive-default);
     }
     &--locked {
         border-left-color: #b70101;

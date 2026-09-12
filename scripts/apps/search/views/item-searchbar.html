@@ -1,9 +1,7 @@
 <div class="sd-searchbar" ng-class="{'sd-searchbar--focused': focused}" ng-click="$event.stopPropagation();">
 
     <label for="search-input" class="sd-searchbar__icon">
-        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
-            <use href="#icon-search"></use>
-        </svg>
+        <sd-icon-v2 name="'search'"></sd-icon-v2>
     </label>
 
     <input id="search-input"
@@ -16,13 +14,11 @@
         ng-focus="focused = true">
 
     <button class="sd-searchbar__cancel" ng-click="cancel();" ng-if="query">
-        <i class="icon-remove-sign"></i>
+        <sd-icon-v2 name="'circle-x'"></sd-icon-v2>
     </button>
 
     <button id="search-button" ng-click="search();" class="sd-searchbar__search-btn" aria-label="{{ 'Start search' | translate }}" ng-if="focused" tabindex="2">
-        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
-            <use href="#icon-chevron-right"></use>
-        </svg>
+        <sd-icon-v2 name="'chevron-right'"></sd-icon-v2>
     </button>
 
 </div>

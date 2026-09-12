@@ -24,7 +24,7 @@
     <div class="sd-column-box--2">
         <div class="sd-column-box__main-column sd-column-box__main-column--photo-preview" ng-class="{'toolbar-offset': crops.isDirty, 'sd-column-box__main-column--expanded' : !showMetadata}">
             <a class="sd-photo-preview__slide-in-button" ng-show="!showMetadata && nav !== 'crop'" ng-click="toggleShowMetadata(true)" sd-tooltip="{{'Open metadata' | translate}}" flow="left">
-                <i class="icon-backward-thin"></i>
+                <sd-icon-v2 name="'chevrons-left'"></sd-icon-v2>
             </a>
             <div ng-if="!nav || nav === 'view'">
                 <div class="sd-photo-preview" ng-if="data.item.type === 'picture' || data.item.type === 'image'">
@@ -76,9 +76,10 @@
             </div>
             <div class="sd-photo-preview sd-photo-preview__edit-mode" ng-if="nav === 'crop'">
                 <div class="modal__sliding-toolbar" ng-if="crops.isDirty">
-                    <div class="sliding-toolbar__inner"></div>
-                    <a class="btn" ng-click="cancelCrops()" translate>Cancel</a>
-                    <a class="btn btn--primary" ng-click="saveCrops()" translate>Save</a>
+                    <div class="sliding-toolbar__right">
+                        <a class="btn" ng-click="cancelCrops()" translate>Cancel</a>
+                        <a class="btn btn--primary" ng-click="saveCrops()" translate>Save</a>
+                    </div>
                 </div>
 
                 <div class="sd-photo-preview__image--with-strip" ng-if="!selectedRendition">
@@ -152,15 +153,16 @@
                 <div class="sd-slide-in-panel__header">
                     <h3 class="sd-slide-in-panel__heading" ng-if="nav !== 'image-edit'" translate>Metadata</h3>
                     <h3 class="sd-slide-in-panel__heading" ng-if="nav === 'image-edit'" translate>Controls</h3>
-                    <a class="icn-btn sd-slide-in-panel__close" sd-tooltip="{{'Close details' | translate}}" flow="left" ng-click="toggleShowMetadata(false)"><i class="icon-close-small"></i></a>
+                    <a class="icn-btn sd-slide-in-panel__close" sd-tooltip="{{'Close details' | translate}}" flow="left" ng-click="toggleShowMetadata(false)"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
                 </div>
                 <div class="sd-slide-in-panel__content" ng-if="nav !== 'image-edit'">
                     <div class="sd-slide-in-panel__content-block sd-slide-in-panel__content-block--first">
 
                         <div class="modal__sliding-toolbar" ng-if="metadata.isDirty">
-                            <div class="sliding-toolbar__inner"></div>
-                            <a class="btn" ng-click="cancelMetadataChanges()" translate>Cancel</a>
-                            <a class="btn btn--primary" data-test-id="apply-metadata-button" ng-click="applyMetadataChanges()" translate>Apply</a>
+                            <div class="sliding-toolbar__right">
+                                <a class="btn" ng-click="cancelMetadataChanges()" translate>Cancel</a>
+                                <a class="btn btn--primary" data-test-id="apply-metadata-button" ng-click="applyMetadataChanges()" translate>Apply</a>
+                            </div>
                         </div>
 
                         <div sd-media-metadata-editor
@@ -189,24 +191,26 @@
                     <div class="sd-slide-in-panel__content-block sd-slide-in-panel__content-block--first">
 
                         <div class="modal__sliding-toolbar" ng-if="isAoISelectionModeEnabled && !loaderForAoI">
-                            <div class="sliding-toolbar__inner"></div>
-                            <a class="btn" ng-click="showAreaOfInterestView(false)" translate>Cancel</a>
-                            <a class="btn btn--primary" ng-click="saveAreaOfInterest(areaOfInterestData)" ng-disabled="!isAoIDirty" translate>Confirm crop</a>
+                            <div class="sliding-toolbar__right">
+                                <a class="btn" ng-click="showAreaOfInterestView(false)" translate>Cancel</a>
+                                <a class="btn btn--primary" ng-click="saveAreaOfInterest(areaOfInterestData)" ng-disabled="!isAoIDirty" translate>Confirm crop</a>
+                            </div>
                         </div>
 
                         <div class="modal__sliding-toolbar" ng-if="controls.isDirty">
-                            <div class="sliding-toolbar__inner"></div>
-                            <a class="btn" ng-click="cancelImageChanges()" translate>Cancel</a>
-                            <a class="btn btn--primary" ng-click="applyImageChanges()" translate>Apply</a>
+                            <div class="sliding-toolbar__right">
+                                <a class="btn" ng-click="cancelImageChanges()" translate>Cancel</a>
+                                <a class="btn btn--primary" ng-click="applyImageChanges()" translate>Apply</a>
+                            </div>
                         </div>
 
                         <h3 class="sd-slide-in-panel__heading sd-slide-in-panel__heading--marg-b16" translate>Change image settings</h3>
                         <div class="form__row">
-                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="showAreaOfInterestView()" ng-class="{'btn--active' : isAoISelectionModeEnabled}" sd-tooltip="{{ 'Crop' | translate }}" ng-disabled="controls.isDirty"><i class="icon-crop icon--white"></i></button>
-                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="rotateImage('left')" sd-tooltip="{{ 'Rotate left' | translate }}" ng-disabled="isAoISelectionModeEnabled"><i class="icon-rotate-left icon--white"></i></button>
-                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="rotateImage('right')" sd-tooltip="{{ 'Rotate right' | translate }}" ng-disabled="isAoISelectionModeEnabled"><i class="icon-rotate-right icon--white"></i></button>
-                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="flipImage('horizontal')" sd-tooltip="{{ 'Flip horizontal' | translate }}" ng-disabled="isAoISelectionModeEnabled"><i class="icon-flip-horizontal icon--white"></i></button>
-                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="flipImage('vertical')" sd-tooltip="{{ 'Flip vertical' | translate }}" ng-disabled="isAoISelectionModeEnabled"><i class="icon-flip-vertical icon--white"></i></button>
+                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="showAreaOfInterestView()" ng-class="{'btn--active' : isAoISelectionModeEnabled}" sd-tooltip="{{ 'Crop' | translate }}" ng-disabled="controls.isDirty"><sd-icon-v2 name="'crop'" class-name="'icon--white'"></sd-icon-v2></button>
+                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="rotateImage('left')" sd-tooltip="{{ 'Rotate left' | translate }}" ng-disabled="isAoISelectionModeEnabled"><sd-icon-v2 name="'rotate-ccw'" class-name="'icon--white'"></sd-icon-v2></button>
+                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="rotateImage('right')" sd-tooltip="{{ 'Rotate right' | translate }}" ng-disabled="isAoISelectionModeEnabled"><sd-icon-v2 name="'rotate-cw'" class-name="'icon--white'"></sd-icon-v2></button>
+                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="flipImage('horizontal')" sd-tooltip="{{ 'Flip horizontal' | translate }}" ng-disabled="isAoISelectionModeEnabled"><sd-icon-v2 name="'flip-horizontal-2'" class-name="'icon--white'"></sd-icon-v2></button>
+                            <button class="btn  btn--hollow btn--icon-only btn--large" ng-click="flipImage('vertical')" sd-tooltip="{{ 'Flip vertical' | translate }}" ng-disabled="isAoISelectionModeEnabled"><sd-icon-v2 name="'flip-vertical-2'" class-name="'icon--white'"></sd-icon-v2></button>
                         </div>
                     </div>
                     <div class="sd-slide-in-panel__content-block" ng-if="isAoISelectionModeEnabled">

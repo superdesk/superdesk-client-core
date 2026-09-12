@@ -70,11 +70,11 @@ body {
             .ui-resizable-handle {
                 display: block;
                 &:hover {
-                    background-color: var(--sd-colour-interactive);
+                    background-color: var(--color-interactive-default);
                     margin-inline-start: 2px;
                     margin-inline-end: 2px;
                     width: 3px;
-                    box-shadow: 2px 0 0 0 var(--sd-colour-interactive--alpha-20), -2px 0 0 0 var(--sd-colour-interactive--alpha-20);
+                    box-shadow: 2px 0 0 0 var(--color-interactive-translucent-subtle), -2px 0 0 0 var(--color-interactive-translucent-subtle);
                 }
             }
         }
@@ -207,7 +207,19 @@ body {
 .main-section.search {
     inset-block-start: var(--space-1);
     .archive-sidebar {
-        inset-block-start:48px;
+        inset-block-start: calc(48px + var(--panel-floating-inset));
+    }
+}
+
+// The section is absolute and would otherwise start under the page's own search bar and
+// subnav, running the list under them. The panel used to clear it with an inline style of
+// its own, which left the list behind.
+.contacts-section {
+    inset-block-start: calc(var(--nav-height) + var(--subnav-height));
+
+    // The list pane renders no header of its own here, so it clears nothing.
+    .preview-layout .list-pane > .content {
+        inset-block-start: 0;
     }
 }
 .search-label {
@@ -316,7 +328,6 @@ body {
         overflow-y: auto;
         @include transition(right ease 0.2s);
         z-index: 2;
-        box-shadow: inset 2px 0 3px -1px hsla(0, 0%, 0%, 0.2);
         > header {
             position: relative;
             display: flex;
@@ -364,7 +375,7 @@ body {
 }
 .archive-container {
     .archive-sidebar {
-        inset-block-start:var(--nav-height);
+        inset-block-start: calc(var(--nav-height) + var(--panel-floating-inset));
     }
 }
 
@@ -930,7 +941,8 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
                 opacity: 1;
             }
             [class^="icon-"],
-            [class*=" icon-"] {
+            [class*=" icon-"],
+            .sd-icon-v2 {
                 color: $white;
             }
         }
@@ -1495,7 +1507,7 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
         }
 
         &--active {
-            color: var(--sd-colour-interactive);
+            color: var(--color-interactive-default);
             border-block-start: 1px solid var(--color-line-medium);
             border-block-end: 0;
         }

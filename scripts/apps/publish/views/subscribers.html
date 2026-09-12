@@ -23,7 +23,7 @@
         </div>
         <span class="sd-page__element-grow"></span>
         <button id="addSubscriber" class="btn btn--primary" ng-click="edit()">
-            <i class="icon-plus-sign icon-/white"></i>{{ :: 'Add New' | translate }}
+            <sd-icon-v2 name="'circle-plus'"></sd-icon-v2>{{ :: 'Add New' | translate }}
         </button>
     </div>
 
@@ -52,7 +52,7 @@
                     </div>
                 </div>
                 <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
-                    <button class="icn-btn" ng-click="edit(subscriber)" data-test-id="edit-subscriber-button" title="{{:: 'Edit Subscriber' | translate }}"><i class="icon-pencil"></i></button>
+                    <button class="icn-btn" ng-click="edit(subscriber)" data-test-id="edit-subscriber-button" title="{{:: 'Edit Subscriber' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
                 </div>
             </li>
             <li ng-show="subscribers.length > 0 && !filtered_subscribers.length" class="sd-list-item sd-list-item--no-hover shadow--z1">
@@ -72,7 +72,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="subscriber._id"><span translate>Edit Subscriber</span> "{{ origSubscriber.name}}"</h3>
         <h3 class="modal__heading" translate ng-hide="subscriber._id">Add New Subscriber</h3>
-        <a href="" class="icn-btn" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body" sd-wizard data-name="subscribers" data-current-step="step.current" data-finish="cancel()">
         <form name="editForm">
@@ -229,7 +229,7 @@
                                  data-actions="[{label: 'Cancel', fn: cancelNewDestination}, {label: 'Save', fn: saveNewDestination}]"></div>
                             <div style="text-align:right;">
                                 <button type="button" class="btn btn--primary btn--hollow btn--large btn--expanded" ng-click="addNewDestination()" ng-show="newDestination === null">
-                                    <i class="icon-plus-sign"></i> <span translate>Add New Destination</span>
+                                    <sd-icon-v2 name="'circle-plus'"></sd-icon-v2> <span translate>Add New Destination</span>
                                 </button>
                             </div>
                         </fieldset>
@@ -286,10 +286,10 @@
                                     </div>
                                     <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
                                         <button class="icn-btn" ng-click="tokens.revoke(token)" title="{{ :: 'Revoke' | translate }}">
-                                            <i class="icon-trash"></i>
+                                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                         </button>
                                         <button class="icn-btn" ng-click="tokens.copy(token._id)" title="{{ :: 'Copy' | translate }}">
-                                            <i class="icon-copy"></i>
+                                            <sd-icon-v2 name="'copy'"></sd-icon-v2>
                                         </button>
                                     </div>
                                 </li>

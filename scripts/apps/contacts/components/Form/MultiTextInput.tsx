@@ -4,6 +4,7 @@ import {Row, LineInput, Input} from './';
 import {KEYCODES} from '../../../contacts/constants';
 import {isEmpty, get, set} from 'lodash';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export class MultiTextInput extends React.Component<any, any> {
     static propTypes: any;
@@ -71,7 +72,7 @@ export class MultiTextInput extends React.Component<any, any> {
                                             }
                                         }}
                                     >
-                                        <i className="icon-trash" />
+                                        <IconV2 name="trash-2" />
                                     </a>
                                 </div>
                             )

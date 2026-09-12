@@ -11,7 +11,7 @@
             <li ng-repeat="fetchAction in rule.actions.fetch">
                 {{ getActionString(fetchAction)}}
                 <div class="actions">
-                    <button ng-click="removeFetch(fetchAction)" title="{{:: 'Remove fetch action' | translate }}"><i class="icon-trash"></i></button>
+                    <button ng-click="removeFetch(fetchAction)" title="{{:: 'Remove fetch action' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </li>
         </ul>
@@ -29,7 +29,7 @@
             </div>
         </div>
         <a class="btn btn--primary btn--hollow btn--expanded" ng-click="showNewFetch = true;" ng-show="!showNewFetch">
-            <i class="icon-plus-sign"></i> Add Fetch action
+            <sd-icon-v2 name="'circle-plus'"></sd-icon-v2> Add Fetch action
         </a>
     </div>
 
@@ -43,7 +43,7 @@
             <li ng-repeat="publishAction in rule.actions.publish">
                 {{ getActionString(publishAction)}}
                 <div class="actions">
-                    <button ng-click="removePublish(publishAction)" title="{{:: 'Remove publish action' | translate }}"><i class="icon-trash"></i></button>
+                    <button ng-click="removePublish(publishAction)" title="{{:: 'Remove publish action' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </li>
         </ul>
@@ -78,7 +78,7 @@
         </div>
 
         <a class="btn btn--primary btn--hollow btn--expanded" ng-click="showNewPublish = true;" ng-show="!showNewPublish">
-            <i class="icon-plus-sign"></i> Add Publish action
+            <sd-icon-v2 name="'circle-plus'"></sd-icon-v2> Add Publish action
         </a>
     </div>
 

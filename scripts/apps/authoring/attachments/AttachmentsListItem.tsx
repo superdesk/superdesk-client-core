@@ -4,6 +4,7 @@ import {gettext} from 'core/utils';
 import {filesize, fileicon} from 'core/ui/ui';
 import {Item, Column, Row, ActionMenu} from 'core/ui/components/List';
 import {attachmentsApi} from './attachmentsService';
+import {IconV2, Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     attachment: IAttachment;
@@ -22,7 +23,7 @@ export class AttachmentsListItem extends React.PureComponent<IProps> {
         return (
             <Item shadow={1} noBg={noBackground === true}>
                 <Column border={true} title={attachment.mimetype}>
-                    <i className={`big-icon--${fileicon(attachment.mimetype)}`} />
+                    <Icon name={fileicon(attachment.mimetype)} size="big" />
                 </Column>
                 <Column grow={true}>
                     <Row>
@@ -49,7 +50,7 @@ export class AttachmentsListItem extends React.PureComponent<IProps> {
                         onClick={() => attachmentsApi.download(attachment)}
                         title={gettext('Download')}
                     >
-                        <i className="icon-download" />
+                        <IconV2 name="download" />
                     </button>
 
                     {
@@ -59,7 +60,7 @@ export class AttachmentsListItem extends React.PureComponent<IProps> {
                                 onClick={() => editAttachment(attachment)}
                                 title={gettext('Edit')}
                             >
-                                <i className="icon-pencil" />
+                                <IconV2 name="pencil" />
                             </button>
                         )
                     }
@@ -71,7 +72,7 @@ export class AttachmentsListItem extends React.PureComponent<IProps> {
                                 onClick={() => removeAttachment(attachment)}
                                 title={gettext('Remove')}
                             >
-                                <i className="icon-trash" />
+                                <IconV2 name="trash-2" />
                             </button>
                         )
                     }

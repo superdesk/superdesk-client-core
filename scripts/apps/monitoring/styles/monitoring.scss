@@ -92,8 +92,8 @@
                     box-shadow: none;
                 }
                 &.refresh {
-                    border: 1px solid var(--sd-colour-interactive);
-                    box-shadow: 0 0 10px 0 var(--sd-colour-interactive);
+                    border: 1px solid var(--color-interactive-default);
+                    box-shadow: 0 0 10px 0 var(--color-interactive-default);
                 }
                 .list-view {
                     margin-block-end: 0;
@@ -137,15 +137,19 @@
             opacity: 0;
             transition: all ease-in-out 0.4s;
         }
+        // The preview is a floating card inside its panel, on the framework's panel tokens.
+        // Docked to the trailing edge, so it keeps the inset against the page and not
+        // against the list beside it, which brings its own spacing.
         .content-item-preview {
             position: absolute;
             z-index: 1;
-            inset-block-start: 0;
-            inset-inline-end: 0;
-            inset-block-end: 0;
-            width: $sidepreview-width + 160;
+            inset-block-start: var(--panel-floating-inset);
+            inset-inline-end: var(--panel-floating-inset);
+            inset-block-end: var(--panel-floating-inset);
+            width: calc(#{$sidepreview-width + 160} - var(--panel-floating-inset));
+            border-radius: var(--panel-floating-radius);
             @media only screen and (max-width : 1430px) {
-                width: $sidepreview-width - 40;
+                width: calc(#{$sidepreview-width - 40} - var(--panel-floating-inset));
             }
             .shift-preview__toggle {
                 display: none;

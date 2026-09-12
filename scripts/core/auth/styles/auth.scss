@@ -51,17 +51,17 @@
                         font-size: 14px;
                         padding-inline-start: 12px;
                         &:autofill {
-                            color: var(--sd-colour-interactive--hover) !important;
+                            color: var(--color-interactive-highlight) !important;
                             background-color: var(--sd-colour-bg--04) !important;
                             border: 1px solid var(--color-line-light) !important;
                         }
                         &:focus {
-                            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 4px var(--sd-colour-interactive--alpha-20) !important;
+                            box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 4px var(--color-interactive-translucent-subtle) !important;
                         }
                     }
                     input:-webkit-autofill,
                     input:-webkit-autofill:hover {
-                        -webkit-text-fill-color: var(--sd-colour-interactive--hover) !important;
+                        -webkit-text-fill-color: var(--color-interactive-highlight) !important;
                         //-webkit-box-shadow: 0 0 0px 1000px #000 inset;
                         transition: background-color 5000s ease-in-out 0s;
                     }

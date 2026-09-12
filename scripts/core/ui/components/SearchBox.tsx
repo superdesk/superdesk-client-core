@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {KEYCODES} from './constants';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -59,7 +60,7 @@ class SearchBox extends React.Component<any, any> {
                     className="sd-searchbar__search-btn"
                     onClick={() => this.props.search(this.state.inputValue)}
                 >
-                    <i className="big-icon--chevron-right" />
+                    <IconV2 name="chevron-right" size="medium" />
                 </button>
             </div>
         );

@@ -19,9 +19,9 @@
         }
 
         &.focus {
-            box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
-            border-color: var(--sd-colour-interactive);
-            background-color: var(--sd-colour-interactive--alpha-20);
+            box-shadow: 0 1px 0 0 var(--color-interactive-default);
+            border-color: var(--color-interactive-default);
+            background-color: var(--color-interactive-translucent-subtle);
         }
     }
 }

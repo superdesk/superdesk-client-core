@@ -13,6 +13,7 @@ import {appConfig} from 'appConfig';
 
 import {attachmentsApi} from './attachmentsService';
 import {showUploadAttachmentsModal} from './UploadAttachmentsModal';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export class AttachmentsWidgetComponent extends React.PureComponent<IAttachmentsWidgetProps> {
     fileInputNode: React.RefObject<HTMLInputElement>;
@@ -97,7 +98,7 @@ export class AttachmentsWidgetComponent extends React.PureComponent<IAttachments
                 {!(showUpload && this.props.isWidget === true) ? null : (
                     <div className="attach-indicator">
                         <div className="round-box">
-                            <i className="big-icon--upload-alt icon" />
+                            <IconV2 name="cloud-upload" size="medium" className="icon" />
                         </div>
 
                         <div className="subtext">
@@ -121,7 +122,7 @@ export class AttachmentsWidgetComponent extends React.PureComponent<IAttachments
                         onClick={this.showFileUploadModal}
                     >
                         <div className="subtext">
-                            <i className="icon-attachment-large" />
+                            <IconV2 name="paperclip" />
                             <span>
                                 {gettext('Drag one or more files here to upload them, or just click here.')}
                             </span>

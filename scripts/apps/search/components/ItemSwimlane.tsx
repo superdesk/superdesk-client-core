@@ -8,6 +8,7 @@ import {DEFAULT_SWIMLANE_FIELDS_CONFIG} from '../constants';
 import {appConfig} from 'appConfig';
 import {ILegacyMultiSelect, IMultiSelectNew} from './ItemList';
 import {MultiSelectCheckbox} from './MultiSelectCheckbox';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 const renderGroup = (groups, item: IArticle) => groups.map((group, groupIndex) => (
     <span
@@ -82,7 +83,7 @@ export class ItemSwimlane extends React.Component<IProps, any> {
                                 onClick={toggle}
                                 onDoubleClick={stopEvent}
                             >
-                                <i className="icon-dots-vertical" />
+                                <IconV2 name="ellipsis-vertical" />
                             </button>
                         </div>
                     ))

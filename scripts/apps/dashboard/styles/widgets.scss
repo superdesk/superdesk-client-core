@@ -89,7 +89,7 @@
                 box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2), 0 1px 0 0 rgba(0,0,0,0.1);
             }
             &:focus-within {
-                box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2), 0 1px 0 0 var(--sd-colour-interactive);
+                box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2), 0 1px 0 0 var(--color-interactive-default);
             }
             input {
                 transition: all ease-in-out 0.16s;
@@ -460,7 +460,7 @@
         background: var(--color-surface-muted);
     }
     .ingest-list {
-        padding: 12px 12px $authoring-opened-articles;
+        padding: 12px 12px var(--bottom-bar-height);
         > li {
             .item-block {
                 border-color: var(--color-line-medium);

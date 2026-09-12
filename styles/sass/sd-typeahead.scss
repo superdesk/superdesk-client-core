@@ -24,10 +24,10 @@
             font-family: $baseFontFamily;
             &:hover {
                 cursor: pointer;
-                background-color: var(--sd-colour-interactive--alpha-20);
+                background-color: var(--color-interactive-translucent-subtle);
             }
             &.active {
-                background-color: var(--sd-colour-interactive--alpha-30) !important;
+                background-color: var(--color-interactive-translucent-strong) !important;
             }
             .country_state_info {
                 font-weight: 500;

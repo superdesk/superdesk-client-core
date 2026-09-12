@@ -11,6 +11,7 @@ import {
     EmptyState,
     Checkbox,
     BoxedList,
+    IconV2,
 } from 'superdesk-ui-framework/react';
 import {store} from 'core/data';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
@@ -42,7 +43,7 @@ function renderSuggestion(item: IDeskSuggestion | IUserSuggestion, search, highl
     return (
         <React.Fragment>
             {item.type === 'desk'
-                ? <i className="icon-tasks" />
+                ? <IconV2 name="square-check-big" />
                 : <UserAvatar user={item.user} size="small" />
             }
             <span style={{marginInlineStart: '1em'}}>{highlightedDisplay}</span>

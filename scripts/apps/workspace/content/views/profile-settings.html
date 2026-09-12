@@ -23,7 +23,7 @@
 
             <span class="sd-page__element-grow"></span>
             <button id="add-new-content-profile" class="btn btn--primary" ng-click="ctrl.toggleCreate()" data-close="cancel()">
-                <i class="icon-plus-sign icon--white"></i>{{ :: 'Add New' | translate }}
+                <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>{{ :: 'Add New' | translate }}
             </button>
         </div>
 
@@ -39,17 +39,17 @@
                     <div class="card-box__header">
                         <div class="dropdown" dropdown data-test-id="content-profile-actions-popover">
                             <button class="dropdown__toggle" dropdown__toggle aria-label="{{:: 'Actions' | translate }}" data-test-id="content-profile-actions">
-                                <i class="icon-dots-vertical"></i>
+                                <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
                             </button>
                             <ul class="dropdown__menu more-activity-menu pull-right" data-test-id="content-profile-actions--options">
                                 <li><div class="dropdown__menu-label" translate>Actions</div></li>
                                 <li class="dropdown__menu-divider"></li>
-                                <li><button ng-click="ctrl.toggleEdit(type)" title="{{:: 'Edit Content Profile' | translate }}" aria-label="Edit"><i class="icon-pencil"></i>{{:: 'Edit'| translate}}</button></li>
-                                <li><button ng-click="ctrl.delete(type)" ng-disabled="type.is_used" title="{{:: type.is_used ? 'Sorry, but profile is in use.' : 'Remove Content Profile' | translate }}"><i class="icon-trash"></i>{{:: 'Remove'| translate}}</button></li>
+                                <li><button ng-click="ctrl.toggleEdit(type)" title="{{:: 'Edit Content Profile' | translate }}" aria-label="Edit"><sd-icon-v2 name="'pencil'"></sd-icon-v2>{{:: 'Edit'| translate}}</button></li>
+                                <li><button ng-click="ctrl.delete(type)" ng-disabled="type.is_used" title="{{:: type.is_used ? 'Sorry, but profile is in use.' : 'Remove Content Profile' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2>{{:: 'Remove'| translate}}</button></li>
                             </ul>
                         </div>
                         <div class="card-box__heading sd-d-flex sd-flex-align-items-center">
-                            <i ng-if="type.icon == null" class="icon--white sd-margin-r--1 {{getContentProfileIconByProfileType(type.type)}}"></i>
+                            <sd-icon ng-if="type.icon == null" name="getContentProfileIconByProfileType(type.type)" class-name="'icon--white sd-margin-r--1'"></sd-icon>
                             <sd-icon
                                 ng-if="type.icon != null"
                                 name="type.icon"
@@ -83,7 +83,7 @@
 <div sd-modal class="modal--large" data-model="creating" data-close="ctrl.toggleCreate()">
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" translate>Add New Content Profile</h3>
-        <a href="" class="icn-btn" ng-click="ctrl.toggleCreate()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn" ng-click="ctrl.toggleCreate()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body">
         <form name="createForm">
@@ -94,7 +94,7 @@
                 </p>
 
                 <span class="sd-alert__info-btn sd-alert__info-btn--primary shadow--z2" ng-click="showInfoLabel = true" ng-class="{'sd-alert__info-btn--hidden': showInfoLabel}">
-                    <i class="icon-info-large"></i>
+                    <sd-icon-v2 name="'info'"></sd-icon-v2>
                 </span>
             </div>
 
@@ -142,7 +142,7 @@
 <div sd-modal class="modal--large" data-model="editing" data-close="ctrl.toggleEdit()" data-test-id="'content-profile-editing-modal'">
     <div class="modal__header modal__header--flex">        
         <h3 class="modal__heading">{{ :: 'Editing' | translate }} "{{ editing.form.label}}"</h3>
-        <a href="" class="modal__close icn-btn" ng-click="ctrl.toggleEdit()"><i class="icon-close-small"></i></a>
+        <a href="" class="modal__close icn-btn" ng-click="ctrl.toggleEdit()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body sd-padding--0 sd-padding-t--2" data-test-id="content-profile-edit-view">
         <form name="editForm">
@@ -176,7 +176,7 @@
                     <div class="d-flex items-center gap-1">
                         <span ng-model="editing.form.embeddable" sd-switch></span>
                         <label style="margin: 0">{{:: 'Can be embedded' | translate }}</label>
-                        <i class="icon-info-sign" title="{{:: 'If enabled, it will be possible to embed articles using this content profile into other articles that accept embeds (configurable in content profile field settings)' | translate }}"></i>
+                        <sd-icon-v2 name="'info'" title="{{:: 'If enabled, it will be possible to embed articles using this content profile into other articles that accept embeds (configurable in content profile field settings)' | translate }}"></i>
                     </div>
                 </div>
 

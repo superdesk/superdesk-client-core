@@ -2,7 +2,7 @@
 import React from 'react';
 import {showModal} from '@sourcefabric/common';
 import {gettext} from 'core/utils';
-import {RadioGroup, CheckGroup, Modal, ButtonGroup, Button} from 'superdesk-ui-framework/react';
+import {RadioGroup, CheckGroup, Modal, ButtonGroup, Button, IconV2} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {dispatchInternalEvent} from 'core/internal-events';
 import {AUTHORING_FIELD_PREFERENCES} from 'core/constants';
@@ -84,7 +84,7 @@ export class CharacterCountConfigButton extends React.Component<IProps, IState> 
                     ));
                 }}
             >
-                <i className="icon-settings" />
+                <IconV2 name="settings" />
             </button>
         );
     }

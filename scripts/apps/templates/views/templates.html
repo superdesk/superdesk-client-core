@@ -18,7 +18,7 @@
         </div>
         <span class="sd-page__element-grow"></span>
         <button class="btn btn--primary" ng-click="edit()">
-          <i class="icon-plus-sign icon--white"></i><span translate>Add New</span>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2><span translate>Add New</span>
         </button>
   </div>
 
@@ -28,13 +28,13 @@
               <div class="card-box__header" ng-class="{'card-box__header--dark': !template.is_public}" >
                   <div class="dropdown" dropdown>
                       <button class="dropdown__toggle" dropdown__toggle data-test-id="template-actions">
-                          <i class="icon-dots-vertical"></i>
+                          <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
                       </button>
                       <ul class="dropdown__menu more-activity-menu pull-right" data-test-id="template-actions--options">
                           <li><div class="dropdown__menu-label" translate>Actions</div></li>
                           <li class="dropdown__menu-divider"></li>
-                          <li><button ng-click="edit(template)" title="{{:: 'Edit Template' | translate }}"><i class="icon-pencil"></i>{{:: 'Edit'| translate}}</button></li>
-                          <li ng-if="template.template_type !== 'kill'"><button ng-click="remove(template)" title="{{:: 'Remove Template' | translate }}"><i class="icon-trash"></i>{{:: 'Remove'| translate}}</button></li>
+                          <li><button ng-click="edit(template)" title="{{:: 'Edit Template' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2>{{:: 'Edit'| translate}}</button></li>
+                          <li ng-if="template.template_type !== 'kill'"><button ng-click="remove(template)" title="{{:: 'Remove Template' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2>{{:: 'Remove'| translate}}</button></li>
                       </ul>
                   </div>
                   <div class="card-box__heading">{{ template.template_name }}</div>
@@ -66,7 +66,7 @@
                       </li>
                       <li ng-if="template.schedule.cron_list.length">
                           <h4>{{ :: 'Scheduled Time(s)' | translate }}</h4>
-                          <i class="icon-time"></i> <span ng-repeat="cron in template.schedule.cron_list" class="creation-time"> {{ cron.split(' ')[1] + ':' + cron.split(' ')[0] }}<span ng-if="!$last">,&nbsp;</span><span>
+                          <sd-icon-v2 name="'clock-4'"></sd-icon-v2> <span ng-repeat="cron in template.schedule.cron_list" class="creation-time"> {{ cron.split(' ')[1] + ':' + cron.split(' ')[0] }}<span ng-if="!$last">,&nbsp;</span><span>
                       </li>
                   </ul>
               </div>

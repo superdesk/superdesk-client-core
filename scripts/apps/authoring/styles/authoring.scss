@@ -143,10 +143,6 @@
     scroll-padding-block-end: 40px;
 }
 
-.workqueue .page-content-container {
-    inset-block-end: 32px;
-}
-
 // Placeholders
 // -------------------------------------------------
 [contenteditable=true] {
@@ -175,7 +171,7 @@ $bottom-bar-item-border-color-active: transparent;
 // the grid footer row below.
 .opened-articles-bar {
     position: fixed;
-    height: $authoring-opened-articles;
+    height: var(--bottom-bar-height);
     inset-inline-start: 0;
     inset-inline-end: 0;
     inset-block-end: 0;
@@ -254,16 +250,16 @@ $bottom-bar-item-border-color-active: transparent;
         }
         &.opened-articles-bar__item--active {
             background: var(--bottom-bar-item-color-bg-active);
-            color: var(--sd-colour-interactive);
-            box-shadow: inset 0 1px 0 0 var(--sd-colour-interactive);
+            color: var(--color-interactive-default);
+            box-shadow: inset 0 1px 0 0 var(--color-interactive-default);
             &:hover {
                 cursor: default;
             }
             &:active {
-                color: var(--sd-colour-interactive--active);
+                color: var(--color-interactive-text);
             }
             .opened-articles-bar__item-title {
-                color: var(--sd-colour-interactive--active);
+                color: var(--color-interactive-text);
                 font-weight: 500;
                 opacity: 1;
             }
@@ -305,10 +301,10 @@ $bottom-bar-item-border-color-active: transparent;
         transition: background-color 0.2s ease;
         &:hover {
             cursor: pointer;
-            background: var(--sd-colour-interactive--hover);
+            background: var(--color-interactive-highlight);
         }
         &:active {
-            background: var(--sd-colour-interactive--active);
+            background: var(--color-interactive-default);
         }
     }
     .opened-articles-bar__multiedit {
@@ -629,7 +625,7 @@ $authoring-toolbar-spacing: 10px;
                 position: absolute;
                 inset-block-start: 50%;
                 inset-inline-end: 3px;
-                margin-block-start: -3px;
+                translate: 0 -50%;
             }
             i { vertical-align: middle; }
             &.line-input {
@@ -734,6 +730,10 @@ $authoring-toolbar-spacing: 10px;
         --icon-base-size: var(--icon-size);
         color: inherit;
 
+    }
+    .sd-icon-v2 {
+        width: var(--icon-size);
+        height: var(--icon-size);
     }
 }
 
@@ -978,7 +978,7 @@ $authoring-toolbar-spacing: 10px;
     .dropdown__toggle {
         width: 24px;
         height: 24px;
-        background-color: var(--sd-colour-interactive);
+        background-color: var(--color-interactive-default);
         margin: 0 2px 3px 0;
         opacity: 0.75;
         border-radius: 2px;
@@ -989,7 +989,7 @@ $authoring-toolbar-spacing: 10px;
         transition: all 0.2s ease-in-out;
         &:hover, &:focus {
             opacity: 1;
-            background-color: var(--sd-colour-interactive--hover);
+            background-color: var(--color-interactive-highlight);
 
         }
     }
@@ -1120,9 +1120,9 @@ $authoring-toolbar-spacing: 10px;
                 }
             }
             &:active {
-                background-color: var(--sd-colour-interactive--alpha-30);
+                background-color: var(--color-interactive-translucent-strong);
                 i {
-                    color: var(--sd-colour-interactive);
+                    color: var(--color-interactive-default);
                     background-color: hsla(0, 0%, 100%, 0.15);
                 }
             }
@@ -1606,7 +1606,7 @@ $authoring-toolbar-spacing: 10px;
     border-radius: var(--radius-sm);
     color: inherit;
     &:focus {
-        border-color: var(--sd-colour-interactive--active);
+        border-color: var(--color-interactive-text);
     }
     width: 100%;
     min-height: 65px;
@@ -1640,8 +1640,8 @@ $authoring-toolbar-spacing: 10px;
     }
 
     &.dragover {
-        background: var(--sd-colour-interactive--alpha-20);
-        border-color: var(--sd-colour-interactive);
+        background: var(--color-interactive-translucent-subtle);
+        border-color: var(--color-interactive-default);
     }
 
     [contenteditable] {

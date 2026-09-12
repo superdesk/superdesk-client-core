@@ -1,4 +1,5 @@
 import * as React from 'react';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     'aria-label': string;
@@ -15,7 +16,7 @@ export class MoreActionsButton extends React.PureComponent<IProps> {
                 ref={this.props.buttonRef}
                 onClick={this.props.onClick}
             >
-                <i className="icon-dots-vertical" />
+                <IconV2 name="ellipsis-vertical" />
             </button>
         );
     }

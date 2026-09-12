@@ -355,7 +355,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 }}
                             />
                             <button aria-label={gettext('Clear search')} className="search-close">
-                                <i className="icon-remove-sign" />
+                                <IconV2 name="circle-x" />
                             </button>
                         </div>
                     </div>
@@ -412,8 +412,8 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 }}
                             >
                                 {this.state.sort.direction === 'ascending'
-                                    ? <i className="icon-descending" />
-                                    : <i className="icon-ascending" />
+                                    ? <IconV2 name="arrow-down-wide-narrow" />
+                                    : <IconV2 name="arrow-down-narrow-wide" />
                                 }
                             </button>
                         )}
@@ -433,7 +433,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 });
                             }}
                         >
-                            <i className="icon-plus-sign" />
+                            <IconV2 name="circle-plus" />
                             <span>{gettext('Add Item')}</span>
                         </button>
                     </div>
@@ -524,7 +524,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                                     }}
                                                     data-test-id="remove"
                                                 >
-                                                    <i className="icon-close-small" />
+                                                    <IconV2 name="x" />
                                                 </button>
                                             </td>
                                         </tr>

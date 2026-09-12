@@ -13,7 +13,7 @@
                         <sd-user-avatar data-user="t.user"></sd-user-avatar>
                     </span>
                     <span>{{getLocaleName(t, item)}}</span>
-                    <i class="icon-chevron-right-thin sd-margin-start--auto nested-indicator"></i>
+                    <sd-icon-v2 name="'chevron-right'" class-name="'sd-margin-start--auto nested-indicator'"></sd-icon-v2>
                 </button>
                 <button
                     ng-if="!tree[t[uniqueField]]"
@@ -33,7 +33,7 @@
     on-toggle="onDropdownToggle(open)"
     ng-attr-title="{{ allSelected ? 'All items selected' : helperText  | translate }}">
     <button class="dropdown__toggle" dropdown__toggle tabindex="{{tabindex}}" ng-disabled="disabled" ng-if="header && !disabled" aria-label="{{ 'Add new' | translate }}">
-        <i class="icon--white icon-plus-large"></i>
+        <sd-icon-v2 name="'plus'" class-name="'icon--white'"></sd-icon-v2>
     </button>
     <ul class="dropdown__menu nested-menu pull-right" style="{{ cv.popup_width ? 'min-width: 0; width: ' + cv.popup_width + 'px' : ''}}" id="metadata-terms-dropdown-users">
         <li ng-show="!activeTerm && header">
@@ -49,7 +49,7 @@
                         >
                             <sd-user-avatar ng-if="t.user != null" data-user="t.user" scroll-container="'#metadata-terms-dropdown-users'"></sd-user-avatar>
                             <span>{{getLocaleName(t, item)}}</span>
-                            <i class="icon-chevron-right-thin sd-margin-start--auto nested-indicator"></i>
+                            <sd-icon-v2 name="'chevron-right'" class-name="'sd-margin-start--auto nested-indicator'"></sd-icon-v2>
                         </button>
                         <button
                             ng-if="!tree[t[uniqueField]]"
@@ -126,7 +126,7 @@
                             <sd-user-avatar data-user="term.user" scroll-container="'#metadata-terms-dropdown-users'"></sd-user-avatar>
                         </span>
                         <span>{{getLocaleName(term, item)}}</span>
-                        <i class="icon-chevron-right-thin sd-margin-start--auto nested-indicator"></i></button>
+                        <sd-icon-v2 name="'chevron-right'" class-name="'sd-margin-start--auto nested-indicator'"></sd-icon-v2></button>
                     <button ng-if="!tree[term[uniqueField]]" ng-click="selectTerm(term, $event)" title="{{getLocaleName(term, item)}}" ng-class="{'greyout': isSelected(term)}" ng-disabled="isSelected(term)">
                         {{getLocaleName(term, item)}}
                     </button>
@@ -158,10 +158,10 @@
             ng-if="!disabled && !t.sub_label"
             class="pull-left"
             ng-repeat="t in selectedItems track by t[uniqueField]"
-            ng-click="removeTerm(t)">{{getLocaleName(t, item)}}<i role="button" aria-label="{{'Remove item'| translate }}" class="icon-close-small"></i></li>
+            ng-click="removeTerm(t)">{{getLocaleName(t, item)}}<sd-icon-v2 name="'x'" aria-label="'Remove item' | translate"></sd-icon-v2></li>
         <li ng-if="!disabled && t.sub_label" class="pull-left"
             ng-repeat="t in selectedItems track by t[uniqueField]"
-            ng-click="removeTerm(t)"><label>{{getLocaleName(t, item)}}:</label>{{t.sub_label}}<i role="button" aria-label="{{'Remove item'| translate }}" class="icon-close-small"></i></li>
+            ng-click="removeTerm(t)"><label>{{getLocaleName(t, item)}}:</label>{{t.sub_label}}<sd-icon-v2 name="'x'" aria-label="'Remove item' | translate"></sd-icon-v2></li>
         <li class="pull-left" ng-if="disabled && t.sub_label"
             ng-repeat="t in selectedItems track by t[uniqueField]">
             <label>{{getLocaleName(t, item)}}:</label>{{t.sub_label}}</li>

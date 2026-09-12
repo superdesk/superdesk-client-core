@@ -101,7 +101,7 @@ $search-widget-preview-width: 440px;
         .content-list {
             position: absolute;
             inset-block-start: var(--nav-height);
-            inset-block-end: $bottom-view-padding - 2rem;
+            inset-block-end: var(--bottom-bar-height);
             inset-inline-start: 0;
             inset-inline-end: 0;
             padding: 0 10px 10px;
@@ -285,6 +285,9 @@ $search-widget-preview-width: 440px;
             }
         }
     }
+    .content-item__type {
+        padding-inline: var(--space-0-5);
+    }
 }
 
 .stage-header {
@@ -315,9 +318,9 @@ $search-widget-preview-width: 440px;
             align-items: center; 
         }
         a {
-            color: var(--sd-colour-interactive);
+            color: var(--color-interactive-default);
             &:hover {
-                color: var(--sd-colour-interactive--hover)
+                color: var(--color-interactive-highlight)
             }
 
         }

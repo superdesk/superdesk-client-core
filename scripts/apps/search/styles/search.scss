@@ -113,25 +113,17 @@
     }
 }
 
-// The bar's visuals and positioning come from the framework's .sliding-toolbar. What stays here
-// is the flex plumbing OverflowStack needs, and legacy button styling with no framework equivalent.
+// The bar's visuals, positioning and the flex plumbing OverflowStack needs come from the
+// framework's .sliding-toolbar. What stays here is legacy button styling with no framework
+// equivalent, and the reactToAngular1 plumbing below.
 .sliding-toolbar {
-    // The actions take whatever the label leaves, and may shrink below their own content -
-    // that remainder is the width OverflowStack measures to decide what still fits.
-    .sliding-toolbar__actions {
-        display: flex;
-        justify-content: flex-end;
-        flex: 1 1 auto;
-        min-inline-size: 0;
-    }
-
     // reactToAngular1 puts two elements between the flex area and the stack: the component
     // element itself, and the div it renders React into. Both size to their content by
     // default, which pins the stack to the width of its own items - it then measures that
     // and concludes everything fits, whatever the bar's real width. They have to pass the
     // available width down instead.
-    .sliding-toolbar__actions sd-multi-action-bar-react,
-    .sliding-toolbar__actions sd-multi-action-bar-react > div:first-child {
+    .sliding-toolbar__right sd-multi-action-bar-react,
+    .sliding-toolbar__right sd-multi-action-bar-react > div:first-child {
         display: flex;
         flex: 1 1 auto;
         min-inline-size: 0;
@@ -177,7 +169,7 @@
 
     &.focused {
         background: var(--sd-colour-bg__searchbar);
-        box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
+        box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
         background-color: var(--sd-colour-bg__searchbar);
     }
     .search-icon {
@@ -478,9 +470,12 @@
             opacity: 1;
             .content-item-preview {
                 inset-block-start: 0 !important;
+                inset-inline-end: 0;
                 position: relative;
-                width:100% !important;
-                height:100%;
+                margin-block: var(--panel-floating-inset);
+                margin-inline-end: var(--panel-floating-inset);
+                width: calc(100% - var(--panel-floating-inset)) !important;
+                height: calc(100% - 2 * var(--panel-floating-inset));
                 opacity: 1;
                 transition: opacity ease-in-out 0.4s;
                 transition-delay: 0.2s;
@@ -516,9 +511,9 @@
             opacity: 1;
             z-index: 3;
             .content-item-preview {
-                inset-block-start: 0 !important;
+                inset-block-start: var(--panel-floating-inset) !important;
                 position: absolute;
-                width: $sidepreview-width - 80;
+                width: calc(#{$sidepreview-width - 80} - 2 * var(--panel-floating-inset));
                 inset-inline-end: 80 - $sidepreview-width - 4;
                 opacity: 1;
                 transition: all ease-in-out 0.2s;

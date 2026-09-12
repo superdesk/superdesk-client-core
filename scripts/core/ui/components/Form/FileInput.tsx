@@ -6,6 +6,7 @@ import {onEventCapture} from '../utils';
 import {gettext} from 'core/utils';
 import {get} from 'lodash';
 import './style.scss';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -87,7 +88,7 @@ export class FileInput extends React.Component<any, any> {
                 {get(val, 'media') && (
                     <LineInput>
                         <a className="icn-btn sd-line-input__icon-right" onClick={this.onRemove.bind(null, index)}>
-                            <i className="icon-trash" />
+                            <IconV2 name="trash-2" />
                         </a>
                         <a href={createLink(val)} target="_blank" rel="noopener noreferrer" onFocus={onFocus}>
                             {val.media.name}&nbsp;
@@ -132,7 +133,7 @@ export class FileInput extends React.Component<any, any> {
                 (value && (this.getComponent(value)))}
                 {!readOnly && (
                     <div onDrop={this.onDrop} onDragEnter={this.onDragEnter} className="basic-drag-block">
-                        <i className="big-icon--upload-alt" />
+                        <IconV2 name="cloud-upload" size="medium" />
                         <span className="basic-drag-block__text">{gettext('Drag files here or ')}</span>
                         <a className="text-link link" onClick={this.onBrowseClick}>&nbsp;{gettext('browse')}
                             <Input

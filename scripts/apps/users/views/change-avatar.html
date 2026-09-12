@@ -1,18 +1,18 @@
 <div class="modal__header modal__header--flex">
     <h3 class="modal__heading">{{ activity.label|translate }}</h3>
-    <button type="button" class="icn-btn" ng-click="reject()"><i class="icon-close-small"></i></button>    
+    <button type="button" class="icn-btn" ng-click="reject()"><sd-icon-v2 name="'x'"></sd-icon-v2></button>    
 </div>
 
 <div class="modal__body split-popup no-padding">
     <aside class="sidebar">
         <ul class="split-popup__nav">
             <li class="split-popup__nav-item" ng-repeat="method in methods" ng-click="activate(method)" ng-class="{active: active === method}">
-                <i class="icon-{{ method.id }}"></i> {{ method.label | translate }}
+                <sd-icon name="method.id"></sd-icon> {{ method.label | translate }}
             </li>
         </ul>
         <div class="split-popup__nav-item remove-avatar" ng-click="removeImage()" ng-show="locals.data.picture_url">
             <span class="remove-avatar__inner">
-                <i class="icon-trash"></i><span class="ng-scope" translate>No image</span>
+                <sd-icon-v2 name="'trash-2'"></sd-icon-v2><span class="ng-scope" translate>No image</span>
             </span>
             <small translate>Shows your initials instead</small>
         </div>

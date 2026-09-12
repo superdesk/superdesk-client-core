@@ -292,7 +292,7 @@ test.describe('desks - legacy snapshot', () => {
         });
 
         await workingStageRow.click();
-        await expect(workingStageRow.locator('.icon-trash')).toBeVisible();
+        await expect(workingStageRow.locator(s('stage-actions--remove'))).toBeVisible();
 
         // trying to remove the working-stage flag from the only remaining
         // working stage should error out
@@ -301,7 +301,7 @@ test.describe('desks - legacy snapshot', () => {
         });
 
         await testStageRow.click();
-        await testStageRow.locator('.icon-pencil').click();
+        await testStageRow.locator(s('stage-actions--edit')).click();
         await page.locator('[sd-switch][ng-model="editStage.working_stage"]').click();
         await page.locator('#save-edited-stage').click();
         await expect(
@@ -311,7 +311,7 @@ test.describe('desks - legacy snapshot', () => {
         // Turning Incoming ON should turn Global Read ON automatically and
         // prevent it from being toggled back OFF.
         await testStageRow.click();
-        await testStageRow.locator('.icon-pencil').click();
+        await testStageRow.locator(s('stage-actions--edit')).click();
 
         const globalReadSwitch = page.locator('[sd-switch][ng-model="editStage.is_visible"]');
         const incomingSwitch = page.locator('[sd-switch][ng-model="editStage.default_incoming"]');
@@ -392,7 +392,7 @@ test.describe('desks - legacy snapshot', () => {
         });
 
         await testStageRow.click();
-        await testStageRow.locator('.icon-pencil').click();
+        await testStageRow.locator(s('stage-actions--edit')).click();
 
         await expect(page.locator('select[ng-model="editStage.incoming_macro"]'))
             .toHaveValue('populate_abstract');
@@ -529,7 +529,7 @@ test.describe('desks - legacy snapshot', () => {
         await expect(stageA.locator(s('article-item'))).toHaveCount(0);
         // Close the lingering Send-to panel (the macro toast leaves it open
         // intercepting topbar clicks), then close authoring.
-        await page.locator('sd-interactive-article-actions-panel-combined .icon-close-small').click();
+        await page.locator('sd-interactive-article-actions-panel-combined').locator(s('close')).click();
         await page.locator(s('authoring-topbar', 'close')).click();
 
         // 4b. onstage rule on Test Stage C (macro fires AFTER the move, so
@@ -541,7 +541,7 @@ test.describe('desks - legacy snapshot', () => {
         await expect(stageC.locator(s('article-item'))).toHaveCount(1);
         // Close the lingering Send-to panel (the macro toast leaves it open
         // intercepting topbar clicks), then close authoring.
-        await page.locator('sd-interactive-article-actions-panel-combined .icon-close-small').click();
+        await page.locator('sd-interactive-article-actions-panel-combined').locator(s('close')).click();
         await page.locator(s('authoring-topbar', 'close')).click();
 
         // 4c. outgoing rule on Test Stage B (move C → B succeeds, then B → A

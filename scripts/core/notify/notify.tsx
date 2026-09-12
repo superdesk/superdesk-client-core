@@ -3,6 +3,7 @@ import React from 'react';
 import {find, matches} from 'lodash';
 import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IMessageDisplayDurationByType {
     info: number;
@@ -143,7 +144,7 @@ class NotifyComponent extends React.Component<{}, IState> {
                                                 this.removeMessage(i);
                                             }}
                                         >
-                                            <i className="icon-close-small" />
+                                            <IconV2 name="x" />
                                         </button>
                                     )
                                 }

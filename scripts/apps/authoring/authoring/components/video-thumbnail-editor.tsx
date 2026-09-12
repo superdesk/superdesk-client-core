@@ -4,6 +4,7 @@ import {DropZone} from 'core/ui/components';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {getViewImage} from 'core/helpers/item';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -100,7 +101,7 @@ export class VideoThumbnailEditor extends React.Component<IProps> {
                                     this.removeThumbnail();
                                 }}
                             >
-                                <i className="icon-close-small" />
+                                <IconV2 name="x" />
                             </a>
                         )
                     }

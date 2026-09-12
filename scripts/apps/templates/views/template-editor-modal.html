@@ -2,14 +2,14 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="template._id">{{ :: 'Edit Template'}}: <span>{{ origTemplate.template_name}}</span></h3>
         <h3 class="modal__heading" ng-hide="template._id" translate>Add New Template</h3>
-        <a href="" class="icn-btn close-modal" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn close-modal" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
 
     <div class="modal__body sd-padding--0 ">
         <div class="template-container">
             <form class="template-container__content template-content" name="templateForm">
                 <div class="template-icon">
-                    <i class="icon-text"></i>
+                    <sd-icon-v2 name="'file-text'"></sd-icon-v2>
                 </div>
 
                 <div class="template-header">
@@ -161,7 +161,7 @@
                                 </div>
                                 <div class="terms-list sd-margin-b--3">
                                     <ul>
-                                        <li ng-repeat="time in cron_times" class="pull-left" ng-click="removeCronTime(time)">{{time}}<i role="button" aria-label="{{'Remove item'| translate }}" class="icon-close-small"></i></li>
+                                        <li ng-repeat="time in cron_times" class="pull-left" ng-click="removeCronTime(time)">{{time}}<sd-icon-v2 name="'x'" aria-label="'Remove item' | translate"></sd-icon-v2></li>
                                     </ul>
                                 </div>
                                 <div class="form__row">

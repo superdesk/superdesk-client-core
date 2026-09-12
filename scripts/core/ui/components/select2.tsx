@@ -320,7 +320,11 @@ export class Select2<T> extends React.Component<IProps<T>, IState> {
                             background: 'transparent',
                         };
                         const style: React.CSSProperties = isHighlighted
-                            ? {...commonStyles, cursor: 'pointer', background: 'var(--sd-colour-interactive--alpha-20)'}
+                            ? {
+                                ...commonStyles,
+                                cursor: 'pointer',
+                                background: 'var(--color-interactive-translucent-subtle)',
+                            }
                             : commonStyles;
 
                         return (

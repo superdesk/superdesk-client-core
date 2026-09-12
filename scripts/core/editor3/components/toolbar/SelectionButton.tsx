@@ -3,6 +3,7 @@ import classNames from 'classnames';
 import {connect} from 'react-redux';
 import {EditorState, SelectionState} from 'draft-js';
 import {IEditorComponentProps} from 'superdesk-api';
+import {Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     iconName: string;
@@ -48,7 +49,7 @@ const SelectionButtonComponent: React.StatelessComponent<IProps> = (
             role="button"
         >
             <span className={cx} onClick={clickHandler}>
-                <i className={`icon-${iconName}`} />
+                <Icon name={iconName} ariaHidden />
             </span>
         </div>
     );

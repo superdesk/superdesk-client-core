@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {IDesk, IUserRole, IUser} from 'superdesk-api';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export interface IUserExtra {
     user: IUser;
@@ -64,14 +65,14 @@ export class UserListComponent extends React.Component<IProps> {
                                     {
                                         (user.data.locked ?? 0) > 0 && (
                                             <span className="sd-text-icon sd-text-icon--aligned-r user-items--locked">
-                                                <i className="icon-lock" />{user.data.locked}
+                                                <IconV2 name="lock-keyhole" />{user.data.locked}
                                             </span>
                                         )
                                     }
                                     {
                                         (user.data.assigned ?? 0) > 0 && (
                                             <span className="sd-text-icon sd-text-icon--aligned-r user-items--assigned">
-                                                <i className="icon-pick" />{user.data.assigned}
+                                                <IconV2 name="user-arrow-left" />{user.data.assigned}
                                             </span>
                                         )
                                     }

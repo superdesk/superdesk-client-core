@@ -3,7 +3,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="!desk.edit._id" translate>Add New Desk</h3>
         <h3 class="modal__heading" ng-show="desk.edit._id" translate translate-params-name="desk.edit.name">Edit "{{name}}" Desk</h3>
-        <a href="" class="icn-btn close-modal" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn close-modal" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
 
     <div class="modal__body" sd-wizard data-name="desks" data-current-step="step.current" data-finish="cancel()" data-can-tab-change="canTabChange()">
@@ -103,7 +103,7 @@
                                         >{{ type.name | translate}}</option>
                                 </select>
                                 <div ng-show="showNoPublishOnAuthoringDesk(desk.edit.desk_type)" class="column">
-                                    <i class="icon-info-sign icon--blue"></i><span class="helper-text helper-text--after-icon" translate>Authoring desks are for content creation, and items within it are protected from accidental publication. Publishing is only permitted  from production desks.</span>
+                                    <sd-icon-v2 name="'info'" class-name="'icon--blue'"></sd-icon-v2><span class="helper-text helper-text--after-icon" translate>Authoring desks are for content creation, and items within it are protected from accidental publication. Publishing is only permitted  from production desks.</span>
                                 </div>
                             </div>
                         </div>
@@ -130,7 +130,7 @@
                         <div class="form__row-item">
                             <label class="form-label form-label--marg-b10" translate>Default monitoring view</label>
                             <div class="sd-alert sd-alert--hollow sd-alert--small sd-alert--marg-b12">
-                                <i class="icon-info-sign icon--blue icon--2x sd-alert__icon"></i>
+                                <sd-icon-v2 name="'info'" size="'large'" class-name="'icon--blue sd-alert__icon'"></sd-icon-v2>
                                <span>{{ :: 'You can choose the default content view of your desk. Use only if you want to override individual users\' monitoring view preferences. Select "none" if you want to let users decide.' | translate }}</span>
                             </div>
                             <div>
@@ -152,7 +152,7 @@
                         <div class="sd-line-input sd-line-input--required">
                             <label class="sd-line-input__label" translate>Default Content Template</label>
                             <div class="sd-alert sd-alert--hollow sd-alert--small">
-                                <i class="icon-info-sign icon--blue icon--2x sd-alert__icon"></i>
+                                <sd-icon-v2 name="'info'" size="'large'" class-name="'icon--blue sd-alert__icon'"></sd-icon-v2>
                                <span translate>
                                    Select a default template for new articles. If you don't see any, first make sure that there is at least one content profile. Each time a profile is created, Superdesk creates a template with the same name.
                                 </span>
@@ -175,7 +175,7 @@
                         <div class="sd-line-input sd-line-input--required">
                             <label class="sd-line-input__label" translate>Default Content Profile</label>
                             <div class="sd-alert sd-alert--hollow sd-alert--small">
-                                <i class="icon-info-sign icon--blue icon--2x sd-alert__icon"></i>
+                                <sd-icon-v2 name="'info'" size="'large'" class-name="'icon--blue sd-alert__icon'"></sd-icon-v2>
                                <span translate>
                                     Select a default content profile which is used for articles fetched from ingest. If you don't see any, create one
                                    <a href="#/settings/content-profiles">here</a>
@@ -261,10 +261,10 @@
                                     </div>
                                     <div class="actions" ng-if="!editStage">
                                         <button ng-click="edit(stage)" data-test-id="stage-actions--edit">
-                                            <i class="icon-pencil" ></i>
+                                            <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                                         </button>
                                         <button ng-if="!stage.working_stage && !stage.default_incoming" ng-click="remove(stage)" data-test-id="stage-actions--remove">
-                                            <i class="icon-trash"></i>
+                                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                         </button>
                                     </div>
                                 </li>
@@ -295,7 +295,7 @@
                             <div ng-show="_errorLimits" class="sd-alert sd-alert--hollow sd-alert--alert"translate>Character limit exceeded, stage can not be created/updated.</div>
                             <div ng-show="_error" class="sd-alert sd-alert--hollow sd-alert--alert" translate>There was a problem, stage not created/updated.</div>
                             <button ng-if="!editStage && !editStage._id" style="margin-top: 1.6rem;" id="new-stage" class="btn btn--large btn--expanded" data-target="#insert-stage" ng-click="edit({}); selected = null" ng-disabled="editStage" sd-tooltip="{{'Create new Stage' | translate}}" data-test-id="new-stage">
-                                <i class="icon-plus-large"></i>
+                                <sd-icon-v2 name="'plus'"></sd-icon-v2>
                             </button>
                         </div>
                     </div>
@@ -303,7 +303,7 @@
                     <div class="grid__item grid__item--col-7">
                         <div class="heading" translate>Stage Details</div>
                         <div ng-if="!selected && !editStage" class="column">
-                            <i class="icon-info-sign icon--blue"></i><span class="helper-text helper-text--after-icon">Click on a Work stage on the left to view details.</span>
+                            <sd-icon-v2 name="'info'" class-name="'icon--blue'"></sd-icon-v2><span class="helper-text helper-text--after-icon">Click on a Work stage on the left to view details.</span>
                         </div>
                         <div ng-if="selected && !editStage" class="column">
                             <div class="list-row list-row--dotted" ng-if="selected.working_stage || selected.default_incoming">
@@ -441,7 +441,7 @@
                                     <h5>{{:: user.display_name}}</h5> <span class="user-email">{{:: user.email}}</span>
                                 </span>
                                 <div class="actions">
-                                    <button ng-click="remove(user)"><i class="icon-close-small"></i></button>
+                                    <button ng-click="remove(user)"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
                                 </div>
                             </li>
                         </ul>

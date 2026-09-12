@@ -1,6 +1,7 @@
 import React from 'react';
 import {IDropZoneComponentProps} from 'superdesk-api';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IState {
     hover: boolean;
@@ -67,7 +68,7 @@ export class DropZone extends React.PureComponent<IDropZoneComponentProps, IStat
             >
                 {this.props.children ? this.props.children : (
                     <>
-                        <i className="big-icon--upload-alt sd-file-upload__icon" />
+                        <IconV2 name="cloud-upload" size="medium" className="sd-file-upload__icon" />
                         <span className="item-association__text-label">
                             {gettext(this.props.label)}
                         </span>

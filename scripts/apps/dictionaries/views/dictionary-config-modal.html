@@ -7,7 +7,7 @@
             <h3 class="modal__heading" ng-show="dictionary._id && isAbbreviations()" translate>Edit Abbreviations Dictionary</h3>
             <h3 class="modal__heading" ng-show="dictionary._id && !isAbbreviations()" translate>Edit Dictionary</h3>
 
-            <a href="" class="icn-btn close" ng-click="cancel()"><i class="icon-close-small"></i></a>
+            <a href="" class="icn-btn close" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
         </div>
 
         <div class="modal__body">
@@ -79,7 +79,7 @@
                             <button class="icn-btn"
                                     data-test-id="dictionary-word-remove"
                                     ng-click="removeWord(word, search)">
-                                <i class="icon-trash"></i>
+                                <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                             </button>
                         </li>
                     </ul>
@@ -124,7 +124,7 @@
                         </div>
                         <button class="icn-btn"
                                 ng-click="removeAbbreviation(key)">
-                            <i class="icon-small icon-trash"></i>
+                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                         </button>
                     </div>
                 </div>

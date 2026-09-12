@@ -17,7 +17,7 @@ import {pushAssetSearchParams, popAssetSearchParams} from '../store/assets/actio
 import {getSetsById, getAvailableSetsForDesk} from '../store/sets/selectors';
 
 // UI
-import {Button} from 'superdesk-ui-framework/react';
+import {Button, IconV2} from 'superdesk-ui-framework/react';
 import {SamsApp} from './samsApp';
 import {SamsAttachmentsList} from '../components/attachments/samsAttachmentsList';
 import {showEditAttachmentModal} from '../components/attachments/editAttachmentModal';
@@ -185,7 +185,7 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
                     {this.props.isWidget === true ? (
                         <div className="form__row">
                             <div className="basic-drag-block">
-                                <i className="big-icon--upload-alt" />
+                                <IconV2 name="cloud-upload" size="medium" />
                                 {this.props.readOnly ? null : (
                                     <React.Fragment>
                                         <span className="basic-drag-block__text">
@@ -208,7 +208,7 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
                     ) : (
                         <div className="form__row">
                             <div className="basic-drag-block">
-                                <i className="big-icon--upload-alt" />
+                                <IconV2 name="cloud-upload" size="medium" />
                                 {this.props.readOnly ? null : (
                                     <React.Fragment>
                                         <div>

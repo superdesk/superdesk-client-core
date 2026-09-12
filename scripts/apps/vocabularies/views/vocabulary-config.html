@@ -4,48 +4,48 @@
         <span class="sd-page__element-grow"></span>
         <button class="btn btn--primary"
           ng-click="createCustomField('text')" ng-if="tab === 'text-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createCustomField('date')" ng-if="tab === 'date-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
         <button class="btn btn--primary"
           ng-click="createCustomField('editor-block')" ng-if="tab === 'custom-editor-blocks'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createCustomField('media')" ng-if="tab === 'related-content-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createVocabulary()" ng-if="tab === 'vocabularies'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createCustomField('embed')" ng-if="tab === 'embed-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createCustomField('urls')" ng-if="tab === 'urls-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
 
         <button class="btn btn--primary"
           ng-click="createCustomField('custom')" ng-if="tab === 'custom-fields'">
-          <i class="icon-plus-sign icon--white"></i>
+          <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>
           <span translate>Add New</span>
         </button>
     </div>
@@ -84,7 +84,7 @@
                           sd-tooltip="{{:: 'Download config' | translate }}"
                           data-test-id="vocabulary-item--start-download"
                         >
-                          <i class="icon-download"></i>
+                          <sd-icon-v2 name="'download'"></sd-icon-v2>
                         </button>
                       </div>
                         <button
@@ -92,7 +92,7 @@
                           sd-tooltip="{{:: 'Edit' | translate }}"
                           data-test-id="vocabulary-item--start-editing"
                         >
-                          <i class="icon-pencil"></i>
+                          <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                         </button>
                         <button
                           ng-click="remove(vocabulary)"
@@ -100,7 +100,7 @@
                           sd-tooltip="{{:: vocabulary.field_type === undefined ? ('Can\'t delete system vocabularies' | translate) : ('Delete' | translate) }}"
                           data-test-id="vocabulary-item--start-removing"
                         >
-                            <i class="icon-trash" ng-class="{'icon--disabled': vocabulary.field_type === undefined}"></i>
+                            <sd-icon-v2 name="'trash-2'" class-name="vocabulary.field_type === undefined ? 'icon--disabled' : undefined"></sd-icon-v2>
                         </button>
                     </div>
                 </div>

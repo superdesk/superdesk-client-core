@@ -121,8 +121,22 @@
     pointer-events: none;
 }
 
-.preview-layout .preview-pane {
+// The contact editor renders a .side-panel of its own, which is the floating card here, so
+// this pane is only the backdrop it sits on: flat, and starting at the top of the section,
+// which already clears the page's search bar and subnav. The pane carries the monitoring
+// preview's classes as well, which would otherwise make a card of it too.
+.contacts-section .preview-layout .preview-pane.content-item-preview {
     overflow-y: hidden !important;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: $sidepreview-width + 160;
+    background: var(--color-surface-muted);
+    border-radius: 0;
+    box-shadow: none;
+
+    @media only screen and (max-width: 1430px) {
+        width: $sidepreview-width - 40;
+    }
 }
 
 .sd-line-input--add-min-width {

@@ -1,6 +1,6 @@
 <div class="subnav subnav--absolute subnav--boxed subnav--faded mb-0">
     <header class="search-page-header">
-        <button class="filter-trigger" aria-label="{{ :: 'Toggle filters' | translate }}" title="{{ :: 'Toggle filters' | translate }}" ng-click="flags.facets = !flags.facets" ng-class="{'filter-trigger--active': flags.facets}"><i class="icon-filter-large"></i></button>
+        <button class="filter-trigger" aria-label="{{ :: 'Toggle filters' | translate }}" title="{{ :: 'Toggle filters' | translate }}" ng-click="flags.facets = !flags.facets" ng-class="{'filter-trigger--active': flags.facets}"><sd-icon-v2 name="'funnel'"></sd-icon-v2></button>
         <div sd-repo-dropdown class="sortbar-flex-handler" style="white-space: nowrap;"></div>
         <div sd-item-searchbar data-context="context" class="searchbar-flex-handler"></div>
         <div sd-item-sortbar data-total="total_records" class="sortbar-flex-handler"></div>
@@ -10,22 +10,22 @@
                 dropdown__toggle
                 class="navbtn dropdown__toggle"
             >
-                <i ng-class="{'icon-list-view': !monitoring.viewColumn && (!view || view === 'compact' || view === 'compact-configurable'), 'icon-grid-view': view === 'photogrid', 'icon-kanban-view': monitoring.viewColumn}"></i>
+                <sd-icon-v2 name="!monitoring.viewColumn && (!view || view === 'compact' || view === 'compact-configurable') ? 'layout-list' : view === 'photogrid' ? 'layout-grid' : monitoring.viewColumn ? 'kanban' : ''"></sd-icon-v2>
             </button>
             <ul class="dropdown__menu">
                 <li>
                     <button ng-click="setview('compact')" aria-label="{{ :: 'List View' | translate }}">
-                        <i class="icon-list-view"></i>{{ 'List View' | translate }}
+                        <sd-icon-v2 name="'layout-list'"></sd-icon-v2>{{ 'List View' | translate }}
                     </button>
                 </li>
                 <li ng-if="compactViewEnabled">
                     <button ng-click="setview('compact-configurable')" aria-label="{{ :: 'Compact View' | translate }}">
-                        <i class="icon-unordered-list"></i>{{ 'Compact View' | translate }}
+                        <sd-icon-v2 name="'list'"></sd-icon-v2>{{ 'Compact View' | translate }}
                     </button>
                 </li>
                 <li>
                     <button ng-click="setview('photogrid')" aria-label="{{ :: 'Photo Grid View' | translate }}">
-                        <i class="icon-grid-view"></i>{{ 'Photo Grid View' | translate }}
+                        <sd-icon-v2 name="'layout-grid'"></sd-icon-v2>{{ 'Photo Grid View' | translate }}
                     </button>
                 </li>
             </ul>

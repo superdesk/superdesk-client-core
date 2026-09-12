@@ -1,4 +1,5 @@
 import React from 'react';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     header: string;
@@ -22,7 +23,7 @@ export class PreviewComponent extends React.Component<IProps, {}> {
                                     className="icn-btn"
                                     onClick={() => this.props.onClose()}
                                 >
-                                    <i className="icon-close-small" />
+                                    <IconV2 name="x" />
                                 </a>
                             </div>
                         </div>

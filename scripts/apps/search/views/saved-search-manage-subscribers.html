@@ -1,6 +1,6 @@
 <div sd-modal class="modal" data-model="wrapper.modalOpen" on-modal-close="onInternalModalClose">
     <div class="modal__header">
-        <a href="" class="close" ng-click="setIsManagingSubscriptions(false)"><i class="icon-close-small"></i></a>
+        <a href="" class="close" ng-click="setIsManagingSubscriptions(false)"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
         <h3 class="modal__heading">
             <span translate>Manage: </span>
             <strong>{{savedSearch.name}}</strong>
@@ -19,7 +19,7 @@
                 <div>
                     <button
                         id="saved-search-subscriptions--add-new"
-                        class="btn btn--hollow btn--primary"><i class="icon-plus-sign"></i>Add new</button>
+                        class="btn btn--hollow btn--primary"><sd-icon-v2 name="'circle-plus'"></sd-icon-v2>Add new</button>
 
                     <sd-positioner placement="'bottom-end'" class-name="'dropdown2'" trigger-selector="'#saved-search-subscriptions--add-new'" z-index="1050">
                         <div style="width: 439px;">
@@ -27,7 +27,7 @@
                                 <div class="search-handler" style="height: auto!important; padding: 4px 8px; padding-right: 0; border: 0">
                                     <label
                                         for="saved-search-add-subscriber"
-                                        class="trigger-icon"><svg class="sd-icon-v2" width="18" height="18" focusable="false" aria-hidden="true"><use href="#icon-search"></use></svg></label>
+                                        class="trigger-icon"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
                                     <input
                                         id="saved-search-add-subscriber"
                                         type="text"
@@ -90,8 +90,8 @@
                 </div>
                 <div class="sd-list-item__column">
                     <div class="actions">
-                        <button ng-click="editDeskSubscription(wrapper.desks.deskLookup[deskSubscription.desk])"><i class="icon-pencil"></i></button>
-                        <button ng-click="unsubscribeDesk(wrapper.desks.deskLookup[deskSubscription.desk])"><i class="icon-trash"></i></button>
+                        <button ng-click="editDeskSubscription(wrapper.desks.deskLookup[deskSubscription.desk])"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                        <button ng-click="unsubscribeDesk(wrapper.desks.deskLookup[deskSubscription.desk])"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                     </div>
                 </div>
             </div>
@@ -114,8 +114,8 @@
                 </div>
                 <div class="sd-list-item__column">
                     <div class="actions">
-                        <button ng-click="editUserSubscription(user)"><i class="icon-pencil"></i></button>
-                        <button ng-click="unsubscribeUser(user)"><i class="icon-trash"></i></button>
+                        <button ng-click="editUserSubscription(user)"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                        <button ng-click="unsubscribeUser(user)"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                     </div>
                 </div>
             </div>

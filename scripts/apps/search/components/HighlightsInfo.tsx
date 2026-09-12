@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {forEach} from 'lodash';
+import {IconV2} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 
 import {HighlightsList} from './index';
@@ -101,13 +102,7 @@ export class HighlightsInfo extends React.PureComponent<any, any> {
                         ? (
                             <div className="highlights-list dropdown">
                                 <button className="dropdown__toggle" data-test-id="highlights-indicator">
-                                    <i
-                                        className={classNames({
-                                            'icon-star': highlights.length === 1,
-                                            'icon-multi-star': highlights.length > 1,
-                                            'red': hasActiveHighlight,
-                                        })}
-                                    />
+                                    <IconV2 name="star" className={classNames({red: hasActiveHighlight})} />
                                 </button>
                             </div>
                         )
@@ -129,8 +124,7 @@ export class HighlightsInfo extends React.PureComponent<any, any> {
         // eslint-disable-next-line react/no-find-dom-node
         const thisNode = ReactDOM.findDOMNode(this) as HTMLElement;
 
-        const icon = thisNode.getElementsByClassName('icon-star')[0] ||
-        thisNode.getElementsByClassName('icon-multi-star')[0];
+        const icon = thisNode.getElementsByClassName('sd-icon-v2')[0];
 
         openActionsMenu(elem, icon, this.props.item._id);
     }

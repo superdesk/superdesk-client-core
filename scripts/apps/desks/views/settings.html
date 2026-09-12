@@ -12,7 +12,7 @@
                 ng-click="openDesk('general')"
                 data-test-id="add-new-desk"
             >
-                <i class="icon-plus-sign icon--white"></i> {{ :: 'Add New' | translate }}
+                <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2> {{ :: 'Add New' | translate }}
             </button>
         </div>
 
@@ -23,7 +23,7 @@
                     <div class="card-box__header">
                         <div class="dropdown" dropdown>
                             <button class="dropdown__toggle" dropdown__toggle data-test-id="desk-actions">
-                                <i class="icon-dots-vertical"></i>
+                                <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
                             </button>
                             <ul class="dropdown__menu more-activity-menu pull-right"  data-test-id="desk-actions--options">
                                 <li><div class="dropdown__menu-label" translate>Actions</div></li>
@@ -34,7 +34,7 @@
                                         title="{{:: 'Edit desk'| translate }}"
                                         data-test-id="desk-actions--edit"
                                     >
-                                        <i class="icon-pencil"></i>
+                                        <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                                         {{:: 'Edit'| translate}}
                                     </button>
                                 </li>
@@ -44,7 +44,7 @@
                                         title="{{:: 'Monitoring settings'| translate }}"
                                         data-test-id="desk-actions--monitoring-settings"
                                     >
-                                        <i class="icon-settings"></i>
+                                        <sd-icon-v2 name="'settings'"></sd-icon-v2>
                                         {{:: 'Monitoring settings'| translate}}
                                     </button>
                                 </li>
@@ -54,7 +54,7 @@
                                         title="{{:: 'Remove desk'| translate }}"
                                         data-test-id="desk-actions--remove"
                                     >
-                                        <i class="icon-trash"></i>
+                                        <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                         {{:: 'Remove'| translate}}
                                     </button>
                                 </li>

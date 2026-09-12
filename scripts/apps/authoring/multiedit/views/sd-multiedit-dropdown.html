@@ -4,7 +4,7 @@
             <button ng-click="toggle(item._id); $event.stopPropagation();" ng-class="{disabled: item._id === current}">
                 <span ng-show="item.headline">{{ item.headline }}</span>
                 <span ng-show="!item.headline">{{ :: 'Untitled' | translate }}</span>
-                <i class="icon-ok" ng-if="selected(item._id)"></i>
+                <sd-icon-v2 name="'check'" ng-if="selected(item._id)"></sd-icon-v2>
             </button>
         </li>
         <li ng-if="items.length === 0"><button translate>NO SUGGESTIONS.</button></li>

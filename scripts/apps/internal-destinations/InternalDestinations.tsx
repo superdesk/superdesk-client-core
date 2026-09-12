@@ -8,6 +8,7 @@ import {IInternalDestination} from 'superdesk-interfaces/InternalDestination';
 import {IFormField, IFormGroup, IPropsGenericFormItemComponent} from 'superdesk-api';
 import {GenericFormFieldType} from 'core/ui/components/generic-form/interfaces/form';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 function getNameField(): IFormField<IInternalDestination> {
     return {
@@ -104,7 +105,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Edit')}
                             data-test-id="edit"
                         >
-                            <i className="icon-pencil" />
+                            <IconV2 name="pencil" />
                         </button>
                         <button
                             onClick={(event) => {
@@ -115,7 +116,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Remove')}
                             data-test-id="delete"
                         >
-                            <i className="icon-trash" />
+                            <IconV2 name="trash-2" />
                         </button>
                     </div>
                 </ListItemActionsMenu>

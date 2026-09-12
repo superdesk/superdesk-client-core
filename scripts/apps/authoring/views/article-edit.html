@@ -296,9 +296,9 @@
 
                 <div class="item-association__image-overlay" ng-if="_editable" data-test-id="image-overlay">
                     <div class="item-association__icons-block" data-test-id="image-overlay-actions">
-                        <a class="item-association__image-action" data-test-id="edit-metadata" sd-tooltip="{{'Edit metadata' | translate}}" ng-click="editMedia('view')" aria-label="{{ 'Edit metadata' | translate}}"><i class="icon-pencil"></i></a>
-                        <a class="item-association__image-action" data-test-id="edit-image" sd-tooltip="{{'Edit image' | translate}}" ng-click="editMedia('image-edit')" aria-label="{{ 'Edit image' | translate}}"><i class="icon-switches"></i></a>
-                        <a class="item-association__image-action" data-test-id="crop" sd-tooltip="{{'Edit crops' | translate}}" ng-click="editMedia('crop')" ng-if="metadata.crop_sizes" aria-label="{{ 'Edit crops' | translate}}"><i class="icon-crop"></i></a>
+                        <a class="item-association__image-action" data-test-id="edit-metadata" sd-tooltip="{{'Edit metadata' | translate}}" ng-click="editMedia('view')" aria-label="{{ 'Edit metadata' | translate}}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></a>
+                        <a class="item-association__image-action" data-test-id="edit-image" sd-tooltip="{{'Edit image' | translate}}" ng-click="editMedia('image-edit')" aria-label="{{ 'Edit image' | translate}}"><sd-icon-v2 name="'sliders-horizontal'"></sd-icon-v2></a>
+                        <a class="item-association__image-action" data-test-id="crop" sd-tooltip="{{'Edit crops' | translate}}" ng-click="editMedia('crop')" ng-if="metadata.crop_sizes" aria-label="{{ 'Edit crops' | translate}}"><sd-icon-v2 name="'crop'"></sd-icon-v2></a>
                     </div>
                 </div>
             </div>
@@ -457,8 +457,8 @@
         aria-label="{{ 'Toggle Sign-Off lock' | translate}}"
         ng-if="_editable && schema.sign_off.readonly !== true"
     >
-        <i class="icon-lock" ng-hide="editSignOff" aria-label="{{ 'Locked' | translate}}"></i>
-        <i class="icon-unlocked" ng-show="editSignOff" aria-label="{{ 'Unlocked' | translate}}"></i>
+        <sd-icon-v2 name="'lock-keyhole'" ng-hide="editSignOff" aria-label="'Locked' | translate"></sd-icon-v2>
+        <sd-icon-v2 name="'lock-keyhole-open'" ng-show="editSignOff" aria-label="'Unlocked' | translate"></sd-icon-v2>
     </button>
     <div ng-hide="editSignOff" class="text-field__non-editable" id="sign-off" data-test-id="sign-off-value">{{item.sign_off}}</div>
     <input type="text" sd-remove-tags

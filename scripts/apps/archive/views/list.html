@@ -11,14 +11,14 @@
 </div>
 <div class="subnav subnav--top subnav--boxed subnav--faded my-0" ng-class="{'subnav--archive': type === 'archive'}">
     <header class="search-page-header">
-        <button class="filter-trigger" aria-label="{{ :: 'Filters' | translate }}" title="{{ :: 'Filters' | translate }}" ng-click="flags.facets = !flags.facets" ng-class="{'filter-trigger--active': flags.facets}"><i class="icon-filter-large"></i></button>
+        <button class="filter-trigger" aria-label="{{ :: 'Filters' | translate }}" title="{{ :: 'Filters' | translate }}" ng-click="flags.facets = !flags.facets" ng-class="{'filter-trigger--active': flags.facets}"><sd-icon-v2 name="'funnel'"></sd-icon-v2></button>
 
         <div sd-item-searchbar data-repo="repo" data-context="context" class="searchbar-flex-handler"></div>
         <div sd-item-sortbar data-total="total"></div>
 
         <div class="view-select">
-            <button title="{{ :: 'Switch to grid view' | translate }}" ng-show="view !== 'photogrid'" ng-click="setview('photogrid')"><i class="icon-th"></i></button>
-            <button title="{{ :: 'Switch to list view' | translate }}" ng-show="view !== 'compact'" ng-click="setview('compact')"><i class="icon-th-list"></i></button>
+            <button title="{{ :: 'Switch to grid view' | translate }}" ng-show="view !== 'photogrid'" ng-click="setview('photogrid')"><sd-icon-v2 name="'table'"></sd-icon-v2></button>
+            <button title="{{ :: 'Switch to list view' | translate }}" ng-show="view !== 'compact'" ng-click="setview('compact')"><sd-icon-v2 name="'list'"></sd-icon-v2></button>
         </div>
         <div sd-multi-action-bar></div>
     </header>

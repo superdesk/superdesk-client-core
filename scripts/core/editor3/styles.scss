@@ -37,8 +37,8 @@ $editor-styleButton-size: 			3rem;
 		color: $editor-neutral-color;
 		font-weight: 400;
 		&:hover {
-			color: var(--sd-colour-interactive);
-			border-block-end: 1px dotted var(--sd-colour-interactive);
+			color: var(--color-interactive-default);
+			border-block-end: 1px dotted var(--color-interactive-default);
 		}
 	}
 }
@@ -385,8 +385,8 @@ $editor-styleButton-size: 			3rem;
 		list-style-type: disc;
 	}
 	&:not(.read-only):focus-within {
-		border-color: var(--sd-colour-interactive);
-		box-shadow: 0 0 0 3px var(--sd-colour-interactive--alpha-30);
+		border-color: var(--color-interactive-default);
+		box-shadow: 0 0 0 3px var(--color-interactive-translucent-strong);
 	}
 	&.read-only {
 		.embed-block:hover {
@@ -402,7 +402,7 @@ $editor-styleButton-size: 			3rem;
 	.field {
 		&:focus-within {
 			.field__label {
-				background-color: var(--sd-colour-interactive--active);
+				background-color: var(--color-interactive-default);
 				opacity: 1;
 			}
 		}
@@ -444,7 +444,7 @@ $editor-styleButton-size: 			3rem;
 		content: '\E690';
 		font-family: 'sd_icons';
 		font-size: 16px;
-		color: var(--sd-colour-interactive);
+		color: var(--color-interactive-default);
 	}
 }
 
@@ -756,8 +756,8 @@ $editor-styleButton-size: 			3rem;
 		min-height: 3.2rem;
 		padding: 0.6rem;
 		&:focus {
-			border: 1px solid var(--sd-colour-interactive--alpha-70);
-			box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-20);
+			border: 1px solid var(--color-interactive-translucent-strong);
+			box-shadow: inset 0 0 0 3px var(--color-interactive-translucent-subtle);
 		}
 	}
 	&__suggestions {

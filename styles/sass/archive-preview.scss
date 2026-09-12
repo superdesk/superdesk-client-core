@@ -102,7 +102,7 @@
             text-align: center;
             flex-shrink: 0;
             flex-grow: 0;
-            .icon-lock {
+            .icon-lock, .sd-icon-v2 {
                 color: hsla(358, 80%, 50%, 1);
             }
         }
@@ -545,8 +545,8 @@
                     @include text-light();
                 }
                 &:hover, &.selected {
-                    background: var(--sd-colour-interactive--alpha-20);
-                    border-color: var(--sd-colour-interactive--alpha-50);
+                    background: var(--color-interactive-translucent-subtle);
+                    border-color: var(--color-interactive-translucent-strong);
                     cursor: pointer;
                 }
             }

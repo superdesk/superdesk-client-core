@@ -55,13 +55,13 @@ export default ({
                 borderBottom: '1px solid var(--color-line-x-light)',
 
                 '&focused': {
-                    backgroundColor: 'var(--sd-colour-interactive--alpha-20)',
+                    backgroundColor: 'var(--color-interactive-translucent-subtle)',
                 },
             },
         },
     },
 
     mention: {
-        backgroundColor: 'var(--sd-colour-interactive--alpha-30)',
+        backgroundColor: 'var(--color-interactive-translucent-strong)',
     },
 });

@@ -248,7 +248,7 @@ ul.list-view.list-without-items {
     line-height: 1;
 
     &:hover, &:active {
-        [class^="icon-"], [class*=" icon-"] {
+        [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
             color: var(--sd-color-interactive);
         }
     }

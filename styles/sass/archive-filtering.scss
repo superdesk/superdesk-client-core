@@ -5,21 +5,25 @@
 @import '~variables.scss';
 @import '~animation.scss';
 
+// A floating card inside the page, on the framework's panel tokens. It is docked to the
+// leading edge, so the inset is kept against the page and not against the list beside it,
+// which brings its own spacing. The corners are clipped rather than inherited: the header
+// sits deeper than a direct child here.
 .archive-sidebar {
     position:absolute;
-    inset-block-start:0px;
-    inset-block-end:0px;
-    inset-inline-start:0;
-    width: $archive-sidebar-width;
-    background-color: var(--color-surface-muted);
-    box-shadow: inset -1px 0px 6px 0px rgba(0,0,0,.1);
+    inset-block-start: var(--panel-floating-inset);
+    inset-block-end: var(--panel-floating-inset);
+    inset-inline-start: var(--panel-floating-inset);
+    width: calc(#{$archive-sidebar-width} - var(--panel-floating-inset));
+    background-color: var(--color-surface-base);
+    border-radius: var(--panel-floating-radius);
+    overflow: hidden;
     transition: left 0.2s ease;
-    border-inline-end: 2px solid var(--color-line-medium);
 
     .header {
         height: var(--nav-height);
         box-shadow: 0 1px 0 var(--color-line-light), 0 1px 2px rgba(0, 0, 0, 0.1);
-        background-color: var(--color-surface-muted);
+        background-color: inherit;
         position: relative;
         z-index: 4;
         .icon {
@@ -46,7 +50,7 @@
                     border-block-end: 3px solid var(--color-line-medium);
                 }
                 &.active {
-                    border-block-end: 3px solid var(--sd-colour-interactive);
+                    border-block-end: 3px solid var(--color-interactive-default);
                     opacity: 1;
                 }
             }
@@ -74,7 +78,7 @@
         inset-inline-end: 0px;
         padding: 20px;
         overflow: auto;
-        padding-block-end: $bottom-view-padding + 3.2rem;
+        padding-block-end: calc(var(--bottom-bar-height) + 2rem + 3.2rem);
         &.pull { 
             inset-block-end: 60px; 
         }
@@ -157,7 +161,7 @@
         border-radius: 4px;
         &:focus {
             background-color: var(--sd-colour-bg__searchbar);
-            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
+            box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
         }
     }
 
@@ -201,7 +205,7 @@
             color: var(--color-text-default);
             &:focus {
                 background-color: var(--sd-colour-bg__searchbar);
-                box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
+                box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
             }
 
         }
@@ -382,7 +386,7 @@
             position: relative;
             margin-inline-end: 0.8rem;
             &:hover {
-                i[class*="filetype-icon-"] {
+                [class*="filetype-icon-"] {
                     visibility: hidden;
                 }
                 .sd-checkbox {
@@ -420,7 +424,7 @@
             }
         }
         &:active {
-            background-color: var(--sd-colour-interactive--alpha-30);
+            background-color: var(--color-interactive-translucent-strong);
         }
         .filter-box__negate-filter {
             opacity: 0;

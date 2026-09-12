@@ -51,7 +51,7 @@
                                         class="icn-btn"
                                         aria-label="{{'Change avatar' | translate }}"
                                         ng-click="editPicture()">
-                                        <i class="icon-photo" aria-label="edit" aria-hidden="true"></i>
+                                        <sd-icon-v2 name="'camera'"></sd-icon-v2>
                                     </button>
                                 </div>
                             </div>
@@ -352,7 +352,7 @@
 
 <div sd-modal data-model="features.reset_user_password && show.reset_password && user._id" class="modal--tabs">
     <div class="modal__header">
-        <button class="modal__close pull-right" ng-click="show.reset_password = false"><i class="icon-close-small"></i></button>
+        <button class="modal__close pull-right" ng-click="show.reset_password = false"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
         <h3 class="modal__heading">Reset password</h3>
     </div>
     <div class="modal__body" sd-reset-password>
@@ -369,7 +369,7 @@
 <div sd-modal data-model="features.reset_user_password && show.change_password && user._id" class="modal--tabs">
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading">Change password</h3>
-        <button class="icn-btn" ng-click="show.change_password = false"><i class="icon-close-small"></i></button>
+        <button class="icn-btn" ng-click="show.change_password = false"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
     <div class="modal__body" sd-change-password>
         <div class="modal__body-content">

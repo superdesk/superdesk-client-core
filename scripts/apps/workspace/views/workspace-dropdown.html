@@ -4,9 +4,7 @@
         <span class="name" ng-if="selected.name">{{ selected.name }}</span>
         <span class="name" ng-if="!selected" translate>Select Workspace</span>
         <span class="name" ng-if="selected && !selected.name && workspaceType">{{ :: 'Untitled' | translate }}</span>
-        <svg width="16" height="16" focusable="false" class="sd-icon-v2" aria-hidden="true">
-            <use href="#icon-chevron-down"></use>
-        </svg>
+        <sd-icon-v2 name="'chevron-down'"></sd-icon-v2>
     </button>
 
     <ul id="select-desk-menu" class="dropdown__menu" role="menu" data-test-id="monitoring--select-desk-options">
@@ -29,7 +27,7 @@
         </li>
         <li>
             <button class="action-btn" ng-click="createWorkspace()" aria-label="{{ :: 'create new workspace' | translate">
-                <i class="icon-plus-sign icon--blue"></i>
+                <sd-icon-v2 name="'circle-plus'" class-name="'icon--blue'"></sd-icon-v2>
                 <span class="circle"></span>
                 {{ :: 'CREATE NEW WORKSPACE' | translate }}
             </button>

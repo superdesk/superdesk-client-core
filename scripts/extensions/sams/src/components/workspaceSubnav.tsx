@@ -43,10 +43,12 @@ import {
     Button,
     ButtonGroup,
     Dropdown,
+    Icon,
     IconButton,
     NavButton,
     SubNav,
     Tooltip,
+    IconV2,
 } from 'superdesk-ui-framework/react';
 import {IMenuGroup} from 'superdesk-ui-framework/react/components/Dropdown';
 import {ContentBar, SearchBar, SubNavSpacer} from '../ui';
@@ -275,7 +277,7 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                     <SubNav>
                         <div className="sliding-toolbar">
                             <button className="toggle" onClick={this.props.closeMultiActionBar}>
-                                <i className="icon-chevron-up-thin" />
+                                <IconV2 name="chevron-up" />
                             </button>
                             <button
                                 className="btn"
@@ -291,7 +293,7 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                                     {count: this.props.selectedAssetIds?.length},
                                 )}
                             </span>
-                            <div className="pull-right">
+                            <div className="sliding-toolbar__right">
                                 {getBulkActions(this.props.selectedAssets, [{
                                     action: ASSET_ACTIONS.DELETE,
                                     onSelect: this.onDeleteMultipleAssets,
@@ -324,7 +326,7 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                                     data-flow="right"
                                 >
                                     {!buttonIcon ? null : (
-                                        <i className={`icon-${buttonIcon}`} />
+                                        <Icon name={buttonIcon} />
                                     )}
                                     <span className="sd-navbtn__text">
                                         {buttonLabel}
@@ -349,7 +351,7 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                                             data-sd-tooltip={gettext('Manage SAMS')}
                                             data-flow="down"
                                         >
-                                            <i className="icon-dots-vertical" />
+                                            <IconV2 name="ellipsis-vertical" />
                                         </button>
                                     </Dropdown>
                                 )
@@ -372,19 +374,16 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                 )}
                 <SubNav>
                     <ButtonGroup align="inline">
-                        <Tooltip
+                        <NavButton
+                            icon="filter-large"
                             text={gettext('Toggle filters')}
-                            flow="right"
-                        >
-                            <NavButton
-                                icon="filter-large"
-                                onClick={this.props.toggleFilterPanel}
-                                type={this.props.filterPanelOpen === true ?
-                                    'primary' :
-                                    'default'
-                                }
-                            />
-                        </Tooltip>
+                            toolTipFlow="right"
+                            onClick={this.props.toggleFilterPanel}
+                            type={this.props.filterPanelOpen === true ?
+                                'primary' :
+                                'default'
+                            }
+                        />
                     </ButtonGroup>
                     <AssetTypeFilterButtons />
                     <ButtonGroup align="end">

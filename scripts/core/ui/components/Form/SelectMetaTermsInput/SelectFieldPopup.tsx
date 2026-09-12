@@ -8,6 +8,7 @@ import './style.scss';
 
 import {Popup} from '../../Popup/index';
 import {KEYCODES} from '../../constants';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -369,7 +370,7 @@ export class SelectFieldPopup extends React.Component<any, any> {
                                 >
                                     <span>{get(opt, this.props.labelKey)}</span>
                                     { !this.state.search && this.isOptionAParent(opt) && (
-                                        <i className="icon-chevron-right-thin" />
+                                        <IconV2 name="chevron-right" />
                                     )}
                                 </button>
                             </li>

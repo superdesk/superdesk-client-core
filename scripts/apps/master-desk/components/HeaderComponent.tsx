@@ -7,6 +7,7 @@ import {
     Switch,
     ButtonGroup,
     Button,
+    IconV2,
 } from 'superdesk-ui-framework/react';
 import {IMenuItem} from 'superdesk-ui-framework/app-typescript/components/Dropdown';
 import {IMasterDeskTab, getLabelForMasterDeskTab, USER_PREFERENCE_SETTINGS} from '../MasterDesk';
@@ -165,7 +166,7 @@ export class HeaderComponent extends React.Component<IProps, IState> {
                                 className="navbtn"
                                 onClick={() => this.props.onDeskChange(null)}
                             >
-                                <i className="icon-arrow-left" />
+                                <IconV2 name="arrow-left" />
                             </button>
                         </React.Fragment>
                     ) : null}
@@ -176,7 +177,7 @@ export class HeaderComponent extends React.Component<IProps, IState> {
                                     (this.props.isFilterOpened ? ' sd-navbtn--active' : '')}
                                 onClick={() => this.openFilter()}
                             >
-                                <i className="icon-filter-large" />
+                                <IconV2 name="funnel" />
                             </button>
                         ) : null}
                     </div>
@@ -207,7 +208,7 @@ export class HeaderComponent extends React.Component<IProps, IState> {
                             onClick={() =>
                                 this.setState({openDeskDropdown: !this.state.openDeskDropdown})}
                         >
-                            <i className="icon-switches" />
+                            <IconV2 name="sliders-horizontal" />
                         </button>
                         <ul className="dropdown__menu dropdown--align-right">
                             <li className="dropdown__menu-label">{gettext('Select desks')}</li>

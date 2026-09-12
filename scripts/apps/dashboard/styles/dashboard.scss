@@ -84,12 +84,12 @@
         &:active {
             i {
                 opacity: 1;
-                color: var(--sd-colour-interactive);
+                color: var(--color-interactive-default);
                 //transition: all ease-in-out 0.1s;
             }
         }
         &--active {
-            background-color: var(--sd-colour-interactive);
+            background-color: var(--color-interactive-default);
             i {
                 opacity: 0.5;
                 color: $white;

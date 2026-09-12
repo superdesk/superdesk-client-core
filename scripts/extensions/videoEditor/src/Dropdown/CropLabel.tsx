@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {IDropdownLabel} from '../interfaces';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export class CropLabel extends React.PureComponent<IDropdownLabel> {
     render() {
@@ -12,7 +13,7 @@ export class CropLabel extends React.PureComponent<IDropdownLabel> {
                 onClick={this.props.onClick}
                 disabled={this.props.disabled}
             >
-                <i className="icon-crop" />
+                <IconV2 name="crop" />
             </button>
         );
     }

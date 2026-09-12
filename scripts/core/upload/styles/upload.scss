@@ -13,7 +13,7 @@
     background: var(--color-item-bg-default);
     .bar {
         height: $height;
-        background: var(--sd-colour-interactive);
+        background: var(--color-interactive-default);
     }
 }
 
@@ -41,25 +41,25 @@ user avatar uploader
             height: 40px;
             font-size: calc(var(--text-size-base) * 1.2);
             a {
-                color: var(--sd-colour-interactive);
+                color: var(--color-interactive-default);
                 text-decoration: none;
             }
-            [class^="icon-"] {
+            [class^="icon-"], .sd-icon-v2 {
                 margin-inline-end: var(--space-1);
                 opacity: 0.75;
                 color: inherit;
             }
             &:hover {
-                background-color: var(--sd-colour-interactive--alpha-20);
+                background-color: var(--color-interactive-translucent-subtle);
                 cursor: pointer;
             }
             &.active {
-                background-color: var(--sd-colour-interactive--alpha-10);
-                color: var(--sd-colour-interactive);
+                background-color: var(--color-interactive-translucent-subtle);
+                color: var(--color-interactive-default);
                 a {
-                    color: var(--sd-colour-interactive);
+                    color: var(--color-interactive-default);
                 }
-                [class^="icon-"] {
+                [class^="icon-"], .sd-icon-v2 {
                     opacity: 1;
                 }
             }
@@ -374,9 +374,9 @@ media uploader
                             background-color: var(--input-color-bg-hover);
                         }
                         &:focus {
-                            box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
-                            border-color: var(--sd-colour-interactive);
-                            background-color: var(--sd-colour-interactive--alpha-20);
+                            box-shadow: 0 1px 0 0 var(--color-interactive-default);
+                            border-color: var(--color-interactive-default);
+                            background-color: var(--color-interactive-translucent-subtle);
                         }
                     }
                     label {

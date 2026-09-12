@@ -2,7 +2,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="!product.edit._id" translate>Add New Product</h3>
         <h3 class="modal__heading" ng-show="product.edit._id" translate translate-params-name="product.edit.name">Edit "{{name}}" Product</h3>
-        <a href="" class="icn-btn close" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn close" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body">
         <form name="editForm" class="d-contents">
@@ -26,7 +26,7 @@
                                 <label class="sd-line-input__label" for="product-id" translate>Product ID</label>
                                 <input class="sd-line-input__input" id="product-id" type="text" ng-model="product._id" ng-disabled="true">
                                 <button class="icn-btn pull-right" ng-click="copy(product._id)" title="{{ :: 'Copy' | translate }}">
-                                    <i class="icon-copy"></i>
+                                    <sd-icon-v2 name="'copy'"></sd-icon-v2>
                                 </button>
                                 <span class="sd-line-input__hint" translate>The Product ID can be copied and used as Superdesk Newshub product query.</span>
                             </div>

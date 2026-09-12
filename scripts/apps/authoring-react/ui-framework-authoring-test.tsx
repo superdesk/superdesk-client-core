@@ -119,17 +119,11 @@ export class EditorTest extends React.Component<IProps, IState> {
                                     <NavButton type="default" icon="adjust" onClick={() => false} />
                                 </Dropdown>
 
-                                <Tooltip text="Minimize" flow="left">
-                                    <NavButton type="default" icon="minimize" iconSize="big" text="Minimize" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="default" icon="minimize" iconSize="big" text="Minimize" onClick={() => false} />
 
-                                <Tooltip text="More actions" flow="left">
-                                    <NavButton type="default" icon="dots-vertical" text="More actions" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="default" icon="dots-vertical" text="More actions" onClick={() => false} />
 
-                                <Tooltip text="Send to / Publish" flow="left">
-                                    <NavButton type="highlight" icon="send-to" iconSize="big" text="Send to / Publish" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="highlight" icon="send-to" iconSize="big" text="Send to / Publish" onClick={() => false} />
                             </ButtonGroup>
                         </ButtonGroup>
                     </SubNav>

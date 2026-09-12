@@ -23,11 +23,10 @@ $sidebar-width: 48px;
 $sidepreview-width: 400px;
 $notification-pane-width: 300px;
 
-// Article edit screen
-$authoring-opened-articles: 3.2rem;
-
 //Layout
-$bottom-view-padding: $authoring-opened-articles + 2rem;
+// The bar's own height is --bottom-bar-height, from the framework's semantic layout tokens.
+// This is that plus breathing room, for content that scrolls behind it.
+$bottom-view-padding: calc(var(--bottom-bar-height) + 2rem);
 
 //Archive
 $archive-sidebar-width: 300px;

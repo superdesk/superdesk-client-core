@@ -2,6 +2,7 @@ import * as React from 'react';
 import classNames from 'classnames';
 
 import {ModalHeading} from './ModalHeading';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     children?: React.ReactNode;
@@ -21,7 +22,7 @@ export class ModalHeader extends React.PureComponent<IProps> {
             <div className={classes}>
                 {this.props.onClose == null ? null : (
                     <button className="modal__close pull-right" onClick={this.props.onClose}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </button>
                 )}
                 {this.props.text && (

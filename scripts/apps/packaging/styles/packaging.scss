@@ -177,8 +177,8 @@
                 background-color: transparent;
                 color: var(--sd-editor-colour__txt);
                 &:focus {
-                    border-color: var(--sd-colour-interactive) !important;
-                    box-shadow: 0 0 0 3px var(--sd-colour-interactive--alpha-30);
+                    border-color: var(--color-interactive-default) !important;
+                    box-shadow: 0 0 0 3px var(--color-interactive-translucent-strong);
                 }
             }
             textarea {

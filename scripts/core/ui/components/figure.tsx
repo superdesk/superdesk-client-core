@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {IFigureComponentProps} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export const Figure: React.StatelessComponent<IFigureComponentProps> = (props) => {
     const editable = props.onRemove != null;
@@ -10,7 +11,7 @@ export const Figure: React.StatelessComponent<IFigureComponentProps> = (props) =
             <figure className="item-association item-association--preview" style={{margin: 0, height: 'inherit'}}>
                 {editable && (
                     <button className="item-association__remove-item" onClick={() => props.onRemove()}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </button>
                 )}
                 <div className="item-association__image-container">
