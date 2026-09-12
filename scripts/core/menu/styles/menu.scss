@@ -478,7 +478,9 @@ sd-system-messages {
     inset-inline-start: 0;
     width: var(--sidebar-menu-width);
     background-color: var(--sidebar-menu-color-bg-1);
-    z-index: 2;
+    // The framework's .sd-sidebar-menu rung. The cell is a stacking context, so this is also the
+    // ceiling for its dropdowns: lower, and page layers (widgets, subnavs, slide panes) cover them.
+    z-index: calc(var(--z-index-fixed-navbar) - 1);
     hr {
         width: $sidebar-width / 2;
         margin: 18px $sidebar-width / 4;
