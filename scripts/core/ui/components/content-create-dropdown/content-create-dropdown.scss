@@ -1,6 +1,7 @@
 .content-create-dropdown {
     display: flex;
-    max-width: 250px;
+    max-width: 280px;
+    min-width: 200px;
     max-height: inherit;
     flex-direction: column;
     box-shadow: var(--menu-shadow);

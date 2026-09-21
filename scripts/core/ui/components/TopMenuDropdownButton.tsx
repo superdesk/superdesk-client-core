@@ -10,6 +10,7 @@ export class TopMenuDropdownButton extends React.PureComponent<{
     pulsate: boolean;
     'data-test-id'?: string;
     tooltip?: string;
+    className?: string;
 }> {
     render() {
         const {onClick, active, pulsate} = this.props;
@@ -17,7 +18,7 @@ export class TopMenuDropdownButton extends React.PureComponent<{
         let classes = classNames('top-menu-dropdown-button', {
             'top-menu-dropdown-button--active': active,
             'top-menu-dropdown-button--pulsate': pulsate,
-        });
+        }, this.props.className);
 
         return (
             <button

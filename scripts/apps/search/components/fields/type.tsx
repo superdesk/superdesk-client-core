@@ -10,11 +10,7 @@ class TypeComponent extends React.Component<IPropsItemListInfo> {
             return null;
         }
 
-        return (
-            <span>
-                <TypeIcon type={item.type} highlight={item.highlight} contentProfileId={item.profile} />
-            </span>
-        );
+        return <TypeIcon type={item.type} highlight={item.highlight} contentProfileId={item.profile} />;
     }
 }
 

@@ -4,6 +4,7 @@ import React from 'react';
 import {isCheckAllowed} from '../helpers';
 import {gettext} from 'core/utils';
 import {IArticle} from 'superdesk-api';
+import classNames from 'classnames';
 
 interface IPropsSelectBox {
     item: IArticle;
@@ -62,7 +63,7 @@ export class SelectBoxWithoutMutation extends React.PureComponent<IPropsSelectBo
             <button
                 title={isCheckAllowed(this.props.item) ? null : gettext('selection not allowed')}
                 onClick={this.toggle}
-                className={this.props.className}
+                className={classNames('select-box d-contents', this.props.className)}
                 role="checkbox"
                 aria-checked={this.props.selected}
                 aria-label={gettext('bulk actions')}

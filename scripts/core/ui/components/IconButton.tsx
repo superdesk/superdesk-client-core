@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import {KEYCODES} from './constants';
 import {onEventCapture} from './utils';
 
-import {Icon} from './';
+import {Icon} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -48,7 +48,7 @@ const IconButton: React.StatelessComponent<any> = ({
             onKeyDown={enterKeyIsClick ? handleKeyDown : onKeyDown}
             {...props}
         >
-            <Icon icon={icon} />
+            <Icon name={icon} ariaHidden />
             {label}
         </a>
     );

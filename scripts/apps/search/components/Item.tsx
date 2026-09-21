@@ -22,7 +22,7 @@ import {IActivityService} from 'core/activity/activity';
 import {IActivity} from 'superdesk-interfaces/Activity';
 import {IRelatedEntities} from 'core/getRelatedEntities';
 import {dragStart} from 'utils/dragging';
-import {IconV2} from 'superdesk-ui-framework/react';
+import {IconButton} from 'superdesk-ui-framework/react';
 
 export function isButtonClicked(event): boolean {
     // don't trigger the action if a button inside a list view is clicked
@@ -33,20 +33,18 @@ export function isButtonClicked(event): boolean {
 
 const CLICK_TIMEOUT = 300;
 
-const actionsMenuDefaultTemplate = (toggle, stopEvent) => (
+const actionsMenuDefaultTemplate = (toggle) => (
     <div
         className="item-right toolbox"
         style={{display: 'flex', justifyContent: 'space-evenly', alignItems: 'center'}}
     >
-        <button
+        <IconButton
+            iconV2="ellipsis-vertical"
+            ariaValue={gettext('Item actions')}
             onClick={toggle}
-            onDoubleClick={stopEvent}
-            className="more-activity-toggle-ref icn-btn dropdown__toggle dropdown-toggle"
-            aria-label={gettext('Item actions')}
+            className="more-activity-toggle-ref"
             data-test-id="context-menu-button"
-        >
-            <IconV2 name="ellipsis-vertical" />
-        </button>
+        />
     </div>
 );
 

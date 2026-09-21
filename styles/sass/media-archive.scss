@@ -464,11 +464,11 @@ $sfbox_mediaMaxWidth : 172px;
     }
     .item-right {
         inset-block-start: auto;
-        height: 1.8rem;
-        width: 2.4rem;
-        margin-inline-end: 1rem;
+        height: var(--space-4);
+        min-width: var(--space-4);
+        margin: 0;
         position: relative;
-        margin-inline-start: -1rem;
+        padding-inline-start: var(--space-0-5);
         .more-activity-toggle {
             background: none;
         }
@@ -1175,7 +1175,7 @@ $modalMaxImageHeight : 250px;
 // Styling for action menu
 // -------------------------------------------------------------
 .item-right {
-    width: 30px;
+    width: var(--space-4);
     position: absolute;
     inset-inline-end: 0;
     inset-block-start: 0;
@@ -1183,53 +1183,27 @@ $modalMaxImageHeight : 250px;
     padding: 0;
     background: transparent;
     z-index: 3;
-
-    .more-activity-dropdown {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        .submenu {
-            overflow: hidden;
-            display: block;
-        }
-        &.open {
-            i {
-                opacity: 1;
-            }
-        }
-    }
 }
 .more-activity-toggle {
     position: absolute;
-    //width: 100%;
     inset-inline-end: 0;
     inset-block-start: 0;
-    //display: inline-flex;
     align-items: center;
     justify-content: center;
-    //font-size: 1.6rem;
     transition: background-color .2s ease-out, color .1s ease-out, opacity .1s ease-out;
     height: 3.2rem;
     width: 3.2rem;
     border-radius: 9999px;
-    //background-color: transparent;
     opacity: 0.75;
-    //background-color: rgba(55, 55, 55, 0);
     color: inherit;
     text-decoration: none;
     cursor: pointer;
-    // i {
-    //     color: var(--color-text-default);
-    // }
-
     &:hover {
         opacity: 1;
         text-decoration: none;
-        // background-color: rgba(155, 155, 155, 0.2);
     }
     &:active {
         opacity: 1;
-        // background-color: rgba(155, 155, 155, 0.3);
         i {
             color: var(--color-interactive-default);
             opacity: 1;

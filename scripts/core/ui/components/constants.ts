@@ -10,14 +10,3 @@ export const KEYCODES = {
     E: 69,
     TAB: 9,
 };
-
-export const ICON_COLORS = {
-    BLUE: 'icon--blue',
-    DARK_BLUE_GREY: 'icon--dark-blue-grey',
-    GRAY: 'icon--gray',
-    GREEN: 'icon--green',
-    LIGHT_BLUE: 'icon--light-blue',
-    RED: 'icon--red',
-    WHITE: 'icon--white',
-    YELLOW: 'icon--yellow',
-};

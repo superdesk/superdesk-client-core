@@ -21,7 +21,7 @@
     }
     &.open {
         & > .dropdown__toggle {
-            background: #fff;
+            background: var(--color-surface-base);
             color:var(--color-text-default);
             z-index: 3;
             &.sd-create-btn {

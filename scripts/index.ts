@@ -28,7 +28,7 @@ import {sdApi} from 'api';
 import {httpRequestJsonLocal} from 'core/helpers/network';
 import {store} from 'core/data';
 import {registerGlobalKeybindings} from 'core/keyboard/keyboard';
-import {injectIconSprite} from 'superdesk-ui-framework';
+import {injectIconSprite} from 'superdesk-ui-framework/react';
 import {maybeDisplayInvalidInstanceConfigurationMessage} from 'validate-instance-configuration';
 import {registerLegacyExtensionCompatibilityLayer} from 'register-legacy-extension-compatibility-layer';
 import {dataStore} from 'data-store';

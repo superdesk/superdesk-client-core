@@ -426,6 +426,9 @@ sd-system-messages {
 
 
 .top-menu-dropdown-button {
+    display: flex;
+    gap: var(--gap-1);
+    align-items: center;
     height: calc(var(--nav-height) - var(--space-2));
     padding-inline: var(--space-1) var(--space-2);
     z-index: 2;
@@ -581,7 +584,7 @@ sd-system-messages {
   .full-width-toggle-available {
     .active {
         .sd-sidebar-menu__main-icon, .sd-sidebar-menu__helper-icon {
-            color: var(--color-text-onark);
+            color: var(--color-text-ondark);
         }
         &:hover {
             .sd-sidebar-menu__main-icon {
