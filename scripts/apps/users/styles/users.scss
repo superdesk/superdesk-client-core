@@ -28,7 +28,7 @@
 
 .users-table {    //main list styles
 
-    border-block-start: 2px solid var(--color-line-medium);
+    border-block-start: 2px solid var(--color-line-light);
     .table-header {
         background: var(--color-item-bg-default);
     }
@@ -43,14 +43,14 @@
     .table-newest {
         margin: 0 0 30px;
         background: var(--color-surface-muted);
-        border-block-start: 1px solid var(--color-line-medium);
+        border-block-start: 1px solid var(--color-line-light);
     }
     .table-body {
         margin-block-start: -1px;
     }
     .table-body {
         background: var(--color-item-bg-default);
-        border-block-start: 1px solid var(--color-line-medium);
+        border-block-start: 1px solid var(--color-line-light);
     }
     .table-header, .table-newest, .table-body {
 
@@ -87,8 +87,11 @@
                         overflow: hidden;
                         text-overflow: ellipsis;
                         white-space: nowrap;
-                        padding: 0 5px;
+                        padding: 0 var(--space-0-5);
                         height: 30px;
+                        display: flex;
+                        align-items: center;
+                        gap: var(--gap-0-5);
                         &.name {
                             font-weight: 500;
                         }
@@ -136,7 +139,7 @@
         > li > div, .name, .email, .created {
             color: var(--color-text-default) !important;
             font-size: 13px !important;
-            font-weight: 500;
+            font-weight: 500 !important;
         }
         .sortable {
             i {
