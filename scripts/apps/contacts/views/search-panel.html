@@ -1,89 +1,191 @@
-<div id="contacts-search-panel">
-    <div class="header">
-        <h3 class="panel__heading" translate>Filter contacts</h3> 
-        <button aria-label="{{ :: 'Close panel' | translate }}" class="doopen" ng-click="openAdvanceSearch = !openAdvanceSearch">
-            <sd-icon-v2 name="'x'"></sd-icon-v2>
-        </button>
-    </div>
-    <div class="nav-tabs__content content">
-        <div class="nav-tabs__pane">
+<div id="contacts-search-panel" class="side-panel__container side-panel__container--x-small">
+    <div class="side-panel">
+        <div class="side-panel__header side-panel__header--border-b">
+            <div class="side-panel__header-wrapper">
+                <div class="side-panel__header-inner">
+                    <h3 class="side-panel__heading" translate>Filter contacts</h3>
+                    <div class="button-group button-group--end button-group--no-space side-panel__btn-group">
+                        <button aria-label="{{ :: 'Close panel' | translate }}" class="icn-btn" ng-click="openAdvanceSearch = !openAdvanceSearch">
+                            <sd-icon-v2 name="'x'"></sd-icon-v2>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="side-panel__content px-2 pt-3 pb-0-5">
             <form>
-                <fieldset class="search-parameters">
-                    <div class="field multiple">
-                        <div class="field">
-                            <label for="search-fname" translate>First Name</label>
-                            <div class="control">
-                                <input type="text" ng-keypress="keyPressed($event)" id="search-fname"
-                                    ng-model="meta.first_name">
+                <div class="form-layout form-layout--compact mb-3">
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-fname" id="search-fnamelabel">
+                                    <span translate>First Name</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-fname"
+                                        aria-describedby="search-fnamelabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.first_name">
+                                </div>
+                                <div class="sd-input__message-box"></div>
                             </div>
                         </div>
 
-                        <div class="field">
-                            <label for="search-lname" translate>Last Name</label>
-                            <div class="control">
-                                <input type="text" id="search-lname" ng-keypress="keyPressed($event)"
-                                    ng-model="meta.last_name">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-lname" id="search-lnamelabel">
+                                    <span translate>Last Name</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-lname"
+                                        aria-describedby="search-lnamelabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.last_name">
+                                </div>
+                                <div class="sd-input__message-box"></div>
                             </div>
                         </div>
                     </div>
-                    <div id="org-field"></div>
-                    <div class="field">
-                        <label for="search-contact_type" translate>Contact Type</label>
-                        <select ng-model="meta.contact_type"
-                                name="contact_type"
-                                id="contact_type"
-                                ng-options="type.qcode as type.name for type in metadata.contact_type | orderBy:'name'">
-                        </select>
+
+                    <div class="form-group">
+                        <div class="form-group-item" id="org-field"></div>
                     </div>
-                    <div class="field">
-                        <label for="search-job_title" translate>Job Title</label>
-                        <select ng-model="meta.job_title"
-                                name="job_title"
-                                id="job_title"
-                                ng-options="job.name as job.name for job in metadata.contact_job_titles | orderBy:'name'">
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="search-postcode" translate>Email</label>
-                        <div class="control">
-                            <input type="text" id="search-email" ng-keypress="keyPressed($event)"
-                                ng-model="meta.contact_email">
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="contact_type" id="contact_typelabel">
+                                    <span translate>Contact Type</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <span class="sd-input__select-caret-wrapper">
+                                        <select class="sd-input__select"
+                                                id="contact_type"
+                                                name="contact_type"
+                                                aria-describedby="contact_typelabel"
+                                                ng-model="meta.contact_type"
+                                                ng-options="type.qcode as type.name for type in metadata.contact_type | orderBy:'name'">
+                                        </select>
+                                    </span>
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label for="search-postcode" translate>Post Code</label>
-                        <div class="control">
-                            <input type="text" id="search-postcode" ng-keypress="keyPressed($event)"
-                                ng-model="meta.postcode">
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="job_title" id="job_titlelabel">
+                                    <span translate>Job Title</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <span class="sd-input__select-caret-wrapper">
+                                        <select class="sd-input__select"
+                                                id="job_title"
+                                                name="job_title"
+                                                aria-describedby="job_titlelabel"
+                                                ng-model="meta.job_title"
+                                                ng-options="job.name as job.name for job in metadata.contact_job_titles | orderBy:'name'">
+                                        </select>
+                                    </span>
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label for="search-city" translate>City</label>
-                        <div class="control">
-                            <input type="text" id="search-city" ng-keypress="keyPressed($event)"
-                                ng-model="meta.city">
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-email" id="search-emaillabel">
+                                    <span translate>Email</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-email"
+                                        aria-describedby="search-emaillabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.contact_email">
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label for="search-state" translate>State</label>
-                        <div class="control">
-                            <input type="text" id="search-state" ng-keypress="keyPressed($event)"
-                                ng-model="meta.contact_state">
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-postcode" id="search-postcodelabel">
+                                    <span translate>Post Code</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-postcode"
+                                        aria-describedby="search-postcodelabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.postcode">
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="field">
-                        <label for="search-country" translate>Country</label>
-                        <div class="control">
-                            <input type="text" id="search-country" ng-keypress="keyPressed($event)"
-                                ng-model="meta.country">
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-city" id="search-citylabel">
+                                    <span translate>City</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-city"
+                                        aria-describedby="search-citylabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.city">
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
                         </div>
                     </div>
-                </fieldset>
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-state" id="search-statelabel">
+                                    <span translate>State</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-state"
+                                        aria-describedby="search-statelabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.contact_state">
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-group-item">
+                            <div class="sd-input">
+                                <label class="sd-input__label" for="search-country" id="search-countrylabel">
+                                    <span translate>Country</span>
+                                </label>
+                                <div class="sd-input__input-container">
+                                    <input class="sd-input__input" type="text" id="search-country"
+                                        aria-describedby="search-countrylabel"
+                                        ng-keypress="keyPressed($event)"
+                                        ng-model="meta.country">
+                                </div>
+                                <div class="sd-input__message-box"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </form>
+
+        </div>
+        <div class="side-panel__footer side-panel__footer--button-box">
+                <a id="clear_filters" class="btn btn--hollow btn--tertiary" ng-click="clear()" translate>Clear filters</a>
+                <button class="btn btn--primary btn--full searchItemsch" ng-click="searchItems()" translate>Search</button>
         </div>
     </div>
-   <div class="float-search-btn">
-        <a id="clear_filters" class="save-search__link" ng-click="clear()" translate>Clear filters</a>
-        <button class="btn btn--primary btn--full searchItemsch" ng-click="searchItems()" translate>Search</button>
-   </div>
 </div>
