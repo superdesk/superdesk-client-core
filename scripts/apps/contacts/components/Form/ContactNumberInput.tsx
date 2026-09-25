@@ -1,114 +1,129 @@
 import React from 'react';
-import {LineInput} from './';
-import {KEYCODES} from '../../../contacts/constants';
-import {set, get, isEmpty} from 'lodash';
+import {Input} from './';
 import {gettext} from 'core/utils';
-import {IconButton, Input, Option, Select, Spacer, Switch} from 'superdesk-ui-framework/react';
+import {Checkbox, Dropdown, IconV2, Option, Select} from 'superdesk-ui-framework/react';
+import {IContactPhoneNumber} from 'superdesk-api';
+
+// Both are stored as separate arrays on the contact; the form edits them as one list.
+export type TPhoneField = 'contact_phone' | 'mobile';
+
+export type TPhoneUsages = {[key in TPhoneField]: Array<{qcode: string}>};
+
+const CONFIDENTIAL = 'Confidential';
+
+function getPhoneTypes(): Array<{type: TPhoneField, icon: string, label: string}> {
+    return [
+        {type: 'contact_phone', icon: 'phone', label: gettext('Phone')},
+        {type: 'mobile', icon: 'smartphone', label: gettext('Mobile')},
+    ];
+}
+
+export function getPhoneColumns(): Array<string> {
+    return [gettext('Type'), gettext('Number'), gettext('Usage'), gettext('Public')];
+}
 
 interface IProps {
-    remove: () => void,
-    field: string,
-    value: Record<string, any>,
-    label: string,
-    onChange: (field: string, value: any) => void,
-    readOnly: boolean,
-    usages: Array<{ qcode: string }>,
+    value: IContactPhoneNumber;
+    type: TPhoneField;
+    usages: TPhoneUsages;
+    readOnly: boolean;
+    onChange(value: IContactPhoneNumber, type: TPhoneField): void;
 }
 
-interface IState {
-    preventSwitch: boolean;
-    touched: any;
-}
-
-export class ContactNumberInput extends React.Component<IProps, IState> {
-    constructor(props) {
+/**
+ * One row of the phone list: Type, Number, Usage and Public. Labels are hidden;
+ * the array's header shows them once.
+ */
+export class ContactNumberInput extends React.PureComponent<IProps> {
+    constructor(props: IProps) {
         super(props);
 
-        this.state = {
-            preventSwitch: false,
-            touched: {},
-        };
-
-        this.onChange = this.onChange.bind(this);
-        this.onBlur = this.onBlur.bind(this);
-        this.isFieldInvalid = this.isFieldInvalid.bind(this);
+        this.onTypeChange = this.onTypeChange.bind(this);
+        this.onUsageChange = this.onUsageChange.bind(this);
     }
 
-    onBlur(e) {
-        const _touched = this.state.touched;
+    onTypeChange(type: TPhoneField) {
+        const {value, usages} = this.props;
 
-        set(_touched, e.target.name, true);
+        // Usage vocabularies differ per type; drop a usage the new type doesn't have.
+        const usage = usages[type].some((x) => x.qcode === value.usage) ? value.usage : '';
 
-        this.setState({touched: _touched});
+        this.props.onChange({...value, usage}, type);
     }
 
-    isFieldInvalid(field, value) {
-        return get(this.state.touched, field, false) && isEmpty(value);
-    }
+    onUsageChange(usage: string) {
+        const {value, type} = this.props;
 
-    onChange(field, value) {
-        // Turn off and prevent public switch for confidential contact number
-        if (value === 'Confidential') {
-            this.props.value.public = false;
-            this.setState({preventSwitch: true});
-        } else {
-            this.setState({preventSwitch: false});
-        }
-
-        this.props.onChange(field, value);
+        // A confidential number is never public.
+        this.props.onChange(
+            usage === CONFIDENTIAL ? {...value, usage, public: false} : {...value, usage},
+            type,
+        );
     }
 
     render() {
-        const {value, field, remove, onChange, readOnly, usages} = this.props;
+        const {value, type, usages, readOnly, onChange} = this.props;
+        const [typeLabel, numberLabel, usageLabel, publicLabel] = getPhoneColumns();
+        const phoneTypes = getPhoneTypes();
+        const current = phoneTypes.find((option) => option.type === type);
 
         return (
-            <Spacer h gap="4" justifyContent="space-between" alignItems="start">
+            <>
+                {/* Icon-only, so the column keeps one width in every language; the menu names the types. */}
+                <Dropdown
+                    items={phoneTypes.map((option) => ({
+                        label: (
+                            <span className="contact-phone-type__option">
+                                <IconV2 name={option.icon} size="small" />
+                                {option.label}
+                            </span>
+                        ),
+                        active: option.type === type,
+                        onSelect: () => this.onTypeChange(option.type),
+                    }))}
+                >
+                    <button
+                        type="button"
+                        className="contact-phone-type"
+                        aria-label={`${typeLabel}: ${current.label}`}
+                        disabled={readOnly}
+                    >
+                        <IconV2 name={current.icon} size="small" />
+                        <IconV2 name="chevron-down" size="small" className="contact-phone-type__caret" />
+                    </button>
+                </Dropdown>
+
                 <Input
-                    label={gettext('Number')}
+                    label={numberLabel}
+                    labelHidden
                     value={value.number ?? ''}
-                    readonly={readOnly}
-                    error={
-                        this.isFieldInvalid(`${field}.number`, value.number)
-                            ? gettext('This field is required.')
-                            : undefined
-                    }
-                    onChange={(val) => {
-                        onChange(`${field}.number`, val);
-                    }}
-                    type="text"
-                    disabled={readOnly}
+                    onChange={(_field, val) => onChange({...value, number: val}, type)}
+                    type="tel"
+                    readOnly={readOnly}
                 />
+
                 <Select
-                    onChange={(val) => {
-                        this.onChange(`${field}.usage`, val);
-                    }}
-                    label={gettext('Usage')}
+                    label={usageLabel}
+                    labelHidden
                     value={value.usage ?? ''}
+                    disabled={readOnly}
+                    onChange={this.onUsageChange}
                 >
                     <Option value="" />
-                    {usages.map((x) => (
-                        <Option key={x.qcode}>{x.qcode}</Option>
+                    {usages[type].map((x) => (
+                        <Option key={x.qcode} value={x.qcode}>{x.qcode}</Option>
                     ))}
                 </Select>
-                <Switch
-                    label={{
-                        content: gettext('Public'),
-                        side: 'left',
-                    }}
-                    onChange={(val) => {
-                        onChange(`${field}.public`, val);
-                    }}
-                    value={value.public ?? true}
-                    disabled={readOnly || this.state.preventSwitch}
-                />
-                {!readOnly && (
-                    <IconButton
-                        ariaValue={gettext('Remove')}
-                        icon="trash"
-                        onClick={remove}
+
+                <div className="contact-rows__check">
+                    <Checkbox
+                        label={{text: publicLabel, hidden: true}}
+                        checked={value.public ?? true}
+                        disabled={readOnly || value.usage === CONFIDENTIAL}
+                        onChange={(val) => onChange({...value, public: val}, type)}
                     />
-                )}
-            </Spacer>
+                </div>
+            </>
         );
     }
 }

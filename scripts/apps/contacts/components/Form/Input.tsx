@@ -1,5 +1,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import classNames from 'classnames';
+import {InputWrapper} from 'superdesk-ui-framework/react';
+
+// The label/input pairing needs an id that is unique per instance; the contact form renders the
+// same fields in the editor and in planning's modal.
+let instanceCount = 0;
 
 export const Input: React.StatelessComponent<any> = ({
     field,
@@ -14,7 +20,14 @@ export const Input: React.StatelessComponent<any> = ({
     refNode,
     className,
     autoFocus,
+    label,
+    labelHidden,
+    hint,
+    invalid,
+    message,
 }) => {
+    const htmlId = React.useMemo(() => `contacts-input-${instanceCount++}`, []);
+
     const onInputChanged = (e) => {
         let data = e.target.value;
 
@@ -26,20 +39,34 @@ export const Input: React.StatelessComponent<any> = ({
     };
 
     return (
-        <input
-            className={className ? `sd-line-input__input ${className}` : 'sd-line-input__input'}
-            type={type}
-            name={field}
-            value={value}
-            placeholder={placeholder}
-            onChange={onInputChanged}
-            onBlur={onBlur}
-            onClick={onClick}
-            disabled={readOnly}
+        <InputWrapper
+            label={label}
+            labelHidden={labelHidden}
+            htmlId={htmlId}
             required={required}
-            ref={refNode}
-            autoFocus={autoFocus}
-        />
+            disabled={readOnly}
+            invalid={invalid}
+            error={message}
+            info={hint}
+        >
+            <input
+                className={classNames('sd-input__input', className)}
+                id={htmlId}
+                aria-invalid={invalid ? true : undefined}
+                aria-describedby={invalid && message ? htmlId + 'message' : undefined}
+                type={type}
+                name={field}
+                value={value}
+                placeholder={placeholder}
+                onChange={onInputChanged}
+                onBlur={onBlur}
+                onClick={onClick}
+                disabled={readOnly}
+                required={required}
+                ref={refNode}
+                autoFocus={autoFocus}
+            />
+        </InputWrapper>
     );
 };
 
@@ -60,6 +87,11 @@ Input.propTypes = {
     refNode: PropTypes.func,
     className: PropTypes.string,
     autoFocus: PropTypes.bool,
+    label: PropTypes.string,
+    labelHidden: PropTypes.bool,
+    hint: PropTypes.node,
+    invalid: PropTypes.bool,
+    message: PropTypes.node,
 };
 
 Input.defaultProps = {

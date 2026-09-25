@@ -1,101 +1,41 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import {Row, LineInput, Input} from './';
-import {KEYCODES} from '../../../contacts/constants';
-import {isEmpty, get, set} from 'lodash';
-import {gettext} from 'core/utils';
-import {IconV2} from 'superdesk-ui-framework/react';
+import {Input} from './';
 
-export class MultiTextInput extends React.Component<any, any> {
-    static propTypes: any;
-    static defaultProps: any;
-
-    errorMessage: any;
-
-    constructor(props) {
-        super(props);
-        this.state = {
-            touched: {},
-        };
-        this.onBlur = this.onBlur.bind(this);
-        this.isFieldInvalid = this.isFieldInvalid.bind(this);
-        this.errorMessage = '';
-    }
-
-    onBlur(e) {
-        const _touched = this.state.touched;
-
-        set(_touched, e.target.name, true);
-
-        this.setState({touched: _touched});
-    }
-
-    isFieldInvalid(field, value, errors) {
-        this.errorMessage = get(this.state.touched, field, false) &&
-            isEmpty(value) ? gettext('This field is required.') : errors[field] || '';
-
-        return !isEmpty(this.errorMessage);
-    }
-
-    render() {
-        const {value, field, remove, onChange, label, readOnly, errors, ...props} = this.props;
-
-        return (
-            <Row>
-                <LineInput
-                    {...props}
-                    readOnly={readOnly}
-                    invalid={this.isFieldInvalid(field, value, errors)}
-                    message={this.errorMessage}
-                >
-                    {label && <label className="sd-line-input__label">{label}</label>}
-                    <Input
-                        field={field}
-                        value={value}
-                        onChange={onChange}
-                        onBlur={this.onBlur}
-                        type={props.type}
-                        readOnly={readOnly}
-                    />
-
-                    {!readOnly &&
-                            (
-                                <div>
-                                    <a
-                                        tabIndex={0}
-                                        className="icn-btn sd-line-input__icon-right"
-                                        onClick={remove}
-                                        onKeyDown={(event) => {
-                                            if (event && event.keyCode === KEYCODES.ENTER) {
-                                                event.preventDefault();
-                                                remove();
-                                            }
-                                        }}
-                                    >
-                                        <IconV2 name="trash-2" />
-                                    </a>
-                                </div>
-                            )
-                    }
-                </LineInput>
-            </Row>
-        );
-    }
+interface IProps {
+    // Also the input's name, which planning's e2e selects by (`contact_email[N]`).
+    field: string;
+    value: string;
+    label: string;
+    type?: string;
+    readOnly: boolean;
+    error?: string;
+    onChange(field: string, value: string, event: React.ChangeEvent<HTMLInputElement>): void;
+    onBlur?(): void;
 }
 
-MultiTextInput.propTypes = {
-    remove: PropTypes.func,
-    field: PropTypes.string,
-    type: PropTypes.string,
-    value: PropTypes.string,
-    label: PropTypes.string,
-    onChange: PropTypes.func,
-    readOnly: PropTypes.bool,
-    errors: PropTypes.object,
-};
-
-MultiTextInput.defaultProps = {
-    readOnly: false,
-    value: '',
-    type: 'text',
-};
+/**
+ * One text row of an InputArray. The label is hidden; the array's header shows it once.
+ */
+export const MultiTextInput: React.FunctionComponent<IProps> = ({
+    field,
+    value,
+    label,
+    type = 'text',
+    readOnly,
+    error,
+    onChange,
+    onBlur,
+}) => (
+    <Input
+        field={field}
+        label={label}
+        labelHidden
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        type={type}
+        readOnly={readOnly}
+        invalid={error != null && error.length > 0}
+        message={error}
+    />
+);

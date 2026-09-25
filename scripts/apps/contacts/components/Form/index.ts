@@ -8,7 +8,6 @@ export {Input} from './Input';
 export {SelectInput} from './SelectInput';
 export {Select} from './Select';
 export {Label} from './Label';
-export {Toggle} from './Toggle';
-export {ToggleBox} from './ToggleBox';
 export {ContactNumberInput} from './ContactNumberInput';
+export {ContactPhoneNumbers} from './ContactPhoneNumbers';
 export {SelectFieldSearchInput} from './SelectFieldSearchInput';
