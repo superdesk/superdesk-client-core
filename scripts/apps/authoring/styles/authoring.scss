@@ -13,8 +13,13 @@
 
 .auth-screen {
     position: absolute;
-    inset-block-start: 0; inset-inline-end: 0; inset-inline-start: 0; inset-block-end: 0;
+    inset-block-start: 0;
+    inset-inline-end: 0; 
+    inset-inline-start: 0; 
+    inset-block-end: 0;
+    // Clears the absolute .subnav--authoring above it.
     .main-section {
+        inset-block-start: var(--subnav-height);
         @include transition(all ease 0.3s);
     }
 }
