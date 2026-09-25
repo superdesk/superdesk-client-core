@@ -93,6 +93,7 @@
     }
     &.filter-trigger--active {
         background: var(--color-interactive-default);
+        color: var(--color-text-ondark);
         i {
             color: var(--color-text-ondark);
             opacity: 1;
@@ -245,12 +246,21 @@
 }
 
 
+// A floating card in the page, matching monitoring's .active-filter-bar.
 .search-tags {
     position: relative;
     z-index: 2;
-    padding: 0 0 0 20px;
-    box-shadow: 0 1px 0 var(--color-line-light), 0 1px 1px 0 rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-1);
+    // The list items carry the block padding.
+    padding-inline: var(--space-1-5);
+    margin-block-start: var(--space-1);
+    margin-inline: var(--space-1);
     background-color: var(--color-surface-base);
+    border-radius: var(--radius-lg);
     .search-tags__list {
         flex-grow: 1;
         li {
@@ -277,6 +287,12 @@
             position: absolute;
             inset-inline-end: 10px; inset-block-start: 8px;
         }
+    }
+
+    // The bar is a card, so an empty one would still paint. The refresh variant keeps its
+    // button whether or not anything is tagged.
+    &:not(.refresh):not(:has(.tag-label)) {
+        display: none;
     }
 }
 
