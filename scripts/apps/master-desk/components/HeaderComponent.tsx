@@ -8,8 +8,8 @@ import {
     ButtonGroup,
     Button,
     IconV2,
+    IMenuItem,
 } from 'superdesk-ui-framework/react';
-import {IMenuItem} from 'superdesk-ui-framework/app-typescript/components/Dropdown';
 import {IMasterDeskTab, getLabelForMasterDeskTab, USER_PREFERENCE_SETTINGS} from '../MasterDesk';
 import {gettext} from 'core/utils';
 
@@ -170,7 +170,8 @@ export class HeaderComponent extends React.Component<IProps, IState> {
                             </button>
                         </React.Fragment>
                     ) : null}
-                    <div style={{minWidth: 'var(--space-6)'}}> {/* Keeps the space so the RadioButtonGroup doesn't move */}
+                    {/* Keeps the space so the RadioButtonGroup doesn't move */}
+                    <div style={{minWidth: 'var(--space-6)'}}>
                         {this.props.isFilterAllowed && this.props.selectedDesk == null ? (
                             <button
                                 className={'sd-navbtn' +
@@ -186,7 +187,7 @@ export class HeaderComponent extends React.Component<IProps, IState> {
                             value={this.props.activeTab}
                             variant="segmented"
                             options={tabs}
-                            group={{align:'center'}}
+                            group={{align: 'center'}}
                             onChange={(value: IMasterDeskTab) => this.changeTab(value)}
                         />
                     </div>
