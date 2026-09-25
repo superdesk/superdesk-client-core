@@ -4,7 +4,6 @@ import {SearchBar} from '../../';
 import {differenceBy, get} from 'lodash';
 import {scrollListItemIfNeeded, onEventCapture} from '../../utils';
 import classNames from 'classnames';
-import './style.scss';
 
 import {Popup} from '../../Popup/index';
 import {KEYCODES} from '../../constants';
