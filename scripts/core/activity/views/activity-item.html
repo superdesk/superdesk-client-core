@@ -1,7 +1,6 @@
 <button title="{{ :: activity.label | translate }}"
     aria-label="{{ :: activity.label | translate }}"
     ng-if=":: !activity.dropdown"
-    class="icn-btn"
     ng-click="run(activity, $event)">
     <sd-icon ng-if=":: activity.icon" name=":: activity.icon" class-name="activity.monitor && item.actioning[activity._id] ? 'actioning' : undefined"></sd-icon>
     <span>{{ :: activity.label | translate }}</span>
