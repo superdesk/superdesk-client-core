@@ -13,10 +13,12 @@
     position: relative;
     width: 100%;
     display: flex;
+    // Fills what the action bar above it leaves in the form's column.
     .profile-info {
         display: flex;
         flex-direction: column;
-        height: calc(100vh - 180px);
+        flex: 1;
+        min-height: 0;
         position: relative;
         overflow-y: auto;
 
@@ -35,56 +37,20 @@
 
     .action-bar {
         position: inherit !important;
-        padding: 10px;
+        padding: var(--space-1);
         &.show {
             inset-block-start: 0px;
         }
     }
 
-    .header-info {
-        background-color: rgba(94, 169, 200, 0.11);
-        padding: 10px 0 0;
-
-        h2 { //used as contact's display name
-            text-align: center;
-            font-size: 18px;
-            line-height: 20px;
-            margin: 10px 0 4px 0;
-            padding: 0 20px;
-        }
-        h5 { // to be use for job_title
-            text-align: center;
-            font-size: 14px;
-            font-weight: normal;
-            line-height: 16px;
-            padding: 0 20px;
-            margin-block-end: 10px;
-            color: rgba(0, 0, 0, 0.75);
-        }
-
-        .active {
-            position: absolute;
-            inset-block-start: 24px;
-            inset-inline-end: 15px;
-        }
-    }
-
     .date-time {
-        color: #999;
+        color: var(--color-text-muted);
         font-weight: 300;
     }
 
     .details-info {
         flex-grow: 1;
         padding: var(--space-3);
-    }
-
-    .alert-info-msg {
-        font-size: 1.2rem;
-        line-height: 1.4rem;
-        transition: all .3s cubic-bezier(.55,0,.55,.2);
-        color: grey;
-        letter-spacing: .03em;
     }
 
     .error-holder {
@@ -103,7 +69,7 @@
     }
     .validation-info {
         font-size: 11px;
-        color: #888;
+        color: var(--color-text-muted);
     }
 
     .alert {
@@ -121,6 +87,22 @@
     pointer-events: none;
 }
 
+// The width of the open preview pane. The list reserves exactly this much beside it.
+// It narrows on smaller screens, and sooner while the filters panel takes room on the left.
+.contacts-section {
+    --contacts-preview-width: #{$sidepreview-width + 160};
+
+    @media only screen and (max-width: 1430px) {
+        &:has(.sd-main-content-grid__filter.open-filters) {
+            --contacts-preview-width: #{$sidepreview-width + 40};
+        }
+    }
+
+    @media only screen and (max-width: 1280px) {
+        --contacts-preview-width: #{$sidepreview-width + 40};
+    }
+}
+
 // The contact editor renders a .side-panel of its own, which is the floating card here, so
 // this pane is only the backdrop it sits on: flat, and starting at the top of the section,
 // which already clears the page's search bar and subnav. The pane carries the monitoring
@@ -129,13 +111,20 @@
     overflow-y: hidden !important;
     inset-block: 0;
     inset-inline-end: 0;
-    width: $sidepreview-width + 160;
+    width: var(--contacts-preview-width);
     background: var(--color-surface-muted);
     border-radius: 0;
     box-shadow: none;
+}
 
-    @media only screen and (max-width: 1430px) {
-        width: $sidepreview-width - 40;
+.contacts-section .preview-layout {
+    .content {
+        inset-inline-end: var(--contacts-preview-width);
+        transition: all ease-in-out 0.2s;
+    }
+
+    &.closed .content {
+        inset-inline-end: 0;
     }
 }
 
@@ -237,6 +226,16 @@
         margin: 0;
     }
 
+    a {
+        color: var(--color-interactive-text);
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+
+        &:has(svg) {
+            text-decoration-line: none;
+        }
+    }
+
     .list-item-view {
         &.inactive {
             opacity: 0.5;
@@ -250,8 +249,43 @@
     }
 }
 
+.contacts-list-item {
+    .container {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-text-muted);
+    }
+
+    .sd-list-item__row > .container {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-0-5);
+    }
+
+    .contact-name,
+    svg {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    time {
+        margin-inline-start: auto;
+    }
+}
+
 .contacts-section {
     .contact-editor, .content-item-preview {
         display: flex;
+    }
+
+    // The editor is a chain of flex rows between the pane and the fields; each one has to pass
+    // the pane's width down, or the form sizes to its content instead.
+    .contact-editor,
+    .contact-form,
+    .contact-form > form {
+        flex: 1;
+        min-width: 0;
     }
 }

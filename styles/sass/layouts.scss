@@ -211,11 +211,14 @@ body {
     }
 }
 
-// The section is absolute and would otherwise start under the page's own search bar and
-// subnav, running the list under them. The panel used to clear it with an inline style of
-// its own, which left the list behind.
+// The page's search bar and subnav are rows of its own grid, so the section starts at the top.
 .contacts-section {
-    inset-block-start: calc(var(--nav-height) + var(--subnav-height));
+    inset-block-start: 0;
+
+    // The results fill a grid cell, and `.preview-layout` inside them is absolute.
+    .sd-main-content-grid__content {
+        position: relative;
+    }
 
     // The list pane renders no header of its own here, so it clears nothing.
     .preview-layout .list-pane > .content {
@@ -241,20 +244,6 @@ body {
     }
 }
 
-.main-section.contacts-section {
-    .preview-layout {
-        .content {
-            inset-inline-end: 560px;
-            transition: all ease-in-out 0.2s;
-        }
-        &.closed {
-            .content {
-                inset-inline-end: 0;
-                transition: all ease-in-out 0.2s;
-            }
-        }
-    }
-}
 
 // Preview layout
 // ------------------------------------
