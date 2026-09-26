@@ -72,7 +72,7 @@
         .new-comment {
             border: 2px solid var(--color-interactive-default) !important;
             border-radius: 3px !important;
-            background-color: var(--sd-colour-bg__searchbar);
+            background-color: var(--color-surface-base);
             color: var(--color-text-default);
             &:focus {
               box-shadow: inset 0 0 0 4px var(--color-interactive-translucent-subtle);

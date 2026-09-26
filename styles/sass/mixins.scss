@@ -525,7 +525,7 @@ $enable-transitions: true !default;
     padding-inline-start: 5px;
     transition: all 0.2s ease;
     color: var(--color-text-default);
-    background-color: var(--sd-colour-bg__searchbar);
+    background-color: var(--color-surface-base);
     &:hover {
         border: 1px solid var(--color-line-strong);
     }
@@ -535,7 +535,7 @@ $enable-transitions: true !default;
     }
     &[disabled] {
         border-color: var(--color-line-x-light);
-        background-color: var(--sd-colour-bg__searchbar);
+        background-color: var(--color-surface-base);
     }
 }
 

@@ -86,7 +86,7 @@ $inputDisabledBackground:       $grayLighter;
 
 // Dropdowns
 // -------------------------
-// $dropdownBackground:            var(--color-dropdown-menu-Bg);
+// $dropdownBackground:            var(--color-surface-floating-default);
 // $dropdownBorder:                var(--color-line-light);
 // $dropdownLinkColor:             var(--color-text-default);
 // $dropdownLinkColorHover:        var(--color-text-default);
@@ -137,13 +137,13 @@ $infoBorder:           darken(adjust-hue($infoBackground, -10), 7%);
 
 // Tablists and Tabpanes
 // -------------------------
-$tablist-background:   var(--sd-colour-panel-bg--100);
+$tablist-background:   var(--color-surface-muted);
 
-$tabpane-background:   var(--sd-colour-panel-bg--100);
+$tabpane-background:   var(--color-surface-muted);
 $tabpane-border:       var(--sd-colour__side-panel-border);
 
 $sidebar-background:   var(--sidebar-menu-color-bg-1);
-$archive-sidebar-bg:   var(--sd-colour-panel-bg--100);
+$archive-sidebar-bg:   var(--color-surface-muted);
 
 //State colors
 $state-color-default:  hsl(0, 0%, 55%);
@@ -174,7 +174,7 @@ $widget_ingest:        hsl(262, 52%, 47%);
 $widget_publish:       hsl(292, 48%, 51%);
 
 // Monitoring view
-$subnav-authoring:     var(--sd-colour-panel-bg--200);
+$subnav-authoring:     var(--color-surface-subdued);
 $embeded-auth-shadow:  inset 7px 0px 9px -5px rgba(0,0,0,.25);
 
 // Custom button colors

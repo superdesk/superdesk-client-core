@@ -393,15 +393,15 @@
             inset-inline-end: 10px;
         }
         ::-webkit-scrollbar:hover {
-            background-color: var(--sd-colour__webkit-scrollbar--hover);
+            background-color: var(--color-surface-faded-translucent);
             cursor: pointer;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: var(--sd-colour__webkit-scrollbar-thumb);
+            background: var(--color-surface-faded-translucent);
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: var(--sd-colour__webkit-scrollbar-thumb--hover);
+            background: var(--color-line-light);
             cursor: pointer;
         }
     }
@@ -545,7 +545,7 @@ Profile page styles
 
 .user-details-pane {
     .action-bar {
-        background: var(--sd-colour-bg__sliding-toolbar);
+        background: var(--color-item-bg-selected);
         box-shadow: 0 1px 2px 0 hsla(0, 0%, 0%, 0);
         border-block-end: none;
         &.show {

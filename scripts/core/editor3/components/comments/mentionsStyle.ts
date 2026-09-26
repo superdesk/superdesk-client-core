@@ -3,7 +3,7 @@ export default ({
         margin: 0,
 
         control: {
-            backgroundColor: 'var(--sd-colour-bg__searchbar)',
+            backgroundColor: 'var(--color-surface-base)',
             fontWeight: 'normal',
             borderRadius: 'var(--radius-sm)',
             width: '100%',

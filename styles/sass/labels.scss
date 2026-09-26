@@ -285,7 +285,7 @@ $priority-label-color-6 : #c0c9a1;
 
 .profile-label {
     @extend .state-label;
-    background-color: var(--sd-colour-bg-translucent--08);
+    background-color: var(--color-surface-faded-translucent);
     color: var(--color-text-default);
     border: none !important;
 }
