@@ -1093,7 +1093,7 @@ $authoring-toolbar-spacing: 10px;
         position: relative;
         font-size: 12px;
         color: var(--color-text-default);
-        background-color: var(--sd-colour__tag-label-Bg--1);
+        background-color: var(--color-surface-faded-translucent);
         margin-inline-end: 3px;
         margin-block-end: 3px;
         padding: 0 12px;
@@ -1118,7 +1118,7 @@ $authoring-toolbar-spacing: 10px;
             cursor: pointer;
 
             &:hover {
-                background-color: var(--sd-colour__tag-label-Bg--2);
+                background-color: var(--color-surface-deep);
                 i {
                     opacity: 1;
                     background-color: hsla(0, 0%, 100%, 0.35);

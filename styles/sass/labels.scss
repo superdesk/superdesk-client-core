@@ -23,7 +23,7 @@
             align-items: center;
             border-radius: 9999px;
             padding: 0em 1em 0em 1em;
-            background-color: var(--sd-colour__tag-label-Bg--1);
+            background-color: var(--color-surface-faded-translucent);
             color: var(--color-text-default);
             margin: 0 4px 4px 0;
             float: inline-start;
@@ -36,7 +36,7 @@
                 background-color: var(--sd-colour__tag-label-Bg--highlight-2);
             }
             &.tag-darker {
-                background-color: var(--sd-colour__tag-label-Bg--2);
+                background-color: var(--color-surface-deep);
             }
             span {
                 font-weight: 500;
@@ -59,7 +59,7 @@
                 text-decoration: none;
                 text-align: center;
                 vertical-align: middle;
-                background-color: var(--sd-colour__tag-label-remove-Bg);
+                background-color: hsl(from var(--color-surface-base) h s l / 0.35);
                 color: var(--color-text-default);
                 cursor: pointer;
                 transition: background-color .2s ease-out, color .1s ease-out, opacity .1s ease-out;
@@ -76,13 +76,13 @@
                 }
                 &:hover {
                     text-decoration: none;
-                    background-color: var(--sd-colour__tag-label-remove-Bg--hover);
+                    background-color: hsl(from var(--color-surface-base) h s l / 0.85);
                     [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                         opacity: 0.85;
                     }
                 }
                   &:active {
-                    background-color: var(--sd-colour__tag-label-remove-Bg--hover);
+                    background-color: hsl(from var(--color-surface-base) h s l / 0.85);
                     [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                       color: var(--color-interactive-default);
                       opacity: 1;
