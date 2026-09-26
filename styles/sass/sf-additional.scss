@@ -602,12 +602,12 @@
         border: none;
         border-radius: var(--radius-xs) var(--radius-xs) 0 0;
         background-color: var(--input-color-bg-default);
-        border-block-end: 1px solid var(--color-input-border);
+        border-block-end: 1px solid var(--color-line-light);
         font-size: 1.4rem;
         padding-inline-start: 1rem;
         color: var(--color-text-default);
         &:hover {
-            border-bottom-color: var(--color-input-border-hover);
+            border-bottom-color: var(--color-line-strong);
             background-color: var(--input-color-bg-hover);
         }
         &:focus {
@@ -2294,10 +2294,10 @@ sd-multi-image-edit {
         }
     }
     .dropdown__menu-header {
-        border-block-end: 1px solid var(--color-border-line--light) !important;
+        border-block-end: 1px solid var(--color-line-x-light) !important;
     }
     .dropdown__menu-footer {
-        border-block-start: 1px solid var(--color-border-line--light) !important;
+        border-block-start: 1px solid var(--color-line-x-light) !important;
     }
 }
 

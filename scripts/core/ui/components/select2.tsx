@@ -316,7 +316,7 @@ export class Select2<T> extends React.Component<IProps<T>, IState> {
                             width: '100%',
                             textAlign: 'start',
                             padding: 0,
-                            color: 'var(--color-dropdown-menu-text)',
+                            color: 'var(--color-text-default)',
                             background: 'transparent',
                         };
                         const style: React.CSSProperties = isHighlighted

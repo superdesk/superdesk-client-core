@@ -1120,14 +1120,14 @@ textarea {
 //         width: 100%;
 //         border-radius: var(--radius-xs) var(--radius-xs) 0 0 !important;
 //         border: 0 !important;
-//         border-block-end: 1px solid var(--color-input-border) !important;
+//         border-block-end: 1px solid var(--color-line-light) !important;
 //         background-color: var(--input-color-bg-default);
 //         padding: 0 0.8rem;
 //         height: 32px;
 //         font-size: 1.4rem;
 //         color: var(--color-text-default);
 //         &:hover {
-//             border-color: var(--color-input-border-hover) !important;
+//             border-color: var(--color-line-strong) !important;
 //             background-color: var(--input-color-bg-hover) !important;
 //         }
 //         &:focus {

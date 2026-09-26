@@ -32,14 +32,14 @@ $sd-background:         var(--color-surface-muted);
 $sd-text:               var(--color-text-default);
 $sd-text-light:         var(--color-text-muted);
 $sd-text-lighter:       var(--color-text-subdued);
-$sd-slugline:           var(--sd-slugline-color);
+$sd-slugline:           var(--color-text-slugline);
 $sd-slugline-darkUI:    hsl(196, 19%, 50%);
 
 $sd-gray-text:          $grayText;
 $sd-blue:               #5ea9c8;
 $sd-blue-text:          #3599b6;
 $sd-hover:              #eff7fa;
-$sd-keyword:            var(--sd-slugline-color);
+$sd-keyword:            var(--color-text-slugline);
 $sd-highlight:          #9b59b6;
 
 $label-light:           #dedede;

@@ -49,7 +49,7 @@ export class CorrespondentAvailability extends React.PureComponent<IProps, IStat
                 <div
                     style={{
                         background: 'var(--color-item-bg-default)',
-                        borderBlockEnd: '1px solid var(--color-border-line--light)',
+                        borderBlockEnd: '1px solid var(--color-line-x-light)',
                         paddingBlock: 'var(--gap-1)',
                     }}
                 >
