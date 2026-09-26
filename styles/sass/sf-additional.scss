@@ -802,7 +802,7 @@
                         &.btn--primary, &.btn--primary.active {
                             //selected date
                             color: white;
-                            background: ver(--sd-colour-interactive);
+                            background: var(--color-interactive-default);
                             .text-muted {
                                 color: white;
                             }

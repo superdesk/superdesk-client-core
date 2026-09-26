@@ -133,7 +133,7 @@ export class InitialView extends React.PureComponent<IProps, IState> {
 
                                     <DropdownOption
                                         label={defaultTemplate.template_name}
-                                        icon={{name: 'plus-sign', color: 'var(--sd-colour-primary)'}}
+                                        icon={{name: 'plus-sign', color: 'var(--color-primary-default)'}}
                                         onClick={() => {
                                             this.create({kind: 'from-template', template: defaultTemplate});
                                         }}
@@ -161,7 +161,7 @@ export class InitialView extends React.PureComponent<IProps, IState> {
                                                             privateTag={template.is_public !== true}
                                                             icon={{
                                                                 name: 'plus-sign',
-                                                                color: 'var(--sd-colour-primary)',
+                                                                color: 'var(--color-primary-default)',
                                                             }}
                                                             onClick={() => {
                                                                 this.create({kind: 'from-template', template});

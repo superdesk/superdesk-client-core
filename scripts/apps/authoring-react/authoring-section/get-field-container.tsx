@@ -9,7 +9,7 @@ import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 export const RequiredIndicatorForHeader = () => (
     <span
         className="sd-font-size--x-small"
-        style={{color: 'var(--sd-colour-alert)'}}
+        style={{color: 'var(--color-alert-text)'}}
     >
         *
     </span>

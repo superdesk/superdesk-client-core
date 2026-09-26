@@ -89,7 +89,7 @@ export class MoreTemplates extends React.PureComponent<IProps, IState> {
                                                     privateTag={item.is_public !== true}
                                                     icon={{
                                                         name: 'plus-sign',
-                                                        color: 'var(--sd-colour-primary)',
+                                                        color: 'var(--color-primary-default)',
                                                     }}
                                                     onClick={() => {
                                                         this.props.onSelect(item);

@@ -41,11 +41,11 @@ export function getStatusColor(status: IAvailabilityRecord['status']) {
 
 export function getTextColorForStatus(status: IAvailabilityRecord['status']) {
     if (status === 'available') {
-        return 'var(--sd-colour-success--text)';
+        return 'var(--color-success-text)';
     } else if (status === 'unavailable') {
-        return 'var(--sd-colour-alert--text)';
+        return 'var(--color-alert-text)';
     } else if (status === 'partial') {
-        return 'var(--sd-colour-warning--text)';
+        return 'var(--color-warning-text)';
     } else {
         return assertNever(status);
     }
