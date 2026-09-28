@@ -299,7 +299,7 @@ class AnnotationInputBody extends React.Component<IProps, IState> {
                     this.positionerRef = component;
                 }}
             >
-                <Card padding={10} background={'var(--color-modal-Bg)'}>
+                <Card padding={10} background={'var(--color-surface-base)'}>
                     <div className="annotation-input" style={{width: 460}}>
                         {
                             this.annotationInputTabsFromExtensions.length > 0

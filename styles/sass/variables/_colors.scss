@@ -140,7 +140,7 @@ $infoBorder:           darken(adjust-hue($infoBackground, -10), 7%);
 $tablist-background:   var(--color-surface-muted);
 
 $tabpane-background:   var(--color-surface-muted);
-$tabpane-border:       var(--sd-colour__side-panel-border);
+$tabpane-border:       var(--color-line-strong);
 
 $sidebar-background:   var(--sidebar-menu-color-bg-1);
 $archive-sidebar-bg:   var(--color-surface-muted);

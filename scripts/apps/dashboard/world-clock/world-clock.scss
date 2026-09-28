@@ -87,11 +87,11 @@
             overflow: auto;
             &::-webkit-scrollbar {
                 width:10px;
-                border-inline-start: 3px solid var(--color-modal-Bg);
+                border-inline-start: 3px solid var(--color-surface-base);
             }
             &::-webkit-scrollbar-thumb {
                 border-radius: 2px;
-                border-inline-start: 3px solid var(--color-modal-Bg);
+                border-inline-start: 3px solid var(--color-surface-base);
                 background: var(--color-line-medium);
             }
         }

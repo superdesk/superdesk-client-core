@@ -485,7 +485,7 @@ $authoring-toolbar-spacing: 10px;
     transition: all .5s ease;
     display: flex;
     justify-content: space-between;
-    box-shadow: var(--sd-shadow__subnav);
+    box-shadow: var(--subnav-shadow);
     position: relative;
     z-index: 3;
     .authoring-sticky__detailed {
@@ -1021,7 +1021,7 @@ $authoring-toolbar-spacing: 10px;
         }
         .input-term__icon {
             display: block;
-            color: var(--color-icon-default);
+            color: var(--color-text-muted);
         }
 
         .main-list {

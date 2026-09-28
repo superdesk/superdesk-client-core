@@ -33,7 +33,7 @@
             transition: background-color .2s ease-out, opacity .1s ease-out;
             height: 24px;
             &.tag-prime {
-                background-color: var(--sd-colour__tag-label-Bg--highlight-2);
+                background-color: var(--color-interactive-highlight);
             }
             &.tag-darker {
                 background-color: var(--color-surface-deep);

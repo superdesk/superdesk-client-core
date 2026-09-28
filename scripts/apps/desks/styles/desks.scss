@@ -508,7 +508,7 @@ $desk-width: 270px;
         text-align: end;
         width: 100%;
         animation: dropOut2 .3s cubic-bezier(.695,.105,.285,1.275) 1;
-        box-shadow: var(--sd-shadow__subnav);
+        box-shadow: var(--subnav-shadow);
     }
 }
 
