@@ -56,7 +56,7 @@ export class VideoEditorTools extends React.PureComponent<IProps> {
                 <button
                     className={`
                         btn btn--ui-dark btn--hollow btn--icon-only btn--large
-                            ${this.props.videoDegree ? 'btn--sd-green' : ''}
+                            ${this.props.videoDegree ? 'btn--primary' : ''}
                         `}
                     onClick={this.props.onRotate}
                 >

@@ -17,7 +17,7 @@
                 </fieldset>
 
                 <fieldset class="buttons" ng-show="features.auth_db">
-                    <button ng-disabled="isLoading" id="login-btn" type="submit" class="btn btn--large btn--sd-green" data-test-id="submit">
+                    <button ng-disabled="isLoading" id="login-btn" type="submit" class="btn btn--large btn--primary" data-test-id="submit">
                         {{ 'Log In' | translate }}
                         <div class="spinner" ng-show="isLoading">
                           <div class="dot1"></div>
@@ -54,12 +54,12 @@
             </div>
 
             <fieldset class="buttons my-2" ng-if="methods.google">
-                <button class="btn btn--sd-green btn--large btn--expanded"
+                <button class="btn btn--primary btn--large btn--expanded"
                     ng-click="openLoginPopup('google')" translate>Log In with Google</button>
             </fieldset>
 
             <fieldset class="buttons my-2" ng-if="methods.saml">
-                <button class="btn btn--sd-green btn--large btn--expanded"
+                <button class="btn btn--primary btn--large btn--expanded"
                     ng-click="openLoginPopup('saml')" translate>{{labels.saml}}</button>
             </fieldset>
 
@@ -82,7 +82,7 @@
                     </div>
                 </fieldset>
                 <fieldset class="buttons">
-                    <button type="submit" ng-disabled="isLoading || changePasswordForm.$invalid"  class="btn btn--sd-green">
+                    <button type="submit" ng-disabled="isLoading || changePasswordForm.$invalid"  class="btn btn--primary">
                         {{ 'Change password' | translate }}
                         <div class="spinner" ng-show="isLoading">
                         <div class="dot1"></div>

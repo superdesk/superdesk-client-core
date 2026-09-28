@@ -88,7 +88,7 @@ Button.propTypes = {
     hollow: PropTypes.bool,
     iconOnly: PropTypes.bool,
     expanded: PropTypes.bool,
-    color: PropTypes.oneOf(['primary', 'success', 'warning', 'alert', 'highlight', 'sd-green', 'ui-dark', 'default']),
+    color: PropTypes.oneOf(['primary', 'success', 'warning', 'alert', 'highlight', 'ui-dark', 'default']),
     size: PropTypes.oneOf(['small', 'large']),
     tabIndex: PropTypes.number,
     enterKeyIsClick: PropTypes.bool,
