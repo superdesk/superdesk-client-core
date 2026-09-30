@@ -59,7 +59,7 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                                                                 style="italic"
                                                                 align="center"
                                                                 size="x-small"
-                                                                color="light"
+                                                                color="muted"
                                                                 noMargin
                                                             >
                                                                 {
@@ -78,7 +78,7 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                                                 style="italic"
                                                 align="center"
                                                 size="x-small"
-                                                color="light"
+                                                color="muted"
                                                 noMargin
                                             >
                                                 {gettext('AND')}

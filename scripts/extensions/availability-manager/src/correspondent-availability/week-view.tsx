@@ -125,7 +125,7 @@ export class WeekView extends React.PureComponent<IProps, IState> {
                                                     </MaybeButton>
 
                                                     <SpacerBlock v gap="4" />
-                                                    <Text size="small" color="light" noMargin>
+                                                    <Text size="small" color="muted" noMargin>
                                                         @{user.username}
                                                     </Text>
                                                 </CalendarWeekDayItem>

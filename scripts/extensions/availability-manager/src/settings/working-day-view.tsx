@@ -143,7 +143,7 @@ export class WorkingDayView extends React.PureComponent<IProps> {
 
                     {
                         modifiedBySomeoneElseWarning != null && (
-                            <Text color="lighter" size="x-small" noMargin>
+                            <Text color="subdued" size="x-small" noMargin>
                                 {modifiedBySomeoneElseWarning}
                             </Text>
                         )

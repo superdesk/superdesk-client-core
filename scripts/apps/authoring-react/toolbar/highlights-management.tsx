@@ -70,7 +70,7 @@ export class HighlightsCardContent extends React.PureComponent<IProps, IState> {
             >
                 <Spacer v gap="16">
                     <Spacer h gap="64" noGrow>
-                        <Heading color="lighter" type="h5">
+                        <Heading color="subdued" type="h5">
                             {gettext('Marked for')}
                         </Heading>
                         <IconButton
@@ -82,7 +82,7 @@ export class HighlightsCardContent extends React.PureComponent<IProps, IState> {
                     {
                         state.selectedHighlighIds.map(({name, _id}) => (
                             <Spacer gap="32" h key={_id} justifyContent="space-between" noGrow>
-                                <Text size="small" color="lighter">{name}</Text>
+                                <Text size="small" color="subdued">{name}</Text>
                                 <Button
                                     size="small"
                                     style="hollow"
