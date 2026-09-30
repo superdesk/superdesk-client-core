@@ -825,8 +825,8 @@ $rightfield-width:60px;
             }
             .expires {
                 float: inline-end;
-                background: $errorBackground;
-                color: $errorText;
+                background: var(--color-alert-translucent-subtle);
+                color: var(--color-text-error);
                 font-size: 10px;
                 line-height: 15px;
                 padding: 0 5px;

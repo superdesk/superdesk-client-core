@@ -1886,11 +1886,11 @@ feature-image {
 
 .input-field-error {
     font-size: 1.1rem;
-    color: $errorText;
+    color: var(--color-text-error);
 }
 
 .form-label--invalid {
-    color: $errorText;
+    color: var(--color-text-error);
 }
 
 .Editor3-root:has(.floating-char-count--active) {

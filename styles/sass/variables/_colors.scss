@@ -112,29 +112,6 @@ $navbarLinkColorActive:         $navbarLinkColorHover;
 $navbarLinkBackgroundHover:     transparent;
 $navbarLinkBackgroundActive:    $navbarBackground;
 
-// Form states and alerts
-// -------------------------
-$warningText:          #c09853;
-$warningBackground:    #fcf8e3;
-$warningBorder:        darken(adjust-hue($warningBackground, -10), 3%);
-
-:root {
-    --error-text-color: #E51C23;
-}
-
-$errorText:            var(--error-text-color);
-$errorBackground:      #f2dede;
-$errorBorder:          darken(adjust-hue($errorBackground, -10), 3%);
-
-$successText:          #468847;
-$successBackground:    #dff0d8;
-$successBorder:        darken(adjust-hue($successBackground, -10), 5%);
-
-$infoText:             #3a87ad;
-$infoBackground:       #d9edf7;
-$infoBorder:           darken(adjust-hue($infoBackground, -10), 7%);
-
-
 // Tablists and Tabpanes
 // -------------------------
 $tablist-background:   var(--color-surface-muted);
@@ -187,18 +164,3 @@ $btn-publish-plus-hover:   hsl(277, 35%, 25%);
 // Pulsating BG
 $pulsateBG-off:  hsla(14, 100%, 57%, 0.1);
 $pulsateBG-on:   hsla(14, 100%, 57%, 0.8);
-
-:root {
-    --authoringHeaderBG: var(--color-surface-muted);
-    --sd-colour--locked-info: hsla(350, 70%, 50%, 1);
-    --sd-colour--locked-subnav: hsla(350, 70%, 90%, 1);
-
-    --sd-state-colour--navy: hsl(240, 92%, 43%);
-}
-[data-theme="dark-ui"] {
-    --authoringHeaderBG: var(--color-surface-muted);
-    --sd-colour--locked-info: hsla(350, 55%, 40%, 1);
-    --sd-colour--locked-subnav: hsla(350, 40%, 25%, 1);
-
-    --sd-state-colour--navy: hsl(240, 92%, 63%);
-}
