@@ -308,7 +308,7 @@ $search-widget-preview-width: 440px;
     .stage-header__name {
         font-size: 1.1rem;
         line-height: 1.1rem;
-        @include text-semibold();
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         display: flex;
@@ -318,9 +318,9 @@ $search-widget-preview-width: 440px;
             align-items: center; 
         }
         a {
-            color: var(--color-interactive-default);
+            color: var(--color-interactive-text);
             &:hover {
-                color: var(--color-interactive-highlight)
+                color: var(--color-interactive-default)
             }
 
         }
