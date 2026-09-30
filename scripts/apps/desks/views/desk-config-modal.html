@@ -202,7 +202,7 @@
                     </fieldset>
                 </fieldset>
                 <span ng-show="message">{{ message}}</span>
-                <span class="alert-danger" ng-show="_errorLimits" translate>Character limit exceeded, desk can not be created/updated.</span>
+                <div ng-show="_errorLimits" class="sd-alert sd-alert--hollow sd-alert--alert" translate>Character limit exceeded, desk can not be created/updated.</div>
             </form>
             <div class="modal__footer" ng-if="step.current === 'general'">
                 <button
