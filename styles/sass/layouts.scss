@@ -12,7 +12,7 @@ body {
     font-size: $baseFontSize;
     line-height: $baseLineHeight;
     color: var(--color-text-default);
-    background-color: var(--color-surface-muted);
+    background-color: var(--page-color-bg);
     overflow: hidden;
     height:100%;
 }
@@ -50,7 +50,7 @@ body {
     // Stays the containing block for the absolutely positioned workspace/authoring panes inside.
     position: relative;
     @include box-sizing(border-box);
-    background: var(--color-surface-muted);
+    background: var(--page-color-bg);
     overflow: hidden;
 
     &.authoring {
@@ -132,7 +132,7 @@ body {
     @include box-sizing(border-box);
     inset-block-end: 0;
     inset-inline-start: $sidebar-width;
-    background-color: var(--color-surface-muted);
+    background-color: var(--page-color-bg);
 }
 
 // Custom elements default to inline, which breaks the `height: 100%` chain between the content
@@ -291,7 +291,7 @@ body {
     }
     .list-pane {
         position:absolute;
-        background: var(--color-surface-muted);
+        background: var(--page-color-bg);
         inset-block-start: 0;
         inset-inline-end: 0;
         inset-inline-start: 0; inset-block-end:0;
@@ -301,7 +301,7 @@ body {
             padding: 20px;
         }
         > header {
-            background-color:var(--color-surface-muted);
+            background-color:var(--page-color-bg);
         }
         > .content {
             overflow: auto;
@@ -639,7 +639,7 @@ $slide-pane-width: 400px;
     width:$tabpane-width;
     inset-block-start:0;
     inset-block-end:0;
-    background: var(--color-surface-muted);
+    background: var(--page-color-bg);
     border-color:$tabpane-border;
     border-style: solid;
     z-index:15;

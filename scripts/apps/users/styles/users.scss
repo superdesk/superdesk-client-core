@@ -275,7 +275,7 @@
         height: 100%;
         padding: 0;
         overflow-y: auto;
-        background-color: var(--color-surface-muted);
+        background-color: var(--page-color-bg);
     }
     .action-bar {
         inset-block-start: -48px;
@@ -586,7 +586,7 @@ Profile page styles
         //top: 0; inset-inline-start: 600px; inset-block-end: 0; inset-inline-end: 0;
         grid-column: 2 / 3;
         z-index: 1;
-        background: var(--color-surface-muted);
+        background: var(--page-color-bg);
         overflow-y: auto;
 
         .tablist-container {

@@ -78,7 +78,7 @@
             position: relative;
             height: 34px;
             box-shadow: 0 1px 2px 0 rgba(0,0,0,0.12);
-            background-color: var(--color-surface-muted);
+            background-color: var(--page-color-bg);
             flex-shrink: 0;
             flex-grow: 0;
             display: flex;
@@ -104,14 +104,14 @@
                 background-color: transparent;
             }
             &.blank {
-                background: var(--color-surface-muted);
+                background: var(--page-color-bg);
             }
             .text {
                 font-size: 14px;
                 font-style: italic;
                 color: $gray;
                 padding: 10px;
-                background: var(--color-surface-muted);
+                background: var(--page-color-bg);
             }
             .more-actions {
                 position: absolute;
@@ -396,7 +396,7 @@
                 height: 34px;
                 display: flex;
                 align-items: center;
-                background: var(--color-surface-muted);
+                background: var(--page-color-bg);
                 padding: 0 10px;
                 border-block-end: 1px solid var(--color-line-light);
             }
@@ -457,7 +457,7 @@
 .widget-ingest, .widget-archive, .widget-related-item {
 
     .ingest-list-holder {
-        background: var(--color-surface-muted);
+        background: var(--page-color-bg);
     }
     .ingest-list {
         padding: 12px 12px var(--bottom-bar-height);

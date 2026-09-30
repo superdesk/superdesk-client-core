@@ -27,7 +27,7 @@
 }
 
 .sd-widget {
-    background: var(--color-surface-muted);
+    background: var(--page-color-bg);
     border-block-start:0;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-z2);
@@ -161,20 +161,20 @@
     }
 
     ::-webkit-scrollbar {
-        border-inline-start: 4px solid var(--color-surface-muted) !important;
-        border-inline-end: 1px solid var(--color-surface-muted) !important;
+        border-inline-start: 4px solid var(--page-color-bg) !important;
+        border-inline-end: 1px solid var(--page-color-bg) !important;
         width: 8px !important;
-        background: var(--color-surface-muted) !important;
+        background: var(--page-color-bg) !important;
     }
     ::-webkit-scrollbar-track {
-        background: var(--color-surface-muted) !important;
-        border-inline-start: 3px solid var(--color-surface-muted) !important;
+        background: var(--page-color-bg) !important;
+        border-inline-start: 3px solid var(--page-color-bg) !important;
         &:hover {
             background: rgba(0,0,0,.05) !important;
         }
     }
     ::-webkit-scrollbar-thumb {
-        border-inline-start: 3px solid var(--color-surface-muted) !important;
+        border-inline-start: 3px solid var(--page-color-bg) !important;
     }
 }
 

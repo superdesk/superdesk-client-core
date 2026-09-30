@@ -97,11 +97,10 @@
         margin: 0 -20px 0 -20px;
         position: sticky;
         inset-block-start: -20px;
-        background-color: var(--color-surface-muted);
+        background-color: transparent;
         padding-block-end: 0.4rem;
         z-index: 3;
     }
-
     .edit-search {
         font-size: 15px;
         margin: 10px -20px 15px;
@@ -109,49 +108,6 @@
             padding: 0 20px;
         }
     }
-    // .toggle-box {
-    //         .toggle-box__label {
-    //             font-size: 12px;
-    //             font-weight: 500;
-    //             color: $gray;
-    //         }
-    //     &.pane {
-    //         margin: 0 -20px;
-    //         > .toggle-content {
-    //             padding: 20px 15px;
-    //         }
-    //     }
-    //     .terms {
-    //         @include user-select(none);
-    //         clear: both;
-    //         float: inline-end;
-    //         padding-block-start: 10px;
-    //         margin-block-end: 15px;
-    //         @include clearfix();
-    //         li {
-    //             background: rgba(0,0,0,0.06);
-    //             line-height: 26px;
-    //             height: 26px;
-    //             padding: 0 6px;
-    //             @include border-radius(3px);
-    //             margin: 0 5px 5px 0;
-    //             float: inline-start;
-    //             i {
-    //                 vertical-align: sub;
-    //                 margin-inline-start: 5px;
-    //                 @include opacity(40);
-    //             }
-    //             &:hover {
-    //                 cursor: pointer;
-    //                 background: rgba(0,0,0,0.1);
-    //                 i {
-    //                     @include opacity(70);
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
-
     textarea.raw-search {
         height: 200px;
         border: 1px solid var(--color-line-light);
@@ -164,8 +120,6 @@
             box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
         }
     }
-
-
 
     .search-within-filter {
         position: relative;

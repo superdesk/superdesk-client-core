@@ -67,7 +67,7 @@
     position:absolute;
     inset-block-start:0px; inset-inline-end:0px; inset-block-end:0px; inset-inline-start:0px;
     height: calc(100% - 30px);
-    background-color:var(--color-surface-muted);
+    background-color:var(--page-color-bg);
     @include transition(left 0.2s ease);
     z-index: 11;
     &.wide {
