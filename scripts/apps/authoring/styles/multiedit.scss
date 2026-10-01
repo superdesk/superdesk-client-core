@@ -37,18 +37,18 @@ $top-offset: 48px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: rgba(94, 169, 200, 0);
+        background-color: transparent;
         transition: background-color 0.2s ease-in-out;
         i {
             font-size: 3.2rem;
             height: 3.2rem;
             width: 3.2rem;
             line-height: 100%;
-            color: $sd-blue;
+            color: var(--color-interactive-default);
         }
         &:hover {
             cursor: pointer;
-            background-color: rgba(94, 169, 200, 0.2);
+            background-color: var(--color-interactive-translucent-subtle);
         }
         .multiedit-float {
             .dropdown__menu {

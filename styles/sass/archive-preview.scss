@@ -186,45 +186,40 @@
         }
 
         .title {
-            font-size: 19px;
-            line-height: 120%;
-            @include text-semibold();
-            margin-block-start: 15px;
-            margin-block-end: 20px;
+            font-size: var(--text-size-lg);
+            line-height: var(--l-height-sm);
+            font-weight: 600;
+            margin-block-start: var(--space-2);
+            margin-block-end: var(--space-2);
             color: var(--color-text-default);
 
             &.condensed {
-                padding-inline-end: 15px;
+                padding-inline-end: var(--space-2);
             }
         }
         .composite-nav {
-            min-height: 24px;
-            font-size: 16px;
+            min-height: var(--space-3);
+            font-size: var(--text-size-md);
             display: flex;
-            margin-block-start: 20px;
-            @include text-light();
-            i {
-                @include opacity(50);
+            margin-block-start: var(--space-2);
+            font-weight: 300;
+            .sd-icon-v2 {
                 vertical-align: middle;
-                margin: 0 15px 0 0;
-                min-width: 24px;
-                max-width: 24px;
+                margin: 0 var(--space-2) 0 0;
+                flex-shrink: 0;
+                color: var(--color-text-subdued);
             }
             .title {
                 flex-grow: 1;
                 margin-block-start: 0;
-                //margin-block-end: 20px;
-            }
-            span {
-                line-height: 24px;
+
             }
         }
         .preview-header + .composite-nav {
-            margin-block-start: 30px;
+            margin-block-start: var(--space-4);
         }
         .state-label {
             float: none;
-            //margin-block-start: 20px;
         }
         .core-content {
             font-size: 14px;
@@ -1040,7 +1035,8 @@ $lightbox-composite-condensed : 100px;
                     .package-details {
                         position: absolute;
                         inset-block-start: 50%; inset-inline-end: 5px;
-                        margin-block-start: -7px;
+                        margin-block-start: -10px;
+                        line-height: 0;
                     }
                 }
             }

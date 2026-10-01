@@ -157,13 +157,13 @@
     min-width: 10rem;
     padding: 0.8rem 1.6rem;
     border-radius: 0 0 4px 4px;
-    border: 1px solid lighten($sd-blue-text, 10%);
+    border: 1px solid var(--color-primary-highlight);
     border-width: 0 1px 1px;
     text-align: center;
     font-size: 1.3rem;
     font-weight: 400;
     letter-spacing: 0.06em;
-    color: $sd-blue-text;
+    color: var(--color-primary-text);
     background: $sd-hover;
     z-index: 3;
     box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.12);
@@ -802,7 +802,7 @@ $rightfield-width:60px;
                 text-overflow: ellipsis;
                 white-space: nowrap;
                 &.link {
-                    color: $sd-blue-text;
+                    color: var(--color-interactive-text);
                     @include text-normal();
                     text-overflow: inherit;
                 }
@@ -884,7 +884,7 @@ $rightfield-width:60px;
                 opacity: 0.16;
             }
             &.active {
-                border-inline-end: 2px solid rgba(94,169,200,0.75) !important;
+                border-inline-end: 2px solid var(--color-interactive-default) !important;
             }
         }
 
@@ -937,7 +937,7 @@ $rightfield-width:60px;
     .active:not(.selected) {
         .media-box {
             background-color: var(--color-item-bg-selected) !important;
-            border-inline-end: 2px solid rgba(94,169,200,0.75) !important;
+            border-inline-end: 2px solid var(--color-interactive-default) !important;
             &:hover {
                 .item-functions {
                     background-color: #eff7fa;

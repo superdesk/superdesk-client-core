@@ -43,7 +43,7 @@ export default ({
                 alignItems: 'center',
 
                 '&focused': {
-                    backgroundColor: '#5ea9c8',
+                    backgroundColor: 'var(--color-interactive-default)',
                 },
 
             },

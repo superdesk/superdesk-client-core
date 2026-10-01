@@ -510,10 +510,10 @@ $enable-transitions: true !default;
         }
     }
     &:active {
-        border-color: $sd-blue;
+        border-color: var(--color-interactive-default);
         background-color: rgba(0, 0, 0, 0.6);
         i {
-            color: $sd-blue;
+            color: var(--color-interactive-default);
         }
     }
 }

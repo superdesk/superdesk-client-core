@@ -624,7 +624,7 @@ Profile page styles
 }
 
 .user-link {
-    color: $sd-blue-text;
+    color: var(--color-interactive-text);
     &:hover {
         cursor: pointer;
     }

@@ -41,7 +41,7 @@
 }
 
 .sd-blue {
-    color: $sd-blue;
+    color: var(--color-primary-text);
 }
 // Blue text in input + blue placeholder
 .blue-text {
@@ -290,7 +290,7 @@ ul.list-view.list-without-items {
 }
 
 .sd-focusable:focus {
-    outline: 2px solid #5ea9c8;
+    outline: 2px solid var(--color-interactive-default);
 }
 
 .dragging-in-progress {

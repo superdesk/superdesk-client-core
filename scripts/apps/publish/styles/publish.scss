@@ -10,7 +10,7 @@
     .content {
         .active {
             background-color: #eff7fa !important;
-            border-inline-end: 2px solid rgba(94,169,200,0.75) !important;
+            border-inline-end: 2px solid var(--color-interactive-default) !important;
             &:hover {
                 .item-functions {
                     background-color: #eff7fa;

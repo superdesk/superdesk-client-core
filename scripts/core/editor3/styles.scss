@@ -162,9 +162,9 @@ $editor-styleButton-size: 			3rem;
 		}
 		&:focus {
 			border-width: 1px !important;
-			border-color: rgba(94, 169, 200, 0.3) !important;
-			border-bottom-color: $sd-blue !important;
-			box-shadow: 0 1px 0 $sd-blue !important;
+			border-color: var(--color-interactive-translucent-strong) !important;
+			border-bottom-color: var(--color-interactive-default) !important;
+			box-shadow: 0 1px 0 var(--color-interactive-default) !important;
 		}
 	}
 
@@ -670,7 +670,7 @@ $editor-styleButton-size: 			3rem;
 
 		&.selected {
 			background: $sd-hover;
-			border: 2px solid $sd-blue;
+			border: 2px solid var(--color-interactive-default);
 		}
 
 		&:hover {
@@ -711,7 +711,7 @@ $editor-styleButton-size: 			3rem;
 
 /** COMMENTS **/
 .comment-input, .annotation-input {
-	.dropdown a { color: $sd-blue; }
+	.dropdown a { color: var(--color-interactive-text); }
 	.dropdown__menu {
 		padding: 15px;
 
@@ -800,9 +800,9 @@ $editor-styleButton-size: 			3rem;
 		}
 		&:focus {
 			border-width: 1px !important;
-			border-color: rgba(94, 169, 200, 0.3) !important;
-			border-bottom-color: $sd-blue !important;
-			box-shadow: 0 1px 0 $sd-blue !important;
+			border-color: var(--color-interactive-translucent-strong) !important;
+			border-bottom-color: var(--color-interactive-default) !important;
+			box-shadow: 0 1px 0 var(--color-interactive-default) !important;
 		}
 	}
 	.sd-editor__info-text {

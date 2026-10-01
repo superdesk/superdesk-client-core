@@ -438,8 +438,8 @@
                 opacity: 1;
             }
             &.filter-type__link--blue {
-                border-color: $sd-blue;
-                color: $sd-blue;
+                border-color: var(--color-primary-default);
+                color: var(--color-primary-text);
             }
             &.filter-type__link--dark-blue {
                 border-color: $sd-keyword;

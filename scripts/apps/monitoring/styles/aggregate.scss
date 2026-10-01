@@ -243,7 +243,7 @@ $search-widget-preview-width: 440px;
                     }
                     &.active {
                         background: $sd-hover;
-                        border-right-color: $sd-blue;
+                        border-right-color: var(--color-interactive-default);
                     }
                     &.multi-select {
                         background: #ccfbd6;

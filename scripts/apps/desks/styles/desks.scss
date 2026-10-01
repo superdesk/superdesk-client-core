@@ -180,7 +180,7 @@ $desk-width: 270px;
         }
         &.active {
             background: $sd-hover;
-            border-right-color: $sd-blue;
+            border-right-color: var(--color-interactive-default);
         }
         &.locked {
             border-left-color: #b70101;
@@ -293,7 +293,7 @@ $desk-width: 270px;
         }
         .oldslugline {
             padding-inline-start: 20px;
-            color: $sd-blue-text;
+            color: var(--color-primary-text);
             text-transform: uppercase;
         }
         .headline {

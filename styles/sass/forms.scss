@@ -268,14 +268,14 @@ input[type="hidden"] {
         }
         &:checked {
             + .check {
-                border: 2px solid $sd-blue;
+                border: 2px solid var(--color-interactive-default);
                 &:before {
                     content: '';
                     position: absolute;
                     width: 7px;
                     height: 7px;
                     margin: 2px 0 0 2px;
-                    background-color: $sd-blue;
+                    background-color: var(--color-interactive-default);
                     @include border-radius(50%);
                     @include box-sizing(border-box);
                 }
@@ -289,7 +289,7 @@ input[type="hidden"] {
             }
             &:checked {
                 + .check {
-                    border: 2px solid $sd-blue;
+                    border: 2px solid var(--color-interactive-default);
                 }
             }
         }
@@ -795,7 +795,7 @@ form.flat, .form-flat {
                 display: inline-block;
             }
             a {
-                color: $sd-blue-text;
+                color: var(--color-interactive-text);
             }
             .info-value {
                 display: inline-block;
@@ -842,8 +842,8 @@ form.flat, .form-flat {
                     border-color: rgba(0,0,0,0.25) !important;
                 }
                 &:focus {
-                    @include box-shadow(0 1px 0 0 rgba(94,169,200,1) !important);
-                    border-color: rgba(94,169,200,1) !important;
+                    @include box-shadow(0 1px 0 0 var(--color-interactive-default) !important);
+                    border-color: var(--color-interactive-default) !important;
                 }
             }
             input.info-editable {
@@ -879,7 +879,7 @@ form.flat, .form-flat {
 // sdSlider
 [sd-slider].ui-slider {
     margin-inline-start: 10px;
-    border-block-start: 2px solid $sd-blue;
+    border-block-start: 2px solid var(--color-interactive-default);
     .ui-slider-range {
         @include transition(width .1s);
         margin-block-start: -2px;
@@ -892,7 +892,7 @@ form.flat, .form-flat {
         margin-inline-start: -6px;
         @include transition(left .1s);
         @include border-radius(50%);
-        background-color: $sd-blue;
+        background-color: var(--color-interactive-default);
     }
     .ui-slider-thumb {
         font-size: 28px;
@@ -906,7 +906,7 @@ form.flat, .form-flat {
         height: 50px;
         line-height: 50px;
         border-radius: 50px;
-        background-color: $sd-blue;
+        background-color: var(--color-interactive-default);
         @include scale(0);
         @include translate3d(0,70px,0);
         @include transition(all .2s ease-in-out);
@@ -920,7 +920,7 @@ form.flat, .form-flat {
             border-inline-end: 25px solid transparent;
             border-top-width: 28px;
             border-top-style: solid;
-            border-top-color: $sd-blue;
+            border-top-color: var(--color-interactive-default);
             @include translate3d(0,-8px,0);
             @include transition(all .1s ease-in-out);
         }
@@ -1177,8 +1177,8 @@ textarea {
             background-color: transparent !important;
         }
         &:focus {
-            box-shadow: 0 1px 0 0 $sd-blue !important;
-            border-color: $sd-blue !important;
+            box-shadow: 0 1px 0 0 var(--color-interactive-default) !important;
+            border-color: var(--color-interactive-default) !important;
             background-color: transparent !important;
         }
     }

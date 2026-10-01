@@ -76,13 +76,13 @@
                         }
                         &:hover, &.active {
                             color: var(--color-text-default);
-                            @include box-shadow(0, 0, 1px, 0, $sd-blue, true);
+                            @include box-shadow(0, 0, 1px, 0, var(--color-interactive-default), true);
                         }
 
                         &.btn--primary, &.btn--primary.active {
                             //selected date
                             color: #fff;
-                            background: $sd-blue;
+                            background: var(--color-interactive-default);
                             .text-muted {
                                 color: #fff;
                             }

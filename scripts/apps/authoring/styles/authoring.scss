@@ -645,8 +645,8 @@ $authoring-toolbar-spacing: 10px;
         }
         &.open {
             .dropdown__toggle {
-                box-shadow: 0 1px 0 0 $sd-blue;
-                border-color: $sd-blue;
+                box-shadow: 0 1px 0 0 var(--color-interactive-default);
+                border-color: var(--color-interactive-default);
             }
         }
         .dropdown__menu {
@@ -1342,7 +1342,7 @@ $authoring-toolbar-spacing: 10px;
         .sd-checkbox {
             border-color: rgba(255, 255, 255, 0.5);
             &.checked {
-                border-color: rgba(94, 169, 200, 1);
+                border-color: var(--color-interactive-default);
             }
         }
 
@@ -1596,10 +1596,10 @@ $authoring-toolbar-spacing: 10px;
         }
     }
     &:active {
-        border-color: $sd-blue;
+        border-color: var(--color-interactive-default);
         background-color: rgba(0, 0, 0, 1);
         i {
-            color: $sd-blue;
+            color: var(--color-interactive-default);
         }
     }
 }
@@ -1832,8 +1832,8 @@ feature-image {
     color: $grayDark;
     .draggable-list {
         .placeholder {
-            border: 2px dotted $sd-blue;
-            background-color: scale-color($sd-blue, $alpha: -90%);
+            border: 2px dotted var(--color-interactive-default);
+            background-color: var(--color-interactive-translucent-subtle);
             min-height: 58px !important;
             margin: 0 0 1rem;
         }
@@ -1850,8 +1850,8 @@ feature-image {
         }
     }
     &.dragover {
-        border: 1px dashed $sd-blue;
-        background-color: scale-color($sd-blue, $alpha: -90%);
+        border: 1px dashed var(--color-interactive-default);
+        background-color: var(--color-interactive-translucent-subtle);
     }
     .groups {
         padding: 0 !important;

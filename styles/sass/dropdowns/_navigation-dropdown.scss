@@ -78,14 +78,14 @@
                         margin-inline-end: 10px;
                     }
                     &:hover {
-                        background: $sd-blue;
+                        background: var(--color-interactive-default);
                         color: #fff;
                     }
                 }
             }
             &:active {
                 > button {
-                    background: $sd-blue;
+                    background: var(--color-interactive-default);
                     color: #fff;
                 }
             }

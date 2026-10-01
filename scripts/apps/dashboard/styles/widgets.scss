@@ -68,7 +68,7 @@
             }
             &:active {
                 i {
-                    color: $sd-blue;
+                    color: var(--color-interactive-default);
                 }
             }
         }

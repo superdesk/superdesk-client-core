@@ -173,7 +173,7 @@
     transition: all .2s ease-in-out;
 
     &.sd-widget-pinned i {
-        color: $sd-blue;
+        color: var(--color-interactive-default);
         transform: rotate(90deg);
     }
 }
