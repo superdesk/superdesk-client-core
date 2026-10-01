@@ -1,12 +1,11 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import {Row, LineInput, Label, Input, TextArea} from './';
+import {Row, LineInput, Label, TextArea} from './';
 import {IconButton} from '../';
-import {onEventCapture} from '../utils';
 import {gettext} from 'core/utils';
 import {get} from 'lodash';
 import './style.scss';
-import {IconV2} from 'superdesk-ui-framework/react';
+import {DropZone, IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -17,28 +16,13 @@ export class FileInput extends React.Component<any, any> {
     static propTypes: any;
     static defaultProps: any;
 
-    dom: any;
-
     constructor(props) {
         super(props);
-        this.dom = {fileInput: null};
+        this.handleOnFocus = this.handleOnFocus.bind(this);
         this.onAdd = this.onAdd.bind(this);
         this.onDrop = this.onDrop.bind(this);
         this.getComponent = this.getComponent.bind(this);
-        this.onBrowseClick = this.onBrowseClick.bind(this);
         this.onRemove = this.onRemove.bind(this);
-        this.onDragEnter = this.onDragEnter.bind(this);
-    }
-
-    onBrowseClick() {
-        if (this.dom.fileInput) {
-            this.handleOnFocus();
-            this.dom.fileInput.click();
-        }
-    }
-
-    onDragEnter(e) {
-        e.dataTransfer.dropEffect = 'copy';
     }
 
     handleOnFocus() {
@@ -47,15 +31,12 @@ export class FileInput extends React.Component<any, any> {
         }
     }
 
-    onDrop(event) {
-        onEventCapture(event);
-        if (get(event, 'dataTransfer.files')) {
-            this.handleOnFocus();
-            this.onAdd(null, event.dataTransfer.files);
-        }
+    onDrop(event: DragEvent) {
+        this.handleOnFocus();
+        this.onAdd(event.dataTransfer.files);
     }
 
-    onAdd(field, fileList) {
+    onAdd(fileList: FileList | Array<File>) {
         const files = Array.from(fileList).map((f) => [f]);
 
         this.props.onChange(this.props.field,
@@ -124,7 +105,7 @@ export class FileInput extends React.Component<any, any> {
     }
 
     render() {
-        const {field, value, readOnly, onFocus} = this.props;
+        const {value, readOnly} = this.props;
 
         return (
             <Row>
@@ -132,22 +113,15 @@ export class FileInput extends React.Component<any, any> {
                 (value.map((val, index) => (this.getComponent(get(val, '[0]', val), index)))) ||
                 (value && (this.getComponent(value)))}
                 {!readOnly && (
-                    <div onDrop={this.onDrop} onDragEnter={this.onDragEnter} className="basic-drag-block">
-                        <IconV2 name="cloud-upload" size="medium" />
-                        <span className="basic-drag-block__text">{gettext('Drag files here or ')}</span>
-                        <a className="text-link link" onClick={this.onBrowseClick}>&nbsp;{gettext('browse')}
-                            <Input
-                                className="file-input--hidden"
-                                field={field}
-                                onChange={this.onAdd}
-                                type="file"
-                                onFocus={onFocus}
-                                autoFocus
-                                refNode={(node) => {
-                                    this.dom.fileInput = node;
-                                }}
-                            />
-                        </a>
+                    <div onFocus={this.handleOnFocus}>
+                        <DropZone
+                            icon
+                            iconSmall
+                            text={gettext('Drag files here or ') + gettext('browse')}
+                            canDrop={(event) => event.dataTransfer?.types.includes('Files') === true}
+                            onDrop={this.onDrop}
+                            onFileSelect={this.onAdd}
+                        />
                     </div>
                 )}
             </Row>

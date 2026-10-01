@@ -3,9 +3,8 @@ import {gettext} from 'core/utils';
 import {dataApi} from 'core/helpers/CrudManager';
 import {UploadComplete} from './UploadComplete';
 import {UploadConfigModalInformation} from './UploadConfigModalInformation';
-import {DropZone} from './drop-zone';
 import {notify} from '../../../core/notify/notify';
-import {Button, ButtonGroup, Modal} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, DropZone, Modal} from 'superdesk-ui-framework/react';
 
 interface IProps {
     closeModal(): void;
@@ -94,12 +93,9 @@ export function UploadConfig(updateVocabulary) {
                         {this.state.files.length === 0
                             ? (
                                 <DropZone
-                                    label={dropZoneLabel}
-                                    className={[
-                                        'sd-file-upload__drop-target',
-                                        'sd-file-upload__drop-target--height-l',
-                                        'sd-margin-t--2',
-                                    ].join(' ')}
+                                    icon
+                                    text={dropZoneLabel}
+                                    className="sd-dropzone__drop-target--height-l sd-margin-t--2"
                                     fileAccept="application/json"
                                     onFileSelect={(files) => this.onAddFiles(files)}
                                     canDrop={(event) => {
@@ -107,11 +103,14 @@ export function UploadConfig(updateVocabulary) {
                                             event.dataTransfer.items[0].type.startsWith('application/json');
                                     }}
                                     onDrop={(event) => {
-                                        event.preventDefault();
                                         this.onAddFiles(event.dataTransfer.files);
                                     }}
                                     multiple={true}
-                                />
+                                >
+                                    <span className="btn btn--hollow btn--primary sd-dropzone__action">
+                                        {gettext('Select Files')}
+                                    </span>
+                                </DropZone>
                             )
                             : (
                                 <UploadComplete />

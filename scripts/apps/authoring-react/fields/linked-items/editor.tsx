@@ -1,6 +1,6 @@
 /* eslint-disable react/no-multi-comp */
 import React from 'react';
-import {IconButton} from 'superdesk-ui-framework/react';
+import {DropZone, IconButton} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IEditorComponentProps,
@@ -10,7 +10,6 @@ import {
 } from 'superdesk-api';
 import {Spacer} from 'core/ui/components/Spacer';
 import {gettext} from 'core/utils';
-import {DropZone3} from 'core/ui/components/drop-zone-3';
 import {ArticleItemConcise} from 'core/ui/components/article-item-concise';
 import {openArticle, applicationState} from 'core/get-superdesk-api-implementation';
 import {DragHandle} from 'core/ui/components/drag-handle';
@@ -125,7 +124,9 @@ export class Editor extends React.PureComponent<IProps> {
 
         return (
             <Container miniToolbar={miniToolbar}>
-                <DropZone3
+                <DropZone
+                    appearance={linkedItemIds.length > 0 ? 'plain' : 'panel'}
+                    text={gettext('Drop items here')}
                     canDrop={() => !readOnly}
                     onDrop={(event) => {
                         const item = getDroppedItem(event);
@@ -156,7 +157,7 @@ export class Editor extends React.PureComponent<IProps> {
                             </WithArticles>
                         )
                     }
-                </DropZone3>
+                </DropZone>
             </Container>
         );
     }

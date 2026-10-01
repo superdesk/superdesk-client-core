@@ -2,11 +2,10 @@
 
 import React from 'react';
 import {IArticle} from 'superdesk-api';
-import {Button, showPopup} from 'superdesk-ui-framework/react';
+import {Button, DropZone, showPopup} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {InitialView} from './initial-view';
-import {DropZone3} from '../drop-zone-3';
 import {getSuperdeskType} from 'utils/dragging';
 import {Placement} from '@popperjs/core';
 
@@ -46,7 +45,8 @@ export class ContentCreateDropdown extends React.PureComponent<IProps> {
         const placement = this.props.placement ?? 'bottom-end';
 
         return (
-            <DropZone3
+            <DropZone
+                appearance="plain"
                 canDrop={(event) => getSuperdeskType(event) === 'Files'}
                 onDrop={(event) => {
                     const superdeskType = getSuperdeskType(event);
@@ -82,7 +82,7 @@ export class ContentCreateDropdown extends React.PureComponent<IProps> {
                         );
                     }}
                 />
-            </DropZone3>
+            </DropZone>
         );
     }
 }
