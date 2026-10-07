@@ -3,10 +3,10 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Desk management</h2>
         </div>
-        <div class="sd-page__header">
+        <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5">
             <sd-search-handler ng-model="query.name" data-debounce="200"></sd-search-handler>
 
-            <span class="sd-page__element-grow"></span>
+            <span class="subnav__element-grow"></span>
             <button
                 class="btn btn--primary"
                 ng-click="openDesk('general')"
@@ -17,12 +17,13 @@
         </div>
 
         <div class="sd-page__content desk-settings">
-            <div class="flex-grid box wrap-items small-1 medium-3 large-4 xlarge-6">
+            <div class="sd-grid-list sd-grid-list--medium m-0">
 
-                <div class="flex-item card-box" ng-repeat="desk in desks._items | filter:query track by desk._id" data-test-id="desk--{{desk.name}}">
+                <div class="card-box" ng-repeat="desk in desks._items | filter:query track by desk._id" data-test-id="desk--{{desk.name}}">
                     <div class="card-box__header">
+                        <div class="card-box__heading">{{ desk.name }}</div>
                         <div class="dropdown" dropdown>
-                            <button class="dropdown__toggle" dropdown__toggle data-test-id="desk-actions">
+                            <button class="icn-btn icn-btn--small dropdown__toggle" dropdown__toggle data-test-id="desk-actions">
                                 <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
                             </button>
                             <ul class="dropdown__menu more-activity-menu pull-right"  data-test-id="desk-actions--options">
@@ -60,16 +61,15 @@
                                 </li>
                             </ul>
                         </div>
-                        <div class="card-box__heading">{{ desk.name }}</div>
                     </div>
                     <div class="card-box__content">
                         <ul class="card-box__content-list">
                             <li>
-                                <h4>{{ :: 'Stages' | translate }}<span class="label">{{getDeskStages(desk).length}}</span></h4>
+                                <h4>{{ :: 'Stages' | translate }}<span class="badge badge--light">{{getDeskStages(desk).length}}</span></h4>
                                 <span ng-repeat="stage in getDeskStages(desk) track by stage._id" class="card-box__content-list-inline-span">{{labelForStage(stage)}}<span ng-if="$index < getDeskStages(desk).length-1">,&nbsp;</span></span>
                             </li>
                             <li>
-                                <h4>{{ :: 'People' | translate }}<span class="label">{{getDeskUsers(desk).length}}</span></h4>
+                                <h4>{{ :: 'People' | translate }}<span class="badge badge--light">{{getDeskUsers(desk).length}}</span></h4>
                                 <span ng-repeat="user in getDeskUsers(desk) track by user._id" ng-if="$index < numberOfUsers" class="card-box__content-list-inline-span">
                                     {{user.display_name}}<span ng-if="$index < getDeskUsers(desk).length-1">,&nbsp;</span>
                                     <span ng-if="getDeskUsers(desk).length > numberOfUsers && $index === numberOfUsers-1"

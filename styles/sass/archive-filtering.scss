@@ -381,6 +381,7 @@
             background-color: var(--color-interactive-translucent-strong);
         }
         .filter-box__negate-filter {
+            display: inline-flex;
             opacity: 0;
             transition: all ease-in-out 0.1s;
             color: var(--color-text-muted);

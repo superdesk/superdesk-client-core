@@ -9,8 +9,17 @@ import {fileUploadErrorModal} from './file-upload-error-modal';
 import {showModal} from '@sourcefabric/common';
 import {sdApi} from 'api';
 import {getMetadata} from 'apps/archive/parse-metadata';
+import {getSpriteIconPixels} from 'superdesk-ui-framework/react';
 
 const isNotEmptyString = (value: any) => value != null && value !== '';
+
+// Thumbnails are inserted with ng-bind-html, so they carry the sprite markup rather than <sd-icon-v2>.
+function getThumbnailIcon(name: string): string {
+    const pixels = getSpriteIconPixels('x-large');
+
+    return `<svg class="sd-icon-v2" width="${pixels}" height="${pixels}" focusable="false" aria-hidden="true">`
+        + `<use href="#icon-${name}"></use></svg>`;
+}
 
 /* eslint-disable complexity */
 
@@ -286,7 +295,7 @@ export function UploadController(
                 }
                 return Promise.resolve({
                     file: file,
-                    getThumbnail: () => Promise.resolve('<i class="icon--2x icon-video"></i>'),
+                    getThumbnail: () => Promise.resolve(getThumbnailIcon('video')),
                 });
             } else if (file.type.startsWith('audio')) {
                 if (!$scope.allowAudio) {
@@ -294,7 +303,7 @@ export function UploadController(
                 }
                 return Promise.resolve({
                     file: file,
-                    getThumbnail: () => Promise.resolve('<i class="icon--2x icon-audio"></i>'),
+                    getThumbnail: () => Promise.resolve(getThumbnailIcon('volume-2')),
                 });
             } else {
                 return Promise.resolve({error: {isAllowedFileType: false}});

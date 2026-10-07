@@ -233,7 +233,7 @@
                                         </div>
                                     </div>
                                     <div class="form__row-item form__row-item--no-grow form__row-item-content-type">
-                                        <div class="form__row sd-padding-b--1">
+                                        <div class="form__row sd-check__group sd-padding-b--1">
                                             <sd-check name="field_type" aria-label="{{'Image' | translate}}"
                                                 ng-model="vocabulary.field_options.allowed_types.picture" data-icon="photo">
                                                 {{'Image' | translate}}</sd-check>
@@ -245,7 +245,7 @@
                                                 {{'Audio' | translate}}</sd-check>
                                         </div>
                                         <div
-                                            class="form__row sd-padding--0"
+                                            class="form__row sd-check__group sd-padding--0"
                                             ng-if="vocabulary.field_type === mediaTypes.RELATED_CONTENT.id">
                                             <sd-check name="field_type"
                                                 ng-model="vocabulary.field_options.allowed_types.text" data-icon="text">

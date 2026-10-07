@@ -5,7 +5,7 @@
      ng-click="toggleClass(open, $event)">
 
     <button class="dropdown__toggle" dropdown__toggle>
-        <i class="{{className}} icon-open"></i>
+        <sd-icon name="className"></sd-icon>
     </button>
 
     <ul class="dropdown dropdown__menu highlights-list-menu" ng-class="{open: open}" ng-click="$event.stopPropagation()">

@@ -128,9 +128,13 @@
                     height: 44px;
                     border-radius: 3px;
                     span {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
                         width: 46px;
                         height: 44px;
                         float: inline-start;
+                        color: $white;
                         border-radius: 3px 0 0 3px;
                         background-repeat: no-repeat;
                         background-position: 8px 7px;

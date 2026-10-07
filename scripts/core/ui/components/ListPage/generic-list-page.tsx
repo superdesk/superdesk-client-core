@@ -72,13 +72,21 @@ class DefaultItemsContainerComponent extends React.PureComponent {
     }
 }
 
-const subNavWrapper: React.ComponentType = (props) => (
-    <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
-        <div className="subnav subnav--boxed subnav--faded mb-0">
-            {props.children}
+function getSubNavWrapper(className: string): React.ComponentType {
+    const SubNavWrapper: React.ComponentType = (props) => (
+        <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
+            <div className={className}>
+                {props.children}
+            </div>
         </div>
-    </div>
-);
+    );
+
+    return SubNavWrapper;
+}
+
+// Two stable components, so toggling the class never remounts the toolbar (and its search bar).
+const subNavWrapper = getSubNavWrapper('subnav subnav--boxed subnav--faded mb-0');
+const subNavWrapperFlushTop = getSubNavWrapper('subnav subnav--boxed subnav--faded my-0');
 
 export class GenericListPageComponent<T extends object, P>
     extends React.Component<IPropsGenericForm<T, P> & IPropsConnected<T>, IState<T>>
@@ -667,14 +675,14 @@ export class GenericListPageComponent<T extends object, P>
 
         return (
             <div
-                className="d-flex flex-col surface-color-muted"
+                className="d-flex flex-col"
                 style={{
                     width: '100%',
                     height: '100%',
                 }}
                 data-test-id="generic-list-page"
             >
-                <OnlyWithChildren wrapper={subNavWrapper}>
+                <OnlyWithChildren wrapper={this.props.toolbarFlushTop ? subNavWrapperFlushTop : subNavWrapper}>
                     {this.props.disallowFiltering ? null : (
                         <div>
                             <Button

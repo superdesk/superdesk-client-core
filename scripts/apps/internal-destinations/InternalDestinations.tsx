@@ -155,6 +155,7 @@ export class InternalDestinations extends React.Component {
                 fieldForSearch={getNameField()}
                 getId={(item) => item._id}
                 defaultSortOption={{field: 'name', direction: 'ascending'}}
+                toolbarFlushTop={true}
             />
         );
     }

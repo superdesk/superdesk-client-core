@@ -146,7 +146,7 @@ export class SystemMessagesSettingsComponent extends React.PureComponent {
         );
 
         return (
-            <Page title={gettext('System Message')}>
+            <Page>
                 <ListComponent
                     ItemComponent={ItemComponent}
                     getFormConfig={() => formConfig}

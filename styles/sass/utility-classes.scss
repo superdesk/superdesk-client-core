@@ -226,6 +226,24 @@ ul.list-view.list-without-items {
     border-radius: 2px;
 }
 
+.compound-text {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--gap-0-5);
+    font-size: var(--text-size-sm);
+    color: var(--color-text-default);
+    line-height: var(--l-height-xs);
+    font-weight: 400;
+    .compound-text__label,
+    .location-desk-label {
+        color: var(--color-text-muted);
+        font-weight: 400;
+        font-style: italic;
+    }
+}
+
 // SPACER END
 
 

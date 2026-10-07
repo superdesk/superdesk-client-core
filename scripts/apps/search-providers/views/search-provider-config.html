@@ -1,6 +1,6 @@
 <div class="sd-page__flex-helper" ng-hide="hideList">
-    <div class="sd-page__header">
-        <span class="sd-page__element-grow"></span>
+    <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5">
+        <span class="subnav__element-grow"></span>
         <button id="addSearchProvider" class="btn btn--primary" ng-click="edit()" ng-disabled="noProvidersAllowed" title="{{ addProviderLabel }}">
             <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2> <span translate>Add New</span>
         </button>
@@ -51,7 +51,7 @@
                 <div class="form__row">
                     <div class="form__row-item">
                         <label class="form-label form-label--marg-b10" translate>Default view</label>
-                        <div>
+                        <div class="sd-check__group">
                             <sd-check
                                 ng-repeat="(viewId, view) in availableListViews"
                                 type="radio"

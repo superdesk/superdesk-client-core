@@ -98,7 +98,7 @@ export class AttachmentsWidgetComponent extends React.PureComponent<IAttachments
                 {!(showUpload && this.props.isWidget === true) ? null : (
                     <div className="attach-indicator">
                         <div className="round-box">
-                            <IconV2 name="cloud-upload" size="medium" className="icon" />
+                            <IconV2 name="paperclip" size="large" className="icon" />
                         </div>
 
                         <div className="subtext">
@@ -122,8 +122,8 @@ export class AttachmentsWidgetComponent extends React.PureComponent<IAttachments
                         onClick={this.showFileUploadModal}
                     >
                         <div className="subtext">
-                            <IconV2 name="paperclip" />
-                            <span>
+                            <IconV2 name="paperclip" size="medium" className="opacity-50" />
+                            <span className="text-center">
                                 {gettext('Drag one or more files here to upload them, or just click here.')}
                             </span>
                         </div>

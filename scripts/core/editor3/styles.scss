@@ -858,9 +858,6 @@ $editor-styleButton-size: 			3rem;
 // Theme specific overrides
 
 .sd-editor--theme-turquoise, .sd-editor--theme-military {
-	.Editor3-root, .item-association {
-		border-color: rgba(0, 0, 0, 0.1);
-	}
 	.Editor3-styleButton.Editor3-activeButton,
 	.Editor3-styleButton.Editor3-activeButton:hover {
 		color: #9c27b0;
@@ -875,7 +872,7 @@ $editor-styleButton-size: 			3rem;
 .sd-editor--theme-dark, .sd-editor--theme-blue {
 	.Editor3-styleButton.Editor3-activeButton,
 	.Editor3-styleButton.Editor3-activeButton:hover {
-		background-color: rgba(0, 0, 0, 0.3);
+		background-color: lch(0% 0 0 / 0.3);
 	}
 }
 
@@ -899,22 +896,19 @@ $editor-styleButton-size: 			3rem;
 }
 .sd-editor--theme-blue {
 	.btn.btn--hollow {
-		border-color: rgba(255,255,255, 0.5);
+		border-color: lch(100% 0.01 296.81 / 0.5);
 		&:hover {
-			border-color: rgba(255,255,255, 1);
+			border-color: lch(100% 0.01 296.81);
 		}
 	}
 }
 
 .sd-editor--theme-blue, .sd-editor--theme-dark  {
 	.Editor3-root .image-block, .Editor3-root .embed-block {
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--sd-editor-colour__controls-border) !important;
 		&:hover {
-			box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
+			box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--sd-editor-colour__controls-border) !important;
 		}
-	}
-	.media-container {
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
 	}
 }
 

@@ -3,11 +3,11 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Dictionary management</h2>
         </div>
-        <div class="sd-page__header">
+        <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 ps-1-5">
             <sd-search-handler ng-model="query" data-debounce="200"></sd-search-handler>
 
-            <span class="sd-page__element-grow"></span>
-            <div class="dropdown dropdown--align-right" dropdown style="margin-right: -20px;" data-sd-tooltip="{{ :: 'Add new' | translate }}" data-flow="left" data-test-id="add-dictionary">
+            <span class="subnav__element-grow"></span>
+            <div class="dropdown dropdown--align-right" dropdown data-sd-tooltip="{{ :: 'Add new' | translate }}" data-flow="left" data-test-id="add-dictionary">
 
                 <button class="navbtn dropdown sd-create-btn" dropdown__toggle data-test-id="add-dictionary-toggle">
                     <sd-icon-v2 name="'plus'"></sd-icon-v2>

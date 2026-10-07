@@ -1,5 +1,5 @@
 <div class="sd-page__flex-helper">
-    <div class="sd-page__header" ng-hide="hideHeader">
+    <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5" ng-hide="hideHeader">
         <sd-search-handler ng-model="search.name" data-debounce="200"></sd-search-handler>
         <div class="sortbar">
             <span class="lab" translate>Target Type:</span>
@@ -21,7 +21,7 @@
                 </select>
             </div>
         </div>
-        <span class="sd-page__element-grow"></span>
+        <span class="subnav__element-grow"></span>
         <button id="addSubscriber" class="btn btn--primary" ng-click="edit()">
             <sd-icon-v2 name="'circle-plus'"></sd-icon-v2>{{ :: 'Add New' | translate }}
         </button>

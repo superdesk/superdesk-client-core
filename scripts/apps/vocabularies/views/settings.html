@@ -3,40 +3,40 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Metadata management</h2>
             <span class="sd-page__element-grow"></span>
-            <button class="btn btn--hollow btn--primary"
+            <button class="btn btn--hollow btn--tertiary"
                 ng-click="uploadConfig()" ng-if="tab === 'vocabularies' || tab === 'custom-editor-blocks'">
-                <sd-icon-v2 name="'upload'" class-name="'icon--blue'"></sd-icon-v2>
+                <sd-icon-v2 name="'upload'"></sd-icon-v2>
                 <span translate>Upload Config</span>
             </button>
         </div>
 
-        <div class="sd-page__header sd-page__header--white"  data-test-id="metadata-navigation">
-            <ul class="nav nav-tabs" data-test-id="metadata-tabs">
-                <li ng-class="{active: tab === 'vocabularies'}">
-                    <button ng-click="tab = 'vocabularies'" translate>Vocabularies</button>
-                </li>
-                <li ng-class="{active: tab === 'text-fields'}">
-                    <button ng-click="tab = 'text-fields'" translate>Custom text fields</button>
-                </li>
-                <li ng-class="{active: tab === 'custom-editor-blocks'}">
-                    <button ng-click="tab = 'custom-editor-blocks'" translate>Custom blocks</button>
-                </li>
-                <li ng-class="{active: tab === 'date-fields'}">
-                    <button ng-click="tab = 'date-fields'" translate>Custom date fields</button>
-                </li>
-                <li ng-class="{active: tab === 'embed-fields'}">
-                    <button ng-click="tab = 'embed-fields'" translate>Custom embed fields</button>
-                </li>
-                <li ng-class="{active: tab === 'related-content-fields'}">
-                    <button ng-click="tab = 'related-content-fields'" translate>Related content</button>
-                </li>
-                <li ng-class="{active: tab === 'urls-fields'}">
-                    <button ng-click="tab = 'urls-fields'" translate>URLs</button>
-                </li>
-                <li ng-class="{active: tab === 'custom-fields'}">
-                    <button ng-click="tab = 'custom-fields'" translate>Other fields</button>
-                </li>
-            </ul>
+        <div class="subnav subnav--boxed subnav--base mt-0 mb-1" data-test-id="metadata-navigation">
+            <div class="sd-nav-tabs" data-test-id="metadata-tabs">
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'vocabularies'}" ng-click="tab = 'vocabularies'">
+                    <span translate>Vocabularies</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'text-fields'}" ng-click="tab = 'text-fields'">
+                    <span translate>Custom text fields</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'custom-editor-blocks'}" ng-click="tab = 'custom-editor-blocks'">
+                    <span translate>Custom blocks</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'date-fields'}" ng-click="tab = 'date-fields'">
+                    <span translate>Custom date fields</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'embed-fields'}" ng-click="tab = 'embed-fields'">
+                    <span translate>Custom embed fields</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'related-content-fields'}" ng-click="tab = 'related-content-fields'">
+                    <span translate>Related content</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'urls-fields'}" ng-click="tab = 'urls-fields'">
+                    <span translate>URLs</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'custom-fields'}" ng-click="tab = 'custom-fields'">
+                    <span translate>Other fields</span>
+                </button>
+            </div>
         </div>
 
         <div class="sd-page__flex-helper" sd-vocabulary-config data-tab="tab"></div>

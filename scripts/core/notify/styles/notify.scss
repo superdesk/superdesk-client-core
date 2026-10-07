@@ -1,29 +1,27 @@
 // notify.scss
 // Styling for notifications displayed on top of the page
 // ----------------------------------------------------------------------------------------
-@import '~mixins.scss';
-@import '~variables.scss';
 
-
-$notif-holder-w : 340px;
+:root {
+    --notification-holder-width: 340px;
+}
 .notification-holder {
     position: fixed;
     z-index: 9050;
-    width: $notif-holder-w;
+    width: var(--notification-holder-width);
     inset-block-start: -5px;
     inset-inline-start: 50%;
-    margin-inline-start: -$notif-holder-w/2;
+    margin-inline-start: calc(var(--notification-holder-width) / -2);
     overflow: hidden;
-    padding: 0 10px 10px;
+    padding: 0 var(--space-1-5) var(--space-1-5);
     .alert {
-        @include box-sizing(border-box);
-        @include border-radius(5px);
-        @include box-shadow(0 2px 3px -2px #666);
-        padding: 15px 30px;
-        margin: 0 0 10px;
-        @include opacity(98);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 2px 3px -2px lch(0% 0 0 / 0.4);
+        padding: var(--space-2) var(--space-4);
+        margin: 0 0 var(--space-1-5);
+        opacity: 0.98;
         &.success {
-            border-color:#a6d5a2;
+            border-color: var(--color-success-highlight);
         }
     }
 }

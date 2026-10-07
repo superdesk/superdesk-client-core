@@ -150,10 +150,11 @@
                         color: $white;
                         background: #0083c4;
                     }
-                    i {
+                    .sdselect-check {
+                        display: inline-flex;
+                        width: 16px;
                         margin-inline-end: 5px;
                         vertical-align: middle;
-                        margin-block-start: -4px;
                         @include opacity(50);
                     }
                 }
@@ -591,51 +592,49 @@
 // ---------------------------------------------
 
 [sd-timezone] {
-    .timezone-label {
-        margin-block-end: 1rem;
-    }
-    .input-term input {
-        height: 3.2rem;
-        margin-block-end: 5px;
-        width: 100%;
-        transition: border linear 0.2s, box-shadow linear 0.2s, background-color linear 0.2s;
-        border: none;
-        border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-        background-color: var(--input-color-bg-default);
-        border-block-end: 1px solid var(--color-line-light);
-        font-size: 1.4rem;
-        padding-inline-start: 1rem;
-        color: var(--color-text-default);
-        &:hover {
-            border-bottom-color: var(--color-line-strong);
-            background-color: var(--input-color-bg-hover);
-        }
-        &:focus {
-            box-shadow: 0 1px 0 0 var(--color-interactive-default);
-            border-color: var(--color-interactive-default);
-            background-color: var(--color-interactive-translucent-subtle);
-        }
-    }
-
     .item-list {
         width: 100%;
         color: var(--color-text-default);
     }
 
+    // Match the sd-input__input box the search input uses.
     .pills-list {
+        margin: 0;
+
         li {
-            padding: 0.7rem 1rem;
             display: flex;
             align-items: center;
-            font-size: 1.3rem;
+            min-height: var(--input-height-md);
+            margin: 0;
+            padding-block: 0;
+            padding-inline: var(--input-padding-inline-md) 0;
+            font-size: var(--input-font-size-md);
+            background-color: var(--input-color-bg-default);
+            border: var(--input-border-width) solid var(--input-color-border-default);
+            border-radius: var(--input-radius);
+            box-shadow: none;
 
-            .icon-remove-sign {
-                color: inherit;
-
+            &:hover {
+                background-color: var(--input-color-bg-default);
             }
+
             #timezone {
-                padding-inline-end: 2.5rem;
                 flex-grow: 1;
+            }
+
+            .actions {
+                display: flex;
+                position: static;
+
+                button {
+                    margin: 0;
+                    height: auto;
+                    opacity: 0.6;
+
+                    &:hover {
+                        opacity: 1;
+                    }
+                }
             }
         }
     }

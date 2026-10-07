@@ -121,8 +121,6 @@ export class VideoThumbnailEditor extends React.Component<IProps> {
 
                     <figcaption
                         style={{
-                            border: '1px solid rgba(150, 150, 150, 0.15)',
-                            padding: '8px',
                             minHeight: '1.8rem',
                         }}
                     >

@@ -133,7 +133,7 @@
                                 <sd-icon-v2 name="'info'" size="'large'" class-name="'icon--blue sd-alert__icon'"></sd-icon-v2>
                                <span>{{ :: 'You can choose the default content view of your desk. Use only if you want to override individual users\' monitoring view preferences. Select "none" if you want to let users decide.' | translate }}</span>
                             </div>
-                            <div>
+                            <div class="sd-check__group">
                                 <sd-check
                                     ng-repeat="(viewId, view) in monitoringViews"
                                     type="radio"

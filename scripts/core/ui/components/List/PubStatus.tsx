@@ -1,6 +1,7 @@
 import React from 'react';
 import {OverlayTrigger, Tooltip} from 'react-bootstrap';
 import PropTypes from 'prop-types';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 import {Column} from './Column';
 import {isNotForPublication} from '../utils';
@@ -21,14 +22,9 @@ export const PubStatus: React.StatelessComponent<any> = ({item, isPublic}) => {
     } else if (isNotForPublication(item)) {
         title = gettext('Not for publication');
         badge = (
-            <i
-                className="icon-ban-circle icon--red"
-                style={{
-                    width: '22px',
-                    height: '22px',
-                    fontSize: '22px',
-                }}
-            />
+            <span>
+                <IconV2 name="ban" size="small-medium" className="icon--red" />
+            </span>
         );
     } else {
         badge = <span className="badge badge--light">&nbsp;</span>;

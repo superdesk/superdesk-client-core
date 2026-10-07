@@ -2230,6 +2230,7 @@ declare module 'superdesk-api' {
 
         // styles
         contentMargin?: number;
+        toolbarFlushTop?: true; // drops the toolbar's top margin, for pages where it sits directly under a header
     }
 
     interface IFormFieldBase<T extends object> {

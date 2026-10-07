@@ -295,12 +295,11 @@ export class Select2<T> extends React.Component<IProps<T>, IState> {
                                 </div>
                                 <Button
                                     iconOnly
-                                    icon="remove-sign"
-                                    size="small"
+                                    type="tertiary"
+                                    iconV2="circle-x"
                                     disabled={this.props.disabled || this.props.required || this.props.value == null}
                                     ariaLabel={gettext('Remove')}
                                     text={gettext('Remove')}
-                                    style="text-only"
                                     onClick={() => {
                                         this.props.onSelect(null);
                                     }}

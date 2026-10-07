@@ -1,5 +1,5 @@
 <div class="sd-page__flex-helper products-content" ng-controller="ProductsConfigCtrl">
-    <div class="sd-page__header">
+    <div class="subnav subnav--boxed subnav--faded my-0 px-1-5">
         <sd-search-handler ng-model="search.name" data-debounce="200"></sd-search-handler>
         <div class="sortbar">
             <span class="lab" translate>Product Type: </span>
@@ -11,7 +11,7 @@
                 </select>
             </div>
         </div>
-        <span class="sd-page__element-grow"></span>
+        <span class="subnav__element-grow"></span>
         <button class="btn btn--primary" ng-click="newProduct()">
             <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>{{ :: 'Add New' | translate }}
         </button>

@@ -390,7 +390,8 @@ body {
 .workspace .main-section {
     .archive-content {
         .sd-overlay-panel {
-            inset-block-start: 4.8rem;
+            inset-block-start: calc(var(--nav-height) + var(--space-0-5));
+            inset-block-end: var(--space-0-5);
         }
     }
 }
@@ -785,20 +786,27 @@ $slide-pane-width: 400px;
 
 
 //color variables
-$main-item-color:           hsl(200, 18%, 46%);
-$main-item-color-inactive:  hsl(0, 0%, 67%);
+:root {
+    --card-box-radius: var(--radius-lg);
+    --card-box-header-color-bg-default: var(--brand-secondary-800);
+    --card-box-header-color-bg-inactive: var(--buoyant-grey-500);
+    --card-box-header-color-bg-active: var(--color-interactive-default);
+}
+[data-theme="dark-ui"] {
+    --card-box-header-color-bg-inactive: var(--buoyant-grey-700);
+    --card-box-header-color-bg-default: var(--brand-secondary-950);
+}
 
 .card-box {
     position: relative;
-    border-radius: 4px;
-    box-shadow: 0 1px 4px 0 rgba(0,0,0,0.2);
+    border-radius: var(--card-box-radius);
+    box-shadow: var(--shadow-z1);
     background-color: var(--color-item-bg-default);
-    font-size: 13px;
+    font-size: var(--text-size-sm);
     color: var(--color-text-default);
     &--with-click {
         &:hover {
-            background-color: var(--color-item-bg-hover);
-            box-shadow: 0 1px 8px 0 rgba(0, 0, 0, 0.5);
+            box-shadow: var(--shadow-z2);
         }
     }
     &--flex {
@@ -807,51 +815,34 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
     }
 
     .card-box__header {
-        background-color: $main-item-color;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--space-5);
+        background-color: var(--card-box-header-color-bg-default);
         padding: 0;
-        border-radius: 4px 4px 0 0;
-        color: white;
-        @include box-sizing(border-box);
+        border-start-start-radius: var(--card-box-radius);
+        border-start-end-radius: var(--card-box-radius);
+        color: var(--color-text-ondark);
         &::before {
             content: "";
             position: absolute;
             inset-block-start: 0;
             inset-inline-start: 0;
             inset-inline-end: 0;
-            height: 8px;
-            background-color: rgba(0,0,0,.2);
-            border-radius: 4px 4px 0 0;
+            height: var(--space-0-5);
+            background-color: lch(0% 0 0 / 0.2);
+            border-start-start-radius: var(--card-box-radius);
+            border-start-end-radius: var(--card-box-radius);
         }
         .dropdown {
-            float: inline-end;
-            margin-block-start: 8px;
             .dropdown__menu {
                 margin-block-start: 0;
             }
             .dropdown__toggle {
-                border: none;
-                outline: none;
-                padding: 0 8px;
-                display: block;
-                background: transparent;
-                height: 42px;
-                text-align: center;
-                line-height: 0;
-                font-size: 15px;
-                position: relative;
-                z-index: 2;
-                opacity: .4;
-                i {
-                    color: $white;
-                }
-                &:hover {
-                    opacity: .7;
-                }
-            }
-            &.open {
-                .dropdown__toggle {
-                    opacity: 1;
-                }
+                color: var(--color-text-ondark);
+                margin-inline-end: var(--space-1);
             }
         }
         &--empty {
@@ -859,37 +850,35 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         }
         &--padded-flex {
             display:flex;
-            padding: 14px 24px 6px 14px;
+            padding: var(--space-1) var(--space-1-5);
             i {
-                color: $white;
+                color: var(--color-text-ondark);
                 opacity: 0.7;
-                padding-inline-end: 10px;
+                padding-inline-end: var(--space-1);
             }
         }
     }
     &.inactive {
         .card-box__header {
-            background-color: $main-item-color-inactive;
+            background-color: var(--card-box-header-color-bg-inactive);
         }
     }
 
     &.active {
         .card-box__header {
-            background-color: var(--color-item-bg-activated);
+            background-color: var(--card-box-header-color-bg-active);
         }
     }
 
     .card-box__heading {
-        padding: 20px 16px 12px;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        padding-inline: var(--space-2) var(--space-1);
+        font-size: var(--text-size-sm);
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
-        color: $white;
+        color: var(--color-text-ondark);
         &--editable {
-            padding: 10px 16px 10px;
+            padding: var(--space-1) var(--space-2) var(--space-1);
             text-transform: initial;
             &:hover {
                 cursor: text;
@@ -898,7 +887,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
                 padding: 9px 0 3px 0;
             }
             > input {
-                margin-block-start: 6px;
+                margin-block-start: var(--space-1);
             }
         }
     }
@@ -908,80 +897,49 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         font-weight: 500;
         color: var(--color-text-default);
         text-transform: uppercase;
-        padding: 4px 16px;
+        padding: var(--space-0-5) var(--space-2);
         &.success {
             background-color: #8bc34a;
-            color: $white;
-        }
-    }
-    .card-box__btn-group {
-        margin: 14px 6px 0 0;
-        &--right {
-            float: inline-end;
-        }
-        .btn {
-            background: transparent;
-            padding: 10px 2px;
-            color: $white;
-            opacity: 0.4;
-            &:focus, &:hover {
-                box-shadow: none;
-                opacity: 1;
-            }
-            [class^="icon-"],
-            [class*=" icon-"],
-            .sd-icon-v2 {
-                color: $white;
-            }
+            color: var(--color-text-ondark);
         }
     }
     .card-box__thumbnail {
-        padding-block-start: 8px;
+        padding-block-start: var(--space-1);
         line-height: 0;
         & + .heading {
             background-color: var(--color-surface-subdued);
             font-weight: 500;
             text-align: center;
             color: var(--color-text-default);
-            padding: 10px 16px;
+            padding: var(--space-1) var(--space-2);
         }
     }
     .card-box__content {
-        padding: 16px;
+        padding: var(--space-2);
         flex-grow: 1;
         h4 {
             text-transform: uppercase;
-            font-size: 11px;
+            font-size: var(--text-size-xs);
             color: var(--color-text-muted);
-            letter-spacing: 0.04em;
-            margin-block-end: 4px;
+            letter-spacing: 0.025em;
+            margin-block-end: var(--space-0-5);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
             &.with-value {
                 margin-block-end: 0;
             }
-            .label {
-                float: inline-end;
-                box-sizing: border-box;
-                height: 15px;
-                margin: auto 0;
-                padding: 3px 5px 0;
-                border-radius: 999px;
-                color: white;
-                background: hsla(0, 0%, 39%, 0.45);
-                font-size: 10px;
-                line-height: 100%;
-                letter-spacing: .06em;
-                font-weight: 400;
-            }
             .value-label {
                 float: inline-end;
-                font-size: 13px;
+                font-size: var(--text-size-sm);
                 color: var(--color-text-default);
                 font-weight: 400;
                 text-transform: none;
                 letter-spacing: 0em;
             }
             &.card-box__h4--normal-case {
-                font-size: 12px;
+                font-size: var(--text-size-xs);
                 text-transform: initial;
             }
         }
@@ -1014,7 +972,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
 
         li, .card-box__content-list-item {
             padding: 16px;
-            border-block-end: 1px solid var(--color-line-light);
+            border-block-end: 1px solid var(--color-line-x-light);
             &--inline {
                 display: flex;
                 h4 { flex: 1 1; }
@@ -1043,7 +1001,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         }
         .creation-time {
             display: block;
-            font-size: 12px;
+            font-size: var(--text-size-xs);
             color: var(--color-text-muted);
             i {
                 display: inline-block;
@@ -1062,28 +1020,27 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         padding: 16px;
     }
     .card-box__time-date {
-        font-size: 11px;
+        font-size: var(--text-size-xs);
         color: var(--color-text-subdued);
         font-weight: 300;
-        &--reverse-color {
-            color: rgba(255,255,255, 0.6);
-        }
     }
 
-    .cardbox__close {
-        position: absolute;
-        inset-block-start: 12px;
-        inset-inline-end: 6px;
+    // Lifts a control above `.card-box__full-click` so it gets its own clicks.
+    .card-box__above-full-click {
+        position: relative;
         z-index: 3;
     }
     .card-box__footer {
-        padding: 14px 16px;
-        border-block-start: 1px solid var(--color-line-medium);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--gap-1);
+        min-height: var(--space-5);
+        padding: var(--space-1) var(--space-1-5);
+        border-block-start: 1px solid var(--color-line-x-light);
         background-color: var(--color-item-bg-default);
-        border-radius: 0 0 4px 4px;
-        &--light {
-            background-color: var(--color-item-bg-default);
-        }
+        border-end-start-radius: var(--card-box-radius);
+        border-end-end-radius: var(--card-box-radius);
     }
     .card-box__full-click {
         position: absolute;

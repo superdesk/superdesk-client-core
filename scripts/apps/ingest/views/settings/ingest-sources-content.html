@@ -1,5 +1,5 @@
 <div class="sd-page__flex-helper">
-    <div class="sd-page__header">
+    <div class="subnav subnav--boxed subnav--faded my-0 px-1-5">
         <div class="flat-searchbar extended">
             <div class="search-handler" >
                 <label for="search-input" class="trigger-icon"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
@@ -18,7 +18,7 @@
                 </li>
             </ul>
         </div>
-        <div class="sd-page__element-grow">
+        <div class="subnav__element-grow">
             <div sd-pagination items="providers"></div>
         </div>
         <button class="btn btn--primary" ng-click="edit()">
@@ -112,7 +112,7 @@
                                 ng-click="addOrRemoveFileType(fileType.type, editForm)"
                                 class="toggle-button"
                                 ng-class="{'toggle-button--active': hasFileType(fileType.type)}">
-                                <i class="toggle-button__icon {{fileType.icon}}"></i>
+                                <sd-icon name="fileType.icon" class-name="'toggle-button__icon'"></sd-icon>
                             </a>
                         </div>
                     </div>

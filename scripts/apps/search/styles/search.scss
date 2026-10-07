@@ -261,16 +261,24 @@
     margin-inline: var(--space-1);
     background-color: var(--color-surface-base);
     border-radius: var(--radius-lg);
+    // 24px labels + 8px block padding keep a one-row bar at 40px.
     .search-tags__list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         flex-grow: 1;
+        gap: var(--gap-0-5);
+        margin: 0;
+        padding-block: var(--space-1);
+        padding-inline: 0;
+        list-style: none;
+        // Each li holds several labels; let the labels be the flex items.
         li {
-            display: inline-block;
-            padding: 8px 0 6px 0;
+            display: contents;
         }
     }
     .tag-label {
         line-height: 1.8rem;
-        margin: 2px 1px 2px 0;
         span {
             opacity: 0.75;
             margin-inline-end: 0.5rem

@@ -38,15 +38,15 @@ interface IScope extends ng.IScope {
 function getContentProfileIcon(type: IContentProfileType): string {
     switch (type) {
         case IContentProfileType.text:
-            return 'icon-text';
+            return 'file-text';
         case IContentProfileType.picture:
-            return 'icon-picture';
+            return 'image';
         case IContentProfileType.audio:
-            return 'icon-audio';
+            return 'volume-2';
         case IContentProfileType.video:
-            return 'icon-video';
+            return 'video';
         default:
-            return 'icon-text';
+            return 'file-text';
     }
 }
 

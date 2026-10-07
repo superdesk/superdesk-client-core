@@ -474,9 +474,9 @@ body, html {
         margin: 0 auto;
     }
     figcaption {
-        border: 1px solid rgba(150, 150, 150, 0.15);
-        padding: 8px;
-        min-height: 18px;
+        border: 1px solid var(--sd-editor-colour__controls-border);
+        padding: var(--space-1);
+        min-height: var(--space-2);
     }
     // text styles
     color: var(--sd-editor-colour__txt);
