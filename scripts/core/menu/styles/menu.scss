@@ -146,11 +146,13 @@ sd-system-messages {
         float: inline-start;
     }
     .dropdown {
+        .dropdown__toggle {
+            border-radius: var(--radius-md);
+        }
         &.open {
             .dropdown__toggle {
-                background-color: var(--menu-color-bg);
+                background-color: var(--color-surface-subdued-translucent);
                 color: var(--color-interactive-default);
-                z-index: 1001 !important;
             }
         }
     }

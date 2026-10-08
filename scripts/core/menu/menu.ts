@@ -5,6 +5,7 @@ import {addInternalEventListener} from 'core/internal-events';
 import {IFullWidthPageCapabilityConfiguration} from 'superdesk-api';
 import {setupAuthoringReact} from './authoring-switch';
 import {AuthoringSwitch} from 'apps/authoring-react/authoring-swtich';
+import {ThemeSwitch} from './ThemeSwitch';
 
 SuperdeskFlagsService.$inject = [];
 function SuperdeskFlagsService() {
@@ -75,6 +76,10 @@ angular.module('superdesk.core.menu', [
     .component(
         'sdAuthoringSwitch',
         reactToAngular1(AuthoringSwitch),
+    )
+    .component(
+        'sdThemeSwitch',
+        reactToAngular1(ThemeSwitch, ['theme', 'onChange']),
     )
 
     // set flags for other directives
@@ -188,6 +193,8 @@ angular.module('superdesk.core.menu', [
                     scope.flags = ctrl.flags;
                     scope.menu = [];
                     scope.theme = 'light-ui';
+                    // Closes on outside clicks only, so the theme switch can be used in place.
+                    scope.profileDropdown = {open: false};
                     scope.isTestEnvironment = appConfig.isTestEnvironment;
                     scope.environmentName = appConfig.environmentName;
                     scope.workspaceConfig = appConfig.workspace || {}; // it's used in workspaceMenu.filter
@@ -291,7 +298,10 @@ angular.module('superdesk.core.menu', [
                         betaService.toggleBeta();
                     };
 
+                    // Called from the React theme switch, outside a digest.
                     scope.toggleTheme = function(theme) {
+                        scope.theme = theme;
+                        scope.$applyAsync();
                         body.attr('data-theme', theme);
                         preferencesService.update({'application:theme': {theme: theme}});
                     };

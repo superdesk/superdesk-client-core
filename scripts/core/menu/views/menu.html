@@ -54,7 +54,7 @@
 
 
 
-        <div class="dropdown dropdown--align-right current-user__dropdown" dropdown data-test-id="my-profile-dropdown">
+        <div class="dropdown dropdown--align-right current-user__dropdown" dropdown auto-close="outsideClick" is-open="profileDropdown.open" data-test-id="my-profile-dropdown">
             <button
                 class="current-user__button dropdown__toggle"
                 aria-label="{{ 'View profile details' | translate }}"
@@ -71,32 +71,12 @@
                 <li class="dropdown__menu-divider"></li>
                 <li class="sd-text-align--center  sd-padding-x--2 sd-padding-t--1 sd-padding-b--1" >
                     <div class="button-group button-group--vertical">
-                        <a href="#/profile/" class="btn btn--hollow btn--tertiary btn--expanded" translate>Manage profile</a>
+                        <a href="#/profile/" class="btn btn--hollow btn--tertiary btn--expanded" ng-click="profileDropdown.open = false" translate>Manage profile</a>
                         <button class="btn btn--hollow btn--tertiary btn--expanded" ng-click="logout()" translate>Sign out</button>
                     </div>
                 </li>
                 <li class="sd-text-align--center  sd-padding-x--2 sd-padding-t--1 sd-padding-b--1" >
-                    <div class="sd-check-button__group-wrapper">
-                        <label id="menuThemeGroupLabel" class="form-label" translate>Theme</label>
-                        <div role="radiogroup" aria-labelledby="menuThemeGroupLabel" class="sd-check-button__group sd-check-button__group--start">
-                            <span class="sd-check-button sd-check-button--native">
-                                <input type="radio" class="sd-check-button__input" id="menuThemeLight"
-                                    name="menuTheme" ng-model="theme" ng-value="'light-ui'" ng-change="toggleTheme('light-ui')">
-                                <label class="sd-check-button__text-label" for="menuThemeLight">
-                                    <sd-icon-v2 name="'sun'" aria-label="'sun'"></sd-icon-v2>
-                                    <span class="sd-check-button__text-label-inner" translate>Light</span>
-                                </label>
-                            </span>
-                            <span class="sd-check-button sd-check-button--native">
-                                <input type="radio" class="sd-check-button__input" id="menuThemeDark"
-                                    name="menuTheme" ng-model="theme" ng-value="'dark-ui'" ng-change="toggleTheme('dark-ui')">
-                                <label class="sd-check-button__text-label" for="menuThemeDark">
-                                    <sd-icon-v2 name="'moon'" aria-label="'moon'"></sd-icon-v2>
-                                    <span class="sd-check-button__text-label-inner" translate>Dark</span>
-                                </label>
-                            </span>
-                        </div>
-                    </div>
+                    <sd-theme-switch theme="theme" on-change="toggleTheme"></sd-theme-switch>
                 </li>
             </ul>
         </div>
