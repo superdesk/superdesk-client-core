@@ -306,11 +306,11 @@ $search-widget-preview-width: 440px;
         margin: auto 0;
     }
     .stage-header__name {
-        font-size: 1.1rem;
-        line-height: 1.1rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font-size: var(--text-size-xs);
+        line-height: var(--l-height-xs);
+        font-weight: 400;
+        //text-transform: uppercase;
+        letter-spacing: 0.03em;
         display: flex;
         align-items: center;
         a, .stage-header__name-part {
