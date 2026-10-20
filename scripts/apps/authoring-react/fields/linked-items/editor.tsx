@@ -1,6 +1,6 @@
 /* eslint-disable react/no-multi-comp */
 import React from 'react';
-import {DropZone, IconButton} from 'superdesk-ui-framework/react';
+import {DropZone, IconButton, SortableList, ISortableHandleProps} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IEditorComponentProps,
@@ -13,7 +13,7 @@ import {gettext} from 'core/utils';
 import {ArticleItemConcise} from 'core/ui/components/article-item-concise';
 import {openArticle, applicationState} from 'core/get-superdesk-api-implementation';
 import {DragHandle} from 'core/ui/components/drag-handle';
-import {arrayMove, WithSortable} from '@sourcefabric/common';
+import {arrayMove} from '@sourcefabric/common';
 import {WithArticles} from 'core/with-articles';
 import {ContentCreateDropdown} from 'core/ui/components/content-create-dropdown/content-create-dropdown';
 import {RelatedItemCreateNewButton} from 'apps/relations/directives/related-items-create-new-button';
@@ -22,10 +22,15 @@ import {getDroppedItem} from 'utils/dragging';
 
 type IProps = IEditorComponentProps<ILinkedItemsValueOperational, ILinkedItemsConfig, ILinkedItemsUserPreferences>;
 
+interface IPropsItem {
+    item: IArticle;
+    handleProps: ISortableHandleProps;
+}
+
 function getItemTemplate(that: Editor) {
-    return class SortableItemComponent extends React.PureComponent<{item: IArticle}> {
+    return class SortableItemComponent extends React.PureComponent<IPropsItem> {
         render() {
-            const {item} = this.props;
+            const {item, handleProps} = this.props;
             const {readOnly} = that.props;
             const {removeItem} = that;
 
@@ -33,7 +38,7 @@ function getItemTemplate(that: Editor) {
                 <Spacer h gap="8" noWrap alignItems="center">
                     {
                         !readOnly && (
-                            <div>
+                            <div {...handleProps}>
                                 <DragHandle />
                             </div>
                         )
@@ -101,6 +106,7 @@ export class Editor extends React.PureComponent<IProps> {
         const linkedItems = (this.props.value ?? []);
         const linkedItemIds = linkedItems.map(({id}) => id);
         const {readOnly} = this.props;
+        const ItemTemplate = this.itemTemplate;
 
         const miniToolbar = readOnly
             ? undefined
@@ -140,18 +146,18 @@ export class Editor extends React.PureComponent<IProps> {
                         linkedItemIds.length > 0 && (
                             <WithArticles ids={linkedItemIds}>
                                 {(items) => (
-                                    <WithSortable
+                                    <SortableList
                                         items={items}
-                                        itemTemplate={this.itemTemplate}
                                         getId={(item) => item._id}
-                                        options={{
-                                            shouldCancelStart: () => readOnly,
-                                            onSortEnd: ({oldIndex, newIndex}) => {
-                                                this.props.onChange(arrayMove(linkedItems, oldIndex, newIndex));
-                                            },
-                                            distance: 10,
-                                            helperClass: 'dragging-in-progress',
+                                        disabled={readOnly}
+                                        onReorder={(_items, {from, to}) => {
+                                            this.props.onChange(arrayMove(linkedItems, from, to));
                                         }}
+                                        renderItem={(item, {itemProps, handleProps}) => (
+                                            <div {...itemProps}>
+                                                <ItemTemplate item={item} handleProps={handleProps} />
+                                            </div>
+                                        )}
                                     />
                                 )}
                             </WithArticles>
