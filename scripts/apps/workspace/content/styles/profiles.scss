@@ -120,3 +120,13 @@ sd-content-schema-editor {
         }
     }
 }
+
+// The modal body is what scrolls. These boxes grow with their content, so they never scroll, but their
+// `overflow: auto` makes the sortable field list treat the closest one as its scroll container, and dragging
+// to an edge then doesn't scroll the modal.
+sd-content-profile-fields-config {
+    .sd-column-box--3,
+    .sd-column-box__main-column {
+        overflow: visible;
+    }
+}
