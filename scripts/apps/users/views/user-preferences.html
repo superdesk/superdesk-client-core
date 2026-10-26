@@ -373,8 +373,13 @@
                                 </div>
                             </div>
                             <div class="sd-theme-selector__item" tabindex="-1">
-                                <figure class="sd-theme-selector__item-thumb" data-theme="contrast-light-ui" aria-hidden="true">
+                                <figure class="sd-theme-selector__item-thumb" data-theme="light-ui" aria-hidden="true">
                                     <svg viewBox="0 0 156 94" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <clipPath id="sd-theme-thumb-system-dark-half">
+                                                <path d="m104 0h52v94h-104z"></path>
+                                            </clipPath>
+                                        </defs>
                                         <g fill="none" fill-rule="evenodd">
                                             <path d="m0 0h156v94h-156z" fill="var(--color-surface-muted)"></path>
                                             <circle cx="144" cy="33" fill="var(--color-text-subdued)" r="4"></circle>
@@ -383,8 +388,7 @@
                                                 <rect height="15" rx="2" width="58" x="29" y="52"></rect>
                                                 <rect height="15" rx="2" width="58" x="29" y="71"></rect>
                                                 <rect height="15" rx="2" width="58" x="91" y="52"></rect>
-                                            </g>
-                                            <g fill="#fff">
+                                            </g><g fill="#fff">
                                                 <rect height="3" rx="1.5" width="9" x="99" y="77"></rect>
                                                 <rect height="3" rx="1.5" width="11" x="130" y="77"></rect>
                                                 <rect height="3" rx="1.5" width="18" x="110" y="77"></rect>
@@ -421,13 +425,60 @@
                                             <path d="m0 0h22v22h-22z" fill="var(--top-menu-button-color-bg-hover)"></path>
                                             <path d="m15 13v1h-8v-1zm0-3v1h-8v-1zm0-3v1h-8v-1z" fill="#fff"></path>
                                         </g>
+                                        <g data-theme="dark-ui" clip-path="url(#sd-theme-thumb-system-dark-half)">
+                                            <g fill="none" fill-rule="evenodd">
+                                                <path d="m0 0h156v94h-156z" fill="var(--color-surface-muted)"></path>
+                                                <circle cx="144" cy="33" fill="var(--color-text-subdued)" r="4"></circle>
+                                                <rect fill="var(--color-interactive-default)" height="15" rx="2" width="58" x="91" y="71"></rect>
+                                                <g fill="var(--color-surface-faded-translucent)">
+                                                    <rect height="15" rx="2" width="58" x="29" y="52"></rect>
+                                                    <rect height="15" rx="2" width="58" x="29" y="71"></rect>
+                                                    <rect height="15" rx="2" width="58" x="91" y="52"></rect>
+                                                </g><g fill="#fff">
+                                                    <rect height="3" rx="1.5" width="9" x="99" y="77"></rect>
+                                                    <rect height="3" rx="1.5" width="11" x="130" y="77"></rect>
+                                                    <rect height="3" rx="1.5" width="18" x="110" y="77"></rect>
+                                                </g>
+                                                <g fill="var(--color-text-muted)">
+                                                    <rect height="3" rx="1.5" width="9" x="37" y="58"></rect>
+                                                    <rect height="3" rx="1.5" width="11" x="68" y="58"></rect>
+                                                    <rect height="3" rx="1.5" width="18" x="48" y="58"></rect>
+                                                    <rect height="3" rx="1.5" width="9" x="37" y="77"></rect>
+                                                    <rect height="3" rx="1.5" width="11" x="68" y="77"></rect>
+                                                    <rect height="3" rx="1.5" width="18" x="48" y="77"></rect>
+                                                    <rect height="3" rx="1.5" width="9" x="99" y="58"></rect>
+                                                    <rect height="3" rx="1.5" width="11" x="130" y="58"></rect>
+                                                    <rect height="3" rx="1.5" width="18" x="110" y="58"></rect>
+                                                </g>
+                                                <g fill="var(--color-text-default)">
+                                                    <rect height="4" rx="2" width="11" x="29" y="31"></rect>
+                                                    <rect height="4" rx="2" width="14" x="70" y="31"></rect>
+                                                    <rect height="4" rx="2" width="23" x="43" y="31"></rect>
+                                                </g>
+                                                <path d="m0 22h22v72h-22z" fill="var(--sidebar-menu-color-bg-1)"></path>
+                                                <circle cx="11" cy="52" fill="var(--color-interactive-default)" r="6"></circle>
+                                                <g fill="var(--color-text-muted)" opacity=".75">
+                                                    <circle cx="11" cy="34" r="6"></circle>
+                                                    <circle cx="11" cy="70" r="6"></circle>
+                                                </g>
+                                                <path d="m0 0h156v22h-156z" fill="var(--top-menu-color-bg)"></path>
+                                                <path d="m0 22h156v1h-156z" fill="var(--color-line-shadow)"></path>
+                                                <g fill="hsla(214, 13%, 65%, 1)" opacity="1">
+                                                    <rect height="4" rx="2" width="11" x="31" y="9"></rect>
+                                                    <rect height="4" rx="2" width="23" x="45" y="9"></rect>
+                                                </g>
+                                                <path d="m22 44h134v1h-134z" fill="var(--color-line-medium)"></path>
+                                                <path d="m0 0h22v22h-22z" fill="var(--top-menu-button-color-bg-hover)"></path>
+                                                <path d="m15 13v1h-8v-1zm0-3v1h-8v-1zm0-3v1h-8v-1z" fill="#fff"></path>
+                                            </g>
+                                        </g>
                                     </svg>
                                 </figure>
                                 <div class="sd-theme-selector__item-action">
-                                    <input type="radio" class="sd-theme-selector__input" value="high-contrast" ng-model="activeTheme" id="id392" tabindex="0" name="id39" disabled>
+                                    <input ng-change="toggleUiTheme('system')" type="radio" class="sd-theme-selector__input" value="system" ng-model="activeTheme" id="id393" tabindex="0" name="id39">
                                     <span class="sd-radio-new"></span>
-                                    <label class="sd-theme-selector__label" for="id392">High Contrast</label>
-                                    <span class="sd-theme-selector__label-text" aria-hidden="true">High Contrast</span>
+                                    <label class="sd-theme-selector__label" for="id393" translate>System</label>
+                                    <span class="sd-theme-selector__label-text" aria-hidden="true" translate>System</span>
                                 </div>
                             </div>
                         </div>

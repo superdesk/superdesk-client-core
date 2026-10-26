@@ -1,10 +1,11 @@
 import React from 'react';
 import {ContentDivider, RadioButtonGroup} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
+import {IUiThemePreference} from './ui-theme';
 
 interface IProps {
-    theme: string;
-    onChange(theme: string): void;
+    theme: IUiThemePreference;
+    onChange(theme: IUiThemePreference): void;
 }
 
 export class ThemeSwitch extends React.PureComponent<IProps> {
@@ -27,6 +28,7 @@ export class ThemeSwitch extends React.PureComponent<IProps> {
                         options={[
                             {value: 'light-ui', label: gettext('Light'), iconV2: 'sun'},
                             {value: 'dark-ui', label: gettext('Dark'), iconV2: 'moon'},
+                            {value: 'system', label: gettext('System'), iconV2: 'tv-minimal'},
                         ]}
                         data-test-id="theme-switch"
                     />

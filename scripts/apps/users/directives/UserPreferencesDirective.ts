@@ -5,6 +5,7 @@ import {appConfig, extensions, userInterfaceLanguage} from 'appConfig';
 import {applyDefault} from 'core/helpers/typescript-helpers';
 import {DEFAULT_EDITOR_THEME} from 'apps/authoring/authoring/services/AuthoringThemesService';
 import {cloneDeep, pick} from 'lodash';
+import {applyUiTheme, DEFAULT_UI_THEME} from 'core/menu/ui-theme';
 import {IExtensionActivationResult, IMultiChannelNotification} from 'superdesk-api';
 
 /**
@@ -42,7 +43,6 @@ export function UserPreferencesDirective(
         templateUrl: asset.templateUrl('apps/users/views/user-preferences.html'),
         link: function(scope, element, attrs) {
             const userLang = userInterfaceLanguage.replace('_', '-');
-            const body = angular.element('body');
             const NOTIFICATIONS_KEY = 'notifications';
 
             scope.activeNavigation = null;
@@ -155,7 +155,7 @@ export function UserPreferencesDirective(
                             preferencesService.desktopNotification.requestPermission();
                         }
 
-                        body.attr('data-theme', scope.activeTheme);
+                        applyUiTheme(scope.activeTheme);
                         notify.success(gettext('User preferences saved'));
                         scope.cancel();
                     }, (reason) => {
@@ -286,7 +286,7 @@ export function UserPreferencesDirective(
                     }
                 });
 
-                scope.activeTheme = data['application:theme']?.['theme'] ?? 'light-ui';
+                scope.activeTheme = data['application:theme']?.['theme'] ?? DEFAULT_UI_THEME;
                 // metadata service initialization is needed if its
                 // values object is undefined or any of the needed
                 // data buckets are missing in it

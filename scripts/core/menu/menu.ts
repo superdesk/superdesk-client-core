@@ -6,6 +6,7 @@ import {IFullWidthPageCapabilityConfiguration} from 'superdesk-api';
 import {setupAuthoringReact} from './authoring-switch';
 import {AuthoringSwitch} from 'apps/authoring-react/authoring-swtich';
 import {ThemeSwitch} from './ThemeSwitch';
+import {applyUiTheme, DEFAULT_UI_THEME} from './ui-theme';
 
 SuperdeskFlagsService.$inject = [];
 function SuperdeskFlagsService() {
@@ -187,12 +188,10 @@ angular.module('superdesk.core.menu', [
                 require: '^sdSuperdeskView',
                 templateUrl: asset.templateUrl('core/menu/views/menu.html'),
                 link: function(scope, elem, attrs, ctrl) {
-                    let body = angular.element('body');
-
                     scope.currentRoute = null;
                     scope.flags = ctrl.flags;
                     scope.menu = [];
-                    scope.theme = 'light-ui';
+                    scope.theme = DEFAULT_UI_THEME;
                     // Closes on outside clicks only, so the theme switch can be used in place.
                     scope.profileDropdown = {open: false};
                     scope.isTestEnvironment = appConfig.isTestEnvironment;
@@ -200,12 +199,8 @@ angular.module('superdesk.core.menu', [
                     scope.workspaceConfig = appConfig.workspace || {}; // it's used in workspaceMenu.filter
 
                     preferencesService.get().then((result) => {
-                        scope.theme = result['application:theme']?.['theme'] != null
-                            ? result['application:theme']['theme']
-                            : 'light-ui';
-
-                        // set theme
-                        body.attr('data-theme', scope.theme);
+                        scope.theme = result['application:theme']?.['theme'] ?? DEFAULT_UI_THEME;
+                        applyUiTheme(scope.theme);
                     });
 
                     // menu items and groups - start
@@ -302,7 +297,7 @@ angular.module('superdesk.core.menu', [
                     scope.toggleTheme = function(theme) {
                         scope.theme = theme;
                         scope.$applyAsync();
-                        body.attr('data-theme', theme);
+                        applyUiTheme(theme);
                         preferencesService.update({'application:theme': {theme: theme}});
                     };
 

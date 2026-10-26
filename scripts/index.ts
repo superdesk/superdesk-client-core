@@ -32,6 +32,7 @@ import {injectIconSprite} from 'superdesk-ui-framework/react';
 import {maybeDisplayInvalidInstanceConfigurationMessage} from 'validate-instance-configuration';
 import {registerLegacyExtensionCompatibilityLayer} from 'register-legacy-extension-compatibility-layer';
 import {dataStore} from 'data-store';
+import {applyUiTheme} from 'core/menu/ui-theme';
 
 let body = angular.element('body');
 
@@ -185,7 +186,8 @@ export function startApp(
 
     window['superdeskIsReady'] = true;
 
-    body.attr('data-theme', 'dark-ui');
+    // Until the user's preference loads, follow the operating system.
+    applyUiTheme('system');
 
     ng.waitForServicesToBeAvailable().then(() => {
         if (sdApi.user.isLoggedIn()) {
