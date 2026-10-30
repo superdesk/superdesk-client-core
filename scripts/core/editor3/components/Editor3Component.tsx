@@ -805,7 +805,6 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
 
             if (this.props.uiTheme != null) {
                 style.fontSize = this.props.uiTheme.fontSize;
-                style.color = this.props.uiTheme.textColor;
                 style.fontFamily = this.props.uiTheme.fontFamily;
             }
 
@@ -862,16 +861,10 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
                     onFocus={() => {
                         this.setState({contentChangesAfterLastFocus: 0});
                     }}
-                    style={this.props.uiTheme == null
-                        ? {width: '100%'}
-                        : {
-                            width: '100%',
-                            borderColor: this.props.uiTheme.backgroundColorSecondary,
-                        }}
+                    style={{width: '100%'}}
                 >
                     {showToolbar && (
                         <Toolbar
-                            uiTheme={this.props.uiTheme}
                             disabled={locked || readOnly}
                             scrollContainer={scrollContainer}
                             editorNode={this.editorNode}

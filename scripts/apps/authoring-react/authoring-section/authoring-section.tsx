@@ -97,7 +97,6 @@ export class AuthoringSection<T> extends React.PureComponent<IPropsAuthoringSect
         return (
             <div
                 style={{
-                    backgroundColor: themeApplies ? this.props.uiTheme.backgroundColor : undefined,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: this.props.useHeaderLayout === true ? 'var(--gap-1-5)' : 'var(--gap-4)',

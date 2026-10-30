@@ -113,6 +113,19 @@ body, html {
     background: var(--color-alert-highlight);
 }
 
+// Editor theme dialog (Angular and authoring-react): wide enough for all
+// seven theme swatches on one row in each of its two columns.
+.editor-theme-modal.modal {
+    .modal__dialog,
+    .modal__body {
+        max-width: min(var(--width-container-3xl), 100%) !important;
+    }
+}
+
+.editor-theme-modal.p-dialog-content {
+    width: min(var(--width-container-3xl), 96vw);
+}
+
 .authoring-sticky__theme-controls {
     display: flex;
     flex-direction: row;

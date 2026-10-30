@@ -3,7 +3,6 @@
 import {gettext} from 'core/utils';
 import {appConfig, extensions, userInterfaceLanguage} from 'appConfig';
 import {applyDefault} from 'core/helpers/typescript-helpers';
-import {DEFAULT_EDITOR_THEME} from 'apps/authoring/authoring/services/AuthoringThemesService';
 import {cloneDeep, pick} from 'lodash';
 import {applyUiTheme, DEFAULT_UI_THEME} from 'core/menu/ui-theme';
 import {IExtensionActivationResult, IMultiChannelNotification} from 'superdesk-api';
@@ -18,11 +17,11 @@ import {IExtensionActivationResult, IMultiChannelNotification} from 'superdesk-a
  *   themselves.
  */
 UserPreferencesDirective.$inject = ['session', 'preferencesService', 'notify', 'asset',
-    'metadata', 'desks', 'modal', '$timeout', '$q', 'userList', 'lodash', 'search', 'authThemes'];
+    'metadata', 'desks', 'modal', '$timeout', '$q', 'userList', 'lodash', 'search'];
 
 export function UserPreferencesDirective(
     session, preferencesService, notify, asset, metadata, desks, modal,
-    $timeout, $q, userList, _, search, authThemes,
+    $timeout, $q, userList, _, search,
 ) {
     // human readable labels for server values
     const LABELS = {
@@ -490,18 +489,6 @@ export function UserPreferencesDirective(
 
                     patchObject[key] = _.merge(val, scope.preferences[key]);
                 });
-
-                if (orig['editor:theme'] != null) {
-                    patchObject['editor:theme'] = {
-                        ...orig['editor:theme'],
-                        theme: JSON.stringify(authThemes.syncWithApplicationTheme(
-                            scope.activeTheme,
-                            orig['editor:theme'].theme.length
-                                ? orig['editor:theme'].theme
-                                : JSON.stringify(DEFAULT_EDITOR_THEME.theme),
-                        )),
-                    };
-                }
 
                 return patchObject;
             }

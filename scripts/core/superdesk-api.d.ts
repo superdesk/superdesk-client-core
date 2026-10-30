@@ -4073,9 +4073,15 @@ declare module 'superdesk-api' {
         getVocabularyItems(vocabularyId: string): Array<IVocabularyItem>;
 
         uiTheme?: {
+            /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
             textColor: string;
+
+            /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
             backgroundColor: string;
+
+            /** @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly. */
             backgroundColorSecondary: string;
+
             fontSize: string;
             fontFamily: string;
         };
@@ -4103,11 +4109,16 @@ declare module 'superdesk-api' {
     }
 
     export interface IAuthoringSectionTheme {
+        /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
         backgroundColor: string;
 
-        // used in placed where we need to differetiate some ui components from background for example toolbars
+        /**
+         * Used where some UI components, for example toolbars, need to stand out from the background.
+         * @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly.
+         */
         backgroundColorSecondary: string;
 
+        /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
         textColor: string;
         fontFamily: string;
 

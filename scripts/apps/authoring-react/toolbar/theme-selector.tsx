@@ -1,42 +1,34 @@
 import React from 'react';
-import {getTextColor} from 'core/helpers/utils';
 import classNames from 'classnames';
+import {EDITOR_COLOR_THEMES, IEditorColorThemeKey, getEditorThemeLabel} from 'apps/authoring/authoring/editor-themes';
 
 interface IPropsThemeSelector {
-    value: IBackgroundColor;
-    options: Array<IBackgroundColor>;
-    onChange(value: IBackgroundColor): void;
-}
-
-export interface IBackgroundColor {
-    name: string;
-    color: string;
-    secondaryColor: string;
+    value: IEditorColorThemeKey;
+    onChange(value: IEditorColorThemeKey): void;
 }
 
 export class BackgroundColorSelector extends React.Component<IPropsThemeSelector> {
     render() {
         return (
             <div className="color-selector__list">
-                {this.props.options.map((item, index: number) => {
+                {EDITOR_COLOR_THEMES.map((item) => {
                     const swatchClasses = classNames('color-selector__swatch', {
-                        'color-selector__swatch--selected': this.props.value === item,
+                        'color-selector__swatch--selected': this.props.value === item.key,
                     });
 
                     return (
-                        <div
-                            key={index}
-                            className={swatchClasses}
-                        >
-                            <span
-                                className="color-selector__swatch-content"
-                                style={{
-                                    backgroundColor: `${item.color}`,
-                                    color: getTextColor(item.color),
-                                }}
-                                onClick={() => this.props.onChange(item)}
-                            >
-                                a
+                        <div key={item.key} className="d-flex flex-col items-center gap-0-5">
+                            <div className={swatchClasses}>
+                                <span
+                                    className={`color-selector__swatch-content sd-editor--theme-${item.key}`}
+                                    data-theme={item.dataTheme}
+                                    onClick={() => this.props.onChange(item.key)}
+                                >
+                                    a
+                                </span>
+                            </div>
+                            <span className="text-xs text-color-muted text-center">
+                                {getEditorThemeLabel(item.key)}
                             </span>
                         </div>
                     );

@@ -2,7 +2,6 @@ import React from 'react';
 import classNames from 'classnames';
 import {connect} from 'react-redux';
 import {EditorState, SelectionState} from 'draft-js';
-import {IEditorComponentProps} from 'superdesk-api';
 import {Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
@@ -10,7 +9,6 @@ interface IProps {
     editorState: EditorState;
     tooltip: string;
     precondition?: boolean;
-    uiTheme?: IEditorComponentProps<unknown, unknown, unknown>['uiTheme'];
     onClick: (args: {selection: SelectionState}) => void;
 }
 
@@ -25,7 +23,7 @@ interface IProps {
  * annotations, etc. Note that a precondition prop may be supplied which precedes any other condition.
  */
 const SelectionButtonComponent: React.StatelessComponent<IProps> = (
-    {editorState, onClick, tooltip, iconName, uiTheme, precondition = true},
+    {editorState, onClick, tooltip, iconName, precondition = true},
 ) => {
     const isCollapsed = editorState.getSelection().isCollapsed();
     const inactive = precondition === false || isCollapsed;
@@ -45,7 +43,6 @@ const SelectionButtonComponent: React.StatelessComponent<IProps> = (
             data-sd-tooltip={tooltip}
             aria-label={tooltip}
             className="Editor3-styleButton"
-            style={uiTheme == null ? undefined : {color: uiTheme.textColor}}
             role="button"
         >
             <span className={cx} onClick={clickHandler}>

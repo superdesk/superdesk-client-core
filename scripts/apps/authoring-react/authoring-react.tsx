@@ -52,6 +52,7 @@ import {addEditorEventListener, dispatchEditorEvent} from './authoring-react-edi
 import {previewAuthoringEntity} from './preview-article-modal';
 import {WithKeyBindings} from './with-keybindings';
 import {IFontSizeOption, ITheme, ProofreadingThemeModal} from './toolbar/proofreading-theme-modal';
+import {getEditorFontFamily, getEditorThemeDataTheme} from 'apps/authoring/authoring/editor-themes';
 import {showModal} from '@sourcefabric/common';
 import ng from 'core/services/ng';
 import {focusFirstChildInput} from 'utils/focus-first-child-input';
@@ -1398,11 +1399,12 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
 
         const activeTheme = state.proofreadingEnabled ? state.allThemes.proofreading : state.allThemes.default;
 
+        // Colours resolve against the `sd-editor--theme-*` class around the content section.
         const uiTheme: IAuthoringSectionTheme = {
-            backgroundColor: activeTheme.theme,
-            backgroundColorSecondary: activeTheme.themeColorSecondary,
-            textColor: activeTheme.textColor,
-            fontFamily: activeTheme.fontFamily,
+            backgroundColor: 'var(--sd-editor-colour__main-bg)',
+            backgroundColorSecondary: 'var(--sd-editor-colour__controls-bg)',
+            textColor: 'var(--sd-editor-colour__txt)',
+            fontFamily: getEditorFontFamily(activeTheme.font),
             fieldTheme: {
                 headline: {
                     fontSize: getUiThemeFontSizeHeading(activeTheme.headline),
@@ -1512,28 +1514,33 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                                 )}
                                             >
                                                 {state.profile.content.count() < 1 ? null : (
-                                                    <AuthoringSection
-                                                        fieldRefs={this.fieldRefs}
-                                                        uiTheme={uiTheme}
-                                                        padding="3.2rem 4rem 5.2rem 4rem"
-                                                        fields={state.profile.content}
-                                                        fieldsData={state.fieldsDataWithChanges}
-                                                        onChange={this.handleFieldChange}
-                                                        reinitialize={(item) => {
-                                                            this.reinitialize(state, item);
-                                                        }}
-                                                        language={getLanguage(state.itemWithChanges)}
-                                                        userPreferencesForFields={state.userPreferencesForFields}
-                                                        setUserPreferencesForFields={this.setUserPreferences}
-                                                        getVocabularyItems={this.getVocabularyItems}
-                                                        toggledFields={state.toggledFields}
-                                                        toggleField={this.toggleField}
-                                                        readOnly={readOnly}
-                                                        validationErrors={state.validationErrors}
-                                                        item={state.itemWithChanges}
-                                                        computeLatestEntity={this.computeLatestEntity}
-                                                        fieldTemplate={this.props.fieldTemplate}
-                                                    />
+                                                    <div
+                                                        className={`theme-editor sd-editor--theme-${activeTheme.theme}`}
+                                                        data-theme={getEditorThemeDataTheme(activeTheme.theme)}
+                                                    >
+                                                        <AuthoringSection
+                                                            fieldRefs={this.fieldRefs}
+                                                            uiTheme={uiTheme}
+                                                            padding="3.2rem 4rem 5.2rem 4rem"
+                                                            fields={state.profile.content}
+                                                            fieldsData={state.fieldsDataWithChanges}
+                                                            onChange={this.handleFieldChange}
+                                                            reinitialize={(item) => {
+                                                                this.reinitialize(state, item);
+                                                            }}
+                                                            language={getLanguage(state.itemWithChanges)}
+                                                            userPreferencesForFields={state.userPreferencesForFields}
+                                                            setUserPreferencesForFields={this.setUserPreferences}
+                                                            getVocabularyItems={this.getVocabularyItems}
+                                                            toggledFields={state.toggledFields}
+                                                            toggleField={this.toggleField}
+                                                            readOnly={readOnly}
+                                                            validationErrors={state.validationErrors}
+                                                            item={state.itemWithChanges}
+                                                            computeLatestEntity={this.computeLatestEntity}
+                                                            fieldTemplate={this.props.fieldTemplate}
+                                                        />
+                                                    </div>
                                                 )}
                                             </Layout.AuthoringMain>
                                         )}

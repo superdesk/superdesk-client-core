@@ -1,14 +1,12 @@
 import React from 'react';
 import classNames from 'classnames';
 import {gettext} from 'core/utils';
-import {IEditorComponentProps} from 'superdesk-api';
 import {customEditorControls} from 'core/editor3/CustomEditorControls';
 import {getEditor3RichTextFormattingOptions} from 'apps/workspace/content/components/get-content-profiles-form-config';
 import {Icon} from 'superdesk-ui-framework/react';
 
 interface IPropsStyleButton {
     onToggle?(style: string, active: boolean): void;
-    uiTheme?: IEditorComponentProps<unknown, unknown, unknown>['uiTheme'];
     style?: string;
     active?: boolean;
     label?: string;
@@ -100,7 +98,6 @@ export default class StyleButton extends React.Component<IPropsStyleButton> {
                 data-sd-tooltip={styleTooltips[label]}
                 data-flow={'down'}
                 onMouseDown={this.onToggle}
-                style={this.props.uiTheme == null ? undefined : {color: this.props.uiTheme.textColor}}
                 data-test-id={iconClass ? 'formatting-option' : undefined}
                 data-test-value={iconClass ? getEditor3RichTextFormattingOptions()[label] : undefined}
             >

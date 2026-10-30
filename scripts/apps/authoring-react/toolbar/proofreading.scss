@@ -28,6 +28,8 @@
 .proofreading-panel-content {
     flex: 1 1;
     padding: 2rem;
+    background-color: var(--sd-editor-colour__main-bg);
+    color: var(--sd-editor-colour__txt);
 }
 
 .proofreading-panel-content__label {

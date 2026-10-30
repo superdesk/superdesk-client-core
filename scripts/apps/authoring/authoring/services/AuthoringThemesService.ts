@@ -1,65 +1,20 @@
-import {ITheme} from 'apps/authoring-react/toolbar/proofreading-theme-modal';
+import {
+    EDITOR_COLOR_THEMES,
+    EDITOR_FONTS,
+    IEditorTheme,
+    getEditorThemeDataTheme,
+    normalizeEditorTheme,
+} from '../editor-themes';
 
 export var PREFERENCES_KEY = 'editor:theme';
 
-var THEME_DEFAULT = {
-    font: 'sans',
-    theme: 'default',
-    headline: 'medium',
-    abstract: 'medium',
-    body: 'medium',
-};
-
-export var DEFAULT_EDITOR_THEME = {
-    type: 'string',
-    theme: THEME_DEFAULT,
-};
-
-AuthoringThemesService.$inject = ['storage', 'preferencesService'];
-export function AuthoringThemesService(storage, preferencesService) {
+AuthoringThemesService.$inject = ['preferencesService'];
+export function AuthoringThemesService(preferencesService) {
     var service: any = {};
 
     service.availableThemes = {
-        fonts: [
-            {
-                label: 'Sans-serif (Roboto)',
-                key: 'sans',
-            },
-            {
-                label: 'Serif (Merriweather)',
-                key: 'serif',
-            },
-            {
-                label: 'Monospace (Roboto Mono)',
-                key: 'mono',
-            },
-        ],
-        colors: [
-            {
-                label: 'Default',
-                key: 'default',
-            },
-            {
-                label: 'Dark',
-                key: 'dark',
-            },
-            {
-                label: 'Blue',
-                key: 'blue',
-            },
-            {
-                label: 'Turquoise',
-                key: 'turquoise',
-            },
-            {
-                label: 'Military',
-                key: 'military',
-            },
-            {
-                label: 'Natural',
-                key: 'natural',
-            },
-        ],
+        fonts: EDITOR_FONTS,
+        colors: EDITOR_COLOR_THEMES,
         sizes: [
             {
                 label: 'S',
@@ -76,18 +31,17 @@ export function AuthoringThemesService(storage, preferencesService) {
         ],
     };
 
-    service.get = function(key) {
+    service.getDataTheme = getEditorThemeDataTheme;
+
+    service.get = function(key): Promise<IEditorTheme> {
         return preferencesService.get().then((result) => {
-            var theme = result[PREFERENCES_KEY] && result[PREFERENCES_KEY][key] ?
-                result[PREFERENCES_KEY][key] : THEME_DEFAULT;
+            const saved = result[PREFERENCES_KEY]?.[key];
 
             try {
-                theme = JSON.parse(theme);
+                return normalizeEditorTheme(typeof saved === 'string' ? JSON.parse(saved) : saved);
             } catch (e) {
-                theme = angular.copy(THEME_DEFAULT);
+                return normalizeEditorTheme(null);
             }
-
-            return theme;
         });
     };
 
@@ -98,27 +52,12 @@ export function AuthoringThemesService(storage, preferencesService) {
         });
     };
 
-    service.saveBoth = function(payload: {default: ITheme; proofreading: ITheme}): Promise<any> {
+    service.saveBoth = function(payload: {default: IEditorTheme; proofreading: IEditorTheme}): Promise<any> {
         return preferencesService.get().then((result) => {
             result[PREFERENCES_KEY]['theme'] = JSON.stringify(payload.default);
             result[PREFERENCES_KEY]['proofreadTheme'] = JSON.stringify(payload.proofreading);
             return preferencesService.update(result);
         });
-    };
-
-    // when the user change theme of application, the theme of editor will inherit the app's
-    service.syncWithApplicationTheme = (appTheme: string, themeObject: any) => {
-        let activeThemeObject = JSON.parse(themeObject);
-
-        if (activeThemeObject.theme === 'default' || activeThemeObject.theme === 'dark') {
-            let activeTheme = appTheme === 'dark-ui'
-                ? {...activeThemeObject, theme: 'dark'}
-                : {...activeThemeObject, theme: 'default'};
-
-            return activeTheme;
-        } else {
-            return activeThemeObject;
-        }
     };
 
     return service;

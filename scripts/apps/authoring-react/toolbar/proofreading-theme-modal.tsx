@@ -5,18 +5,10 @@ import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {PREFERENCES_KEY} from 'apps/authoring/authoring/services/AuthoringThemesService';
 import {ProofreadingThemePanel} from './proofreading-theme-panel';
+import {IEditorTheme, IFontSizeOption, normalizeEditorTheme} from 'apps/authoring/authoring/editor-themes';
 
-export interface ITheme {
-    theme: string;
-    themeColorSecondary: string;
-    textColor: string;
-    fontFamily: string;
-    headline: IFontSizeOption;
-    abstract: IFontSizeOption;
-    body: IFontSizeOption;
-}
-
-export type IFontSizeOption = 'small' | 'medium' | 'large';
+export type ITheme = IEditorTheme;
+export type {IFontSizeOption};
 
 interface IState {
     defaultTheme?: ITheme;
@@ -71,8 +63,12 @@ export class ProofreadingThemeModal extends React.Component<IProps, IState> {
                             proofreading: this.state.proofReadingTheme,
                         }).then((res) => {
                             this.props.onThemeChange({
-                                default: JSON.parse(res.user_preferences[PREFERENCES_KEY].theme),
-                                proofreading: JSON.parse(res.user_preferences[PREFERENCES_KEY].proofreadTheme),
+                                default: normalizeEditorTheme(
+                                    JSON.parse(res.user_preferences[PREFERENCES_KEY].theme),
+                                ),
+                                proofreading: normalizeEditorTheme(
+                                    JSON.parse(res.user_preferences[PREFERENCES_KEY].proofreadTheme),
+                                ),
                             });
                             this.props.onHide();
                         });
@@ -84,6 +80,7 @@ export class ProofreadingThemeModal extends React.Component<IProps, IState> {
         return (
             <Modal
                 size="x-large"
+                className="editor-theme-modal"
                 visible
                 onHide={this.props.onHide}
                 headerTemplate={gettext('Configure Editor themes')}

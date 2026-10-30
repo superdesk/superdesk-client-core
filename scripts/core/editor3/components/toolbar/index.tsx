@@ -16,7 +16,7 @@ import {getHighlightsConfig} from '../../highlightsConfig';
 import {gettext} from 'core/utils';
 import {IEditorStore} from 'core/editor3/store';
 import {TreeMenu} from 'superdesk-ui-framework/react';
-import {IEditorComponentProps, IVocabularyEditorBlock, RICH_FORMATTING_OPTION} from 'superdesk-api';
+import {IVocabularyEditorBlock, RICH_FORMATTING_OPTION} from 'superdesk-api';
 import {RawDraftContentState, convertToRaw, ContentState} from 'draft-js';
 import {sdApi} from 'api';
 import {assertNever} from 'core/helpers/typescript-helpers';
@@ -60,7 +60,6 @@ interface IOwnProps {
     highlightsManager: any;
     editorNode: any;
     disabled: boolean;
-    uiTheme: IEditorComponentProps<unknown, unknown, unknown>['uiTheme'];
     draggingInProgress: boolean;
 }
 
@@ -248,13 +247,7 @@ class ToolbarComponent extends React.Component<IProps, IState> {
         return (
             <div
                 className={cx}
-                style={{
-                    width: this.state.width,
-                    backgroundColor: this.props.uiTheme == null
-                        ? undefined
-                        : this.props.uiTheme.backgroundColorSecondary,
-                    color: this.props.uiTheme == null ? undefined : this.props.uiTheme.textColor,
-                }}
+                style={{width: this.state.width}}
                 ref={this.toolbarNode}
                 data-test-id="toolbar"
             >
@@ -274,7 +267,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                             onClick={() => dispatch(actions.insertCharacter(feature.character))}
                             tooltip={feature.tooltip || tooltipText}
                             iconName={feature.icon}
-                            uiTheme={this.props.uiTheme}
                         />
                     );
                 })}
@@ -285,7 +277,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         onClick={showPopup(PopupTypes.Link)}
                         iconName="link"
                         tooltip={gettext('Link (Ctrl+K)')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('embed') && (
@@ -293,7 +284,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         onClick={showPopup(PopupTypes.Embed)}
                         iconName="code"
                         tooltip="Embed"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('media') && (
@@ -301,7 +291,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         onClick={insertMedia}
                         tooltip={gettext('Media')}
                         iconName="picture"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('table') && (
@@ -309,7 +298,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         onClick={addTable}
                         tooltip={gettext('Table')}
                         iconName="table"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('multi-line quote') && (
@@ -319,7 +307,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         }}
                         tooltip={gettext('Multi-line quote')}
                         iconName="text-block"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -357,7 +344,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                                             }}
                                             tooltip={gettext('Custom block')}
                                             iconName="plus-large"
-                                            uiTheme={this.props.uiTheme}
                                         />
                                     )}
                                 </TreeMenu>
@@ -375,7 +361,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="remove-format-button"
                         iconName="clear-format"
                         tooltip={gettext('Remove formatting')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {(has('remove all format') && !suggestingMode) && (
@@ -384,7 +369,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="remove-all-format-button"
                         iconName="clear-all"
                         tooltip={gettext('Remove all formatting')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('comments') && (
@@ -396,7 +380,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="comment-button"
                         iconName="comment"
                         tooltip={gettext('Comment')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
                 {has('annotation') && (
@@ -408,7 +391,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="annotation-button"
                         iconName="edit-line"
                         tooltip={gettext('Annotation')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -418,7 +400,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         label={'suggestions'}
                         style={'suggestions'}
                         onToggle={toggleSuggestingMode}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -428,7 +409,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         label={'invisibles'}
                         style={'invisibles'}
                         onToggle={toggleInvisibles}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -439,7 +419,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="uppercase-button"
                         iconName="to-uppercase"
                         tooltip={gettext('Convert text to uppercase')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -450,7 +429,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         key="lowercase-button"
                         iconName="to-lowercase"
                         tooltip={gettext('Convert text to lowercase')}
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -461,7 +439,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         }}
                         tooltip={gettext('Undo') + ' (ctrl + z)'}
                         iconName="undo"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -472,7 +449,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                         }}
                         tooltip={gettext('Redo') + ' (ctrl + y)'}
                         iconName="redo"
-                        uiTheme={this.props.uiTheme}
                     />
                 )}
 
@@ -481,7 +457,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
                     data={popup.data}
                     editorState={this.props.editorState}
                     highlightsManager={this.props.highlightsManager}
-                    uiTheme={this.props.uiTheme}
                 />
 
                 {/* LinkToolbar must be the last node. */}
