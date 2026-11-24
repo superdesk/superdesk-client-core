@@ -25,7 +25,7 @@
     <div class="sd-page__content" data-test-id="template-content">
         <div class="sd-grid-list sd-grid-list--medium m-0">
             <div class="card-box template-card" ng-repeat="template in content_templates._items | filter:query | templatesBy:filters[activeFilter]" ng-if="desks" data-test-id="content-template" data-test-value="{{template.template_name}}">
-                <div class="card-box__header" ng-class="{'card-box__header--dark': !template.is_public}" >
+                <div class="card-box__header" ng-class="{'card-box__header--dark': !template.is_public}" data-test-id="template-card-header">
                     <div class="card-box__heading">{{ template.template_name }}</div>
                     <div class="dropdown" dropdown>
                         <button class="icn-btn icn-btn--small dropdown__toggle" dropdown__toggle data-test-id="template-actions">

@@ -1,7 +1,7 @@
 // Styling for authoring screen editor
 // ----------------------------------------------------------------------------------------
-@import '~mixins.scss';
-@import '~variables.scss';
+@import 'mixins.scss';
+@import 'variables.scss';
 
 $main-article-padding : 3.2rem 4rem $bottom-view-padding 4rem;
 
@@ -133,7 +133,8 @@ body, html {
     .icn-btn {
         margin-inline-start: 3px;
     }
-    .proofread-toggle {
+    .proofread-toggle,
+    .spellchecker-toggle {
         &.active {
             box-shadow: inset 0 2px 0 lch(23% 0 297 / 0.1);
             background-color: var(--color-interactive-default);

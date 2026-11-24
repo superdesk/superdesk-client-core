@@ -10,15 +10,23 @@ interface IPropsThemeSelector {
 export class BackgroundColorSelector extends React.Component<IPropsThemeSelector> {
     render() {
         return (
-            <div className="color-selector__list">
+            <div className="color-selector__list" role="radiogroup">
                 {EDITOR_COLOR_THEMES.map((item) => {
+                    const selected = this.props.value === item.key;
                     const swatchClasses = classNames('color-selector__swatch', {
-                        'color-selector__swatch--selected': this.props.value === item.key,
+                        'color-selector__swatch--selected': selected,
                     });
 
                     return (
                         <div key={item.key} className="d-flex flex-col items-center gap-0-5">
-                            <div className={swatchClasses}>
+                            <div
+                                className={swatchClasses}
+                                role="radio"
+                                aria-checked={selected}
+                                aria-label={getEditorThemeLabel(item.key)}
+                                data-test-id="theme-color"
+                                data-test-value={item.key}
+                            >
                                 <span
                                     className={`color-selector__swatch-content sd-editor--theme-${item.key}`}
                                     data-theme={item.dataTheme}

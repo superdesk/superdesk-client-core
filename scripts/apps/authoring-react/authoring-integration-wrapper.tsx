@@ -5,7 +5,6 @@ import React from 'react';
 import {
     IArticle,
     IAuthoringAction,
-    IArticleSideWidget,
     ITopBarWidget,
     IExposedFromAuthoring,
     IAuthoringStorage,
@@ -30,6 +29,7 @@ import {
     WithInteractiveArticleActionsPanel,
 } from 'core/interactive-article-actions-panel/index-hoc';
 import {InteractiveArticleActionsPanel} from 'core/interactive-article-actions-panel/index-ui';
+import {ActionsPanelOverlay} from './actions-panel-overlay';
 
 import {ARTICLE_RELATED_RESOURCE_NAMES} from 'core/constants';
 import {showModal} from '@sourcefabric/common';
@@ -45,6 +45,16 @@ import {MarkForDesksModal} from './toolbar/mark-for-desks/mark-for-desks-modal';
 import {TemplateModal} from './toolbar/template-modal';
 import {WidgetStatePersistenceHOC, widgetState} from './widget-persistance-hoc';
 import {PINNED_WIDGET_USER_PREFERENCE_SETTINGS, closedIntentionally} from 'apps/authoring/widgets/widgets';
+import {
+    SIDE_WIDGET_STORAGE_KEY,
+    findWidgetById,
+    getSideWidgetLockState,
+    getStoredStateForWidget,
+    getWidgetsFromExtensions,
+    isSideWidgetLocked,
+    readStoredSideWidget,
+} from './side-widgets';
+import {SideWidgetConfigurationProvider} from './side-widget-configuration';
 import {AuthoringIntegrationWrapperSidebar} from './authoring-integration-wrapper-sidebar';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {
@@ -52,8 +62,12 @@ import {
     ToggleThemeButton,
     ConfigureThemeButton,
     CreatedModifiedInfoWidget,
+    ItemStateWidget,
     ContentProfileDropdownWidget,
+    HeaderGeneralInfoWidget,
+    SpellcheckerToggleButton,
 } from './toolbar-components/integration-wrapper';
+import {canPrintPreview} from 'apps/search/helpers';
 
 const headerToolbarWidgetsStable: Array<ITopBarWidget<IArticle>> = [
     {
@@ -62,14 +76,18 @@ const headerToolbarWidgetsStable: Array<ITopBarWidget<IArticle>> = [
         group: 'start',
         priority: 1,
     },
+    {
+        component: HeaderGeneralInfoWidget,
+        availableOffline: false,
+        group: 'start',
+        priority: 2,
+    },
 ];
 
-export function getWidgetsFromExtensions(article: IArticle): Array<IArticleSideWidget> {
-    return Object.values(extensions)
-        .flatMap((extension) => extension.activationResult?.contributions?.authoringSideWidgets ?? [])
-        .filter((widget) => widget.isAllowed?.(article) ?? true)
-        .sort((a, b) => a.order - b.order);
-}
+// word count still means something for a template; the profile switcher does not, because the
+// switch goes through `reinitialize` and never reaches the payload
+const headerToolbarWidgetsEmbedded: Array<ITopBarWidget<IArticle>> = headerToolbarWidgetsStable
+    .filter(({component}) => component !== ContentProfileDropdownWidget);
 
 interface IProps {
     itemId: IArticle['_id'];
@@ -80,9 +98,9 @@ interface IProps {
  * Captures the `exposed` parameter to avoid using module-level mutable state,
  * which prevents bugs when multiple authoring instances are rendered simultaneously.
  */
-function getAuthoringCosmeticActions(exposed: IExposedFromAuthoring<IArticle>): Array<ITopBarWidget<IArticle>> {
-    return [
-        {
+export function getAuthoringCosmeticActions(exposed: IExposedFromAuthoring<IArticle>): Array<ITopBarWidget<IArticle>> {
+    const printPreview: Array<ITopBarWidget<IArticle>> = canPrintPreview(exposed.item)
+        ? [{
             availableOffline: true,
             component: PrintPreviewButton,
             group: 'end',
@@ -90,7 +108,11 @@ function getAuthoringCosmeticActions(exposed: IExposedFromAuthoring<IArticle>): 
             keyBindings: {'ctrl+shift+i': () => {
                 exposed.printPreview();
             }},
-        },
+        }]
+        : [];
+
+    return [
+        ...printPreview,
         {
             availableOffline: true,
             component: ToggleThemeButton,
@@ -99,6 +121,12 @@ function getAuthoringCosmeticActions(exposed: IExposedFromAuthoring<IArticle>): 
             keyBindings: {'ctrl+shift+t': () => {
                 exposed.toggleTheme();
             }},
+        },
+        {
+            availableOffline: true,
+            component: SpellcheckerToggleButton,
+            group: 'end',
+            priority: 2.5,
         },
         {
             availableOffline: true,
@@ -113,6 +141,12 @@ function getAuthoringCosmeticActions(exposed: IExposedFromAuthoring<IArticle>): 
 }
 
 const secondaryToolbarWidgetsStable: Array<ITopBarWidget<IArticle>> = [
+    {
+        availableOffline: true,
+        component: ItemStateWidget,
+        group: 'start',
+        priority: 0,
+    },
     {
         availableOffline: true,
         component: CreatedModifiedInfoWidget,
@@ -133,6 +167,7 @@ const getCompareVersionsModal = (
     storageAdapter: IStorageAdapter<IArticle>,
 ): IAuthoringAction => ({
     label: gettext('Compare versions'),
+    group: {id: 'general', priority: 0},
     onTrigger: () => {
         const article = getLatestItem();
 
@@ -167,7 +202,8 @@ const getCompareVersionsModal = (
 });
 
 const getMultiEditModal = (getItem: IExposedFromAuthoring<IArticle>['getLatestItem']): IAuthoringAction => ({
-    label: gettext('Multi-edit'),
+    label: gettext('Multiedit'),
+    group: {id: 'general', priority: 0},
     onTrigger: () => {
         showModal(({closeModal}) => (
             <MultiEditToolbarAction
@@ -184,6 +220,7 @@ const getExportModal = (
     hasUnsavedChanges: () => boolean,
 ): IAuthoringAction => ({
     label: gettext('Export'),
+    group: {id: 'general', priority: 0},
     onTrigger: () => {
         const openModal = (article: IArticle) => showModal(({closeModal}) => {
             return (
@@ -220,6 +257,7 @@ const getHighlightsAction = (getItem: IExposedFromAuthoring<IArticle>['getLatest
 
     return {
         label: gettext('Highlights'),
+        group: {id: 'highlights', priority: 20},
         onTrigger: () => showHighlightsModal(),
         keyBindings: {
             'ctrl+shift+h': () => {
@@ -231,6 +269,7 @@ const getHighlightsAction = (getItem: IExposedFromAuthoring<IArticle>['getLatest
 
 const getSaveAsTemplate = (getItem: IExposedFromAuthoring<IArticle>['getLatestItem']): IAuthoringAction => ({
     label: gettext('Save as template'),
+    group: {id: 'general', priority: 0},
     onTrigger: () => (
         showModal(({closeModal}) => {
             return (
@@ -243,8 +282,17 @@ const getSaveAsTemplate = (getItem: IExposedFromAuthoring<IArticle>['getLatestIt
     ),
 });
 
+const getLiveSuggestionsAction = (): IAuthoringAction => ({
+    label: gettext('Live suggestions'),
+    group: {id: 'general', priority: 0},
+    onTrigger: () => {
+        ng.get('suggest').setActive();
+    },
+});
+
 const getTranslateModal = (getItem: IExposedFromAuthoring<IArticle>['getLatestItem']): IAuthoringAction => ({
-    label: gettext('Translate'),
+    label: gettext('Translate item to'),
+    group: {id: 'translations', label: gettext('Translations'), priority: 30},
     onTrigger: () => {
         showModal(({closeModal}) => (
             <TranslateModal
@@ -257,6 +305,7 @@ const getTranslateModal = (getItem: IExposedFromAuthoring<IArticle>['getLatestIt
 
 const getMarkedForDesksModal = (getItem: IExposedFromAuthoring<IArticle>['getLatestItem']): IAuthoringAction => ({
     label: gettext('Marked for desks'),
+    group: {id: 'highlights', priority: 20},
     onTrigger: () => (
         showModal(({closeModal}) => {
             return (
@@ -292,6 +341,13 @@ interface IPropsWrapper extends IProps {
     ): IFieldsData;
 
     autoFocus?: boolean; // defaults to true
+
+    /**
+     * Set when authoring renders over JSON held inside another record (the settings template
+     * editor) rather than a stored article. Controls that look the item up by `_id`, or write
+     * through a path that never reaches the payload, are left out.
+     */
+    embeddedEntity?: boolean;
 }
 
 /**
@@ -310,8 +366,8 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
     constructor(props: IPropsWrapper) {
         super(props);
 
-        const localStorageWidget = localStorage.getItem('SIDE_WIDGET');
-        const widgetId = localStorageWidget != null ? JSON.parse(localStorageWidget) : null;
+        // the stored value is an `IOpenSideWidget`, not a bare id
+        const widgetId: string | null = readStoredSideWidget()?.id ?? null;
 
         this.state = {
             sidebarMode: this.props.sidebarMode === 'hidden' ? 'hidden' : (this.props.sidebarMode ?? false),
@@ -342,12 +398,13 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
 
     private loadWidgetFromPreferences() {
         const pinnedWidgetPreference = sdApi.preferences.get(PINNED_WIDGET_USER_PREFERENCE_SETTINGS);
+        const pinnedWidgetId = pinnedWidgetPreference?._id ?? null;
 
-        if (pinnedWidgetPreference?._id != null) {
+        if (pinnedWidgetId != null) {
             this.setState({
                 sideWidget: {
-                    pinnedId: pinnedWidgetPreference._id,
-                    activeId: pinnedWidgetPreference._id,
+                    pinnedId: pinnedWidgetId,
+                    activeId: pinnedWidgetId,
                 },
             });
         }
@@ -440,7 +497,9 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                         }}
                         headerToolbar={() => {
                             // Context is provided by AuthoringReact, so no need to update refs here
-                            return headerToolbarWidgetsStable;
+                            return this.props.embeddedEntity === true
+                                ? headerToolbarWidgetsEmbedded
+                                : headerToolbarWidgetsStable;
                         }}
                         getLanguage={(article) => article.language ?? 'en'}
                         onEditingStart={(article) => {
@@ -461,6 +520,13 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                             storageAdapter,
                             spellchecker,
                         }) => {
+                            if (this.props.embeddedEntity === true) {
+                                // every action here needs a stored article: compare versions,
+                                // export, translate, mark for desks. With no `_id` they request
+                                // `undefined` and quietly do nothing
+                                return [];
+                            }
+
                             const authoringActionsFromExtensions = getAuthoringActionsFromExtensions(
                                 item,
                                 contentProfile,
@@ -469,6 +535,11 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
 
                             const actions = [
                                 getSaveAsTemplate(getLatestItem),
+                                ...(
+                                    appConfig.features?.hideLiveSuggestions === true
+                                        ? []
+                                        : [getLiveSuggestionsAction()]
+                                ),
                                 getCompareVersionsModal(
                                     getLatestItem,
                                     authoringStorage,
@@ -489,7 +560,7 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                                         label: spellchecker.enabled
                                             ? gettext('Disable spellchecker')
                                             : gettext('Enable spellchecker'),
-                                        groupId: 'spellchecker',
+                                        group: {id: 'spellchecker', label: gettext('Spell Checker'), priority: 40},
                                         onTrigger: () => {
                                             spellchecker.setSpellcheckerStatus(!spellchecker.enabled);
                                         },
@@ -526,11 +597,8 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
 
                                 return {
                                     label: gettext('Check spelling'),
-                                    groupId: 'spellchecker',
+                                    group: {id: 'spellchecker', label: gettext('Spell Checker'), priority: 40},
                                     onTrigger: runCheck,
-                                    keyBindings: {
-                                        'ctrl+shift+y': runCheck,
-                                    },
                                 } satisfies IAuthoringAction;
                             };
 
@@ -560,24 +628,38 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                                 ? () => this.props.getAuthoringPrimaryToolbarWidgets(panelState, panelActions)
                                 : undefined
                         }
-                        getSidePanel={({
-                            item,
-                            getLatestItem,
-                            contentProfile,
-                            fieldsData,
-                            handleFieldsDataChange,
-                            fieldsAdapter,
-                            storageAdapter,
-                            authoringStorage,
+                        /**
+                         * Send to / publish overlays the editor instead of sitting beside it,
+                         * so it is handed to the overlay slot rather than the side widget one.
+                         * The widget slots are sized for widgets and clip anything wider than
+                         * the editor column; see `actions-panel-overlay.tsx`.
+                         */
+                        getOverlayPanel={({
                             handleUnsavedChanges,
-                            sideWidget,
                             onItemChange,
                             getValidationErrors,
                             setValidationErrors,
-                        }, readOnly) => {
-                            if (panelState.active === true) {
-                                return (
+                        }) => {
+                            if (panelState.active !== true) {
+                                return null;
+                            }
+
+                            return (
+                                <ActionsPanelOverlay>
                                     <InteractiveArticleActionsPanel
+                                        /**
+                                         * The panel copies `activeTab` into its own state in the
+                                         * constructor, so a second `interactiveArticleActionStart`
+                                         * arriving while it is already open would leave it
+                                         * rendering the previous tab under the new tab list. The
+                                         * key forces a remount for a request that differs from
+                                         * what is on screen.
+                                         */
+                                        key={[
+                                            ...panelState.items.map(({_id}) => _id),
+                                            ...panelState.tabs,
+                                            panelState.activeTab,
+                                        ].join('|')}
                                         items={panelState.items}
                                         tabs={panelState.tabs}
                                         activeTab={panelState.activeTab}
@@ -600,31 +682,51 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                                         }}
                                         markupV2
                                     />
-                                );
-                            }
+                                </ActionsPanelOverlay>
+                            );
+                        }}
+                        getSidePanel={({
+                            item,
+                            getLatestItem,
+                            contentProfile,
+                            fieldsData,
+                            handleFieldsDataChange,
+                            fieldsAdapter,
+                            storageAdapter,
+                            authoringStorage,
+                            handleUnsavedChanges,
+                            sideWidget,
+                            onItemChange,
+                        }, readOnly) => {
+                            const resolvedWidget = findWidgetById(item, sideWidget ?? null);
 
-                            if (sideWidget == null) {
+                            if (resolvedWidget == null) {
                                 return null;
                             }
 
-                            const WidgetComponent = getWidgetsFromExtensions(item)
-                                .find((widget) => sideWidget === widget._id)?.component;
+                            if (isSideWidgetLocked(resolvedWidget, getSideWidgetLockState(item, readOnly))) {
+                                return null;
+                            }
 
-                            return (
-                                <WidgetStatePersistenceHOC sideWidgetId={sideWidget}>
+                            const WidgetComponent = resolvedWidget.component;
+
+                            const renderWidget = (configuration?: any) => (
+                                <WidgetStatePersistenceHOC sideWidgetId={resolvedWidget._id}>
                                     {(widgetRef) => (
                                         <WidgetComponent
                                             ref={widgetRef}
                                             initialState={(() => {
-                                                const localStorageWidgetState =
-                                                    JSON.parse(localStorage.getItem('SIDE_WIDGET') ?? 'null');
+                                                const localStorageWidgetState = readStoredSideWidget();
+                                                const storedState = getStoredStateForWidget(
+                                                    item,
+                                                    resolvedWidget,
+                                                    localStorageWidgetState,
+                                                );
 
-                                                if (localStorageWidgetState?.id != null) {
-                                                    const initialState = localStorageWidgetState?.initialState;
-
+                                                if (storedState != null) {
                                                     sdApi.preferences.update(
                                                         PINNED_WIDGET_USER_PREFERENCE_SETTINGS,
-                                                        {type: 'string', _id: localStorageWidgetState?.id},
+                                                        {type: 'string', _id: resolvedWidget._id},
                                                     );
 
                                                     // Once a user switches the widget, authoring gets
@@ -632,11 +734,11 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                                                     // than once. To prevent wrong widget state its
                                                     // deleted after 5 seconds.
                                                     setTimeout(() => {
-                                                        localStorage.removeItem('SIDE_WIDGET');
+                                                        localStorage.removeItem(SIDE_WIDGET_STORAGE_KEY);
                                                     }, 5000);
 
                                                     closedIntentionally.value = false;
-                                                    return initialState;
+                                                    return storedState.initialState;
                                                 }
 
                                                 if (
@@ -660,14 +762,26 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                                             readOnly={readOnly}
                                             handleUnsavedChanges={() => handleUnsavedChanges()}
                                             onItemChange={onItemChange}
+                                            configuration={configuration}
                                         />
                                     )}
                                 </WidgetStatePersistenceHOC>
                             );
+
+                            if (resolvedWidget.configuration == null) {
+                                return renderWidget();
+                            }
+
+                            return (
+                                <SideWidgetConfigurationProvider widget={resolvedWidget}>
+                                    {(configuration) => renderWidget(configuration)}
+                                </SideWidgetConfigurationProvider>
+                            );
                         }}
-                        getSidebar={this.state.sidebarMode !== true ? null : (options) => (
+                        getSidebar={this.state.sidebarMode !== true ? null : (options, readOnly) => (
                             <AuthoringIntegrationWrapperSidebar
                                 options={options}
+                                readOnly={readOnly}
                                 sideWidget={this.state.sideWidget}
                                 setSideWidget={(sideWidget) => {
                                     this.setState({sideWidget});
@@ -678,14 +792,26 @@ export class AuthoringIntegrationWrapper extends React.PureComponent<IPropsWrapp
                         getSecondaryToolbarWidgets={(exposed) => {
                             // Context is provided by AuthoringReact, so no need to update refs here
                             return [
-                                ...secondaryToolbarWidgetsStable,
+                                // created/modified info looks the author up by `original_creator`,
+                                // which a template does not carry, so it requests `undefined` and
+                                // renders nothing. Theme and preview below apply either way
+                                ...(this.props.embeddedEntity === true ? [] : secondaryToolbarWidgetsStable),
                                 ...secondaryToolbarWidgetsFromExtensions,
                                 ...getAuthoringCosmeticActions(exposed),
                             ];
                         }}
                         validateBeforeSaving={false}
-                        getSideWidgetIdAtIndex={(article, index) => {
-                            return getWidgetsFromExtensions(article)[index]._id;
+                        getSideWidgetIdAtIndex={(article, index, readOnly) => {
+                            const widget = getWidgetsFromExtensions(article)[index];
+
+                            if (
+                                widget == null
+                                || isSideWidgetLocked(widget, getSideWidgetLockState(article, readOnly))
+                            ) {
+                                return null;
+                            }
+
+                            return widget._id;
                         }}
                         autoFocus={this.props.autoFocus}
                     />

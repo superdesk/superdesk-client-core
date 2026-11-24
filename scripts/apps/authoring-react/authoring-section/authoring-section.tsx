@@ -1,9 +1,16 @@
 import React, {RefObject} from 'react';
-import {IAuthoringSectionTheme, IFieldsV2, IVocabularyItem, IAuthoringValidationErrors} from 'superdesk-api';
+import {
+    IAuthoringFieldV2,
+    IAuthoringSectionTheme,
+    IFieldsV2,
+    IVocabularyItem,
+    IAuthoringValidationErrors,
+} from 'superdesk-api';
 import {Map} from 'immutable';
 import {IToggledFields} from '../authoring-react';
 import {AuthoringSectionField} from './authoring-section-field';
 import {IGetFieldContainerOptions} from './get-field-container';
+import {IEditorTheme} from 'apps/authoring/authoring/editor-themes';
 
 export interface IPropsAuthoringSection<T> {
     fieldRefs: {[fieldId: string]: RefObject<HTMLDivElement>};
@@ -22,6 +29,9 @@ export interface IPropsAuthoringSection<T> {
     validationErrors: IAuthoringValidationErrors;
     padding?: string | number;
     uiTheme?: IAuthoringSectionTheme;
+
+    // the keys `uiTheme` was built from, exposed on the section for e2e tests
+    editorTheme?: IEditorTheme;
     item: T;
     computeLatestEntity(options?: {preferIncomplete?: boolean}): any;
     fieldTemplate: IGetFieldContainerOptions['fieldTemplate'];
@@ -68,6 +78,12 @@ function groupItemsToRows<T>(items: Array<T>, getWidth: (item: T) => number) {
     return itemGroups;
 }
 
+// A field with no configured width takes the whole row. `getContentProfile` defaults it that way
+// too, but profiles built in code (packages, the description field on media items) leave it unset.
+function getFieldWidth(field: IAuthoringFieldV2): number {
+    return field.fieldConfig.width ?? 100;
+}
+
 /**
  * A variable is needed in order to use the same object reference
  * and allow PureComponent to skip re-renders.
@@ -92,10 +108,18 @@ export class AuthoringSection<T> extends React.PureComponent<IPropsAuthoringSect
         const {toggledFields} = this.props;
         const themeApplies: boolean
             = this.props.fields.find((field) => this.props.uiTheme?.fieldTheme[field.id] != null) != null;
-        const grouped = groupItemsToRows(this.props.fields.toArray(), (field) => field.fieldConfig.width ?? 100);
+        const grouped = groupItemsToRows(this.props.fields.toArray(), getFieldWidth);
+        const {editorTheme} = this.props;
 
         return (
             <div
+                className="authoring-section"
+                data-test-id={editorTheme == null ? undefined : 'authoring-theme-container'}
+                data-editor-theme={editorTheme?.theme}
+                data-editor-font={editorTheme?.font}
+                data-editor-headline={editorTheme?.headline}
+                data-editor-abstract={editorTheme?.abstract}
+                data-editor-body={editorTheme?.body}
                 style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -111,8 +135,16 @@ export class AuthoringSection<T> extends React.PureComponent<IPropsAuthoringSect
                                     const canBeToggled = toggledFields[field.id] != null;
                                     const toggledOn = toggledFields[field.id];
 
+                                    // The width is a basis, so fields stretch to fill a row the
+                                    // widths leave short. In the header that matches angular
+                                    // (`.authoring-header__item {flex-grow: 1}`). In the body it
+                                    // deliberately does not: angular's `sd-width` sets only the
+                                    // basis on `.field`, which does not grow, and leaves the gap.
                                     return (
-                                        <div key={field.id} style={{width: `${field.fieldConfig.width}%`}}>
+                                        <div
+                                            key={field.id}
+                                            style={{flex: `1 1 ${getFieldWidth(field)}%`}}
+                                        >
                                             <AuthoringSectionField
                                                 fieldRef={this.props.fieldRefs[field.id]}
                                                 uiTheme={themeApplies ? this.props.uiTheme : undefined}

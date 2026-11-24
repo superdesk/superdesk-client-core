@@ -5,10 +5,10 @@
         </div>
         <div class="subnav subnav--boxed subnav--base mt-0 mb-1">
             <div class="sd-nav-tabs">
-                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': rolesTab}" ng-click="rolesTab = true">
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': rolesTab}" ng-click="rolesTab = true" data-test-id="roles-tab">
                     <span translate>Roles</span>
                 </button>
-                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': !rolesTab}" ng-click="rolesTab = false">
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': !rolesTab}" ng-click="rolesTab = false" data-test-id="roles-privileges-tab">
                     <span translate>Roles privileges</span>
                 </button>
             </div>

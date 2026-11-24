@@ -3,22 +3,23 @@ import {Select, Option, RadioButtonGroup} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {Spacer} from 'core/ui/components/Spacer';
 import {BackgroundColorSelector} from './theme-selector';
-import {IFontSizeOption, ITheme} from './proofreading-theme-modal';
+import {IFontSizeOption} from './proofreading-theme-modal';
 import {getUiThemeFontSize, getUiThemeFontSizeHeading} from '../authoring-react';
-import classNames from 'classnames';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {
     EDITOR_FONTS,
     IEditorFontKey,
     getEditorFontFamily,
     getEditorThemeDataTheme,
+    IEditorTheme,
 } from 'apps/authoring/authoring/editor-themes';
 
 interface IPropsPanel {
-    theme: ITheme;
+    slot: 'default' | 'proofreading';
+    theme: IEditorTheme;
     title: string;
     badgeColor: 'green' | 'grey';
-    onChange: (val: ITheme) => void;
+    onChange: (val: IEditorTheme) => void;
 }
 
 interface IFontOption {
@@ -41,7 +42,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
         let abstractClasses = `${classes} proofreading-panel-content__text-field--abstract`;
 
         return (
-            <div className="proofreading-panel">
+            <div className="proofreading-panel" data-test-id="proofreading-panel" data-test-value={this.props.slot}>
                 <div className="proofreading-panel-header">
                     <Spacer v gap="16">
                         <h2 className="proofreading-panel__heading">
@@ -124,6 +125,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                                 <RadioButtonGroup
                                     value={this.props.theme.headline}
                                     group={{align: 'end'}}
+                                    data-test-id="theme-headline-size"
                                     options={fontOptions}
                                     onChange={(value: IFontSizeOption) => {
                                         this.props.onChange({
@@ -156,6 +158,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                                 <RadioButtonGroup
                                     value={this.props.theme.abstract}
                                     group={{align: 'end'}}
+                                    data-test-id="theme-abstract-size"
                                     options={fontOptions}
                                     onChange={(value: IFontSizeOption) => {
                                         this.props.onChange({
@@ -188,6 +191,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                                 <RadioButtonGroup
                                     value={this.props.theme.body}
                                     group={{align: 'end'}}
+                                    data-test-id="theme-body-size"
                                     options={fontOptions}
                                     onChange={(value: IFontSizeOption) => {
                                         this.props.onChange({

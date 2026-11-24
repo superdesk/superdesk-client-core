@@ -28,7 +28,7 @@ function openPackage(packageItem: IArticle): void {
     }
 }
 
-const PACKAGES_WIDGET_ID = 'packages-widget';
+const PACKAGES_WIDGET_ID = 'packages';
 
 class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IState> {
     constructor(props) {
@@ -79,6 +79,7 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
 
         return (
             <AuthoringWidgetLayout
+                bodyClassName="authoring-widget__body"
                 header={(
                     <AuthoringWidgetHeading
                         widgetId={PACKAGES_WIDGET_ID}
@@ -123,7 +124,7 @@ export function getPackagesWidget() {
     const metadataWidget: IArticleSideWidget = {
         _id: PACKAGES_WIDGET_ID,
         label: getLabel(),
-        order: 2,
+        order: 5,
         icon: 'package',
         component: PackagesWidget,
     };

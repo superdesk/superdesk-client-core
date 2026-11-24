@@ -87,7 +87,7 @@
         </dl>
         <dl ng-if="item.firstcreated">
             <dt translate>Created</dt>
-            <dd sd-reldate-complex datetime="item.firstcreated"></dd>
+            <dd sd-reldate-complex datetime="item.firstcreated" data-test-id="metadata-created"></dd>
         </dl>
         <dl ng-if="item.versioncreated">
             <dt translate>Last updated</dt>
@@ -96,7 +96,7 @@
 
         <dl ng-if="item.expiry">
             <dt translate>Expiry</dt>
-            <dd sd-reldate-complex datetime="item.expiry"></dd>
+            <dd sd-reldate-complex datetime="item.expiry" data-test-id="metadata-expiry"></dd>
         </dl>
         <dl ng-if="item.original_id">
             <dt translate>Original ID</dt>
@@ -219,5 +219,18 @@
     <div class="metadata-view__content-block" ng-if="item.associations && item.associations.featuremedia"
          sd-associated-item-metadata
          data-association="item.associations.featuremedia" data-title="Feature Media">
+    </div>
+
+    <div class="metadata-view__content-block"
+        ng-if="item.lifecycle_timing && (item.lifecycle_timing.ingest_processing_ms != null || item.lifecycle_timing.lifecycle_to_first_publish_ms != null)">
+        <h4 translate>Timing</h4>
+        <dl ng-if="item.lifecycle_timing.ingest_processing_ms != null">
+            <dt translate>Ingest processing</dt>
+            <dd class="align-right">{{ item.lifecycle_timing.ingest_processing_ms | humanizeMilliseconds }}</dd>
+        </dl>
+        <dl ng-if="item.lifecycle_timing.lifecycle_to_first_publish_ms != null">
+            <dt translate>Time to publish</dt>
+            <dd class="align-right">{{ item.lifecycle_timing.lifecycle_to_first_publish_ms | humanizeMilliseconds }}</dd>
+        </dl>
     </div>
 </div>

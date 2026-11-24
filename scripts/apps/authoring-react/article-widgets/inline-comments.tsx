@@ -28,9 +28,9 @@ class InlineCommentsWidgetWrapper extends React.PureComponent<IArticleSideWidget
 
 export function getInlineCommentsWidget() {
     const metadataWidget: IArticleSideWidget = {
-        _id: 'inline-comments-widget',
+        _id: 'inline-comments',
         label: getLabel(),
-        order: 2,
+        order: 9,
         icon: 'comments',
         component: InlineCommentsWidgetWrapper,
         isAllowed: (item) => item._type !== 'legal_archive',

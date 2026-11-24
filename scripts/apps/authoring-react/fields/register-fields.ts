@@ -18,6 +18,7 @@ import {getTagInputField} from './tag-input';
 import {getDatelineField} from './dateline';
 import {getDatetimeField} from './datetime';
 import {getBooleanField} from './boolean';
+import {getPlainTextField} from './plain-text';
 
 export const AUTHORING_REACT_FIELDS = 'authoring-react--fields';
 
@@ -28,6 +29,7 @@ export function registerAuthoringReactFields() {
                 if (appConfig.features.useTansaProofing === true) {
                     const checkSpellingAction: IAuthoringAction = {
                         label: gettext('Check spelling'),
+                        group: {id: 'spellchecker', label: gettext('Spell Checker'), priority: 40},
                         onTrigger: () => {
                             runTansa(contentProfile, fieldsData);
                         },
@@ -59,6 +61,7 @@ export function registerAuthoringReactFields() {
                 getTagInputField(),
                 getDatelineField(),
                 getBooleanField(),
+                getPlainTextField(),
             ],
         },
     };

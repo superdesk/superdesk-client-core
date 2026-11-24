@@ -3,21 +3,20 @@ import React from 'react';
 import {Button, ButtonGroup, Modal} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
-import {PREFERENCES_KEY} from 'apps/authoring/authoring/services/AuthoringThemesService';
 import {ProofreadingThemePanel} from './proofreading-theme-panel';
-import {IEditorTheme, IFontSizeOption, normalizeEditorTheme} from 'apps/authoring/authoring/editor-themes';
+import {IEditorTheme, IFontSizeOption} from 'apps/authoring/authoring/editor-themes';
 
 export type ITheme = IEditorTheme;
 export type {IFontSizeOption};
 
 interface IState {
-    defaultTheme?: ITheme;
-    proofReadingTheme?: ITheme;
+    defaultTheme?: IEditorTheme;
+    proofReadingTheme?: IEditorTheme;
 }
 
 interface IProps {
     onHide(): void;
-    onThemeChange(response: {default: ITheme, proofreading: ITheme}): void;
+    onThemeChange(response: {default: IEditorTheme, proofreading: IEditorTheme}): void;
 }
 
 export class ProofreadingThemeModal extends React.Component<IProps, IState> {
@@ -55,21 +54,17 @@ export class ProofreadingThemeModal extends React.Component<IProps, IState> {
                 <Button
                     text={gettext('Save')}
                     type="primary"
+                    data-test-id="editor-themes-save"
                     onClick={() => {
                         const authThemes = ng.get('authThemes');
 
-                        authThemes.saveBoth({
+                        const themes = {
                             default: this.state.defaultTheme,
                             proofreading: this.state.proofReadingTheme,
-                        }).then((res) => {
-                            this.props.onThemeChange({
-                                default: normalizeEditorTheme(
-                                    JSON.parse(res.user_preferences[PREFERENCES_KEY].theme),
-                                ),
-                                proofreading: normalizeEditorTheme(
-                                    JSON.parse(res.user_preferences[PREFERENCES_KEY].proofreadTheme),
-                                ),
-                            });
+                        };
+
+                        authThemes.saveBoth(themes).then(() => {
+                            this.props.onThemeChange(themes);
                             this.props.onHide();
                         });
                     }}
@@ -87,20 +82,22 @@ export class ProofreadingThemeModal extends React.Component<IProps, IState> {
                 footerTemplate={footerTemplate}
                 contentPadding={'none'}
             >
-                <div className="panel__wrapper">
+                <div className="panel__wrapper" data-test-id="editor-themes-modal">
                     <ProofreadingThemePanel
                         theme={this.state.defaultTheme}
+                        slot="default"
                         title={gettext('Default Theme')}
                         badgeColor="green"
-                        onChange={(theme: ITheme) => {
+                        onChange={(theme: IEditorTheme) => {
                             this.setState({defaultTheme: theme});
                         }}
                     />
                     <ProofreadingThemePanel
                         theme={this.state.proofReadingTheme}
+                        slot="proofreading"
                         title={gettext('Proofreading Theme')}
                         badgeColor="grey"
-                        onChange={(theme: ITheme) => {
+                        onChange={(theme: IEditorTheme) => {
                             this.setState({proofReadingTheme: theme});
                         }}
                     />

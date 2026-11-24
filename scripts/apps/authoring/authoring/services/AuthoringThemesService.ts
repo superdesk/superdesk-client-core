@@ -45,17 +45,17 @@ export function AuthoringThemesService(preferencesService) {
         });
     };
 
-    service.save = function(key, theme) {
+    service.save = function(key: string, theme: IEditorTheme) {
         return preferencesService.get().then((result) => {
-            result[PREFERENCES_KEY][key] = JSON.stringify(theme);
+            result[PREFERENCES_KEY][key] = JSON.stringify(normalizeEditorTheme(theme));
             return preferencesService.update(result);
         });
     };
 
     service.saveBoth = function(payload: {default: IEditorTheme; proofreading: IEditorTheme}): Promise<any> {
         return preferencesService.get().then((result) => {
-            result[PREFERENCES_KEY]['theme'] = JSON.stringify(payload.default);
-            result[PREFERENCES_KEY]['proofreadTheme'] = JSON.stringify(payload.proofreading);
+            result[PREFERENCES_KEY]['theme'] = JSON.stringify(normalizeEditorTheme(payload.default));
+            result[PREFERENCES_KEY]['proofreadTheme'] = JSON.stringify(normalizeEditorTheme(payload.proofreading));
             return preferencesService.update(result);
         });
     };

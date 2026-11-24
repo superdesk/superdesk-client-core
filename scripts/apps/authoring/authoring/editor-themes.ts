@@ -80,22 +80,39 @@ function getFontSize(value: unknown, fallback: IFontSizeOption): IFontSizeOption
     return FONT_SIZES.find((size) => size === value) ?? fallback;
 }
 
+function normalizeFontFamily(fontFamily: string): string {
+    return fontFamily.replace(/["'\s]/g, '').toLowerCase();
+}
+
 /**
  * Reads a saved theme in either the current shape or the colour-based shape
- * authoring-react used to save, and fills in defaults for anything missing.
+ * authoring-react used to save, as a JSON string or an object, and fills in
+ * defaults for anything missing.
  */
 export function normalizeEditorTheme(value: unknown): IEditorTheme {
-    const saved: {[key: string]: unknown} = typeof value === 'object' && value != null ? {...value} : {};
+    let parsed: unknown = value;
+
+    if (typeof value === 'string') {
+        try {
+            parsed = JSON.parse(value);
+        } catch (e) {
+            parsed = null;
+        }
+    }
+
+    const saved: {[key: string]: unknown} = typeof parsed === 'object' && parsed != null ? {...parsed} : {};
     const savedTheme = typeof saved.theme === 'string' ? saved.theme : '';
+    const savedFontFamily = typeof saved.fontFamily === 'string' ? normalizeFontFamily(saved.fontFamily) : null;
 
     const theme: IEditorColorThemeKey =
         EDITOR_COLOR_THEMES.find(({key}) => key === savedTheme)?.key
         ?? LEGACY_THEME_COLORS[savedTheme.toLowerCase()]
         ?? DEFAULT_THEME.theme;
 
+    // authoring-react saved its choice in `fontFamily` and left a stale `font` beside it
     const font: IEditorFontKey =
-        EDITOR_FONTS.find(({key}) => key === saved.font)?.key
-        ?? EDITOR_FONTS.find(({fontFamily}) => fontFamily === saved.fontFamily)?.key
+        EDITOR_FONTS.find(({fontFamily}) => normalizeFontFamily(fontFamily) === savedFontFamily)?.key
+        ?? EDITOR_FONTS.find(({key}) => key === saved.font)?.key
         ?? DEFAULT_THEME.font;
 
     return {

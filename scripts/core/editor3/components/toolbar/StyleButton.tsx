@@ -2,7 +2,6 @@ import React from 'react';
 import classNames from 'classnames';
 import {gettext} from 'core/utils';
 import {customEditorControls} from 'core/editor3/CustomEditorControls';
-import {getEditor3RichTextFormattingOptions} from 'apps/workspace/content/components/get-content-profiles-form-config';
 import {Icon} from 'superdesk-ui-framework/react';
 
 interface IPropsStyleButton {
@@ -95,15 +94,17 @@ export default class StyleButton extends React.Component<IPropsStyleButton> {
         return (
             <span
                 className={cx}
+                data-test-id="formatting-option-button"
+                data-test-value={label}
                 data-sd-tooltip={styleTooltips[label]}
                 data-flow={'down'}
                 onMouseDown={this.onToggle}
-                data-test-id={iconClass ? 'formatting-option' : undefined}
-                data-test-value={iconClass ? getEditor3RichTextFormattingOptions()[label] : undefined}
             >
                 {iconClass
                     ? (
-                        <Icon name={iconClass} ariaHidden />
+                        <span data-test-id="formatting-option" data-test-value={label}>
+                            <Icon name={iconClass} ariaHidden />
+                        </span>
                     )
                     : <b>{label}</b>
                 }

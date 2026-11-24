@@ -160,6 +160,7 @@ declare module 'superdesk-api' {
          */
         getLatestItem(options?: {preferIncomplete?: IStoreValueIncomplete}): T;
         toggleTheme: () => void;
+        proofreadingEnabled: boolean;
         printPreview: () => void;
         configureTheme: () => void;
         toggleSideWidget(id: string | null): void;
@@ -214,6 +215,9 @@ declare module 'superdesk-api' {
         input: React.ReactNode;
         validationError?: string;
         miniToolbar?: React.ReactNode;
+
+        // a field relying on these, like a lockable one, can not be unlocked unless the template renders them
+        labelActions?: React.ReactNode;
     }
 
     interface IPropsAuthoring<T> {
@@ -241,11 +245,18 @@ declare module 'superdesk-api' {
 
         // positioned relatively; shown at the same time as getSidePanel
         // used for rendering icon buttons of available side widgets
-        getSidebar?(options: IExposedFromAuthoring<T>): JSX.Element | null;
+        getSidebar?(options: IExposedFromAuthoring<T>, readOnly: boolean): JSX.Element | null;
 
         // positioned absolutely; shown at the same time as getSidebar
         // used for side widgets
         getSidePanel?(options: IExposedFromAuthoring<T>, readOnly: boolean): React.ReactNode;
+
+        /**
+         * Rendered outside the authoring frame, so it is bound by neither the frame's
+         * geometry nor the side widget slots. Used for panels that overlay the editor
+         * rather than sit beside it, such as send to / publish.
+         */
+        getOverlayPanel?(options: IExposedFromAuthoring<T>): React.ReactNode;
 
 
         headerToolbar?: (options: IExposedFromAuthoring<T>) => Array<ITopBarWidget<T>>;
@@ -261,7 +272,11 @@ declare module 'superdesk-api' {
 
         fieldTemplate?: React.ComponentType<IPropsAuthoringFieldTemplate>;
 
-        getSideWidgetIdAtIndex(item: T, index: number): string;
+        /**
+         * `null` when there is no widget at that index, or when the one there can not be opened
+         * for this item.
+         */
+        getSideWidgetIdAtIndex(item: T, index: number, readOnly: boolean): string | null;
         onSideWidgetChange(openWidget: IPropsAuthoring<T>['sideWidget']): void;
 
         // Runs before re-render.
@@ -305,6 +320,23 @@ declare module 'superdesk-api' {
     export type IBooleanFieldValueOperational = boolean | null;
     export type IBooleanFieldValueStorage = IValueOperational;
     export type IBooleanFieldUserPreferences = never;
+
+    // AUTHORING-REACT FIELD TYPES - plain text
+    export type IPlainTextFieldValueOperational = string | null;
+    export type IPlainTextFieldValueStorage = IValueOperational;
+    export type IPlainTextFieldUserPreferences = never;
+    export interface IPlainTextFieldConfig extends ICommonFieldConfig {
+        maxLength?: number;
+
+        // shows the value as read-only text until the user unlocks it
+        lockable?: boolean;
+
+        // an alternative way of setting the value. Rendered only while the field is editable
+        helperComponent?: React.ComponentType<{
+            onChange: (value: string | null) => void;
+            readOnly: boolean;
+        }>;
+    }
 
     // AUTHORING-REACT FIELD TYPES - date
 
@@ -415,6 +447,13 @@ declare module 'superdesk-api' {
         label: string;
         parent?: IDropdownOption['id'];
         color?: string;
+
+        /**
+         * Short code for the coloured badge, with `label` written beside it as text. Set it for a
+         * vocabulary whose items are codes with names ({qcode: 1, name: 'Urgent'}), so the name is
+         * not swallowed by the badge. Left out, the badge carries the label.
+         */
+        badgeLabel?: string;
     }
 
     export interface IDropdownConfigVocabulary extends ICommonFieldConfig {
@@ -553,7 +592,7 @@ declare module 'superdesk-api' {
 
     // AUTHORING-REACT FIELD TYPES - packages
 
-    interface IPackageItem {
+    export interface IPackageItem {
         type: IArticle['type'];
         headline: string;
         residRef: string;
@@ -561,10 +600,25 @@ declare module 'superdesk-api' {
         slugline: string;
         renditions: {};
         itemClass: string;
-        guid: string;
+
+        // set by the server
+        guid?: string;
+
+        // qcode from the `package-story-labels` vocabulary
+        label?: string | null;
+
+        // set when the package is published, pins the version of the referenced item
+        _current_version?: number;
     }
 
-    export type IPackageItemsValueOperational = Array<IPackageItem>;
+    export interface IPackageGroup {
+        id: string; // `idRef` in the root group
+        label?: string | null; // label of the root group's ref
+        refs: Array<IPackageItem>;
+    }
+
+    // Groups referenced from the root group, in root order. The root group itself is not included.
+    export type IPackageItemsValueOperational = Array<IPackageGroup>;
     export type IPackageItemsValueStorage = IPackageItemsValueOperational;
     export type IPackageItemsUserPreferences = never;
     export type IPackageItemsConfig = ICommonFieldConfig;
@@ -643,8 +697,15 @@ declare module 'superdesk-api' {
         [key: string]: () => void;
     }
 
+    export interface IAuthoringActionGroup {
+        id: string;
+        label?: string;      // header text; omit => separator-only (current behavior)
+        priority?: number;   // group order across the menu
+    }
+
     export interface IAuthoringAction {
-        groupId?: string; // action lists can specify which groups they wanna render via an id
+        groupId?: string;
+        group?: IAuthoringActionGroup;
         priority?: IDisplayPriority;
         icon?: string;
         label: string;
@@ -728,6 +789,18 @@ declare module 'superdesk-api' {
         // only works react based authoring
         background?: 'base' | 'muted' | 'subdued';
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
+
+        /**
+         * Class on the body container, for a widget whose body paints its own background: the
+         * panel `background` would take the header with it.
+         */
+        bodyClassName?: string;
+
+        /**
+         * Class on the footer container. The framework paints no background there, so a widget
+         * using `bodyClassName` needs this too or the footer shows the white panel through.
+         */
+        footerClassName?: string;
     }
 
     export interface IGenericSidebarComponentProps<T> {
@@ -757,12 +830,42 @@ declare module 'superdesk-api' {
         isAllowed: (entity: T) => boolean;
     }
 
-    export interface IArticleSideWidgetComponentType {
+    export interface ISideWidgetConfigurationProps<TConfiguration> {
+        configuration: TConfiguration;
+        onChange(configuration: TConfiguration): void;
+    }
+
+    /**
+     * Declaring this on a side widget puts a settings button in the widget header. The button opens
+     * `component` in a modal; saving it hands the new configuration to `onSave` and re-renders the
+     * widget with it.
+     */
+    export interface ISideWidgetConfiguration<TConfiguration> {
+        component: React.ComponentType<ISideWidgetConfigurationProps<TConfiguration>>;
+
+        /**
+         * Used until the user saves the panel for the first time. Return the persisted
+         * configuration here to have it survive a reload.
+         */
+        getInitialConfiguration(): TConfiguration;
+
+        /**
+         * Persist the configuration here. Nothing else stores it.
+         */
+        onSave?(configuration: TConfiguration): void;
+    }
+
+    export interface IArticleSideWidgetComponentType<TConfiguration = any> {
         article: IArticle;
 
         getLatestArticle: IExposedFromAuthoring<IArticle>['getLatestItem'];
 
         initialState?: any;
+
+        /**
+         * Current value of the configuration the widget declares. Absent when it declares none.
+         */
+        configuration?: TConfiguration;
 
         // other props below are specific to authoring-react implementation
 
@@ -781,13 +884,27 @@ declare module 'superdesk-api' {
         handleUnsavedChanges(): Promise<IArticle>;
     }
 
-    export interface IArticleSideWidget {
+    export interface IArticleSideWidget<TConfiguration = any> {
         _id: string; // required for configuring widget visibility in content profile
         label: string;
         order: number; // Integer. // NICE-TO-HAVE: manage order in the UI instead of here
         icon: string;
-        component: React.ComponentClass<IArticleSideWidgetComponentType>;
+        component: React.ComponentClass<IArticleSideWidgetComponentType<TConfiguration>>;
         isAllowed?(article: IArticle): boolean; // enables limiting widgets depending on article data
+
+        configuration?: ISideWidgetConfiguration<TConfiguration>;
+
+        /**
+         * The widget can not be opened while the item is read-only, or while it sits on a
+         * read-only stage.
+         */
+        needEditable?: boolean;
+
+        /**
+         * The widget can not be opened while the item is locked by someone else and the user can
+         * not unlock it, or while it sits on a read-only stage.
+         */
+        needUnlock?: boolean;
 
         /**
          * Button type/color for the widget sidebar button.
@@ -971,6 +1088,10 @@ declare module 'superdesk-api' {
                     ruleHandlers?: {[key: string]: IIngestRuleHandlerExtension};
                 };
             };
+            /**
+             * Runs once per uploaded file, before editing, using server-extracted IPTC metadata.
+             * Hooks run sequentially on the mapped article, including the upload parent.
+             */
             iptcMapping?(data: Partial<IPTCMetadata>, item: Partial<IArticle>, parent?: IArticle): Promise<Partial<IArticle>>;
             searchPanelWidgets?: Array<React.ComponentType<ISearchPanelWidgetProps<unknown>>>;
             authoring?: {
@@ -1341,6 +1462,8 @@ declare module 'superdesk-api' {
         lock_session: any;
         rewritten_by?: IArticle['_id'];
         rewrite_of?: IArticle['_id'];
+        /** item whose metadata was associated with this one via the related items widget */
+        related_to?: IArticle['_id'];
         profile: string;
         word_count?: number;
         lines_count?: number;
@@ -1868,7 +1991,7 @@ declare module 'superdesk-api' {
             editor3?: boolean; // only for body_html
             required?: boolean;
             readonly?: boolean;
-            sdWidth?: 'full' | 'half' | 'quarter';
+            sdWidth?: 'full' | 'half' | 'third' | 'quarter';
             minlength?: number;
             maxlength?: number;
             hideDate?: boolean;
@@ -2391,6 +2514,13 @@ declare module 'superdesk-api' {
 
         // will only work for authoring-react
         customContent?: JSX.Element;
+
+        /**
+         * Pass `false` from a widget whose configuration is only meaningful in some of its states,
+         * to hide the settings control in the others. Ignored when the widget declares no
+         * configuration. Defaults to `true`.
+         */
+        configurable?: boolean;
     }
 
     export interface IGridComponentProps {
@@ -2556,6 +2686,7 @@ declare module 'superdesk-api' {
         children: Array<React.ReactNode>;
 
         'data-test-id'?: string;
+        'data-test-value'?: string;
     }
 
     type ILiveQueryChildrenOptions<T> = {loading: true} | {loading: false; data: IRestApiResponse<T>};
@@ -3637,6 +3768,7 @@ declare module 'superdesk-api' {
         japanese_characters_per_minute: any;
         validator_media_metadata: any;
         publish_content_expiry_minutes: any;
+        max_content_expiry_minutes?: number;
         high_priority_queue_enabled: any;
         attachments_max_size: any;
         attachments_max_files: any;
@@ -3795,7 +3927,7 @@ declare module 'superdesk-api' {
         previewSubjectFilterKey: any;
         authoring?: {
             customEditorFeatures?: ICustomEditorFeatures;
-            timeToRead?: any;
+            timeToRead?: boolean;
             lineLength?: number;
             preview?: {
                 hideContentLabels: boolean;
@@ -3803,6 +3935,7 @@ declare module 'superdesk-api' {
 
             panels?: {
                 publish?: {
+                    allowSeconds?: boolean;
                     publishSchedule?: boolean
                     publishingTarget?: boolean;
                 }
@@ -3966,6 +4099,9 @@ declare module 'superdesk-api' {
                     runningMode?: 'remember-user-preference' | 'initially-disabled';
                 };
             };
+
+            // toggles the spell checker on/off; defaults to Alt+S
+            shortcut?: IShortcutConfig;
         }
 
         iMatricsFields: {
@@ -4016,6 +4152,9 @@ declare module 'superdesk-api' {
          * (it will be rendered in different DOM locations depending if field is in header or content section)
          */
         miniToolbar?: JSX.Element;
+
+        // small controls shown right after the field's label, like the sign off padlock
+        labelActions?: JSX.Element;
     }
 
     export interface IEditorComponentProps<IValue, IConfig, IEditorPreferences> {

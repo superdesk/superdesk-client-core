@@ -1,5 +1,7 @@
 // Styling for the superdesk specific elements
 // ----------------------------------------------------------------------------------------
+@use "sass:color";
+@use "sass:math";
 
 
 // Webkit scroll
@@ -461,7 +463,7 @@
                 color: $grayLighter;
                 background: #505050;
                 border-color: #505050;
-                @include box-shadow(inset 0 1px 0px darken(#505050, 10%) !important);
+                @include box-shadow(inset 0 1px 0px color.adjust(#505050, $lightness: -10%) !important);
             }
 
             a {
@@ -469,7 +471,7 @@
                 background: #505050 !important;
                 border-color: #373737 #505050 #505050 !important;
                 color: #fff !important;
-                @include box-shadow(inset 0 2px 0px darken(#505050, 10%) !important);
+                @include box-shadow(inset 0 2px 0px color.adjust(#505050, $lightness: -10%) !important);
             }
 
             &:hover {

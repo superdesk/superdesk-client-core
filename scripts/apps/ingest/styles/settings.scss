@@ -1,8 +1,9 @@
 // settings.scss
 // Styling for the superdesk ingest settings
 // ----------------------------------------------------------------------------------------
-@import '~mixins.scss';
-@import '~variables.scss';
+@use "sass:color";
+@import 'mixins.scss';
+@import 'variables.scss';
 
 // Ingest sources
 // -------------------------------------

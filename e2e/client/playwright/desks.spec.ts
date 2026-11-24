@@ -1,8 +1,15 @@
-import {test, expect, Page} from '@playwright/test';
-import {login, restoreDatabaseSnapshot, s, withTestContext} from './utils';
+import {test, expect, Browser, Locator, Page} from '@playwright/test';
+import {login, loginAs, restoreDatabaseSnapshot, s, withTestContext} from './utils';
+import {getLoggedOutStorageState} from './utils/storage-state';
 import {Monitoring} from './page-object-models/monitoring';
+import {DeskSettings} from './page-object-models/settings/desks';
 
-test('adding a desk', async ({page}) => {
+test('adding a desk', {
+    annotation: [
+        {type: 'confluence', description: '1311834267 partial'}, // Add new desk (AUTOMATED)
+        {type: 'confluence', description: '1344443818 complete'}, // Desks and stages
+    ],
+}, async ({page}) => {
     await restoreDatabaseSnapshot();
 
     await page.goto('/#/settings/desks');
@@ -21,7 +28,11 @@ test('adding a desk', async ({page}) => {
     await expect(page.locator(s('desk--desk 7'))).toBeVisible();
 });
 
-test('deleting a desk', async ({page}) => {
+test('deleting a desk', {
+    annotation: [
+        {type: 'confluence', description: '1311834334 complete'}, // Deleting desk (AUTOMATED)
+    ],
+}, async ({page}) => {
     await restoreDatabaseSnapshot();
 
     await page.goto('/#/settings/desks');
@@ -103,7 +114,12 @@ test('desk notifications', async ({page}) => {
     ).toContainText('1');
 });
 
-test('can mark/unmark for desk', async ({page}) => {
+test('can mark/unmark for desk', {
+    annotation: [
+        {type: 'confluence', description: '1315931720 complete'}, // Unmark item from desk (AUTOMATED)
+        {type: 'confluence', description: '1311835247 partial'}, // Mark article for desk from the list view (AUTOMATED)
+    ],
+}, async ({page}) => {
     const monitoring = new Monitoring(page);
 
     await restoreDatabaseSnapshot();
@@ -141,7 +157,11 @@ test('can mark/unmark for desk', async ({page}) => {
     ).not.toBeVisible();
 });
 
-test('Switching between desks', async ({page}) => {
+test('Switching between desks', {
+    annotation: [
+        {type: 'confluence', description: '1344443825 complete'}, // Desk switching (AUTOMATED)
+    ],
+}, async ({page}) => {
     const monitoring = new Monitoring(page);
 
     await restoreDatabaseSnapshot();
@@ -160,6 +180,133 @@ test('Switching between desks', async ({page}) => {
     await expect(page.locator(s('monitoring-view', 'article-item=Finances Story'))).toBeVisible();
     await page.goto('/#/workspace/spike-monitoring');
     await expect(page.locator(s('monitoring-view', 'article-item=Story 4'))).not.toBeVisible();
+});
+
+test('content expiry can not exceed 99999 days on a desk or a stage', async ({page}) => {
+    await restoreDatabaseSnapshot();
+    await page.goto('/#/settings/desks');
+
+    const deskRow = page.locator(s('desk--Education'));
+
+    await deskRow.locator(s('desk-actions')).click();
+    await deskRow.locator(s('desk-actions--options')).getByRole('button', {name: 'Edit'}).click();
+
+    const modal = page.locator(s('desk-config-modal'));
+    const deskExpiry = modal.locator('[sd-content-expiry][data-item="desk.edit"]');
+    const deskSave = modal.locator(s('save-and-continue')).first();
+
+    await deskExpiry.locator(s('content-expiry--days')).fill('100000');
+    await expect(deskExpiry.locator(s('content-expiry--max-days-error'))).toBeVisible();
+    await expect(deskExpiry.locator(s('content-expiry--default-label'))).not.toBeVisible();
+    await expect(deskSave).toBeDisabled();
+
+    await deskExpiry.locator(s('content-expiry--days')).fill('99999');
+    await expect(deskExpiry.locator(s('content-expiry--max-days-error'))).not.toBeVisible();
+    await expect(deskSave).toBeEnabled();
+    await deskSave.click();
+
+    // The wizard only moves on to Stages once the save succeeds.
+    const stageRow = modal.locator(s('stage--Working Stage'));
+
+    await expect(stageRow).toBeVisible();
+    await stageRow.click();
+    await stageRow.locator(s('stage-actions--edit')).click();
+
+    const stageExpiry = modal.locator('[sd-content-expiry][data-item="editStage"]');
+
+    await stageExpiry.locator(s('content-expiry--days')).fill('100000');
+    await expect(stageExpiry.locator(s('content-expiry--max-days-error'))).toBeVisible();
+    await expect(modal.locator(s('save-edited-stage'))).toBeDisabled();
+
+    await stageExpiry.locator(s('content-expiry--days')).fill('99999');
+    await expect(stageExpiry.locator(s('content-expiry--max-days-error'))).not.toBeVisible();
+    await expect(modal.locator(s('save-edited-stage'))).toBeEnabled();
+});
+
+// Sam Gamgee belongs to Sports only. After removal Sam can still open a Sports item from search
+// (its stage is globally readable), but not edit it.
+test.describe('unassigning a user from a desk', () => {
+    async function asSam(browser: Browser, run: (samPage: Page) => Promise<void>): Promise<void> {
+        const context = await browser.newContext({storageState: getLoggedOutStorageState()});
+
+        try {
+            const samPage = await context.newPage();
+
+            await loginAs(samPage, 'samgamgee', 'samgamgee');
+            await run(samPage);
+        } finally {
+            await context.close();
+        }
+    }
+
+    async function openDeskPicker(samPage: Page): Promise<Locator> {
+        const monitoring = new Monitoring(samPage);
+
+        await samPage.goto('/#/workspace/monitoring');
+        await monitoring.waitUntilReady();
+        await samPage.getByTestId('monitoring--selected-desk').click();
+
+        return samPage.getByTestId('monitoring--select-desk-options');
+    }
+
+    // `actions-button` renders in the same pass as Save, so Save is either there by then or not at all.
+    async function openSportsStoryFromSearch(samPage: Page): Promise<Locator> {
+        // an empty query matches too many items for the lazily rendered list
+        await samPage.goto('/#/search?q=sports');
+        await samPage.getByTestId('article-item').and(samPage.locator('[data-test-value="test sports story"]'))
+            .dblclick();
+
+        const topbar = samPage.getByTestId('authoring-topbar');
+
+        await expect(topbar.getByTestId('actions-button')).toBeVisible();
+
+        return topbar.getByTestId('save');
+    }
+
+    test('the user loses the desk in monitoring and can no longer edit its items', {
+        annotation: [
+            {type: 'confluence', description: '1311834261 complete'}, // Unassign user from a desk
+        ],
+    }, async ({page, browser}) => {
+        // two extra sign-ins as Sam
+        test.setTimeout(120000);
+
+        await restoreDatabaseSnapshot();
+
+        await asSam(browser, async (samPage) => {
+            const picker = await openDeskPicker(samPage);
+
+            await expect(picker.getByRole('button', {name: 'Sports'})).toBeVisible();
+            await expect(await openSportsStoryFromSearch(samPage)).toBeVisible();
+        });
+
+        const desks = new DeskSettings(page);
+
+        await desks.open();
+        await desks.openEdit('Sports');
+        await desks.openPeopleStep();
+
+        const sam = desks.member('Sam Gamgee');
+        const remove = sam.getByTestId('desk-member--remove');
+
+        await expect(sam).toBeVisible();
+        await expect(remove).toBeHidden();
+        await sam.hover();
+        await expect(remove).toBeVisible();
+        await remove.click();
+
+        await expect(sam).toHaveCount(0);
+        await expect(desks.member('Frodo Baggins')).toBeVisible();
+        await desks.saveAndClose();
+
+        await asSam(browser, async (samPage) => {
+            const picker = await openDeskPicker(samPage);
+
+            await expect(picker.getByText('No Desks Assigned')).toBeVisible();
+            await expect(picker.getByRole('button', {name: 'Sports'})).toHaveCount(0);
+            await expect(await openSportsStoryFromSearch(samPage)).toHaveCount(0);
+        });
+    });
 });
 
 // The remaining scenarios use the `legacy` snapshot (which has `Politic Desk`,
@@ -232,7 +379,13 @@ test.describe('desks - legacy snapshot', () => {
         await expiryRow.locator('input[ng-model="contentExpiry.minutes"]').fill(String(minutes));
     }
 
-    test('edit desk', async ({page}) => {
+    test('edit desk', {
+        annotation: [
+            {type: 'confluence', description: '1311834275 complete'}, // Edit general desk settings
+            {type: 'confluence', description: '1311834273 partial'}, // Edit stage
+            {type: 'confluence', description: '1335329041 complete'}, // Remove stage
+        ],
+    }, async ({page}) => {
         await restoreDatabaseSnapshot({snapshotName: 'legacy'});
         await login(page);
         await openDesksSettings(page);
@@ -337,7 +490,11 @@ test.describe('desks - legacy snapshot', () => {
         await closeDeskModal(page);
     });
 
-    test('can set stage macro for new desk', async ({page}) => {
+    test('can set stage macro for new desk', {
+        annotation: [
+            {type: 'confluence', description: '1311834271 partial'}, // Create new stage
+        ],
+    }, async ({page}) => {
         await restoreDatabaseSnapshot({snapshotName: 'legacy'});
         await login(page);
         await openDesksSettings(page);
@@ -407,7 +564,11 @@ test.describe('desks - legacy snapshot', () => {
         await closeDeskModal(page);
     });
 
-    test('can enforce incoming, outgoing and onstage rules', async ({page}) => {
+    test('can enforce incoming, outgoing and onstage rules', {
+        annotation: [
+            {type: 'confluence', description: '1311834259 partial'}, // Assign user to a desk
+        ],
+    }, async ({page}) => {
         const monitoring = new Monitoring(page);
         const deskName = `Rule Desk ${Date.now()}`;
 

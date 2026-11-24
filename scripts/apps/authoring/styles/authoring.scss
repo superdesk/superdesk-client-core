@@ -1,9 +1,11 @@
 // article-edit.scss
 // Styling for the superdesk article edit module
 // ----------------------------------------------------------------------------------------
-@import '~mixins.scss';
-@import '~variables.scss';
-@import "~sf-additional.scss";
+@use "sass:color";
+@use "sass:math";
+@import 'mixins.scss';
+@import 'variables.scss';
+@import "sf-additional.scss";
 
 #main-container.authoring {
     .authoring-embedded {
@@ -435,43 +437,30 @@ $authoring-toolbar-spacing: 10px;
 // Authoring Header
 // -------------------------------------------------
 
+// authoring-react's created and modified info, laid out like angular's `.authoring-sticky__detailed`,
+// where the whitespace between the inline boxes spaces them
 .created-modified-info {
     display: flex;
     align-items: center;
-
-    .created-modified-info--separator {
-        width: 1px;
-        height: 16px;
-        background-color: #DADADA;
-        margin-left: $authoring-toolbar-spacing;
-        margin-right: $authoring-toolbar-spacing;
-    }
+    gap: var(--gap-1);
 
     dl, dt, dd {
-        font-size: 12px;
-        line-height: 1;
-        margin-bottom: 0;
-        margin-top: 0;
-    }
-
-    dl {
-        display: flex;
-        align-items: center;
+        display: inline-block;
+        vertical-align: bottom;
+        padding: 0;
+        margin: 0;
     }
 
     dt {
-        color: $sd-gray-text;
+        font-size: 12px;
+        color: var(--color-text-subdued);
     }
+
     dd {
         color: var(--color-text-default);
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
-    }
-
-    dd + dt,
-    dt + dt {
-        margin-left: 8px;
     }
 }
 

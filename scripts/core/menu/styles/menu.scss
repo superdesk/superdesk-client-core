@@ -1,8 +1,9 @@
 // menu.scss
 // Styling for the superdesk top menu and sidebar main menu
 // ----------------------------------------------------------------------------------------
-@import '~variables.scss';
-@import '~mixins.scss';
+@use "sass:math";
+@import 'variables.scss';
+@import 'mixins.scss';
 
 
 /*
@@ -490,8 +491,8 @@ sd-system-messages {
     // ceiling for its dropdowns: lower, and page layers (widgets, subnavs, slide panes) cover them.
     z-index: calc(var(--z-index-fixed-navbar) - 1);
     hr {
-        width: $sidebar-width / 2;
-        margin: 18px $sidebar-width / 4;
+        width: math.div($sidebar-width, 2);
+        margin: 18px math.div($sidebar-width, 4);
         border-block-start: 1px dotted var(--color-line-medium);
         border-block-end: 0;
     }

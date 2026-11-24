@@ -10,14 +10,15 @@ import {Card} from 'core/ui/components/Card';
 import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {Label} from 'superdesk-ui-framework';
 import {TranslationsBody} from './TranslationsBody';
+import {TRANSLATIONS_WIDGET_ID} from './constants';
 
 const getLabel = () => gettext('Translations');
-const TRANSLATIONS_WIDGET_ID = 'translation-widget';
 
 class Translations extends React.Component<IArticleSideWidgetComponentType> {
     render() {
         return (
             <AuthoringWidgetLayout
+                bodyClassName="authoring-widget__body"
                 header={(
                     <AuthoringWidgetHeading
                         widgetId={TRANSLATIONS_WIDGET_ID}
@@ -30,12 +31,19 @@ class Translations extends React.Component<IArticleSideWidgetComponentType> {
                         initialState={this.props.initialState}
                         item={this.props.article}
                         wrapperTemplate={
-                            ({children}) =>
-                                <Spacer v gap="16" justifyContent="start">{children}</Spacer>
+                            ({children}) => (
+                                <Spacer v gap="16" justifyContent="start" data-test-id="translations-widget">
+                                    {children}
+                                </Spacer>
+                            )
                         }
                         translationTemplate={({translation, getTranslatedFromLanguage}) => (
                             <Card key={translation._id}>
-                                <div onClick={() => openArticle(translation._id, 'edit')}>
+                                <div
+                                    onClick={() => openArticle(translation._id, 'edit')}
+                                    data-test-id="translation-item"
+                                    data-test-value={translation.language}
+                                >
                                     <div>
                                         <Spacer h gap="4" justifyContent="space-between" noWrap>
                                             <span className="label">{translation.language}</span>
@@ -91,7 +99,7 @@ export function getTranslationsWidget() {
     const metadataWidget: IArticleSideWidget = {
         _id: TRANSLATIONS_WIDGET_ID,
         label: getLabel(),
-        order: 2,
+        order: 7,
         icon: 'web',
         component: Translations,
     };

@@ -1,5 +1,6 @@
 // variables/colors.scss
 // -----------------------------------------------------
+@use "sass:color";
 
 $superdesk-green:       rgba(30,176,108,1);
 
@@ -59,7 +60,7 @@ $state-border--locked:          rgb(229, 28, 35);
 $state-border--published:       rgb(94, 141, 50);
 $state-border--killed:          rgb(48, 48, 48);
 $item-background-killed:        rgb(255, 249, 248);
-$item-background-published:     lighten($state-border--published, 60%);
+$item-background-published:     color.adjust($state-border--published, $lightness: 60%);
 
 // Links
 // -------------------------

@@ -33,13 +33,12 @@ import {
 import {AuthoringWidgetLayoutComponent} from './widget-layout-component';
 import {WidgetHeaderComponent} from './widget-header-component';
 import {registerToReceivePatches, unregisterFromReceivingPatches} from 'apps/authoring-bridge/receive-patches';
-import {addInternalEventListener} from 'core/internal-events';
+import {addInternalEventListener, dispatchInternalEvent} from 'core/internal-events';
 import {
     showUnsavedChangesPrompt,
     IUnsavedChangesActionWithSaving,
 } from 'core/ui/components/prompt-for-unsaved-changes';
 import {assertNever} from 'core/helpers/typescript-helpers';
-import {WithInteractiveArticleActionsPanel} from 'core/interactive-article-actions-panel/index-hoc';
 import {sdApi} from 'api';
 import {AuthoringToolbar} from './subcomponents/authoring-toolbar';
 import {addInternalWebsocketEventListener, addWebsocketEventListener} from 'core/notification/notification';
@@ -51,9 +50,16 @@ import {preferences} from 'api/preferences';
 import {addEditorEventListener, dispatchEditorEvent} from './authoring-react-editor-events';
 import {previewAuthoringEntity} from './preview-article-modal';
 import {WithKeyBindings} from './with-keybindings';
-import {IFontSizeOption, ITheme, ProofreadingThemeModal} from './toolbar/proofreading-theme-modal';
-import {getEditorFontFamily, getEditorThemeDataTheme} from 'apps/authoring/authoring/editor-themes';
+import {ProofreadingThemeModal} from './toolbar/proofreading-theme-modal';
+import {
+    getEditorFontFamily,
+    getEditorThemeDataTheme,
+    IEditorTheme,
+    IFontSizeOption,
+} from 'apps/authoring/authoring/editor-themes';
 import {showModal} from '@sourcefabric/common';
+import {notify} from 'core/notify/notify';
+import {isHttpApiError} from 'core/helpers/network';
 import ng from 'core/services/ng';
 import {focusFirstChildInput} from 'utils/focus-first-child-input';
 import {EDITOR_3_FIELD_TYPE} from './fields/editor3';
@@ -81,7 +87,7 @@ export function getFieldsData<T>(
         })();
 
         const operationalValue = (() => {
-            if (fieldEditor.toOperationalFormat != null) {
+            if (fieldEditor?.toOperationalFormat != null) {
                 return fieldEditor.toOperationalFormat(
                     storageValue,
                     field.fieldConfig,
@@ -112,7 +118,7 @@ function serializeFieldsDataAndApplyOnEntity<T extends IBaseRestApiResponse>(
         const valueOperational = fieldsData.get(field.id);
 
         const storageValue = (() => {
-            if (fieldEditor.toStorageFormat != null) {
+            if (fieldEditor?.toStorageFormat != null) {
                 return fieldEditor.toStorageFormat(
                     valueOperational,
                     field.fieldConfig,
@@ -142,7 +148,7 @@ const ANPA_CATEGORY = {
 };
 
 function getInitialState<T extends IBaseRestApiResponse>(
-    item: {saved: T; autosaved: T},
+    item: {saved: T; autosaved: T | null},
     profile: IContentProfileV2,
     userPreferencesForFields: IStateLoaded<T>['userPreferencesForFields'],
     spellcheckerEnabled: boolean,
@@ -151,8 +157,8 @@ function getInitialState<T extends IBaseRestApiResponse>(
     storageAdapter: IStorageAdapter<T>,
     language: string,
     validationErrors: IAuthoringValidationErrors,
-    defaultTheme: ITheme,
-    proofReadingTheme: ITheme,
+    defaultTheme: IEditorTheme,
+    proofReadingTheme: IEditorTheme,
 ): IStateLoaded<T> {
     const allFields = profile.header.merge(profile.content);
 
@@ -308,7 +314,7 @@ interface IStateLoaded<T> {
      * Prevents changes to state while async operation is in progress(e.g. saving).
      */
     loading: boolean;
-    allThemes: {default: ITheme, proofreading: ITheme};
+    allThemes: {default: IEditorTheme, proofreading: IEditorTheme};
     proofreadingEnabled: boolean;
 }
 
@@ -486,6 +492,20 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
         });
     }
 
+    private computeEntity(state: IStateLoaded<T>, options?: {preferIncomplete?: IStoreValueIncomplete}): T {
+        const allFields = state.profile.header.merge(state.profile.content);
+
+        return serializeFieldsDataAndApplyOnEntity(
+            state.itemWithChanges,
+            allFields,
+            state.fieldsDataWithChanges,
+            state.userPreferencesForFields,
+            this.props.fieldsAdapter,
+            this.props.storageAdapter,
+            options?.preferIncomplete ?? false,
+        );
+    }
+
     /**
      * This is a relatively computationally expensive operation that serializes all fields.
      * It is meant to be called when an article is to be saved/autosaved.
@@ -497,19 +517,7 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             throw new Error('Authoring not initialized');
         }
 
-        const allFields = state.profile.header.merge(state.profile.content);
-
-        const itemWithFieldsApplied = serializeFieldsDataAndApplyOnEntity(
-            state.itemWithChanges,
-            allFields,
-            state.fieldsDataWithChanges,
-            state.userPreferencesForFields,
-            this.props.fieldsAdapter,
-            this.props.storageAdapter,
-            options?.preferIncomplete ?? false,
-        );
-
-        return itemWithFieldsApplied;
+        return this.computeEntity(state, options);
     }
 
     handleFieldChange(fieldId: string, data: unknown) {
@@ -526,7 +534,13 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             ...state,
             fieldsDataWithChanges: onFieldChange == null
                 ? fieldsDataUpdated
-                : onFieldChange(fieldId, fieldsDataUpdated, this.computeLatestEntity),
+                : onFieldChange(
+                    fieldId,
+                    fieldsDataUpdated,
+                    // `this.state` still holds the previous value here, so `computeLatestEntity`
+                    // would hand the consumer an item one edit behind
+                    (options) => this.computeEntity({...state, fieldsDataWithChanges: fieldsDataUpdated}, options),
+                ),
         });
     }
 
@@ -877,6 +891,37 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             }),
         );
 
+        /**
+         * marked_desks can change from outside this editor (the monitoring list, or another
+         * session). Listen to 'item:marked_desks' and update here to avoid having stale marks.
+         */
+        this.cleanupFunctionsToRunBeforeUnmounting.push(
+            addInternalWebsocketEventListener('item:marked_desks', (event) => {
+                const {item_id, mark_id, marked, user_marked, date_marked} = event.extra;
+                const state = this.state;
+
+                if (state.initialized !== true || state.itemOriginal._id !== item_id) {
+                    return;
+                }
+
+                const current = (state.itemWithChanges as unknown as IArticle).marked_desks ?? [];
+                const alreadyMarked = current.some((desk) => desk.desk_id === mark_id);
+                const shouldMark = marked === 1;
+
+                if (shouldMark === alreadyMarked) {
+                    return;
+                }
+
+                const nextMarkedDesks = shouldMark
+                    ? [...current, {desk_id: mark_id, user_marked: user_marked!, date_marked: date_marked!}]
+                    : current.filter((desk) => desk.desk_id !== mark_id);
+
+                dispatchInternalEvent('dangerouslyOverwriteAuthoringData', {
+                    item: {_id: item_id, marked_desks: nextMarkedDesks},
+                });
+            }),
+        );
+
         this.cleanupFunctionsToRunBeforeUnmounting.push(
             addInternalEventListener('dangerouslyForceReloadAuthoring', () => {
                 const state = this.state;
@@ -1036,15 +1081,76 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             }
         }
 
+        // the catch cannot tell which step rejected, and only a finished deletion really deletes
+        let autosaveDeleted = false;
+
         return this.setLoadingState(state, true)
             .then(() => this.cancelAutosave())
             .then(() => {
+                autosaveDeleted = true;
+
                 return authoringStorage.saveEntity(
                     this.computeLatestEntity(),
                     state.itemOriginal,
-                ).then((item: T) => {
-                    const nextState = getInitialState(
-                        {saved: item, autosaved: item},
+                );
+            })
+            .catch((error) => {
+                // placed before the state rebuilding below, so a failure to rebuild after a
+                // successful save is not reported as the item not being saved
+                if (this._mounted) {
+                    /**
+                     * Carrying over a deleted autosave would leave the reference pointing at
+                     * nothing, and the next cancel (a retried save, or closing while discarding)
+                     * would ask for it again. Nothing handles that rejection on the discard path.
+                     *
+                     * Clearing `loading` is the only change the setState guard allows while loading.
+                     */
+                    this.setLoadingState({
+                        ...state,
+                        itemAutosaved: autosaveDeleted ? null : state.itemAutosaved,
+                    }, false);
+
+                    // same conditions `componentDidUpdate` uses: nothing is worth autosaving
+                    // once the lock is gone or there are no changes left
+                    if (authoringStorage.isLockedInCurrentSession(state.itemOriginal) && this.hasUnsavedChanges()) {
+                        authoringStorage.autosave.schedule(
+                            () => this.computeLatestEntity({preferIncomplete: true}),
+                            (autosaved) => {
+                                // the object form is required: this class overrides `setState`
+                                // and reads `args[0]['loading']` off it
+                                if (this.state.initialized) {
+                                    this.setState({
+                                        ...this.state,
+                                        itemAutosaved: autosaved,
+                                    });
+                                }
+                            },
+                            null,
+                        );
+                    }
+                }
+
+                const serverMessage = isHttpApiError(error)
+                    ? error._issues?.['validator exception'] ?? error._error?.message
+                    : null;
+
+                notify.error(
+                    serverMessage != null
+                        ? gettext('Error. Item not updated: {{message}}', {message: serverMessage})
+                        : gettext('Error. Item not updated.'),
+                );
+
+                return Promise.reject(error);
+            })
+            .then((item: T) => {
+                let nextState: IStateLoaded<T>;
+
+                try {
+                    // `cancelAutosave()` above deleted the autosave document, so there is no
+                    // autosave to reference anymore. Passing it here would leave `itemAutosaved`
+                    // pointing at a non-existent resource and make the next autosave fail.
+                    nextState = getInitialState(
+                        {saved: item, autosaved: null},
                         state.profile,
                         state.userPreferencesForFields,
                         state.spellcheckerEnabled,
@@ -1056,13 +1162,25 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                         state.allThemes.default,
                         state.allThemes.proofreading,
                     );
-
+                } catch (error) {
+                    // the item is saved; only the editor state could not be rebuilt for it,
+                    // and the editor holds an outdated etag from here on
                     if (this._mounted) {
-                        this.setState(nextState);
+                        this.setLoadingState({...state, itemAutosaved: null}, false);
                     }
 
-                    return item;
-                });
+                    notify.error(
+                        gettext('Item was saved, but the editor could not be updated. Please reload the page.'),
+                    );
+
+                    throw error;
+                }
+
+                if (this._mounted) {
+                    this.setState(nextState);
+                }
+
+                return item;
             });
     }
 
@@ -1106,6 +1224,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                 this.hasUnsavedChanges(),
                 () => {
                     authoringStorage.autosave.cancel();
+
+                    if (state.itemAutosaved == null) {
+                        return Promise.resolve();
+                    }
 
                     return authoringStorage.autosave.delete(state.itemOriginal._id, state.itemAutosaved._etag);
                 },
@@ -1238,9 +1360,11 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             autosaved: itemWithUpdates,
         };
 
-        newProfile.header.merge(newProfile.header).forEach((x) => {
-            this.fieldRefs[x.id] = createRef();
-        });
+        if (newProfile != null) {
+            newProfile.header.merge(newProfile.content).forEach((x) => {
+                this.fieldRefs[x.id] = createRef();
+            });
+        }
 
         this.setState(getInitialState(
             item,
@@ -1290,9 +1414,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                     proofreadingEnabled: !state.proofreadingEnabled,
                 });
             },
+            proofreadingEnabled: state.proofreadingEnabled,
             printPreview: () => {
                 previewAuthoringEntity(
-                    state.profile,
+                    state.itemWithChanges,
                     state.profile,
                     state.fieldsDataWithChanges,
                 );
@@ -1308,7 +1433,14 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                     pinnedId: id === activeWidgetId ? activeWidgetId : this.props.sideWidget?.pinnedId,
                 });
             },
-            reinitialize: (item, profile) => this.reinitialize(state, item, profile),
+            reinitialize: (item, profile) => {
+                // Read this.state at call time. This runs after the dropdown's async step, so the
+                // `state` captured by the closure can be stale (e.g. an _etag bumped by a save in
+                // between); reinitializing from it would use outdated data.
+                if (this.state.initialized) {
+                    this.reinitialize(this.state, item, profile);
+                }
+            },
             getValidationErrors: () => {
                 return state.validationErrors;
             },
@@ -1365,7 +1497,12 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
 
         for (let i = 0; i < widgetsCount; i++) {
             widgetKeybindings[`ctrl+alt+${i + 1}`] = () => {
-                const nextWidgetId: string = this.props.getSideWidgetIdAtIndex(exposed.item, i);
+                const nextWidgetId = this.props.getSideWidgetIdAtIndex(exposed.item, i, readOnly);
+
+                // the widget refuses to open for this item; opening it would blank the panel
+                if (nextWidgetId == null) {
+                    return;
+                }
 
                 this.props.onSideWidgetChange({
                     activeId: nextWidgetId,
@@ -1374,7 +1511,7 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
             };
         }
 
-        const primaryToolbarWidgets: Array<ITopBarWidget<T>> = authoringOptions.actions ?? [];
+        const primaryToolbarWidgets: Array<ITopBarWidget<T>> = authoringOptions?.actions ?? [];
 
         if (authoringActions.length > 0) {
             primaryToolbarWidgets.push({
@@ -1399,8 +1536,8 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
 
         const activeTheme = state.proofreadingEnabled ? state.allThemes.proofreading : state.allThemes.default;
 
-        // Colours resolve against the `sd-editor--theme-*` class around the content section.
         const uiTheme: IAuthoringSectionTheme = {
+            // Colours resolve against the `sd-editor--theme-*` class around the content section.
             backgroundColor: 'var(--sd-editor-colour__main-bg)',
             backgroundColorSecondary: 'var(--sd-editor-colour__controls-bg)',
             textColor: 'var(--sd-editor-colour__txt)',
@@ -1441,118 +1578,127 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                 <ToolbarContextProvider
                     exposed={toolbarContextValue.exposed}
                     authoringStorage={toolbarContextValue.authoringStorage}
+                    readOnly={readOnly === true}
                 >
                     <div style={{display: 'contents'}} ref={this.setRef}>
                         {state.loading && (<Loader overlay />)}
 
                         <WithKeyBindings keyBindings={allKeyBindings}>
-                            <WithInteractiveArticleActionsPanel location="authoring">
-                                {() => (
-                                    <Layout.AuthoringFrame
-                                        header={allWidgets.length < 1 ? null : (
-                                            <AuthoringToolbar
-                                                entity={state.itemWithChanges}
-                                                widgets={allWidgets}
-                                                backgroundColor={authoringOptions?.toolbarBgColor}
-                                            />
-                                        )
-                                        }
-                                        main={(
-                                            <Layout.AuthoringMain
-                                                noPaddingForContent
-                                                hideCollapseButton={state.profile.content.count() < 1}
-                                                headerCollapsed={this.props.headerCollapsed}
-                                                toolbarCustom
-                                                toolBar={secondaryToolbarWidgets.length === 0 ? null : (
-                                                    <SubNav className="px-2">
-                                                        <AuthoringToolbar
-                                                            entity={state.itemWithChanges}
-                                                            widgets={secondaryToolbarWidgets}
-                                                            backgroundColor={authoringOptions?.toolbarBgColor}
-                                                        />
-                                                    </SubNav>
-                                                )}
-                                                headerPadding={{
-                                                    top: 8,
-                                                    bottom: state.profile.header.count() < 1 ? 8 : undefined,
-                                                    inlineEnd: allWidgets.length === 1 ? MIN_HEADER_PADDING : undefined,
-                                                    inlineStart: allWidgets.length === 1
-                                                        ? MIN_HEADER_PADDING
-                                                        : undefined,
-                                                }}
-                                                authoringHeader={(
-                                                    <div style={{width: '100%'}}>
-                                                        {this.props.headerToolbar != null && (
-                                                            <AuthoringToolbar
-                                                                entity={state.itemWithChanges}
-                                                                widgets={this.props.headerToolbar(exposed) ?? []}
-                                                                backgroundColor={authoringOptions?.toolbarBgColor}
-                                                            />
-                                                        )}
-                                                        <AuthoringSection
-                                                            fieldRefs={this.fieldRefs}
-                                                            fields={this.prepareHeaderFields(state.profile.header)}
-                                                            fieldsData={state.fieldsDataWithChanges}
-                                                            onChange={this.handleFieldChange}
-                                                            reinitialize={(item) => {
-                                                                this.reinitialize(state, item);
-                                                            }}
-                                                            language={getLanguage(state.itemWithChanges)}
-                                                            userPreferencesForFields={state.userPreferencesForFields}
-                                                            useHeaderLayout
-                                                            setUserPreferencesForFields={this.setUserPreferences}
-                                                            getVocabularyItems={this.getVocabularyItems}
-                                                            toggledFields={state.toggledFields}
-                                                            toggleField={this.toggleField}
-                                                            readOnly={readOnly}
-                                                            validationErrors={state.validationErrors}
-                                                            item={state.itemWithChanges}
-                                                            computeLatestEntity={this.computeLatestEntity}
-                                                            fieldTemplate={this.props.fieldTemplate}
-                                                        />
-                                                    </div>
-                                                )}
-                                            >
-                                                {state.profile.content.count() < 1 ? null : (
-                                                    <div
-                                                        className={`theme-editor sd-editor--theme-${activeTheme.theme}`}
-                                                        data-theme={getEditorThemeDataTheme(activeTheme.theme)}
-                                                    >
-                                                        <AuthoringSection
-                                                            fieldRefs={this.fieldRefs}
-                                                            uiTheme={uiTheme}
-                                                            padding="3.2rem 4rem 5.2rem 4rem"
-                                                            fields={state.profile.content}
-                                                            fieldsData={state.fieldsDataWithChanges}
-                                                            onChange={this.handleFieldChange}
-                                                            reinitialize={(item) => {
-                                                                this.reinitialize(state, item);
-                                                            }}
-                                                            language={getLanguage(state.itemWithChanges)}
-                                                            userPreferencesForFields={state.userPreferencesForFields}
-                                                            setUserPreferencesForFields={this.setUserPreferences}
-                                                            getVocabularyItems={this.getVocabularyItems}
-                                                            toggledFields={state.toggledFields}
-                                                            toggleField={this.toggleField}
-                                                            readOnly={readOnly}
-                                                            validationErrors={state.validationErrors}
-                                                            item={state.itemWithChanges}
-                                                            computeLatestEntity={this.computeLatestEntity}
-                                                            fieldTemplate={this.props.fieldTemplate}
-                                                        />
-                                                    </div>
-                                                )}
-                                            </Layout.AuthoringMain>
-                                        )}
-                                        sideOverlay={!isPinned && OpenWidgetComponent != null && OpenWidgetComponent}
-                                        sideOverlayOpen={!isPinned && OpenWidgetComponent != null}
-                                        sidePanel={isPinned && OpenWidgetComponent != null && OpenWidgetComponent}
-                                        sidePanelOpen={isPinned && OpenWidgetComponent != null}
-                                        sideBar={this.props.getSidebar?.(exposed)}
+                            <Layout.AuthoringFrame
+                                header={allWidgets.length < 1 ? null : (
+                                    <AuthoringToolbar
+                                        entity={state.itemWithChanges}
+                                        widgets={allWidgets}
+                                        backgroundColor={authoringOptions?.toolbarBgColor}
                                     />
+                                )
+                                }
+                                main={(
+                                    <Layout.AuthoringMain
+                                        noPaddingForContent
+                                        hideCollapseButton={state.profile.content.count() < 1}
+                                        headerCollapsed={this.props.headerCollapsed}
+                                        toolbarCustom
+                                        toolBar={secondaryToolbarWidgets.length === 0 ? null : (
+                                            <SubNav
+                                                className="authoring-secondary-toolbar"
+                                                data-test-id="authoring-secondary-toolbar"
+                                            >
+                                                <AuthoringToolbar
+                                                    entity={state.itemWithChanges}
+                                                    widgets={secondaryToolbarWidgets}
+                                                    backgroundColor={authoringOptions?.toolbarBgColor}
+                                                />
+                                            </SubNav>
+                                        )}
+                                        headerPadding={{
+                                            top: 8,
+                                            bottom: state.profile.header.count() < 1 ? 8 : undefined,
+                                            inlineEnd: allWidgets.length === 1 ? MIN_HEADER_PADDING : undefined,
+                                            inlineStart: allWidgets.length === 1
+                                                ? MIN_HEADER_PADDING
+                                                : undefined,
+                                        }}
+                                        authoringHeader={(
+                                            <div style={{width: '100%'}}>
+                                                {this.props.headerToolbar != null && (
+                                                    <AuthoringToolbar
+                                                        entity={state.itemWithChanges}
+                                                        widgets={this.props.headerToolbar(exposed) ?? []}
+                                                        backgroundColor={authoringOptions?.toolbarBgColor}
+                                                    />
+                                                )}
+                                                <AuthoringSection
+                                                    fieldRefs={this.fieldRefs}
+                                                    fields={this.prepareHeaderFields(state.profile.header)}
+                                                    fieldsData={state.fieldsDataWithChanges}
+                                                    onChange={this.handleFieldChange}
+                                                    reinitialize={(item) => {
+                                                        this.reinitialize(state, item);
+                                                    }}
+                                                    language={getLanguage(state.itemWithChanges)}
+                                                    userPreferencesForFields={state.userPreferencesForFields}
+                                                    useHeaderLayout
+                                                    setUserPreferencesForFields={this.setUserPreferences}
+                                                    getVocabularyItems={this.getVocabularyItems}
+                                                    toggledFields={state.toggledFields}
+                                                    toggleField={this.toggleField}
+                                                    readOnly={readOnly}
+                                                    validationErrors={state.validationErrors}
+                                                    item={state.itemWithChanges}
+                                                    computeLatestEntity={this.computeLatestEntity}
+                                                    fieldTemplate={this.props.fieldTemplate}
+                                                />
+                                            </div>
+                                        )}
+                                    >
+                                        {state.profile.content.count() < 1 ? null : (
+                                            <div
+                                                className={`theme-editor sd-editor--theme-${activeTheme.theme}`}
+                                                data-theme={getEditorThemeDataTheme(activeTheme.theme)}
+                                            >
+                                                <AuthoringSection
+                                                    fieldRefs={this.fieldRefs}
+                                                    uiTheme={uiTheme}
+                                                    editorTheme={activeTheme}
+                                                    padding="3.2rem 4rem 5.2rem 4rem"
+                                                    fields={state.profile.content}
+                                                    fieldsData={state.fieldsDataWithChanges}
+                                                    onChange={this.handleFieldChange}
+                                                    reinitialize={(item) => {
+                                                        this.reinitialize(state, item);
+                                                    }}
+                                                    language={getLanguage(state.itemWithChanges)}
+                                                    userPreferencesForFields={state.userPreferencesForFields}
+                                                    setUserPreferencesForFields={this.setUserPreferences}
+                                                    getVocabularyItems={this.getVocabularyItems}
+                                                    toggledFields={state.toggledFields}
+                                                    toggleField={this.toggleField}
+                                                    readOnly={readOnly}
+                                                    validationErrors={state.validationErrors}
+                                                    item={state.itemWithChanges}
+                                                    computeLatestEntity={this.computeLatestEntity}
+                                                    fieldTemplate={this.props.fieldTemplate}
+                                                />
+                                            </div>
+                                        )}
+                                    </Layout.AuthoringMain>
                                 )}
-                            </WithInteractiveArticleActionsPanel>
+                                sideOverlay={!isPinned && OpenWidgetComponent != null && OpenWidgetComponent}
+                                sideOverlayOpen={!isPinned && OpenWidgetComponent != null}
+                                sidePanel={isPinned && OpenWidgetComponent != null && OpenWidgetComponent}
+                                sidePanelOpen={isPinned && OpenWidgetComponent != null}
+                                sideBar={this.props.getSidebar?.(exposed, readOnly)}
+                            />
                         </WithKeyBindings>
+
+                        {/*
+                          * Deliberately outside the frame. The frame routes everything it is
+                          * given into a side widget slot, and those slots clip: the overlay
+                          * track is a zero-width column and the pinned track sets
+                          * `overflow-x: hidden`.
+                          */}
+                        {this.props.getOverlayPanel?.(exposed)}
                     </div>
                 </ToolbarContextProvider>
             </InlineToolbarContextProvider>

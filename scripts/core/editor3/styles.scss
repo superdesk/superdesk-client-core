@@ -1,10 +1,12 @@
 //TODO: Refactor these styles into separate smaller files.
 // Colours, borders and radii live in superdesk-ui-framework (app/styles/editor/_editor3.scss).
 
-@import '~mixins.scss';
-@import '~variables/_typography.scss';
-@import '~variables/_colors.scss';
-@import '~draft-js/dist/Draft.css';
+@use "sass:color";
+@use "sass:math";
+@import 'mixins.scss';
+@import 'variables/_typography.scss';
+@import 'variables/_colors.scss';
+@import 'draft-js/dist/Draft.css';
 
 .Editor3-root .link-toolbar {
 	font-size: 13px !important;
@@ -313,6 +315,15 @@
 		}
 	}
 }
+
+.authoring-header__item {
+	.Editor3-root {
+		&.no-toolbar { /* avoid extra padding in header */
+			padding-block-start: 0;
+		}
+	}
+}
+
 .Editor3-editor {
 	cursor: text;
 	font-size: 16px;

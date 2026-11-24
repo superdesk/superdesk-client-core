@@ -1,7 +1,7 @@
 import * as request from 'request';
 import {expect, Locator, Page} from '@playwright/test';
 
-const SUPERDESK_API_URL = (process.env.SUPERDESK_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+export const SUPERDESK_API_URL = (process.env.SUPERDESK_URL || 'http://localhost:5002/api').replace(/\/$/, '');
 
 export function restoreDatabaseSnapshot(options?: {snapshotName?: string}): Promise<void> {
     return new Promise((resolve) => {
@@ -37,14 +37,170 @@ const getTestSelector = (...testIds: Array<string>) => {
 
 export const s = getTestSelector;
 
-export async function login(page: Page) {
+/**
+ * Presses a key `times` in a row. Counted arrow presses are how a spec moves the caret inside
+ * editor3: Home/End do not move it on macOS, and a character offset is the only address a
+ * contenteditable exposes to the keyboard.
+ */
+export async function pressRepeatedly(page: Page, key: string, times: number): Promise<void> {
+    for (let i = 0; i < times; i++) {
+        await page.keyboard.press(key);
+    }
+}
+
+export async function login(page: Page): Promise<void> {
+    await loginAs(page, 'admin', 'admin');
+}
+
+/**
+ * Logs a named user in through the login form, for specs that need a second
+ * actor alongside the committed admin `storageState`.
+ *
+ * Only the users documented in `e2e/WRITING_TESTS.md` have a known password;
+ * the snapshot stores bcrypt hashes and there is no API to set one.
+ *
+ * `landsOn` is the test id of the landing page. Users without the `dashboard`
+ * privilege never reach the default `dashboard` and must name what they land on.
+ */
+export async function loginAs(
+    page: Page,
+    username: string,
+    password: string,
+    options?: {landsOn?: string},
+): Promise<void> {
     await page.goto('/');
 
-    await page.locator(s('login-page', 'username')).fill('admin');
-    await page.locator(s('login-page', 'password')).fill('admin');
-    await page.locator(s('login-page', 'submit')).click();
+    const loginPage = page.getByTestId('login-page');
 
-    await expect(page.locator(s('dashboard'))).toBeVisible();
+    await loginPage.getByTestId('username').fill(username);
+    await loginPage.getByTestId('password').fill(password);
+    await loginPage.getByTestId('submit').click();
+
+    await expect(page.getByTestId(options?.landsOn ?? 'dashboard')).toBeVisible();
+}
+
+// One MailCrab serves every e2e slot, so the URL is not per slot.
+const MAILCRAB_URL = (process.env.MAILCRAB_URL || 'http://localhost:1080').replace(/\/$/, '');
+
+interface IMailcrabMessage {
+    id: string;
+    subject: string;
+    date: string;
+    to: Array<{email: string}>;
+}
+
+async function readMailcrab<T>(page: Page, path: string): Promise<T> {
+    const response = await page.request.get(`${MAILCRAB_URL}/api/${path}`);
+
+    if (!response.ok()) {
+        throw new Error(`MailCrab ${path} answered ${response.status()}: ${await response.text()}`);
+    }
+
+    return response.json();
+}
+
+// MailCrab is shared by every e2e slot, so an email only counts when it is addressed to `to`,
+// is not in `knownMessageIds`, and links to this run's client origin.
+async function waitForEmailedLink(
+    page: Page,
+    options: {
+        to: string;
+        knownMessageIds: Set<string>;
+        isWanted: (message: IMailcrabMessage) => boolean;
+        linkPattern: RegExp;
+        description: string;
+    },
+): Promise<string> {
+    const {to, knownMessageIds, isWanted, linkPattern, description} = options;
+    const clientOrigin = new URL(page.url()).origin;
+    let link = '';
+
+    await expect.poll(async () => {
+        const candidates = (await readMailcrab<Array<IMailcrabMessage>>(page, 'messages'))
+            .filter((message) => !knownMessageIds.has(message.id))
+            .filter(isWanted)
+            .filter((message) => message.to.some((recipient) => recipient.email === to))
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+        for (const candidate of candidates) {
+            const body = await readMailcrab<{text: string}>(page, `message/${candidate.id}`);
+            const found = body.text.match(linkPattern)?.find((url) => url.startsWith(clientOrigin));
+
+            if (found != null) {
+                link = found;
+                break;
+            }
+        }
+
+        return link;
+    }, {timeout: 20000, message: `No ${description} email for ${to} arrived in MailCrab`}).not.toBe('');
+
+    return link;
+}
+
+/**
+ * Sets a password for the account owning `email` through the "Forgot password?"
+ * flow and MailCrab. Call while signed out. The `main` snapshot documents a
+ * plaintext password for the admin only and no API sets one directly.
+ */
+export async function setPasswordThroughResetEmail(
+    page: Page,
+    {email, password}: {email: string; password: string},
+): Promise<void> {
+    await page.goto('/#/reset-password/');
+
+    const resetPage = page.getByTestId('reset-password-page');
+
+    await resetPage.getByTestId('email').fill(email);
+
+    const knownMessageIds = await getMailcrabMessageIds(page);
+
+    // A page.request call issued while this POST is in flight cancels it and no
+    // email is sent, so polling must wait for the response.
+    const tokenRequest = page.waitForResponse(
+        (response) => response.url().includes('/api/reset_user_password')
+            && response.request().method() === 'POST',
+    );
+
+    await resetPage.getByTestId('get-token').click();
+    await tokenRequest;
+
+    const resetLink = await waitForEmailedLink(page, {
+        to: email,
+        knownMessageIds,
+        isWanted: (message) => message.subject === 'Reset password',
+        linkPattern: /https?:\/\/[^\s]+reset-password[^\s]+/g,
+        description: 'reset-password',
+    });
+
+    await page.goto(resetLink);
+
+    const newPassword = resetPage.getByTestId('password');
+
+    // The form stays hidden until the controller has validated the token.
+    await expect(newPassword).toBeVisible();
+    await newPassword.fill(password);
+    await resetPage.getByTestId('password-confirm').fill(password);
+    await resetPage.getByTestId('submit').click();
+
+    await expect(page.getByTestId('login-page')).toBeVisible();
+}
+
+export async function getMailcrabMessageIds(page: Page): Promise<Set<string>> {
+    return new Set((await readMailcrab<Array<IMailcrabMessage>>(page, 'messages')).map((message) => message.id));
+}
+
+export function getEmailedLink(
+    page: Page,
+    {to, subject, knownMessageIds}: {to: string; subject: string; knownMessageIds: Set<string>},
+): Promise<string> {
+    return waitForEmailedLink(page, {
+        to,
+        knownMessageIds,
+        isWanted: (message) => message.subject.includes(subject),
+        linkPattern: /https?:\/\/\S+/g,
+        description: `"${subject}"`,
+    });
 }
 
 /**

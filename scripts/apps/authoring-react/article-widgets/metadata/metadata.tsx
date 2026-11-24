@@ -17,7 +17,7 @@ import {AnnotationsPreview} from './AnnotationsPreview';
 
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Metadata');
-const METADATA_WIDGET_ID = 'metadata-widget';
+const METADATA_WIDGET_ID = 'metadata';
 
 interface IState {
     languages: Array<ILanguage>;
@@ -93,6 +93,7 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
 
         return (
             <AuthoringWidgetLayout
+                bodyClassName="authoring-widget__body"
                 header={(
                     <AuthoringWidgetHeading
                         widgetId={METADATA_WIDGET_ID}
@@ -289,7 +290,7 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
 
                         {keywords && (
                             <MetadataItem
-                                label={gettext('Word Count')}
+                                label={gettext('Keywords')}
                                 value={sdApi.vocabularies.vocabularyItemsToString(keywords)}
                             />
                         )}

@@ -3,7 +3,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="!desk.edit._id" translate>Add New Desk</h3>
         <h3 class="modal__heading" ng-show="desk.edit._id" translate translate-params-name="desk.edit.name">Edit "{{name}}" Desk</h3>
-        <a href="" class="icn-btn close-modal" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
+        <a href="" class="icn-btn close-modal" ng-click="cancel()" data-test-id="close-modal"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
 
     <div class="modal__body" sd-wizard data-name="desks" data-current-step="step.current" data-finish="cancel()" data-can-tab-change="canTabChange()">
@@ -435,13 +435,13 @@
                     <p ng-show="message">{{ message}}</p>
                     <div class="members-list">
                         <ul class="pills-list">
-                            <li ng-repeat="user in deskMembers| orderBy: 'display_name' track by user._id" ng-class="{'inactive' : !user.is_enabled || !user.is_active}">
+                            <li ng-repeat="user in deskMembers| orderBy: 'display_name' track by user._id" ng-class="{'inactive' : !user.is_enabled || !user.is_active}" data-test-id="desk-member" data-test-value="{{user.display_name}}">
                                 <span class="flex-row sibling-spacer-10">
                                     <sd-user-avatar data-user="user"></sd-user-avatar>
                                     <h5>{{:: user.display_name}}</h5> <span class="user-email">{{:: user.email}}</span>
                                 </span>
                                 <div class="actions">
-                                    <button ng-click="remove(user)"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
+                                    <button ng-click="remove(user)" data-test-id="desk-member--remove"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
                                 </div>
                             </li>
                         </ul>

@@ -111,7 +111,15 @@ export class FullPreview extends React.Component<IProps, IState> {
                     {
                         item.type === 'picture' && hideMedia !== true && item.renditions?.baseImage?.href != null
                             ? (
-                                <div>
+                                <div className="d-flex flex-col justify-start">
+                                    <a
+                                        className="btn btn--hollow btn--tertiary btn--small mb-1 ms-auto"
+                                        href={item.renditions.original.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {gettext('Original')}
+                                    </a>
                                     <img src={item.renditions.baseImage.href} />
 
                                     <MediaMetadataView

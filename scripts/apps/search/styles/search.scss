@@ -1,9 +1,10 @@
 // search.scss
 // Styling for search page, and search functionalities
 // ----------------------------------------------------------------------------------------
-@import '~mixins.scss';
-@import '~variables.scss';
-@import '~animation.scss';
+@use "sass:math";
+@import 'mixins.scss';
+@import 'variables.scss';
+@import 'animation.scss';
 
 .search-page-container {
     .archive-content {

@@ -10,7 +10,7 @@ import {throttle} from 'lodash';
 
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Find and Replace');
-const FIND_AND_REPLACE_WIDGET_ID = 'find-and-replace-widget';
+const FIND_AND_REPLACE_WIDGET_ID = 'find-replace';
 
 interface IState {
     findValue: string;
@@ -64,6 +64,7 @@ class FindAndReplaceWidget extends React.PureComponent<IArticleSideWidgetCompone
     render() {
         return (
             <AuthoringWidgetLayout
+                bodyClassName="authoring-widget__body"
                 header={(
                     <AuthoringWidgetHeading
                         widgetId={FIND_AND_REPLACE_WIDGET_ID}
@@ -165,9 +166,10 @@ export function getFindAndReplaceWidget() {
     const metadataWidget: IArticleSideWidget = {
         _id: FIND_AND_REPLACE_WIDGET_ID,
         label: getLabel(),
-        order: 1,
+        order: 2,
         icon: 'find-replace',
         component: FindAndReplaceWidget,
+        isAllowed: (article) => article.type !== 'composite', // a package has no body to search
     };
 
     return metadataWidget;
