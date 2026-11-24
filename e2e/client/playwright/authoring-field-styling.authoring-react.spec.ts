@@ -8,12 +8,25 @@ test.use({
     storageState: getStorageState({}, {authoringReact: true}),
 });
 
-const PANEL_BG = 'rgb(243, 245, 246)'; // --sd-colour-panel-bg--100
-const INTERACTIVE = 'rgb(64, 153, 191)'; // --sd-colour-interactive
-const INTERACTIVE_ALPHA_20 = 'rgba(64, 153, 191, 0.2)'; // --sd-colour-interactive--alpha-20
-const SLUGLINE = 'rgb(0, 91, 128)'; // --sd-slugline-color
-const INTERACTIVE_ACTIVE = 'rgb(51, 122, 153)'; // --sd-colour-interactive--active
-const EDITOR_BG = 'rgb(255, 255, 255)'; // --sd-colour-panel-bg--000
+/**
+ * A colour token as `target` sees it, so the app theme and any `data-theme` above it apply. The
+ * probe goes into the parent so it never lands inside an editor's content.
+ */
+function tokenColor(target: Locator, token: string): Promise<string> {
+    return target.evaluate((el, name) => {
+        const host = el.parentElement ?? el;
+        const probe = document.createElement('span');
+
+        probe.style.color = `var(${name})`;
+        host.appendChild(probe);
+
+        const value = window.getComputedStyle(probe).color;
+
+        probe.remove();
+
+        return value;
+    }, token);
+}
 
 async function openFromSports(
     page: Page,
@@ -131,7 +144,8 @@ test.describe('authoring-react field styling', () => {
         // the click leaves the pointer on the field, so move it off to prove the blue is focus
         await page.mouse.move(5, 5);
 
-        await expect.poll(() => labelStyle(label, 'background-color')).toBe(INTERACTIVE_ACTIVE);
+        await expect.poll(() => labelStyle(label, 'background-color'))
+            .toBe(await tokenColor(label, '--color-interactive-default'));
         await expect.poll(() => labelStyle(label, 'opacity')).toBe('1');
 
         // a field that is neither hovered nor focused stays grey
@@ -156,6 +170,9 @@ test.describe('authoring-react field styling', () => {
             await icon.click();
             await expect(panels).toHaveCount(1);
 
+            const surfaceBase = await tokenColor(panels.first(), '--color-surface-base');
+            const surfaceMuted = await tokenColor(panels.first(), '--color-surface-muted');
+
             const styles = await panels.first().evaluate((el) => {
                 const read = (selector: string) => {
                     const target = el.querySelector(selector);
@@ -176,13 +193,13 @@ test.describe('authoring-react field styling', () => {
                 };
             });
 
-            expect(styles.header?.background, widgetId).toBe('rgb(255, 255, 255)');
-            expect(styles.body?.background, widgetId).toBe(PANEL_BG);
+            expect(styles.header?.background, widgetId).toBe(surfaceBase);
+            expect(styles.body?.background, widgetId).toBe(surfaceMuted);
             expect(styles.body?.padding, widgetId).toBe('16px');
 
             // comments is the only one of these with a footer, and it has to match the body rather
             // than fall through to the white panel
-            expect(styles.footer?.background ?? null, widgetId).toBe(widgetId === 'comments' ? PANEL_BG : null);
+            expect(styles.footer?.background ?? null, widgetId).toBe(widgetId === 'comments' ? surfaceMuted : null);
 
             await icon.click();
             await expect(panels).toHaveCount(0);
@@ -363,7 +380,7 @@ test.describe('authoring-react top bar', () => {
 
         // the opened-articles bar at the bottom carries `close` buttons too
         const close = page.getByTestId('authoring').getByTestId('close');
-        const icon = close.locator('[class*="icon-close-small"]');
+        const icon = close.locator('svg.sd-icon-v2:has(use[href="#icon-x"])');
 
         await expect(close).toBeVisible();
         await expect(icon).toBeVisible();
@@ -503,7 +520,7 @@ test.describe('authoring-react article column', () => {
         const column = page.locator('.sd-editor-grid__editor-content');
 
         await expect(column).toBeVisible();
-        await expect(column).toHaveCSS('background-color', EDITOR_BG);
+        await expect(column).toHaveCSS('background-color', await tokenColor(column, '--color-surface-base'));
 
         // the scroller itself paints nothing, so the gutter is the column's background
         const scroller = page.locator('.sd-editor-content__main-container');
@@ -578,12 +595,14 @@ test.describe('authoring-react header field focus', () => {
             ),
         );
 
-        await style('border-bottom-color').toBe(INTERACTIVE);
-        await style('background-color').toBe(INTERACTIVE_ALPHA_20);
+        const interactive = await tokenColor(editor, '--color-interactive-default');
+
+        await style('border-bottom-color').toBe(interactive);
+        await style('background-color').toBe(await tokenColor(editor, '--color-interactive-translucent-subtle'));
 
         // one solid accent underline: the 1px border plus a 1px shadow directly under it, rather
         // than the translucent 3px ring `.Editor3-root:focus-within` draws on all four sides
-        await style('box-shadow').toBe(`${INTERACTIVE} 0px 1px 0px 0px`);
+        await style('box-shadow').toBe(`${interactive} 0px 1px 0px 0px`);
 
         // focus must not bring a frame back with it
         await expect(editor).toHaveCSS('border-top-width', '0px');
@@ -600,18 +619,21 @@ test.describe('authoring-react header field focus', () => {
         const editor = slugline.getByTestId('authoring-field-input').locator('.Editor3-root');
 
         await expect(slugline).toHaveClass(/\bauthoring-field--slugline\b/);
-        await expect(editor).toHaveCSS('color', SLUGLINE);
+
+        const sluglineColor = await tokenColor(editor, '--color-text-slugline');
+
+        await expect(editor).toHaveCSS('color', sluglineColor);
         await expect(editor).toHaveCSS('font-weight', '500');
 
         // the value element inherits both rather than carrying its own
         const value = slugline.locator('.public-DraftEditor-content');
 
-        await expect(value).toHaveCSS('color', SLUGLINE);
+        await expect(value).toHaveCSS('color', sluglineColor);
         await expect(value).toHaveCSS('font-weight', '500');
 
         await slugline.locator('[contenteditable]').first().click();
 
-        await expect(editor).toHaveCSS('color', SLUGLINE);
+        await expect(editor).toHaveCSS('color', sluglineColor);
     });
 });
 

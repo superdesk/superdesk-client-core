@@ -27,6 +27,7 @@ interface IProps {
 
 interface IFilterOption {
     id: string;
+    testId: string;
     label: string;
 
     /**
@@ -48,6 +49,7 @@ export class MonitoringFileTypeFilters extends React.Component<IProps> {
         const options: Array<IFilterOption> = [
             ...this.props.fileTypes.map((fileType) => ({
                 id: fileType.type,
+                testId: `file-type-filter--${fileType.type}`,
                 label: fileType.label,
                 icon: fileType.type === 'all' ? null : fileType.type,
                 selected: this.props.hasFileType(fileType.type),
@@ -61,6 +63,7 @@ export class MonitoringFileTypeFilters extends React.Component<IProps> {
                 .filter((profile) => profile.icon != null)
                 .map((profile) => ({
                     id: profile._id,
+                    testId: `content-profile-filter--${profile._id}`,
                     label: profile.label,
                     icon: profile.icon,
                     selected: this.props.isContentProfileFilterActive(profile._id),
@@ -77,11 +80,12 @@ export class MonitoringFileTypeFilters extends React.Component<IProps> {
                 overflow={{type: 'auto'}}
                 showOnlyHiddenInPopover={true}
                 gap="loose"
-                data-test-id="filetype-filters"
+                data-test-id="monitoring-filter-buttons"
                 renderVisibleItem={(option: IFilterOption) => (
                     <CheckboxButton
                         checked={option.selected}
                         toolTipFlow="down"
+                        data-test-id={option.testId}
                         label={option.icon == null
                             ? {text: option.label}
                             : {text: option.label, icon: option.icon, hidden: true}
