@@ -91,7 +91,7 @@ class CommentTextArea extends React.Component<any, any> {
      */
     renderSuggestion(item: IUserSuggestion | IDeskSuggestion, search, highlightedDisplay) {
         return (
-            <div className="entry">
+            <div className="entry" data-test-id="mention-suggestion">
                 {item.type === 'desk'
                     ? <IconV2 name="square-check-big" />
                     : <UserAvatar size="small" user={item.user} />

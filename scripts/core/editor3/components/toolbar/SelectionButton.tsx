@@ -45,7 +45,7 @@ const SelectionButtonComponent: React.StatelessComponent<IProps> = (
             className="Editor3-styleButton"
             role="button"
         >
-            <span className={cx} onClick={clickHandler}>
+            <span className={cx} onClick={clickHandler} data-test-id="selection-button">
                 <Icon name={iconName} ariaHidden />
             </span>
         </div>
