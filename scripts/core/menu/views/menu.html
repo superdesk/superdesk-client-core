@@ -39,11 +39,12 @@
             <span class="label label--large label--no-transform label--success label--translucent" ng-show="beta" sd-tooltip="{{ :: 'Turn off feature preview' | translate }}"
                 flow="down">feature preview</span>
         </button>
+        <div data-theme="dark-ui" class="me-2">
+            <sd-authoring-switch></sd-authoring-switch>
+        </div>
         <div style="float: inline-right">
             <sd-global-menu-horizontal></sd-global-menu-horizontal>
         </div>
-
-        <!-- <sd-authoring-switch style="margin-right: 16px""></sd-authoring-switch> -->
 
         <button class="navbtn dropdown__toggle" ng-click="toggleNotifications()"
             aria-label="{{ 'View notifications' | translate }}" data-theme="dark-ui">

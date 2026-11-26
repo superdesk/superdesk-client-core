@@ -25,7 +25,7 @@ export class SelectFilterable<T> extends React.PureComponent<IProps<T>> {
                 inlineLabel
                 labelHidden
                 kind="synchronous"
-                value={value !== null ? [value] : null}
+                value={value != null ? [value] : null}
                 getOptions={() => items.map((item) => ({value: item}))}
                 onChange={(val) => {
                     onChange(val[0] ?? null);

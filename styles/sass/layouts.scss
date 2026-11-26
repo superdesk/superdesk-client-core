@@ -57,7 +57,9 @@ body {
         #workspace-container {
             //box-shadow: 2px 0 10px 0 rgba(0,0,0,0.3);
             inset-inline-end: 44%;
-            z-index:100;
+            // Below #top-menu (6): #main-container is no stacking context, so a higher value
+            // here draws this pane over the top bar's open menus.
+            z-index: 5;
             border-inline-end: 3px solid var(--splitter-color-border);
             @include transition(all .5s);
             @media only screen and (max-width : 1430px) {

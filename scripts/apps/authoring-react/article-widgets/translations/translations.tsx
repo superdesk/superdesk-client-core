@@ -9,6 +9,7 @@ import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {Card} from 'core/ui/components/Card';
 import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {Label} from 'superdesk-ui-framework';
+import {EmptyState} from 'superdesk-ui-framework/react';
 import {TranslationsBody} from './TranslationsBody';
 import {TRANSLATIONS_WIDGET_ID} from './constants';
 
@@ -30,6 +31,12 @@ class Translations extends React.Component<IArticleSideWidgetComponentType> {
                     <TranslationsBody
                         initialState={this.props.initialState}
                         item={this.props.article}
+                        emptyTemplate={() => (
+                            <EmptyState
+                                title={gettext('There are no translations')}
+                                size="small"
+                            />
+                        )}
                         wrapperTemplate={
                             ({children}) => (
                                 <Spacer v gap="16" justifyContent="start" data-test-id="translations-widget">

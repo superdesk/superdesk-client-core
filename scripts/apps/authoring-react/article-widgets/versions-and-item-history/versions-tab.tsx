@@ -82,8 +82,9 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                     desks: Map(resDesks._items.map((item) => [item._id, item])),
                     stages: Map(resStages._items.map((item) => [item._id, item])),
                     selectedForComparison: {
-                        from: itemsReversed[1],
-                        to: itemsReversed[0],
+                        // an item with a single version has nothing to compare it against
+                        from: itemsReversed[1] ?? null,
+                        to: itemsReversed[0] ?? null,
                     },
                 });
             });
@@ -183,8 +184,9 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                     <div style={{display: 'flex', justifyContent: 'center'}}>
                         <Button
                             text={gettext('Compare')}
-                            disabled={selectedForComparison?.from != null
-                                && (selectedForComparison.from === selectedForComparison.to)
+                            disabled={selectedForComparison?.from == null
+                                || selectedForComparison?.to == null
+                                || selectedForComparison.from === selectedForComparison.to
                             }
                             onClick={() => {
                                 this.compareVersions();
