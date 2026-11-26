@@ -22,6 +22,7 @@ export class PackageGroupItems extends React.PureComponent<IProps> {
         return (
             <DropZone
                 appearance="plain"
+                data-test-id="drop-zone"
                 canDrop={() => !readOnly}
                 onDrop={(event) => {
                     const droppedItem = getDroppedItem(event);

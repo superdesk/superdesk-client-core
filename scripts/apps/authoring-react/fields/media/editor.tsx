@@ -214,6 +214,7 @@ export class Editor extends React.PureComponent<IProps> {
                     mediaItems.length > 0 && (
                         <DropZone
                             appearance="plain"
+                            data-test-id="drop-zone"
                             onDrop={this.handleDragDrop}
                             canDrop={canDrop}
                             disabled={this.props.readOnly}
@@ -274,6 +275,7 @@ export class Editor extends React.PureComponent<IProps> {
                             <SpacerBlock v gap="16" />
 
                             <DropZone
+                                data-test-id="drop-zone-placeholder"
                                 text={gettext('Drop items here or click to upload')}
                                 onDrop={this.handleDragDrop}
                                 canDrop={canDrop}

@@ -132,6 +132,7 @@ export class Editor extends React.PureComponent<IProps> {
             <Container miniToolbar={miniToolbar}>
                 <DropZone
                     appearance={linkedItemIds.length > 0 ? 'plain' : 'panel'}
+                    data-test-id={linkedItemIds.length > 0 ? 'drop-zone' : 'drop-zone-placeholder'}
                     text={gettext('Drop items here')}
                     canDrop={() => !readOnly}
                     onDrop={(event) => {
