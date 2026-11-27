@@ -660,7 +660,6 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                                                     return {
                                                         readOnly: rundownItemAction.type === 'preview'
                                                             || isLockedInOtherSession(item),
-                                                        toolbarBgColor: 'var(--color-item-bg-selected)',
                                                         actions: actions,
                                                     };
                                                 }}

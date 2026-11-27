@@ -594,7 +594,6 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                         readOnly:
                                                             rundownItemAction.type !== 'edit'
                                                             && rundownItemAction.type !== 'create',
-                                                        toolbarBgColor: 'var(--color-item-bg-selected)',
                                                         actions,
                                                     };
                                                 }}

@@ -190,6 +190,11 @@ declare module 'superdesk-api' {
     export interface IAuthoringOptions<T> {
         readOnly: boolean;
         actions: Array<ITopBarWidget<T>>;
+
+        /**
+         * @deprecated Ignored. The authoring toolbars are framework `SubNav`s and take their
+         * background from the theme.
+         */
         toolbarBgColor?: React.CSSProperties['backgroundColor'];
 
         /**
