@@ -21,7 +21,7 @@ import {
     IEditor3Config,
     IAuthoringReact,
 } from 'superdesk-api';
-import {Loader, SubNav} from 'superdesk-ui-framework/react';
+import {Loader} from 'superdesk-ui-framework/react';
 import * as Layout from 'superdesk-ui-framework/react/components/Layouts';
 import {gettext} from 'core/utils';
 import {AuthoringSection} from './authoring-section/authoring-section';
@@ -40,7 +40,11 @@ import {
 } from 'core/ui/components/prompt-for-unsaved-changes';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {sdApi} from 'api';
-import {AuthoringToolbar} from './subcomponents/authoring-toolbar';
+import {
+    AuthoringPrimaryToolbar,
+    AuthoringSecondaryToolbar,
+    AuthoringHeaderInfo,
+} from './subcomponents/authoring-toolbar';
 import {addInternalWebsocketEventListener, addWebsocketEventListener} from 'core/notification/notification';
 import {AUTHORING_FIELD_PREFERENCES} from 'core/constants';
 import {AuthoringActionsMenu} from './subcomponents/authoring-actions-menu';
@@ -1586,10 +1590,9 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                         <WithKeyBindings keyBindings={allKeyBindings}>
                             <Layout.AuthoringFrame
                                 header={allWidgets.length < 1 ? null : (
-                                    <AuthoringToolbar
+                                    <AuthoringPrimaryToolbar
                                         entity={state.itemWithChanges}
                                         widgets={allWidgets}
-                                        backgroundColor={authoringOptions?.toolbarBgColor}
                                     />
                                 )
                                 }
@@ -1600,16 +1603,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                         headerCollapsed={this.props.headerCollapsed}
                                         toolbarCustom
                                         toolBar={secondaryToolbarWidgets.length === 0 ? null : (
-                                            <SubNav
-                                                className="authoring-secondary-toolbar"
-                                                data-test-id="authoring-secondary-toolbar"
-                                            >
-                                                <AuthoringToolbar
-                                                    entity={state.itemWithChanges}
-                                                    widgets={secondaryToolbarWidgets}
-                                                    backgroundColor={authoringOptions?.toolbarBgColor}
-                                                />
-                                            </SubNav>
+                                            <AuthoringSecondaryToolbar
+                                                entity={state.itemWithChanges}
+                                                widgets={secondaryToolbarWidgets}
+                                            />
                                         )}
                                         headerPadding={{
                                             top: 8,
@@ -1622,10 +1619,9 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                         authoringHeader={(
                                             <div style={{width: '100%'}}>
                                                 {this.props.headerToolbar != null && (
-                                                    <AuthoringToolbar
+                                                    <AuthoringHeaderInfo
                                                         entity={state.itemWithChanges}
                                                         widgets={this.props.headerToolbar(exposed) ?? []}
-                                                        backgroundColor={authoringOptions?.toolbarBgColor}
                                                     />
                                                 )}
                                                 <AuthoringSection

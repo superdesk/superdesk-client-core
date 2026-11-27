@@ -7,7 +7,7 @@ import {extensions} from 'appConfig';
 import {dataApi} from 'core/helpers/CrudManager';
 import {CreatedInfo} from './created-info';
 import {ModifiedInfo} from './modified-info';
-import {AuthoringToolbar} from 'apps/authoring-react/subcomponents/authoring-toolbar';
+import {AuthoringHeaderInfo} from 'apps/authoring-react/subcomponents/authoring-toolbar';
 import {StatusInfo} from 'apps/search/components/fields/state';
 
 
@@ -89,7 +89,7 @@ export class AuthoringTopbar2React extends React.Component<IProps, IState> {
         const articleUpdatedReference = {...this.props.article};
 
         return (
-            <AuthoringToolbar
+            <AuthoringHeaderInfo
                 entity={articleUpdatedReference}
                 widgets={articleDisplayWidgets}
             />

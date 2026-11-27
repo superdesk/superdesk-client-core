@@ -65,10 +65,18 @@
     }
 }
 
-// angular's `.authoring-sticky` row and its `.authoring-sticky__theme-controls`
+// `.authoring-toolbar-1` is the shared group layout. In the two bars it sits inside a framework
+// `SubNav` (`.authoring-primary-toolbar`, `.authoring-secondary-toolbar`), so style it from there.
+// Bar styling goes on the `SubNav` through its props, never on the groups. `--inline` marks the
+// rows with no bar of their own: authoring-react's header and angular's `.authoring-sticky__detailed`.
+
+// standing in for angular's `.authoring-sticky` row and its `.authoring-sticky__theme-controls`
+// `.subnav` sets its own `padding-inline` from `--subnav-padding-inline`, so the inline padding
+// goes through that token; a plain `padding` here loses to it.
 .authoring-secondary-toolbar {
+    --subnav-padding-inline: var(--space-2);
     box-sizing: border-box;
-    padding: 4px 20px;
+    padding-block: var(--space-0-5);
 
     .authoring-toolbar-1 > :last-child {
         gap: 3px;
