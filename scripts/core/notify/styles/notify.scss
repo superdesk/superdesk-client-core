@@ -14,12 +14,29 @@
     margin-inline-start: calc(var(--notification-holder-width) / -2);
     overflow: hidden;
     padding: 0 var(--space-1-5) var(--space-1-5);
+    // The alert colours are translucent tints made for alerts inside the page. Over the page they
+    // let the content through, so each tint sits on a solid surface here.
     .alert {
+        --notify-tint: var(--color-warning-translucent-subtle);
+
+        background: linear-gradient(var(--notify-tint), var(--notify-tint)), var(--color-surface-base);
         border-radius: var(--radius-lg);
         box-shadow: 0 2px 3px -2px lch(0% 0 0 / 0.4);
         padding: var(--space-2) var(--space-4);
         margin: 0 0 var(--space-1-5);
-        opacity: 0.98;
+
+        &.alert-success {
+            --notify-tint: var(--color-success-translucent-subtle);
+        }
+
+        &.alert-danger,
+        &.alert-error {
+            --notify-tint: var(--color-alert-translucent-subtle);
+        }
+
+        &.alert-info {
+            --notify-tint: var(--color-info-translucent-subtle);
+        }
         &.success {
             border-color: var(--color-success-highlight);
         }

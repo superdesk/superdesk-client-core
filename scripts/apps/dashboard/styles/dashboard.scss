@@ -161,20 +161,8 @@
     }
 
     ::-webkit-scrollbar {
-        border-inline-start: 4px solid var(--page-color-bg) !important;
-        border-inline-end: 1px solid var(--page-color-bg) !important;
-        width: 8px !important;
-        background: var(--page-color-bg) !important;
-    }
-    ::-webkit-scrollbar-track {
-        background: var(--page-color-bg) !important;
-        border-inline-start: 3px solid var(--page-color-bg) !important;
-        &:hover {
-            background: rgba(0,0,0,.05) !important;
-        }
-    }
-    ::-webkit-scrollbar-thumb {
-        border-inline-start: 3px solid var(--page-color-bg) !important;
+        width: var(--scrollbar-size-compact);
+        height: var(--scrollbar-size-compact);
     }
 }
 

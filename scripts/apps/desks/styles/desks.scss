@@ -72,23 +72,6 @@ $desk-width: 270px;
 
     @include user-select(none);
 
-    // horizontal scroll adjustment
-    &::-webkit-scrollbar {
-        width: 18px;
-        height: 18px;
-        border-block-start: 1px solid #d0d0d0;
-    }
-    &::-webkit-scrollbar:hover {
-        background-color: var(--color-surface-muted);
-    }
-    &::-webkit-scrollbar-thumb {
-        border-block-start: 1px solid #d0d0d0;
-        background: #bbb;
-        @include box-shadow(inset 0px 1px 0px 3px var(--color-surface-muted));
-    }
-    &::-webkit-scrollbar-thumb:hover {
-        background: #777;
-    }
 
 
 
@@ -144,20 +127,6 @@ $desk-width: 270px;
             overflow-x: hidden;
             overflow-y: auto;
 
-            &::-webkit-scrollbar {
-                width: 10px;
-                height: 10px;
-            }
-            &::-webkit-scrollbar:hover {
-                background: var(--color-surface-muted);
-            }
-            &::-webkit-scrollbar-thumb {
-                background: #ddd;
-                @include box-shadow(inset 3px 2px 0px 1px var(--color-surface-muted));
-            }
-            &::-webkit-scrollbar-thumb:hover {
-                background: #ccc;
-            }
         }
     }
 }
@@ -531,22 +500,6 @@ $desk-width: 270px;
         overflow-x: hidden;
         &--full-height {
             max-height: none;
-        }
-        // vertical scroll adjustment
-        &::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-            border:none;
-        }
-        &::-webkit-scrollbar:hover {
-            background-color: var(--color-surface-muted);
-        }
-        &::-webkit-scrollbar-thumb {
-            border: none;
-            background: rgba(0,0,0,0.1);
-        }
-        &::-webkit-scrollbar-thumb:hover {
-            background: rgba(0,0,0,0.25);
         }
     }
 

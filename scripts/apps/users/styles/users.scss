@@ -385,25 +385,6 @@
     }
     .user-details-pane {
         position: static;
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-            margin: -1px 0;
-            position: fixed;
-            inset-inline-end: 10px;
-        }
-        ::-webkit-scrollbar:hover {
-            background-color: var(--color-surface-faded-translucent);
-            cursor: pointer;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--color-surface-faded-translucent);
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--color-line-light);
-            cursor: pointer;
-        }
     }
     .details-info {
         inset-block-end: 58px;
@@ -444,12 +425,8 @@ Profile page styles
 
 
     &::-webkit-scrollbar {
-            width:10px;
-            border-inline-start:0
-        }
-    &::-webkit-scrollbar-thumb {
-        border-inline-end: 2px solid var(--color-surface-muted);
-        border-inline-start: 0;
+        width: var(--scrollbar-size-compact);
+        height: var(--scrollbar-size-compact);
     }
 
     > .btn {
@@ -533,13 +510,8 @@ Profile page styles
     }
 
     ::-webkit-scrollbar {
-        border-inline-start: 9px solid var(--color-surface-muted);
-        border-inline-end: 1px solid var(--color-surface-muted);
-        width: 13px;
-        background: var(--color-surface-muted);
-    }
-    ::-webkit-scrollbar-thumb {
-        border-inline-start: 8px solid var(--color-surface-muted);
+        width: var(--scrollbar-size-compact);
+        height: var(--scrollbar-size-compact);
     }
 }
 
