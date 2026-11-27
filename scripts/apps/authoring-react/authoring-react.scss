@@ -89,11 +89,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    font-size: 10px;
+    font-size: var(--text-size-2xs);
     @include text-light();
     letter-spacing: 0.035em;
-    line-height: 34px;
-    color: $gray;
+    line-height: var(--l-height-xs);
+    color: var(--color-text-muted);
     text-transform: uppercase;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .desk-and-stage--desk {
-    color: $grayDark;
+    color: var(--color-text-default);
     @include text-semibold();
 }
 
