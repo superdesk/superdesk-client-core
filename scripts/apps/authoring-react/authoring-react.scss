@@ -9,6 +9,16 @@
     // below the monitoring pane (100), so its shadow falls across this column
     z-index: 1;
     background: $white;
+
+    // ui-framework's `1fr` columns never go below their content, the toolbar at about 460px, so
+    // on a small screen with a pinned widget the editor slid under the widget instead of shrinking
+    .sd-editor-content {
+        grid-template-columns: [editorMain] minmax(0, 1fr);
+    }
+
+    .sd-editor-content__main-container {
+        grid-template-columns: [bookmarkBar] auto [mainContent] minmax(0, 1fr);
+    }
 }
 
 // Portalled to the body so the scrolling `.sd-authoring-react` does not clip it; the insets keep it

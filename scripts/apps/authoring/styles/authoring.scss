@@ -478,7 +478,17 @@ $authoring-toolbar-spacing: 10px;
     box-shadow: var(--sd-shadow__subnav);
     position: relative;
     z-index: 3;
+
+    // When the row is narrow (a pinned widget on a small screen) the info is cut short,
+    // instead of pushing the controls over the widget
+    > :first-child {
+        min-width: 0;
+    }
+    .authoring-sticky__theme-controls {
+        flex-shrink: 0;
+    }
     .authoring-sticky__detailed {
+        min-width: 0;
         display: inline-block;
 
         dl, dt, dd, .authoring-sticky__from-extensions {
