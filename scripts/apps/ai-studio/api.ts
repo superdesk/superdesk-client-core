@@ -30,7 +30,7 @@ function readBody(response: Response): Promise<unknown> {
     });
 }
 
-function request<T>(options: {
+export function request<T>(options: {
     method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
     path: string;
     payload?: {};
