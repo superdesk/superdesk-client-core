@@ -66,6 +66,22 @@ function adjustId(fieldId: string): string {
     return FIELD_ID_TO_STORED_FIELD[fieldId] ?? fieldId;
 }
 
+/**
+ * Vocabularies that back a profile field under another id, as angular's header reads them
+ * (`helper_text.categories`, `helper_text.locators`).
+ */
+const FIELD_ID_TO_VOCABULARY_ID: {[fieldId: string]: string} = {
+    anpa_category: 'categories',
+    place: 'locators',
+};
+
+function getHelperText(fieldId: string): string | undefined {
+    const vocabularyId = FIELD_ID_TO_VOCABULARY_ID[fieldId] ?? fieldId;
+    const helperText = sdApi.vocabularies.getAll().get(vocabularyId)?.helper_text;
+
+    return (helperText ?? '').trim().length > 0 ? helperText : undefined;
+}
+
 function convertWidth(width: string): number {
     if (width === 'full') {
         return 100;
@@ -159,7 +175,12 @@ function getProfileFields<T>(
         })();
 
         if (getSection(fieldId, editorItem) === 'header') {
-            headerFields = headerFields.set(fieldV2.id, fieldV2);
+            const helperText = fieldV2.helperText ?? getHelperText(fieldV2.id);
+
+            headerFields = headerFields.set(
+                fieldV2.id,
+                helperText == null ? fieldV2 : {...fieldV2, helperText},
+            );
         } else {
             contentFields = contentFields.set(fieldV2.id, fieldV2);
         }

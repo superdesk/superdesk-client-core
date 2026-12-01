@@ -4,17 +4,54 @@ import {IExtensionActivationResult, IRestApiResponse} from 'superdesk-api';
 import {getHistoryItems, IHistoryItem, getOperationLabel} from 'apps/authoring/versioning/history/HistoryController';
 import {TimeElem} from 'apps/search/components';
 import {gettext} from 'core/utils';
-import {Spacer} from 'core/ui/components/Spacer';
-import {Card} from 'core/ui/components/Card';
 import {openArticle} from 'core/get-superdesk-api-implementation';
 import {IHighlight} from 'apps/highlights/services/HighlightsService';
 import {httpRequestJsonLocal} from 'core/helpers/network';
-import {Button, ToggleBox} from 'superdesk-ui-framework/react';
+import {
+    Button,
+    ToggleBox,
+    SimpleList,
+    SimpleListItem,
+} from 'superdesk-ui-framework/react';
 import {TransmissionDetails} from './transmission-details';
 
 type IProps = React.ComponentProps<
     IExtensionActivationResult['contributions']['authoringSideWidgets'][0]['component']
 >;
+
+interface IHistoryItemProps {
+    items: Array<IHistoryItem>;
+    current: number;
+    children?: React.ReactNode;
+}
+
+/**
+ * One history entry: the time and version, then each child as a line of its own, stacked.
+ */
+class HistoryItem extends React.PureComponent<IHistoryItemProps> {
+    render() {
+        const {items, current, children} = this.props;
+        const item = items[current];
+        const itemPrevious = items[current - 1];
+        const showVersion = item.version > 0 && item.version !== itemPrevious?.version;
+
+        return (
+            <SimpleListItem stacked gap="small" data-test-id="history-item">
+                <div className="d-flex gap-1">
+                    <TimeElem date={item._created} />
+
+                    {
+                        showVersion && (
+                            <span>{gettext('Version: {{n}}', {n: item.version})}</span>
+                        )
+                    }
+                </div>
+
+                {children}
+            </SimpleListItem>
+        );
+    }
+}
 
 interface IState {
     historyItems: Array<IHistoryItem> | null;
@@ -56,42 +93,13 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
             return null;
         }
 
-        const BaseHistoryItem: React.ComponentType<{items: Array<IHistoryItem>, current: number}> = (props) => {
-            const {items, current, children} = props;
-            const item = items[current];
-            const itemPrevious = items[current - 1];
-            const showVersion = item.version > 0 && item.version !== itemPrevious?.version;
-
-            return (
-                <Card>
-                    <Spacer v gap="8" noWrap>
-                        <Spacer h gap="8" noWrap>
-                            <div>
-                                <TimeElem date={item._created} />
-                            </div>
-
-                            {
-                                showVersion && (
-                                    <div>
-                                        {gettext('Version: {{n}}', {n: item.version})}
-                                    </div>
-                                )
-                            }
-                        </Spacer>
-
-                        {children}
-                    </Spacer>
-                </Card>
-            );
-        };
-
         return (
-            <Spacer v gap="8">
+            <SimpleList border>
                 {
                     historyItems.map((item, i) => {
                         if (item.operation === 'create') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Created by')}</strong>
                                         &nbsp;
@@ -103,12 +111,12 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{item.desk} / {item.stage}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'update') {
                             if (item.update.operation === 'deschedule') {
                                 return (
-                                    <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                    <HistoryItem items={historyItems} current={i} key={i}>
                                         <div>
                                             <strong>{gettext('Descheduled by')}</strong>
                                             &nbsp;
@@ -120,11 +128,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             &nbsp;
                                             {item.fieldsUpdated}
                                         </div>
-                                    </BaseHistoryItem>
+                                    </HistoryItem>
                                 );
                             } else {
                                 return (
-                                    <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                    <HistoryItem items={historyItems} current={i} key={i}>
                                         <div>
                                             <strong>{gettext('Updated by')}</strong>
                                             &nbsp;
@@ -136,12 +144,12 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             &nbsp;
                                             {item.fieldsUpdated}
                                         </div>
-                                    </BaseHistoryItem>
+                                    </HistoryItem>
                                 );
                             }
                         } else if (item.operation === 'duplicated_from') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Duplicated by')}</strong>
                                         &nbsp;
@@ -162,11 +170,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             </div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'duplicate') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Duplicate created by')}</strong>
                                         &nbsp;
@@ -187,11 +195,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             </div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'translate') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Translated by')}</strong>
                                         &nbsp;
@@ -212,11 +220,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             </div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'spike') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Spiked by')}</strong>
                                         &nbsp;
@@ -228,11 +236,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{gettext('from:')} {item.desk} / {item.stage}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'unspike') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Unspiked by')}</strong>
                                         &nbsp;
@@ -244,11 +252,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{gettext('from:')} {item.desk} / {item.stage}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'move') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Moved by')}</strong>
                                         &nbsp;
@@ -260,11 +268,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{gettext('from:')} {item.desk} / {item.stage}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'fetch') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Fetched by')}</strong>
                                         &nbsp;
@@ -276,11 +284,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{gettext('from:')} {item.desk} / {item.stage}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'mark' && item.update.highlight_id !== null) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Marked for highlight {{x}} by {{user}}',
@@ -293,11 +301,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             },
                                         )}
                                     </div>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'unmark' && item.update.highlight_id !== null) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Unmarked from highlight({{x}}) by {{user}}',
@@ -310,11 +318,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             },
                                         )}
                                     </div>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'mark' && item.update.desk_id !== null) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Marked for desk {{x}} by {{user}}',
@@ -327,11 +335,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             },
                                         )}
                                     </div>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'unmark' && item.update.desk_id !== null) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Unmarked from desk({{x}}) by {{user}}',
@@ -344,11 +352,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             },
                                         )}
                                     </div>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'export_highlight') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         <strong>{gettext('Exported by')}</strong>
                                         &nbsp;
@@ -371,11 +379,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                         )
                                     }
 
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'create_highlight' && item.update.highlight_id != null) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Created from highlight({{x}}) by {{user}}',
@@ -389,11 +397,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                         )}
                                     </div>
 
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'link') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext('Linked by {{user}}', {user: item.displayName})}
                                     </div>
@@ -409,11 +417,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                         />
                                     </div>
 
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'take') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Take created by {{user}}',
@@ -423,7 +431,7 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                         )}
                                     </div>
 
-                                    <Spacer h gap="4">
+                                    <div className="d-flex gap-0-5">
                                         <div>{gettext('Taken as a rewrite of')}</div>
                                         <Button
                                             text={gettext('item')}
@@ -433,12 +441,12 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             size="small"
                                             style="hollow"
                                         />
-                                    </Spacer>
-                                </BaseHistoryItem>
+                                    </div>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'reopen') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Reopened by {{user}}',
@@ -447,11 +455,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             },
                                         )}
                                     </div>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'unlink') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Unlinked by {{user}}',
@@ -473,14 +481,14 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                         })()
                                     }
 
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (
                             item.operation === 'cancel_correction'
                             || item.update?.operation === 'cancel_correction'
                         ) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Correction cancelled by {{user}}',
@@ -495,11 +503,11 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             <div>{gettext('Correction link is removed')}</div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (item.operation === 'rewrite') {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <div>
                                         {gettext(
                                             'Rewritten by {{user}}',
@@ -523,7 +531,7 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                             </div>
                                         )
                                     }
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else if (
                             item.operation === 'publish'
@@ -533,7 +541,7 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                             || item.operation === 'unpublish'
                         ) {
                             return (
-                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                <HistoryItem items={historyItems} current={i} key={i}>
                                     <strong>
                                         {getOperationLabel(item.operation, item.update.state)} {item.displayName}
                                     </strong>
@@ -541,14 +549,14 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                     <ToggleBox variant="simple" title={gettext('Details')}>
                                         <TransmissionDetails article={this.props.article} historyItem={item} key={i} />
                                     </ToggleBox>
-                                </BaseHistoryItem>
+                                </HistoryItem>
                             );
                         } else {
                             return null;
                         }
                     })
                 }
-            </Spacer>
+            </SimpleList>
         );
     }
 }

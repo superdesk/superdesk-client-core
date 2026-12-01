@@ -116,28 +116,43 @@
     @include text-semibold();
 }
 
-// Label column left of the input, as in angular. `.authoring-header__item` is not reused because
-// its row padding would add to the gaps `AuthoringSection` sets.
+// Label, toggle, input and footer (hint and character count) stacked at the field's full width.
 .authoring-header-field {
     display: flex;
-    align-items: flex-start;
-
-    .authoring-header__item-label {
-        gap: var(--gap-0-5);
-    }
-
-    .authoring-header-field__body {
-        flex: 1;
-        min-width: 0;
-    }
+    flex-direction: column;
+    min-width: 0;
 
     .authoring-field-toggle {
         margin-block-end: var(--space-1);
     }
+}
 
-    // same red as the required asterisk beside it, not `.form-label--invalid`'s
-    .authoring-header__item-label.form-label--invalid {
-        color: var(--color-alert-text);
+// angular's `.authoring-header__hint`
+.authoring-header-field__hint {
+    font-size: var(--text-size-xs);
+    line-height: 1.1;
+    font-weight: 300;
+    color: var(--color-text-muted);
+}
+
+// the invalid characters error wraps onto its own line under the character count
+.editor3-mini-toolbar .editor3-invalid-chars-error {
+    flex-basis: 100%;
+    text-align: end;
+}
+
+// the character limit settings cog beside the character count
+.editor3-mini-toolbar__button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--color-text-default);
     }
 }
 
@@ -185,6 +200,11 @@
     min-height: 2.7rem;
     padding: 2px 0 0 1px;
     word-break: break-all;
+}
+
+// wider than the framework's `--space-1-5`, which angular authoring keeps
+.sd-authoring-react .sd-editor-content__authoring-header {
+    padding-inline: var(--space-3);
 }
 
 // The framework animates `max-height` from a 1400px ceiling on a ~400px header, so the collapse

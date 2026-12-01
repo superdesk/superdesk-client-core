@@ -634,6 +634,28 @@ Profile page styles
     }
 }
 
+// The React user popup (`UserPopup`): the framework popover at a fixed width, content centred.
+.sd-popover.user-popover {
+    inline-size: 24rem;
+
+    // The popover's top padding is sized for a header row, which this card has none of.
+    padding-block-start: var(--space-1-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    text-align: center;
+}
+
+// A long name is cut, so the card keeps its size.
+.user-popover__name {
+    max-inline-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 
 // Preferences
 

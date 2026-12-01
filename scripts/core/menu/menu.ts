@@ -7,6 +7,7 @@ import {setupAuthoringReact} from './authoring-switch';
 import {AuthoringSwitch} from 'apps/authoring-react/authoring-swtich';
 import {ThemeSwitch} from './ThemeSwitch';
 import {applyUiTheme, DEFAULT_UI_THEME} from './ui-theme';
+import {registerMonitoringVisibility} from 'apps/authoring/widgets/pinned-widget-layout';
 
 SuperdeskFlagsService.$inject = [];
 function SuperdeskFlagsService() {
@@ -67,6 +68,18 @@ angular.module('superdesk.core.menu', [
 ])
 
     .service('superdeskFlags', SuperdeskFlagsService)
+
+    // hides the monitoring list to make room for a pinned widget, when configured to
+    .run(['superdeskFlags', '$rootScope', (superdeskFlags, $rootScope) => {
+        registerMonitoringVisibility({
+            isHidden: () => superdeskFlags.flags.hideMonitoring === true,
+            setHidden: (hidden: boolean) => {
+                $rootScope.$applyAsync(() => {
+                    superdeskFlags.flags.hideMonitoring = hidden;
+                });
+            },
+        });
+    }])
     .component(
         'sdGlobalMenuHorizontal',
         reactToAngular1(

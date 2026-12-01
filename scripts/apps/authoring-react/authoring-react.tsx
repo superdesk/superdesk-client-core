@@ -54,6 +54,7 @@ import {preferences} from 'api/preferences';
 import {addEditorEventListener, dispatchEditorEvent} from './authoring-react-editor-events';
 import {previewAuthoringEntity} from './preview-article-modal';
 import {WithKeyBindings} from './with-keybindings';
+import {PinnedWidgetLayoutSync} from './pinned-widget-layout-sync';
 import {ProofreadingThemeModal} from './toolbar/proofreading-theme-modal';
 import {
     getEditorFontFamily,
@@ -391,10 +392,6 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                 type: 'string',
                 _id: nextPinnedWidget,
             };
-
-            dispatchEvent(new CustomEvent('resize-monitoring', {
-                detail: {value: nextPinnedWidget ? -330 : 330},
-            }));
 
             sdApi.preferences.update(PINNED_WIDGET_USER_PREFERENCE_SETTINGS, update);
 
@@ -1695,6 +1692,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                           * `overflow-x: hidden`.
                           */}
                         {this.props.getOverlayPanel?.(exposed)}
+
+                        {isPinned && OpenWidgetComponent != null && (
+                            <PinnedWidgetLayoutSync getContainer={() => this.componentRef} />
+                        )}
                     </div>
                 </ToolbarContextProvider>
             </InlineToolbarContextProvider>

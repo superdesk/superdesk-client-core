@@ -1,6 +1,6 @@
 import React from 'react';
 import ng from 'core/services/ng';
-import {DatePickerISO} from 'superdesk-ui-framework/react';
+import {DatePickerISO, TreeSelect} from 'superdesk-ui-framework/react';
 import {
     ICommonFieldConfig,
     IDatelineUserPreferences,
@@ -9,7 +9,6 @@ import {
 } from 'superdesk-api';
 import {dateToServerString} from 'core/get-superdesk-api-implementation';
 import {getLocaleForDatePicker} from 'core/helpers/ui-framework';
-import {MultiSelectTreeWithTemplate} from 'core/ui/components/MultiSelectTreeWithTemplate';
 import {Spacer} from 'core/ui/components/Spacer';
 import {appConfig} from 'appConfig';
 
@@ -23,15 +22,12 @@ type ICancelFn = () => void;
 
 function searchOptions(
     term: string,
-    callback: (res: any) => void,
+    callback?: (res: any) => void,
 ): ICancelFn {
     const abortController = new AbortController();
 
     ng.get('places').searchDateline(term, 'en', abortController.signal).then((res) => {
-        callback({
-            nodes: res.slice(0, 10).map((item) => ({value: item})),
-            lookup: {},
-        });
+        callback?.(res.slice(0, 10).map((item) => ({value: item})));
     });
 
     return () => abortController.abort();
@@ -44,11 +40,15 @@ export class Editor extends React.PureComponent<IProps> {
         return (
             <Container>
                 <Spacer h gap="8" justifyContent="space-between" alignItems="center">
-                    <MultiSelectTreeWithTemplate
-                        allowMultiple={false}
+                    <TreeSelect
                         kind="asynchronous"
+                        label=""
+                        inlineLabel
+                        labelHidden
+                        allowMultiple={false}
+                        selectBranchWithChildren={false}
                         searchOptions={(term, callback) => searchOptions(term, callback)}
-                        values={[this.props.value?.located]}
+                        value={[this.props.value?.located]}
                         onChange={([value]) => {
                             this.props.onChange({
                                 ...this.props.value,
@@ -56,7 +56,7 @@ export class Editor extends React.PureComponent<IProps> {
                             });
                         }}
                         optionTemplate={
-                            ({item}) => item != null ? (
+                            (item) => item != null ? (
                                 <span>
                                     {item?.city}<br />
                                     <b>{item?.state}, {item?.country}</b>
@@ -64,10 +64,10 @@ export class Editor extends React.PureComponent<IProps> {
                             ) : null
                         }
                         valueTemplate={
-                            ({item}) => item != null ? (
-                                <span>
+                            (item, Wrapper) => item != null ? (
+                                <Wrapper>
                                     {item?.city}
-                                </span>
+                                </Wrapper>
                             ) : null
                         }
                         getId={(option) => option?.city_code}

@@ -5,15 +5,19 @@ import {IUser, IEditor3ValueOperational, IGenericSideWidget} from 'superdesk-api
 import {gettext} from 'core/utils';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Button, EmptyState} from 'superdesk-ui-framework/react';
+import {
+    Button,
+    EmptyState,
+    BoxedList,
+    BoxedListItem,
+    BoxedListContentRow,
+} from 'superdesk-ui-framework/react';
 import {getCustomEditor3Data, getCustomMetadataFromContentState} from 'core/editor3/helpers/editor3CustomData';
 import {getHighlightsConfig} from 'core/editor3/highlightsConfig';
 import {store} from 'core/data';
-import {Card} from 'core/ui/components/Card';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {TimeElem} from 'apps/search/components';
 import {assertNever} from 'core/helpers/typescript-helpers';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Inline comments');
@@ -49,10 +53,8 @@ class Comment extends React.PureComponent<{comment: IInlineComment}> {
             store.getState().entities.users[comment.authorId];
 
         return (
-            <Card>
-                <Spacer h gap="8" justifyContent="start" noGrow data-test-id="inline-comment">
-                    <UserAvatar user={user} />
-
+            <BoxedListItem media={<UserAvatar user={user} />} data-test-id="inline-comment">
+                <BoxedListContentRow>
                     <div>
                         <strong>{user.display_name}</strong>:
                         &nbsp;
@@ -62,31 +64,27 @@ class Comment extends React.PureComponent<{comment: IInlineComment}> {
                             <TimeElem date={comment.date} />
                         </div>
                     </div>
-                </Spacer>
+                </BoxedListContentRow>
 
                 {
                     comment.commentedText != null && (
-                        <div
-                            className="commented-text"
-                            data-test-id="commented-text"
-                            style={{
-                                paddingBlockStart: 10,
-                                marginBottom: 0,
-                            }}
-                        >
-                            <div>
-                                {gettext('Selected text:')}
-                            </div>
+                        <BoxedListContentRow>
+                            {/* `mb-0` cancels the global `.commented-text` bottom margin */}
+                            <div className="commented-text flex-1 mb-0" data-test-id="commented-text">
+                                <div>
+                                    {gettext('Selected text:')}
+                                </div>
 
-                            <strong
-                                title={comment.commentedText}
-                            >
-                                {comment.commentedText}
-                            </strong>
-                        </div>
+                                <strong
+                                    title={comment.commentedText}
+                                >
+                                    {comment.commentedText}
+                                </strong>
+                            </div>
+                        </BoxedListContentRow>
                     )
                 }
-            </Card>
+            </BoxedListItem>
         );
     }
 }
@@ -164,7 +162,7 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
         const widgetBody: JSX.Element = hasComments
             ? (
                 <div>
-                    <Spacer h gap="8" justifyContent="center" noGrow>
+                    <div className="d-flex justify-center gap-1 mb-2">
                         <Button
                             text={`${gettext('Unresolved')} (${unresolvedComments.length})`}
                             onClick={() => {
@@ -180,40 +178,34 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                             }}
                             type={this.state.selectedTab === 'resolved' ? 'primary' : undefined}
                         />
-                    </Spacer>
+                    </div>
 
-                    <SpacerBlock v gap="16" />
-
-                    <Spacer v gap="16">
-                        {
-                            commentsByField.map(({fieldId, comments}, i) => {
-                                return (
-                                    <div
-                                        key={i}
-                                        data-test-id="inline-comments-group"
-                                        data-test-value={allFields.get(fieldId).name}
-                                    >
-                                        <div className="field-label--base">
-                                            {allFields.get(fieldId).name}
-                                        </div>
-
-                                        <SpacerBlock v gap="8" />
-
-                                        <Spacer v gap="8">
-                                            {
-                                                comments.map((comment, j) => (
-                                                    <Comment
-                                                        key={j}
-                                                        comment={comment}
-                                                    />
-                                                ))
-                                            }
-                                        </Spacer>
+                    {
+                        commentsByField.map(({fieldId, comments}, i) => {
+                            return (
+                                <div
+                                    key={i}
+                                    data-test-id="inline-comments-group"
+                                    data-test-value={allFields.get(fieldId).name}
+                                >
+                                    <div className="field-label--base mb-1">
+                                        {allFields.get(fieldId).name}
                                     </div>
-                                );
-                            })
-                        }
-                    </Spacer>
+
+                                    <BoxedList>
+                                        {
+                                            comments.map((comment, j) => (
+                                                <Comment
+                                                    key={j}
+                                                    comment={comment}
+                                                />
+                                            ))
+                                        }
+                                    </BoxedList>
+                                </div>
+                            );
+                        })
+                    }
                 </div>
             )
             : (

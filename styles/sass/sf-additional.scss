@@ -1804,9 +1804,10 @@
 // SPINNER
 // ----------------------------------------------
 .spinner-big {
-    background-image: url("~images/loading-large.gif");
+    background-image: url("~images/three-dots.svg");
     background-repeat: no-repeat;
     background-position: center;
+    background-size: 60px;
     display: inline-block;
     width: 100%;
     height: 40px;
@@ -1815,9 +1816,10 @@
     text-align: center;
 }
 .spinner-alt {
-    background-image: url("~images/loading-small.gif");
+    background-image: url("~images/three-dots.svg");
     background-repeat: no-repeat;
     background-position: center;
+    background-size: 30px;
     display: inline-block;
     width: 100%;
     height: 32px;

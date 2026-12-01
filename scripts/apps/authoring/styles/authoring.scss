@@ -9,7 +9,8 @@
 
 #main-container.authoring {
     .authoring-embedded {
-        background: url('~images/loading-large.gif') no-repeat center;
+        // Same three-dots image and size as the framework's `.sd-loader`.
+        background: url('~images/three-dots.svg') no-repeat center / 60px;
     }
 }
 

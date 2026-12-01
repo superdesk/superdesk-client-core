@@ -4,7 +4,6 @@ import {assertNever} from 'core/helpers/typescript-helpers';
 import {
     ButtonGroup,
     NavButton,
-    Tooltip,
 } from 'superdesk-ui-framework/react';
 import {
     IArticle,
@@ -597,31 +596,28 @@ function getPublishToolbarWidget(
         component: (props: {entity: IArticle}) => !canOpenInteractiveActions(props.entity, action) ? null : (
             <ButtonGroup align="end">
                 <ButtonGroup subgroup={true} spaces="no-space">
-                    {/* `NavButton` renders `text` visibly only when it has no icon, so on its own
-                        this control is named for screen readers but has no hover tooltip. Angular
-                        sets both (`aria-label` and `sd-tooltip`, `authoring-topbar.html`). */}
-                    <Tooltip text={gettext('Send to / Publish')} flow="left">
-                        <NavButton
-                            type="highlight"
-                            icon="send-to"
-                            iconSize="big"
-                            text={gettext('Send to / Publish')}
-                            data-test-id="open-send-publish-pane"
-                            onClick={() => {
-                                if (panelState.active) {
-                                    panelActions.closePanel();
-                                } else {
-                                    const {tabs, activeTab} = getInteractiveActionsTabs(props.entity, action);
+                    {/* `NavButton` shows an icon button's `text` as its tooltip. */}
+                    <NavButton
+                        type="highlight"
+                        icon="send-to"
+                        iconSize="big"
+                        text={gettext('Send to / Publish')}
+                        toolTipFlow="left"
+                        data-test-id="open-send-publish-pane"
+                        onClick={() => {
+                            if (panelState.active) {
+                                panelActions.closePanel();
+                            } else {
+                                const {tabs, activeTab} = getInteractiveActionsTabs(props.entity, action);
 
-                                    dispatchInternalEvent('interactiveArticleActionStart', {
-                                        items: [props.entity],
-                                        tabs,
-                                        activeTab,
-                                    });
-                                }
-                            }}
-                        />
-                    </Tooltip>
+                                dispatchInternalEvent('interactiveArticleActionStart', {
+                                    items: [props.entity],
+                                    tabs,
+                                    activeTab,
+                                });
+                            }
+                        }}
+                    />
                 </ButtonGroup>
             </ButtonGroup>
         ),

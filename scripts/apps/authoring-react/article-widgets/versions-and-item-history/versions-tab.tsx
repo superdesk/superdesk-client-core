@@ -10,12 +10,16 @@ import {
 } from 'superdesk-api';
 import {gettext, getArticleLabel} from 'core/utils';
 import {httpRequestJsonLocal} from 'core/helpers/network';
-import {Card} from 'core/ui/components/Card';
 import {TimeElem} from 'apps/search/components';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {store} from 'core/data';
 import {StatusInfo} from 'apps/search/components/fields/state';
-import {Button, ToggleBox} from 'superdesk-ui-framework/react';
+import {
+    Button,
+    ToggleBox,
+    BoxedList,
+    BoxedListItem,
+    BoxedListContentRow,
+} from 'superdesk-ui-framework/react';
 import {notNullOrUndefined} from 'core/helpers/typescript-helpers';
 import {Map} from 'immutable';
 import {sdApi} from 'api';
@@ -145,43 +149,45 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
             store.getState().entities.users;
 
         return (
-            <Spacer v gap="8" noWrap alignItems="stretch">
+            <div className="d-flex flex-col gap-1">
                 <ToggleBox variant="simple" title={gettext('Compare versions')} initiallyOpen margin="none">
-                    <Spacer h gap="16">
-                        <SelectFilterable
-                            items={versions}
-                            value={this.state.selectedForComparison.from}
-                            onChange={(val) => {
-                                this.setState({
-                                    selectedForComparison: {
-                                        ...this.state.selectedForComparison,
-                                        from: val,
-                                    },
-                                });
-                            }}
-                            getLabel={(item) => gettext('version: {{n}}', {n: item._current_version})}
-                            required
-                        />
+                    <div className="d-flex items-center gap-2">
+                        <div className="flex-1">
+                            <SelectFilterable
+                                items={versions}
+                                value={this.state.selectedForComparison.from}
+                                onChange={(val) => {
+                                    this.setState({
+                                        selectedForComparison: {
+                                            ...this.state.selectedForComparison,
+                                            from: val,
+                                        },
+                                    });
+                                }}
+                                getLabel={(item) => gettext('version: {{n}}', {n: item._current_version})}
+                                required
+                            />
+                        </div>
 
-                        <SelectFilterable
-                            items={versions}
-                            value={this.state.selectedForComparison.to}
-                            onChange={(val) => {
-                                this.setState({
-                                    selectedForComparison: {
-                                        ...this.state.selectedForComparison,
-                                        to: val,
-                                    },
-                                });
-                            }}
-                            getLabel={(item) => gettext('version: {{n}}', {n: item._current_version})}
-                            required
-                        />
-                    </Spacer>
+                        <div className="flex-1">
+                            <SelectFilterable
+                                items={versions}
+                                value={this.state.selectedForComparison.to}
+                                onChange={(val) => {
+                                    this.setState({
+                                        selectedForComparison: {
+                                            ...this.state.selectedForComparison,
+                                            to: val,
+                                        },
+                                    });
+                                }}
+                                getLabel={(item) => gettext('version: {{n}}', {n: item._current_version})}
+                                required
+                            />
+                        </div>
+                    </div>
 
-                    <SpacerBlock v gap="8" />
-
-                    <div style={{display: 'flex', justifyContent: 'center'}}>
+                    <div className="d-flex justify-center my-1">
                         <Button
                             text={gettext('Compare')}
                             disabled={selectedForComparison?.from == null
@@ -195,71 +201,22 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                             size="small"
                         />
                     </div>
-
-                    <SpacerBlock v gap="8" />
                 </ToggleBox>
 
-                {
-                    versions.map((item, i) => {
-                        const canRevert = i !== 0 && !readOnly && !sdApi.article.isPublished(item);
+                <BoxedList>
+                    {
+                        versions.map((item, i) => {
+                            const canRevert = i !== 0 && !readOnly && !sdApi.article.isPublished(item);
 
-                        return (
-                            <Card key={i}>
-                                <Spacer h gap="8" justifyContent="space-between" noGrow>
-                                    <TimeElem date={item._created} />
-                                    <span>
-                                        {
-                                            gettext('by {{user}}', {
-                                                user: userEntities[item.version_creator].display_name,
-                                            })
-                                        }
-                                    </span>
-                                </Spacer>
-
-                                <SpacerBlock v gap="8" />
-
-                                <div>
-                                    <strong>{getArticleLabel(item)}</strong>
-                                </div>
-
-                                <SpacerBlock v gap="8" />
-
-                                {
-                                    item.task.desk != null && (
-                                        <Spacer h gap="8" justifyContent="space-between" noGrow>
-                                            <span>{desks.get(item.task.desk).name}</span>
-                                            <span>{stages.get(item.task.stage).name}</span>
-                                        </Spacer>
-                                    )
-                                }
-
-                                <SpacerBlock v gap="8" />
-
-                                <Spacer h gap="8" justifyContent="space-between" alignItems="center" noWrap>
-                                    <div>
-                                        {gettext('version: {{n}}', {n: item._current_version})}
-                                    </div>
-
-                                    <div style={{display: 'flex'}}>
-                                        <StatusInfo item={item} clickable={false} />
-                                    </div>
-                                </Spacer>
-
-                                <SpacerBlock v gap="8" />
-
-                                <Spacer h gap="8" justifyContent="space-between" alignItems="center" noGrow>
-                                    <div />
-
-                                    <Spacer
-                                        h
-                                        gap="4"
-                                        justifyContent="start"
-                                        alignItems="center"
-                                        noGrow
-                                        data-test-id="article-version-actions"
-                                        data-test-value={String(item._current_version)}
-                                    >
-                                        <div>
+                            return (
+                                <BoxedListItem
+                                    key={i}
+                                    footer={(
+                                        <div
+                                            className="d-flex gap-0-5 ms-auto"
+                                            data-test-id="article-version-actions"
+                                            data-test-value={String(item._current_version)}
+                                        >
                                             <Button
                                                 text={gettext('Preview')}
                                                 onClick={() => {
@@ -273,11 +230,9 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                                                 style="hollow"
                                                 size="small"
                                             />
-                                        </div>
 
-                                        {
-                                            canRevert && (
-                                                <div>
+                                            {
+                                                canRevert && (
                                                     <Button
                                                         text={gettext('Revert')}
                                                         onClick={() => {
@@ -286,16 +241,51 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                                                         style="hollow"
                                                         size="small"
                                                     />
+                                                )
+                                            }
+                                        </div>
+                                    )}
+                                >
+                                    <BoxedListContentRow>
+                                        <div className="d-flex flex-1 justify-between gap-1">
+                                            <TimeElem date={item._created} />
+                                            <span>
+                                                {
+                                                    gettext('by {{user}}', {
+                                                        user: userEntities[item.version_creator].display_name,
+                                                    })
+                                                }
+                                            </span>
+                                        </div>
+                                    </BoxedListContentRow>
+
+                                    <BoxedListContentRow>
+                                        <strong>{getArticleLabel(item)}</strong>
+                                    </BoxedListContentRow>
+
+                                    {
+                                        item.task.desk != null && (
+                                            <BoxedListContentRow>
+                                                <div className="d-flex flex-1 justify-between gap-1">
+                                                    <span>{desks.get(item.task.desk).name}</span>
+                                                    <span>{stages.get(item.task.stage).name}</span>
                                                 </div>
-                                            )
-                                        }
-                                    </Spacer>
-                                </Spacer>
-                            </Card>
-                        );
-                    })
-                }
-            </Spacer>
+                                            </BoxedListContentRow>
+                                        )
+                                    }
+
+                                    <BoxedListContentRow>
+                                        <div className="d-flex flex-1 justify-between items-center gap-1">
+                                            <span>{gettext('version: {{n}}', {n: item._current_version})}</span>
+                                            <StatusInfo item={item} clickable={false} />
+                                        </div>
+                                    </BoxedListContentRow>
+                                </BoxedListItem>
+                            );
+                        })
+                    }
+                </BoxedList>
+            </div>
         );
     }
 }

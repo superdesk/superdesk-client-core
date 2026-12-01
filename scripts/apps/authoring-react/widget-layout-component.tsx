@@ -10,11 +10,12 @@ export class AuthoringWidgetLayoutComponent extends React.PureComponent<IAuthori
     render() {
         const {header, body, footer, bodyPadding = 'medium'} = this.props;
 
-        // Map bodyPadding values to PanelContentBlock padding values
-        const paddingMap: Record<'none' | 'small' | 'medium', '0' | '1-5' | '3'> = {
+        // Map bodyPadding values to PanelContentBlock padding values. Without a padding value
+        // PanelContentBlock uses its default, `--space-2`.
+        const paddingMap: Record<'none' | 'small' | 'medium', '0' | '1-5' | undefined> = {
             none: '0',
             small: '1-5',
-            medium: '3',
+            medium: undefined,
         };
 
         return (
@@ -22,7 +23,7 @@ export class AuthoringWidgetLayoutComponent extends React.PureComponent<IAuthori
                 side="right"
                 open={true}
                 size="x-small"
-                background={this.props.background ?? 'base'}
+                background={this.props.background ?? 'muted'}
                 data-test-id="authoring-widget-panel"
             >
                 {header && <React.Fragment>{header}</React.Fragment>}

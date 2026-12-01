@@ -621,6 +621,9 @@ sd-system-messages {
 
     #main-container.hideMonitoring #authoring-container {
         width: 100%!important;
+
+        // no side menu to separate it from
+        border-inline-start: 0;
     }
 
     #workspace-container {

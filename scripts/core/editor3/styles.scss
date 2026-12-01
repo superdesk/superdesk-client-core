@@ -527,7 +527,10 @@
 	}
 }
 
+// The popover itself (`.sd-popover--wide`), so the width includes its padding
 .annotation-input {
+	inline-size: var(--width-container-md);
+
 	.dropdown__menu {
 		width: 465px;
 	}

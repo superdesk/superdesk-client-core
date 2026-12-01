@@ -34,8 +34,8 @@
         ng-class="superdesk.flags"
         ng-if="superdesk.flags.workspace === true"
     >
-        <div id="workspace-container" ng-if="renderMonitoring" ng-view sd-splitter-widget></div>
-        <div id="authoring-container" ng-show="superdesk.flags.authoring" sd-authoring-container></div>
+        <div id="workspace-container" data-test-id="monitoring-container" ng-if="renderMonitoring" ng-view sd-splitter-widget></div>
+        <div id="authoring-container" data-test-id="authoring-container" ng-show="superdesk.flags.authoring" sd-authoring-container></div>
 
         <div ng-if="itemsForExport != null" sd-export></div>
     </div>

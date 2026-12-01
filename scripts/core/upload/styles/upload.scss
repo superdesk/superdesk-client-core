@@ -238,7 +238,7 @@ user avatar uploader
                 &.image {
                     inset-block-start: 200px;
                     .loading {
-                        background: url('~images/loading-large.gif') no-repeat center;
+                        background: url('~images/three-dots.svg') no-repeat center / 40px;
                     }
                 }
             }

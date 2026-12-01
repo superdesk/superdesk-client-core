@@ -68,7 +68,7 @@ function labelStyle(label: Locator, property: string): Promise<string> {
 }
 
 test.describe('authoring-react field styling', () => {
-    test('lays a header field label out in a column to the left of its input', async ({page}) => {
+    test('puts a header field label above its input, which takes the full field width', async ({page}) => {
         await restoreDatabaseSnapshot();
         await openTestSportsStory(page);
 
@@ -78,15 +78,13 @@ test.describe('authoring-react field styling', () => {
 
         await expect(label).toBeVisible();
 
+        const fieldBox = (await slugline.boundingBox())!;
         const labelBox = (await label.boundingBox())!;
         const inputBox = (await input.boundingBox())!;
 
-        expect(labelBox.y).toBe(inputBox.y);
-        expect(labelBox.x + labelBox.width).toBe(inputBox.x);
-
-        // authoring-angular's `.authoring-header__item-label` column
-        expect(labelBox.width).toBe(90);
-        expect(await labelStyle(label, 'text-align')).toBe('end');
+        expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(inputBox.y);
+        expect(labelBox.x).toBe(inputBox.x);
+        expect(inputBox.width).toBe(fieldBox.width);
         expect(await labelStyle(label, 'text-transform')).toBe('uppercase');
     });
 

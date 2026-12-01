@@ -240,7 +240,7 @@ $desk-width: 270px;
     .loading {
         width: 18px;
         height: 18px;
-        background: url(~images/loading-large.gif) center center no-repeat var(--color-surface-muted);
+        background: url(~images/three-dots.svg) center center no-repeat var(--color-surface-muted);
         background-size: 18px;
         text-align: center;
     }
@@ -506,7 +506,7 @@ $desk-width: 270px;
     &__loading {
         width: 18px;
         height: 18px;
-        background: url(~images/loading-large.gif) center center no-repeat var(--color-surface-muted);
+        background: url(~images/three-dots.svg) center center no-repeat var(--color-surface-muted);
         background-size: 18px;
         text-align: center;
     }

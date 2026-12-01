@@ -139,6 +139,7 @@ class InputField extends React.PureComponent<IPropsInputField> {
             case 'object': {
                 return (
                     <ObjectEditor
+                        label={field.label ?? field.key}
                         value={valueObj}
                         disabled={disabled}
                         onChange={(_value) => this.props.update(item, field.key, _value)}

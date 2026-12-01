@@ -104,6 +104,9 @@ body {
         }
         #authoring-container {
             width: calc(100% - #{$sidebar-width}) !important;
+
+            // the splitter that separates it from the side menu is hidden with the monitoring list
+            border-inline-start: 1px solid var(--color-line-x-light);
         }
         .content-item-preview {
             display: none;
@@ -1426,7 +1429,7 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
     &.active {
         width: 100%;
         height: 100%;
-        background: #fff url('~images/loading-large.gif') no-repeat center;
+        background: #fff url('~images/three-dots.svg') no-repeat center / 60px;
         z-index: 1000;
         opacity: 0.5;
     }

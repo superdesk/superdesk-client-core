@@ -242,7 +242,7 @@
                 &.loading {
                     width: 100%;
                     height: 200px;
-                    background: var(--color-surface-muted) url(~images/loading-large.gif) center center no-repeat;
+                    background: var(--color-surface-muted) url(~images/three-dots.svg) center center / 60px no-repeat;
                 }
             }
             figure {

@@ -10,8 +10,7 @@ import {gettext} from 'core/utils';
 import {TabList} from 'core/ui/components/tabs';
 import {ConfigManualEntry} from './dropdown-manual-entry/config';
 import {ConfigFromVocabulary} from './dropdown-vocabulary/config';
-import {SpacerBlock} from 'core/ui/components/Spacer';
-import {Checkbox} from 'superdesk-ui-framework/react';
+import {CheckGroup, Checkbox, FormGroupItem, FormGroupV2, FormLayout} from 'superdesk-ui-framework/react';
 import {assertNever} from 'core/helpers/typescript-helpers';
 
 type IProps = IConfigComponentProps<IDropdownConfig>;
@@ -74,25 +73,27 @@ export class Config extends React.PureComponent<IProps, IState> {
         })();
 
         return (
-            <div>
-                <TabList
-                    tabs={[
-                        {
-                            id: sourceVocabulary,
-                            label: gettext('Vocabulary'),
-                        },
-                        {
-                            id: sourceManualEntry,
-                            label: gettext('Manual entry'),
-                        },
-                    ]}
-                    selectedTabId={this.state.source}
-                    onChange={(val: IDropdownConfig['source']) => {
-                        this.setState({source: val});
-                    }}
-                />
-
-                <SpacerBlock v gap="16" />
+            <FormLayout>
+                <FormGroupV2>
+                    <FormGroupItem composite>
+                        <TabList
+                            tabs={[
+                                {
+                                    id: sourceVocabulary,
+                                    label: gettext('Vocabulary'),
+                                },
+                                {
+                                    id: sourceManualEntry,
+                                    label: gettext('Manual entry'),
+                                },
+                            ]}
+                            selectedTabId={this.state.source}
+                            onChange={(val: IDropdownConfig['source']) => {
+                                this.setState({source: val});
+                            }}
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
 
                 {(() => {
                     if (config.source === 'manual-entry') {
@@ -114,23 +115,23 @@ export class Config extends React.PureComponent<IProps, IState> {
                     }
                 })()}
 
-                <SpacerBlock v gap="16" />
-
-                {
-                    <div>
-                        <Checkbox
-                            label={{text: gettext('Allow selecting multiple values')}}
-                            checked={config.multiple}
-                            onChange={(val: IDropdownConfig['multiple']) => {
-                                this.props.onChange({
-                                    ...config,
-                                    multiple: val,
-                                });
-                            }}
-                        />
-                    </div>
-                }
-            </div>
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <CheckGroup>
+                            <Checkbox
+                                label={{text: gettext('Allow selecting multiple values')}}
+                                checked={config.multiple}
+                                onChange={(val: IDropdownConfig['multiple']) => {
+                                    this.props.onChange({
+                                        ...config,
+                                        multiple: val,
+                                    });
+                                }}
+                            />
+                        </CheckGroup>
+                    </FormGroupItem>
+                </FormGroupV2>
+            </FormLayout>
         );
     }
 }

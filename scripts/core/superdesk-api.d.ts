@@ -39,6 +39,9 @@ declare module 'superdesk-api' {
         name: string;
         fieldType: string;
         fieldConfig: unknown & Partial<ICommonFieldConfig>;
+
+        // the field's vocabulary `helper_text`, shown under the input
+        helperText?: string;
     }
 
     export type IFieldsV2 = OrderedMap<string, IAuthoringFieldV2>;
@@ -792,7 +795,7 @@ declare module 'superdesk-api' {
         footer?: JSX.Element;
 
         // only works react based authoring
-        background?: 'base' | 'muted' | 'subdued';
+        background?: 'base' | 'muted' | 'subdued'; // default is 'muted'
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
 
         /**
@@ -3936,6 +3939,24 @@ declare module 'superdesk-api' {
             lineLength?: number;
             preview?: {
                 hideContentLabels: boolean;
+            };
+
+            /**
+             * Widths, in px, that the monitoring/authoring splitter keeps.
+             * A pinned side widget's own width comes from CSS and is measured, not configured.
+             */
+            layout?: {
+                // narrowest the monitoring list can be dragged to. Defaults to 532.
+                monitoringMinWidth?: number;
+
+                // narrowest the article can be, not counting a pinned widget. Defaults to 730.
+                authoringMinWidth?: number;
+
+                /**
+                 * How far the monitoring list narrows to make room for a pinned widget.
+                 * 0 hides the monitoring list instead. Defaults to 200.
+                 */
+                monitoringMinWidthWhenPinned?: number;
             };
 
             panels?: {

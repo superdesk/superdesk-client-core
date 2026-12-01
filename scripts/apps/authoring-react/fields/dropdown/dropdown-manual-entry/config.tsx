@@ -1,9 +1,19 @@
 import * as React from 'react';
-import {RadioButtonGroup, Button, IconButton, Checkbox, Alert} from 'superdesk-ui-framework/react';
+import {
+    Alert,
+    Button,
+    CheckGroup,
+    Checkbox,
+    FormGroupItem,
+    FormGroupV2,
+    FormLabel,
+    IconButton,
+    Input,
+    RadioButtonGroup,
+} from 'superdesk-ui-framework/react';
 import {IConfigComponentProps, IDropdownOption, IDropdownConfigManualSource} from 'superdesk-api';
 import {gettext} from 'core/utils';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
-import {assertNever, isNumeric} from 'core/helpers/typescript-helpers';
+import {isNumeric} from 'core/helpers/typescript-helpers';
 import {arrayMove} from '@sourcefabric/common';
 
 const newItemTemplate: IDropdownOption = {
@@ -13,6 +23,9 @@ const newItemTemplate: IDropdownOption = {
 
 type IDropdownConfig = IDropdownConfigManualSource;
 
+/**
+ * Rows of the dropdown config's `FormLayout`.
+ */
 export class ConfigManualEntry extends React.PureComponent<IConfigComponentProps<IDropdownConfig>> {
     constructor(props) {
         super(props);
@@ -74,112 +87,95 @@ export class ConfigManualEntry extends React.PureComponent<IConfigComponentProps
         const error = this.validate();
 
         return (
-            <Spacer v gap="16" noWrap>
-                <div>
-                    <label className="form-label">{gettext('Value type')}</label>
+            <React.Fragment>
+                <FormGroupV2>
+                    <FormGroupItem composite>
+                        <FormLabel text={gettext('Value type')} />
 
-                    <RadioButtonGroup
-                        options={[
-                            {label: gettext('Text'), value: valueTypeText},
-                            {label: gettext('Number'), value: valueTypeNumber},
-                        ]}
-                        value={config.type}
-                        onChange={(val: IDropdownConfig['type']) => {
-                            this.props.onChange({
-                                ...config,
-                                type: val,
-                                options: val === 'number' ?
-                                    config.options.map((_option) => ({
-                                        ..._option,
-                                        id: isNumeric(_option.id.toString())
-                                            ? parseFloat(_option.id.toString())
-                                            : null,
-                                    }))
-                                    : config.options,
-                            });
-                        }}
-                    />
-                </div>
+                        <RadioButtonGroup
+                            options={[
+                                {label: gettext('Text'), value: valueTypeText},
+                                {label: gettext('Number'), value: valueTypeNumber},
+                            ]}
+                            value={config.type}
+                            onChange={(val: IDropdownConfig['type']) => {
+                                this.props.onChange({
+                                    ...config,
+                                    type: val,
+                                    options: val === 'number' ?
+                                        config.options.map((_option) => ({
+                                            ..._option,
+                                            id: isNumeric(_option.id.toString())
+                                                ? parseFloat(_option.id.toString())
+                                                : null,
+                                        }))
+                                        : config.options,
+                                });
+                            }}
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
 
-                <div>
-                    <label className="form-label">{gettext('Options:')}</label>
+                {/* The framework's row-label markup; FormGroupV2's rowLabel only takes a single row. */}
+                <div className="form-group__wrapper">
+                    <label className="form-group__label">{gettext('Options:')}</label>
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>{gettext('ID')}</th>
-                                <th>{gettext('label')}</th>
-                                <th>{gettext('{{field}} (optional)', {field: gettext('color')})}</th>
-                                <th />
-                            </tr>
-                        </thead>
+                    {
+                        config.options.map((option, i) => {
+                            const numericId = typeof option.id === 'number' ? option.id : undefined;
+                            const colorLabel = gettext('{{field}} (optional)', {field: gettext('color')});
 
-                        <tbody>
-                            {
-                                config.options.map((option, i) => (
-                                    <tr key={i}>
-                                        <td>
-                                            <input
-                                                type={config.type}
-                                                value={option.id ?? ''}
-                                                onChange={(event) => {
-                                                    const value = (() => {
-                                                        if (config.type === 'text') {
-                                                            return event.target.value;
-                                                        } else if (config.type === 'number') {
-                                                            return event.target.value === ''
-                                                                ? null
-                                                                : parseFloat(event.target.value);
-                                                        } else {
-                                                            assertNever(config.type);
-                                                        }
-                                                    })();
+                            const setOption = (patch: Partial<IDropdownOption>) => {
+                                this.props.onChange({
+                                    ...config,
+                                    options: config.options.map(
+                                        (_opt, _i) => i === _i ? {..._opt, ...patch} : _opt,
+                                    ),
+                                });
+                            };
 
-                                                    this.props.onChange({
-                                                        ...config,
-                                                        options: config.options.map(
-                                                            (_opt, _i) => i === _i ? {..._opt, id: value} : _opt,
-                                                        ),
-                                                    });
-                                                }}
-                                            />
-                                        </td>
+                            return (
+                                <FormGroupV2 key={i}>
+                                    <FormGroupItem>
+                                        {
+                                            config.type === 'number' ? (
+                                                <Input
+                                                    type="number"
+                                                    label={gettext('ID')}
+                                                    value={numericId}
+                                                    onChange={(id) => setOption({id})}
+                                                />
+                                            ) : (
+                                                <Input
+                                                    type="text"
+                                                    label={gettext('ID')}
+                                                    value={option.id?.toString() ?? ''}
+                                                    onChange={(id) => setOption({id})}
+                                                />
+                                            )
+                                        }
+                                    </FormGroupItem>
 
-                                        <td>
-                                            <input
-                                                type="text"
-                                                value={option.label}
-                                                onChange={(event) => {
-                                                    const {value} = event.target;
+                                    <FormGroupItem>
+                                        <Input
+                                            type="text"
+                                            label={gettext('label')}
+                                            value={option.label}
+                                            onChange={(label) => setOption({label})}
+                                        />
+                                    </FormGroupItem>
 
-                                                    this.props.onChange({
-                                                        ...config,
-                                                        options: config.options.map(
-                                                            (_opt, _i) => i === _i ? {..._opt, label: value} : _opt,
-                                                        ),
-                                                    });
-                                                }}
-                                            />
-                                        </td>
+                                    <FormGroupItem autoWidth>
+                                        <input
+                                            type="color"
+                                            aria-label={colorLabel}
+                                            value={option.color ?? '#ffffff'}
+                                            onChange={(event) => setOption({color: event.target.value})}
+                                        />
+                                    </FormGroupItem>
 
-                                        <td>
-                                            <input
-                                                type="color"
-                                                value={option.color ?? '#ffffff'}
-                                                onChange={(event) => {
-                                                    const {value} = event.target;
-
-                                                    this.props.onChange({
-                                                        ...config,
-                                                        options: config.options.map(
-                                                            (_opt, _i) => i === _i ? {..._opt, color: value} : _opt,
-                                                        ),
-                                                    });
-                                                }}
-                                            />
-                                        </td>
-
-                                        <td>
+                                    <FormGroupItem autoWidth>
+                                        <div className="d-flex">
                                             <IconButton
                                                 ariaValue={gettext('Remove')}
                                                 icon="remove-sign"
@@ -216,53 +212,59 @@ export class ConfigManualEntry extends React.PureComponent<IConfigComponentProps
                                                     });
                                                 }}
                                             />
-                                        </td>
-                                    </tr>
-                                ))
-                            }
-                        </tbody>
-                    </table>
-
-                    {
-                        error != null && (
-                            <React.Fragment>
-                                <SpacerBlock v gap="16" />
-
-                                <Alert type="alert" size="small">{error}</Alert>
-                            </React.Fragment>
-                        )
+                                        </div>
+                                    </FormGroupItem>
+                                </FormGroupV2>
+                            );
+                        })
                     }
-
-                    <SpacerBlock v gap="16" />
-
-                    <Button
-                        text={gettext('Add')}
-                        onClick={() => {
-                            this.props.onChange({
-                                ...config,
-                                options: config.options.concat(newItemTemplate),
-                            });
-                        }}
-                    />
                 </div>
 
                 {
-                    someItemsHaveColorsSelected && (
-                        <div>
-                            <Checkbox
-                                label={{text: gettext('Round corners for dropdown items')}}
-                                checked={config.roundCorners}
-                                onChange={(val: IDropdownConfig['roundCorners']) => {
-                                    this.props.onChange({
-                                        ...config,
-                                        roundCorners: val,
-                                    });
-                                }}
-                            />
-                        </div>
+                    error != null && (
+                        <FormGroupV2>
+                            <FormGroupItem composite>
+                                <Alert type="alert" size="small">{error}</Alert>
+                            </FormGroupItem>
+                        </FormGroupV2>
                     )
                 }
-            </Spacer>
+
+                <FormGroupV2>
+                    <FormGroupItem autoWidth composite>
+                        <Button
+                            text={gettext('Add')}
+                            onClick={() => {
+                                this.props.onChange({
+                                    ...config,
+                                    options: config.options.concat(newItemTemplate),
+                                });
+                            }}
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+
+                {
+                    someItemsHaveColorsSelected && (
+                        <FormGroupV2>
+                            <FormGroupItem>
+                                <CheckGroup>
+                                    <Checkbox
+                                        label={{text: gettext('Round corners for dropdown items')}}
+                                        checked={config.roundCorners}
+                                        onChange={(val: IDropdownConfig['roundCorners']) => {
+                                            this.props.onChange({
+                                                ...config,
+                                                roundCorners: val,
+                                            });
+                                        }}
+                                    />
+                                </CheckGroup>
+                            </FormGroupItem>
+                        </FormGroupV2>
+                    )
+                }
+            </React.Fragment>
         );
     }
 }

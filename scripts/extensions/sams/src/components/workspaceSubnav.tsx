@@ -301,17 +301,14 @@ export class WorkspaceSubnavComponent extends React.PureComponent<IProps> {
                                     action: ASSET_ACTIONS.DOWNLOAD,
                                     onSelect: this.onDownloadMultipleAssetsCompressedBinary,
                                 }]).map((action) => (
-                                    <Tooltip
+                                    // `NavButton` shows an icon button's `text` as its tooltip.
+                                    <NavButton
                                         key={action.id}
+                                        icon={action.icon}
                                         text={action.label}
-                                        flow="down"
-                                    >
-                                        <NavButton
-                                            icon={action.icon}
-                                            text={action.label}
-                                            onClick={action.onSelect}
-                                        />
-                                    </Tooltip>
+                                        toolTipFlow="down"
+                                        onClick={action.onSelect}
+                                    />
                                 ))}
                             </div>
                         </div>
