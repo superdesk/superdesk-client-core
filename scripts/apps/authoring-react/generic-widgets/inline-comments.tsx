@@ -18,6 +18,9 @@ import {store} from 'core/data';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {TimeElem} from 'apps/search/components';
 import {assertNever} from 'core/helpers/typescript-helpers';
+import {TextWithMentions} from 'apps/users/components';
+import {getRangeAndTextForStyleInRawState} from 'core/editor3/helpers/highlights';
+import {ContentState, convertToRaw} from 'draft-js';
 
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Inline comments');
@@ -30,63 +33,134 @@ interface IState {
     selectedTab: IInlineCommentsTab;
 }
 
+interface IInlineCommentReply {
+    authorId: IUser['_id'];
+    msg: string;
+    date: string | Date;
+}
+
 interface IInlineComment {
     author: string;
     authorId: IUser['_id'];
     msg: string;
-    commentedText: string;
-    date: string;
+    commentedText?: string;
+    date: string | Date;
     email: string;
-    replies: Array<any>;
+    replies: Array<IInlineCommentReply>;
     resolutionInfo?: {
         resolverUserId: string;
-        date: string;
+        date: string | Date;
     };
 }
 
 const COMMENTS_WIDGET_ID = 'inline-comments-widget-generic';
 
-class Comment extends React.PureComponent<{comment: IInlineComment}> {
-    render() {
-        const {comment} = this.props;
-        const user =
-            store.getState().entities.users[comment.authorId];
+/**
+ * Comments of a field that are not resolved yet. Unlike resolved ones, they do not store
+ * the text they were made on, so it is read from the highlighted range.
+ */
+export function getUnresolvedCommentsFromContentState(contentState: ContentState): Array<IInlineComment> {
+    const highlights = getCustomMetadataFromContentState(contentState, getHighlightsConfig().COMMENT.type);
 
-        return (
-            <BoxedListItem media={<UserAvatar user={user} />} data-test-id="inline-comment">
-                <BoxedListContentRow>
-                    <div>
-                        <strong>{user.display_name}</strong>:
-                        &nbsp;
-                        {comment.msg}
-
-                        <div>
-                            <TimeElem date={comment.date} />
-                        </div>
-                    </div>
-                </BoxedListContentRow>
-
-                {
-                    comment.commentedText != null && (
-                        <BoxedListContentRow>
-                            {/* `mb-0` cancels the global `.commented-text` bottom margin */}
-                            <div className="commented-text flex-1 mb-0" data-test-id="commented-text">
-                                <div>
-                                    {gettext('Selected text:')}
-                                </div>
-
-                                <strong
-                                    title={comment.commentedText}
-                                >
-                                    {comment.commentedText}
-                                </strong>
-                            </div>
-                        </BoxedListContentRow>
-                    )
-                }
-            </BoxedListItem>
-        );
+    if (highlights.length < 1) {
+        return [];
     }
+
+    const rawContentState = convertToRaw(contentState);
+
+    return highlights.map(({styleName, obj}) => ({
+        ...(obj.data as IInlineComment),
+        commentedText: getRangeAndTextForStyleInRawState(rawContentState, styleName).highlightedText,
+    }));
+}
+
+function getUserName(userId: IUser['_id']): string {
+    const user: IUser | undefined = store.getState().entities.users[userId];
+
+    return user?.display_name || user?.username || '';
+}
+
+function CommentMessage({msg, authorId, date}: {authorId: IUser['_id']; msg: string; date: string | Date}) {
+    return (
+        <div>
+            <strong>{getUserName(authorId)}:</strong>
+            &nbsp;
+            <TextWithMentions message={msg} />
+
+            <div>
+                <TimeElem date={date} />
+            </div>
+        </div>
+    );
+}
+
+function Comment({comment}: {comment: IInlineComment}) {
+    return (
+        <BoxedListItem
+            media={<UserAvatar user={store.getState().entities.users[comment.authorId]} />}
+            data-test-id="inline-comment"
+        >
+            <BoxedListContentRow>
+                <CommentMessage authorId={comment.authorId} msg={comment.msg} date={comment.date} />
+            </BoxedListContentRow>
+
+            {
+                (comment.replies ?? []).length > 0 && (
+                    <BoxedListContentRow>
+                        <div className="d-flex flex-col gap-1 ps-2">
+                            {
+                                comment.replies.map((reply, i) => (
+                                    <div
+                                        key={i}
+                                        className="d-flex gap-1"
+                                        data-test-id="inline-comment-reply"
+                                    >
+                                        <UserAvatar user={store.getState().entities.users[reply.authorId]} />
+
+                                        <CommentMessage
+                                            authorId={reply.authorId}
+                                            msg={reply.msg}
+                                            date={reply.date}
+                                        />
+                                    </div>
+                                ))
+                            }
+                        </div>
+                    </BoxedListContentRow>
+                )
+            }
+
+            {
+                comment.commentedText != null && (
+                    <BoxedListContentRow>
+                        {/* `mb-0` cancels the global `.commented-text` bottom margin */}
+                        <div className="commented-text flex-1 mb-0" data-test-id="commented-text">
+                            <div>
+                                {gettext('Selected text:')}
+                            </div>
+
+                            <strong
+                                title={comment.commentedText}
+                            >
+                                {comment.commentedText}
+                            </strong>
+                        </div>
+                    </BoxedListContentRow>
+                )
+            }
+
+            {
+                comment.resolutionInfo != null && (
+                    <BoxedListContentRow>
+                        <div data-test-id="resolution">
+                            {`${gettext('Resolved by')} ${getUserName(comment.resolutionInfo.resolverUserId)} `}
+                            <TimeElem date={comment.resolutionInfo.date} />
+                        </div>
+                    </BoxedListContentRow>
+                )
+            }
+        </BoxedListItem>
+    );
 }
 
 export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
@@ -133,10 +207,7 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
 
             return {
                 fieldId: field.id,
-                comments: getCustomMetadataFromContentState(
-                    value.contentState,
-                    getHighlightsConfig().COMMENT.type,
-                ).map((item) => item.obj.data as IInlineComment),
+                comments: getUnresolvedCommentsFromContentState(value.contentState),
             };
         }).filter(({comments}) => comments.length > 0);
     }
