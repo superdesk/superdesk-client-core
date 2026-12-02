@@ -2,6 +2,7 @@ import type {IArticleSideWidget} from 'superdesk-api';
 import {sdApi} from 'api';
 import {registerInternalExtension} from 'core/helpers/register-internal-extension';
 import {AIActionsWidget, AI_ACTIONS_WIDGET_ID, getAIActionsWidgetLabel} from './ai-actions-widget';
+import {canRunActionsOn} from './helpers';
 
 /** Server privilege to run AI actions on content */
 const AI_PRIVILEGE = 'ai';
@@ -14,7 +15,7 @@ export function getAIActionsWidget(): IArticleSideWidget {
         order: 100,
         icon: 'open-ai',
         component: AIActionsWidget,
-        isAllowed: () => sdApi.user.hasPrivilege(AI_PRIVILEGE),
+        isAllowed: (article) => sdApi.user.hasPrivilege(AI_PRIVILEGE) && canRunActionsOn(article),
     };
 }
 

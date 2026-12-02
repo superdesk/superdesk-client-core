@@ -1,6 +1,7 @@
 import type {IArticle, IContentProfile} from 'superdesk-api';
 import type {IAvailableAIAction} from './interfaces';
 import {
+    canRunActionsOn,
     getFieldPatch,
     getInputFields,
     groupActions,
@@ -61,6 +62,16 @@ describe('ai actions widget: helpers', () => {
 
         expect(getFieldPatch(article, 'abstract', '<p>x</p>')).toEqual({abstract: '<p>x</p>'});
         expect(getFieldPatch(article, 'teaser', '<p>x</p>')).toEqual({extra: {other: 'kept', teaser: '<p>x</p>'}});
+    });
+
+    it('offers actions only for items the server looks up in archive', () => {
+        const item = (_type?: string) => ({_type} as unknown as IArticle);
+
+        expect(canRunActionsOn(item('archive'))).toBe(true);
+        expect(canRunActionsOn(item())).toBe(true);
+        expect(canRunActionsOn(item('legal_archive'))).toBe(false);
+        expect(canRunActionsOn(item('archived'))).toBe(false);
+        expect(canRunActionsOn(item('externalsource'))).toBe(false);
     });
 
     it('treats the output field as available unless the known profile leaves it out', () => {

@@ -4,6 +4,13 @@ import type {IAIActionType} from 'apps/ai-studio/interfaces';
 import {isFieldEnabledInProfile} from 'apps/ai-studio/helpers/field-options';
 import type {IAIActionGroup, IAvailableAIAction} from './interfaces';
 
+/** Items the server can not run actions on: it looks items up in `archive` only */
+const UNSUPPORTED_ITEM_TYPES = ['legal_archive', 'archived', 'externalsource'];
+
+export function canRunActionsOn(article: IArticle): boolean {
+    return !UNSUPPORTED_ITEM_TYPES.includes(article._type ?? '');
+}
+
 /** Groups follow this order; types the client does not know yet go last */
 const ACTION_TYPE_ORDER: Array<IAIActionType> = ['suggestion', 'summary', 'rewrite', 'translation'];
 
