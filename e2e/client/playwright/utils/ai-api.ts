@@ -27,6 +27,28 @@ export function createAIProvider(baseUrl: string, model: string): Promise<string
     });
 }
 
+/**
+ * A provider and two actions: "Headline ideas" (suggestion, 3 answers, also reads the headline so
+ * it runs on items without a body) and "Abstract summary"
+ */
+export async function seedAIActions(baseUrl: string, model: string): Promise<void> {
+    const providerId = await createAIProvider(baseUrl, model);
+
+    await createAIAction(providerId, {
+        name: 'Headline ideas',
+        action_type: 'suggestion',
+        input_fields: ['headline', 'body_html'],
+        output_field: 'headline',
+        suggestions_count: 3,
+    });
+    await createAIAction(providerId, {
+        name: 'Abstract summary',
+        action_type: 'summary',
+        input_fields: ['body_html'],
+        output_field: 'abstract',
+    });
+}
+
 export function createAIAction(providerId: string, action: IAIActionSeed): Promise<void> {
     return withApiContext(async (api) => {
         const {suggestions_count, ...fields} = action;

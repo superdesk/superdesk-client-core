@@ -10,6 +10,7 @@ import {
     Spacer,
 } from 'superdesk-ui-framework/react';
 import {sdApi} from 'api';
+import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {notify} from 'core/notify/notify';
 import {dispatchInternalEvent} from 'core/internal-events';
@@ -21,8 +22,18 @@ import {AIStudioRequestError} from 'apps/ai-studio/api';
 import {getErrorMessage} from 'apps/ai-studio/helpers/issues';
 import {getFieldsData} from '../../authoring-react';
 import {getAvailableActions, reportOutcome, runAction} from './api';
-import {getFieldPatch, getInputFields, groupActions, isOutputFieldAvailable, toStoredValue} from './helpers';
-import type {IAvailableAIAction, IRunState} from './interfaces';
+import {
+    getFieldPatch,
+    getInitialWidgetState,
+    getInputFields,
+    getStoredFieldsMetaKey,
+    groupActions,
+    isBuiltInField,
+    isOutputFieldAvailable,
+    toStoredValue,
+    withoutFieldsMeta,
+} from './helpers';
+import type {IAIActionsWidgetState, IAvailableAIAction, IRunState} from './interfaces';
 import {AIActionList} from './components/action-list';
 import {AIActionResult} from './components/action-result';
 
@@ -33,18 +44,7 @@ export const getAIActionsWidgetLabel = () => gettext('AI Actions');
 
 const AI_STUDIO_PATH = '/ai-studio/editorial-actions';
 
-type IAvailableState =
-    {status: 'loading'}
-    | {status: 'error'; message: string}
-    | {status: 'ready'; actions: Array<IAvailableAIAction>};
-
-interface IState {
-    available: IAvailableState;
-    activeActionId: string | null;
-
-    /** Answers per action, kept while the widget is open */
-    runs: {[actionId: string]: IRunState};
-}
+type IState = IAIActionsWidgetState;
 
 function toErrorMessage(error: unknown): string {
     return error instanceof AIStudioRequestError
@@ -58,11 +58,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
     constructor(props: IArticleSideWidgetComponentType) {
         super(props);
 
-        this.state = {
-            available: {status: 'loading'},
-            activeActionId: null,
-            runs: {},
-        };
+        // Authoring passes back the state the widget had when it was mounted again
+        this.state = getInitialWidgetState(props.initialState);
 
         this.unmounted = false;
         this.loadActions = this.loadActions.bind(this);
@@ -73,14 +70,26 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
     }
 
     componentDidMount() {
-        this.loadActions();
+        if (this.state.available.status === 'ready') {
+            this.rerunOpenAction(this.state.available.actions);
+        } else {
+            this.loadActions();
+        }
     }
 
+    // Answers are not reported as discarded here: unmounting is also how pinning remounts the widget
     componentWillUnmount() {
         this.unmounted = true;
+    }
 
-        // Closing the widget drops the answers, so unused ones are reported as discarded
-        Object.values(this.state.runs).forEach((run) => this.reportDiscarded(run));
+    /** An action whose run was in flight when the widget was mounted again is run again */
+    private rerunOpenAction(actions: Array<IAvailableAIAction>) {
+        const {activeActionId, runs} = this.state;
+        const action = actions.find(({_id}) => _id === activeActionId);
+
+        if (action != null && runs[action._id] == null) {
+            this.run(action);
+        }
     }
 
     private loadActions() {
@@ -89,7 +98,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         getAvailableActions(this.props.article._id).then(
             (actions) => {
                 if (!this.unmounted) {
-                    this.setState({available: {status: 'ready', actions}});
+                    this.setState({available: {status: 'ready', actions}}, () => this.rerunOpenAction(actions));
                 }
             },
             (error) => {
@@ -111,6 +120,18 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         const profileId = this.props.article.profile;
 
         return profileId == null ? null : sdApi.contentProfiles.get(profileId) ?? null;
+    }
+
+    /** Authoring-angular passes no `readOnly`, so its own rule for widgets that edit is used */
+    private isReadOnly(): boolean {
+        if (this.props.readOnly != null) {
+            return this.props.readOnly;
+        }
+
+        const {article} = this.props;
+        const stage = article.task?.stage;
+
+        return article._editable !== true || (stage != null && ng.get('desks').isReadOnlyStage(stage));
     }
 
     private getFieldLabel(fieldId: string): string {
@@ -162,7 +183,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 .filter(({id}) => id === fieldId)
                 .toMap();
             const converted = getFieldsData(
-                {...article, ...patch},
+                {...withoutFieldsMeta(article, fieldId), ...patch},
                 fields,
                 this.props.fieldsAdapter,
                 this.props.authoringStorage,
@@ -173,6 +194,17 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
             onFieldsDataChange(fieldsData.set(fieldId, converted.get(fieldId)));
         } else {
             const [key] = Object.keys(patch);
+
+            // The handler drops `fields_meta[key]`, which for a custom field is not its own entry
+            if (!isBuiltInField(fieldId) && article.fields_meta != null) {
+                dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {
+                    itemId: article._id,
+                    field: {
+                        key: 'fields_meta',
+                        value: withoutFieldsMeta(article, getStoredFieldsMetaKey(fieldId)).fields_meta,
+                    },
+                });
+            }
 
             dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {
                 itemId: article._id,
@@ -291,7 +323,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                         action={action}
                         run={run}
                         outputFieldLabel={this.getFieldLabel(action.output_field)}
-                        canApply={fieldAvailable && this.props.readOnly !== true}
+                        canApply={fieldAvailable && !this.isReadOnly()}
                         outputFieldMissing={!fieldAvailable}
                         onApply={(index) => this.apply(action, index)}
                         onCopy={this.copy}

@@ -1,5 +1,28 @@
 import {Locator, Page} from '@playwright/test';
 import {Authoring} from './authoring';
+import {AuthoringReact} from './authoring-react';
+import {Monitoring} from './monitoring';
+
+/** Opens an article from a Sports monitoring group, for editing or read-only */
+export async function openSportsArticle(
+    page: Page,
+    title: string,
+    action: 'Edit' | 'Open',
+    group: string = 'Sports / Working Stage',
+): Promise<void> {
+    const monitoring = new Monitoring(page);
+
+    await page.goto('/#/workspace/monitoring');
+    await monitoring.selectDeskOrWorkspace('Sports');
+
+    const monitoringGroup = page.getByTestId('monitoring-group')
+        .and(page.locator(`[data-test-value="${group}"]`));
+
+    await monitoring.executeActionOnMonitoringItem(
+        monitoringGroup.getByTestId('article-item').filter({hasText: title}),
+        action,
+    );
+}
 
 export class AIActionsWidget {
     private readonly page: Page;
@@ -12,6 +35,11 @@ export class AIActionsWidget {
 
     async open(): Promise<void> {
         this.panel = await new Authoring(this.page).openWidget('AI Actions');
+    }
+
+    // authoring-react's tabs carry the widget id rather than its label
+    async openInAuthoringReact(): Promise<void> {
+        this.panel = await new AuthoringReact(this.page).openWidgetByIcon('ai-actions');
     }
 
     get groups(): Locator {
@@ -30,11 +58,24 @@ export class AIActionsWidget {
         return this.panel.getByTestId('ai-actions-suggestion');
     }
 
+    applyButton(index: number): Locator {
+        return this.suggestions.nth(index).getByTestId('ai-actions-apply');
+    }
+
     async runAction(name: string): Promise<void> {
         await this.action(name).getByRole('button').click();
     }
 
     async apply(index: number): Promise<void> {
-        await this.suggestions.nth(index).getByTestId('ai-actions-apply').click();
+        await this.applyButton(index).click();
+    }
+
+    async backToList(): Promise<void> {
+        await this.panel.getByRole('button', {name: 'Back to AI actions'}).click();
+    }
+
+    // authoring-angular's header of a React widget
+    async togglePin(): Promise<void> {
+        await this.panel.getByRole('button', {name: 'Pin/Unpin'}).click();
     }
 }

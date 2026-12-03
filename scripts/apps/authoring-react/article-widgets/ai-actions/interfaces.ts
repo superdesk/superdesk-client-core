@@ -37,3 +37,16 @@ export type IRunState =
     {status: 'loading'}
     | {status: 'error'; message: string}
     | {status: 'done'; result: IAIRunResult; appliedIndex: number | null};
+
+export type IAvailableState =
+    {status: 'loading'}
+    | {status: 'error'; message: string}
+    | {status: 'ready'; actions: Array<IAvailableAIAction>};
+
+export interface IAIActionsWidgetState {
+    available: IAvailableState;
+    activeActionId: string | null;
+
+    /** Answers per action, kept while the widget is open */
+    runs: {[actionId: string]: IRunState};
+}

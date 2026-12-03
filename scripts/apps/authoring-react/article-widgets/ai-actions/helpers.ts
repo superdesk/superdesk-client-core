@@ -2,7 +2,34 @@ import {escape} from 'lodash';
 import type {IArticle, IContentProfile} from 'superdesk-api';
 import type {IAIActionType} from 'apps/ai-studio/interfaces';
 import {isFieldEnabledInProfile} from 'apps/ai-studio/helpers/field-options';
-import type {IAIActionGroup, IAvailableAIAction} from './interfaces';
+import type {IAIActionGroup, IAIActionsWidgetState, IAvailableAIAction, IRunState} from './interfaces';
+
+/**
+ * The state the widget had before it was mounted again (pinned, unpinned, full view), or a fresh
+ * one. Requests that were in flight then can not land any more, so they are dropped.
+ */
+export function getInitialWidgetState(saved: unknown): IAIActionsWidgetState {
+    const fresh: IAIActionsWidgetState = {available: {status: 'loading'}, activeActionId: null, runs: {}};
+
+    if (saved == null || typeof saved !== 'object' || !('runs' in saved) || !('available' in saved)) {
+        return fresh;
+    }
+
+    const state = saved as IAIActionsWidgetState;
+    const runs: {[actionId: string]: IRunState} = {};
+
+    Object.entries(state.runs ?? {}).forEach(([actionId, run]) => {
+        if (run?.status === 'done' || run?.status === 'error') {
+            runs[actionId] = run;
+        }
+    });
+
+    return {
+        available: state.available?.status === 'ready' ? state.available : fresh.available,
+        activeActionId: state.activeActionId ?? null,
+        runs,
+    };
+}
 
 /** Items the server can not run actions on: it looks items up in `archive` only */
 const UNSUPPORTED_ITEM_TYPES = ['legal_archive', 'archived', 'externalsource'];
@@ -85,6 +112,30 @@ export function getFieldPatch(article: IArticle, fieldId: string, value: string)
     }
 
     return {extra: {...(article.extra ?? {}), [fieldId]: value}};
+}
+
+/**
+ * Key of a field's saved editor state in `fields_meta` as stored, which is what authoring-angular
+ * works with. Authoring-react drops the `extra>` prefix of custom fields.
+ */
+export function getStoredFieldsMetaKey(fieldId: string): string {
+    return isBuiltInField(fieldId) ? fieldId : `extra>${fieldId}`;
+}
+
+/**
+ * The article without the saved editor state of one field. Editors read that state before the
+ * text, so a new value for the field is only shown once it is gone.
+ */
+export function withoutFieldsMeta(article: IArticle, key: string): IArticle {
+    if (article.fields_meta?.[key] == null) {
+        return article;
+    }
+
+    const fieldsMeta = {...article.fields_meta};
+
+    delete fieldsMeta[key];
+
+    return {...article, fields_meta: fieldsMeta};
 }
 
 /** Without a known profile the field is assumed to be there, so Apply is not blocked for nothing */
