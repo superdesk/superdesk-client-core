@@ -844,6 +844,23 @@ function WeekdayPickerDirective(weekdays) {
  * resize monitoring and authoring screen
  *
  */
+/**
+ * What the splitter had set before a side widget was pinned, put back as it was on unpin. Kept
+ * outside the directive because the monitoring view may be rendered again while pinned.
+ */
+interface ISplitterStateBeforePin {
+    monitoringStyleWidth: string;
+    authoringStyleWidth: string;
+    headerStyleWidth: string;
+    responsiveClasses: {medium: boolean; small: boolean};
+    saved: {monitoringWidth: unknown; authoringWidth: unknown; headerWidth: unknown; stageWidth: unknown};
+}
+
+let splitterStateBeforePin: ISplitterStateBeforePin | null = null;
+
+/** Pinning shrinks monitoring no further than this, even below its usual minimum */
+const MONITORING_MIN_WIDTH_WHEN_PINNED = 200;
+
 splitterWidget.$inject = ['superdesk', '$timeout', '$rootScope'];
 function splitterWidget(superdesk, $timeout, $rootScope) {
     return {
@@ -863,6 +880,11 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
 
             initializeContainers();
 
+            const updateResponsiveClasses = () => {
+                workspace.toggleClass('ui-responsive-medium', workspace.outerWidth() < 655);
+                workspace.toggleClass('ui-responsive-small', workspace.outerWidth() < 460);
+            };
+
             const resize = () => {
                 initializeContainers();
 
@@ -874,17 +896,7 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
                 let stage = workspace.find('.stage.swimlane');
                 let header = stage.find('.column-header.swimlane');
 
-                if (workspace.outerWidth() < 655) {
-                    workspace.addClass('ui-responsive-medium');
-                } else {
-                    workspace.removeClass('ui-responsive-medium');
-                }
-
-                if (workspace.outerWidth() < 460) {
-                    workspace.addClass('ui-responsive-small');
-                } else {
-                    workspace.removeClass('ui-responsive-small');
-                }
+                updateResponsiveClasses();
 
                 workspace.next('#authoring-container').width(authoringWidth / container.width() * 100 + '%');
 
@@ -928,35 +940,112 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
                 }, 0, false);
             }
 
-            const resizeOnDemandHandler = (resizeWith: number) => {
-                if ((workspace.outerWidth() + resizeWith) < MONITORING_MIN_WIDTH) {
+            let pendingAfterResize = null;
+
+            const getHeader = () => workspace.find('.stage.swimlane .column-header.swimlane');
+
+            /**
+             * Pinning takes what it can from monitoring, down to a floor. Unpinning restores what
+             * the splitter had before, rather than adding the width back: a fixed amount each way
+             * drifted on a narrow screen, where the shrink was refused but the grow was not, and
+             * a width left set inline stops monitoring from animating when an article opens.
+             */
+            const pinResize = (resizeWith: number) => {
+                if (splitterStateBeforePin != null) {
                     return;
                 }
 
-                workspace.width(workspace.outerWidth() + resizeWith);
+                splitterStateBeforePin = {
+                    monitoringStyleWidth: workspace[0].style.width,
+                    authoringStyleWidth: authoring[0]?.style.width ?? '',
+                    headerStyleWidth: getHeader()[0]?.style.width ?? '',
+                    responsiveClasses: {
+                        medium: workspace.hasClass('ui-responsive-medium'),
+                        small: workspace.hasClass('ui-responsive-small'),
+                    },
+                    saved: {
+                        monitoringWidth: superdesk.monitoringWidth,
+                        authoringWidth: superdesk.authoringWidth,
+                        headerWidth: superdesk.headerWidth,
+                        stageWidth: superdesk.stageWidth,
+                    },
+                };
+
+                const current = workspace.outerWidth();
+                const next = Math.max(current + resizeWith, Math.min(current, MONITORING_MIN_WIDTH_WHEN_PINNED));
+
+                if (next === current) {
+                    return;
+                }
+
+                // outer width, like the reading above, or the padding is added on every request
+                workspace.outerWidth(next);
 
                 resize();
 
-                $timeout(() => {
+                pendingAfterResize = $timeout(() => {
                     afterResize();
                 }, 500, false);
             };
 
-            addEventListener('resize-monitoring', (e: CustomEvent) => {
+            const unpinRestore = () => {
+                const state = splitterStateBeforePin;
+
+                if (state == null) {
+                    return;
+                }
+
+                splitterStateBeforePin = null;
+
+                // a quick unpin would otherwise have the pin's resize saved over the restore
+                $timeout.cancel(pendingAfterResize);
+
+                workspace[0].style.width = state.monitoringStyleWidth;
+
+                if (authoring[0] != null) {
+                    authoring[0].style.width = state.authoringStyleWidth;
+                }
+
+                if (getHeader()[0] != null) {
+                    getHeader()[0].style.width = state.headerStyleWidth;
+                }
+
+                Object.assign(superdesk, state.saved);
+
+                workspace.removeClass('ui-resizable-resizing');
+                workspace.toggleClass('ui-responsive-medium', state.responsiveClasses.medium);
+                workspace.toggleClass('ui-responsive-small', state.responsiveClasses.small);
+
+                $timeout(() => window.dispatchEvent(new Event('resize')), 0, false);
+            };
+
+            const resizeOnDemandHandler = (resizeWith: number) => {
+                initializeContainers();
+
+                if (resizeWith < 0) {
+                    pinResize(resizeWith);
+                } else {
+                    unpinRestore();
+                }
+            };
+
+            const onResizeMonitoringEvent = (e: CustomEvent) => {
                 resizeOnDemandHandler(e.detail.value);
-            });
+            };
+
+            addEventListener('resize-monitoring', onResizeMonitoringEvent);
 
             /*
              * Resize on request
              */
-            $rootScope.$on('resize:monitoring', (e, value) => {
+            const stopListeningToResizeRequests = $rootScope.$on('resize:monitoring', (e, value) => {
                 resizeOnDemandHandler(value);
             });
 
-            $rootScope.$on('$destroy', () => {
-                removeEventListener('resize-monitoring', (e: CustomEvent) => {
-                    resizeOnDemandHandler(e.detail.value);
-                });
+            // The directive is linked again whenever the monitoring view renders
+            scope.$on('$destroy', () => {
+                removeEventListener('resize-monitoring', onResizeMonitoringEvent);
+                stopListeningToResizeRequests();
             });
             /*
              * If authoring is not initialized,
