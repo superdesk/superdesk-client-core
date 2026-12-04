@@ -2,6 +2,7 @@ import * as React from 'react';
 import {IArticle, ISuperdesk} from 'superdesk-api';
 import {IErrorMessage, ICrop, IVideoProject} from './interfaces';
 import {pick} from 'lodash';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     video: HTMLVideoElement;
@@ -329,7 +330,7 @@ export class VideoEditorThumbnail extends React.Component<IProps, IState> {
                                     sd-tooltip={gettext('Use current frame')}
                                     onClick={this.handleClick}
                                 >
-                                    <i className="icon-photo" />
+                                    <IconV2 name="camera" />
                                 </a>
                                 <form className="sd-margin-start--1">
                                     <label>
@@ -340,7 +341,7 @@ export class VideoEditorThumbnail extends React.Component<IProps, IState> {
                                             onChange={(e) => this.handleUpload(e.target.files)}
                                         />
                                         <a className="image-overlay__button" sd-tooltip={gettext('Upload image')}>
-                                            <i className="icon-upload" />
+                                            <IconV2 name="upload" />
                                         </a>
                                     </label>
                                 </form>
@@ -352,14 +353,14 @@ export class VideoEditorThumbnail extends React.Component<IProps, IState> {
                                     sd-tooltip={gettext('Save change')}
                                     onClick={this.handleSave}
                                 >
-                                    <i className="icon-ok" />
+                                    <IconV2 name="check" />
                                 </a>
                                 <a
                                     className="image-overlay__button"
                                     sd-tooltip={gettext('Reset change')}
                                     onClick={this.handleReset}
                                 >
-                                    <i className="icon-close-thick" />
+                                    <IconV2 name="x" />
                                 </a>
                             </>
                         )}

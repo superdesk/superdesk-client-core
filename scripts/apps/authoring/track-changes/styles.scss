@@ -11,7 +11,7 @@
 
             .commented-text {
                 margin-block-end: 1rem;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 white-space: nowrap;
                 text-overflow: ellipsis;
                 overflow: hidden;
@@ -33,7 +33,7 @@
             box-shadow: none;
             padding: 16% 0 0;
             text-align: center;
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
             h3 {
                 font-weight: 400;
                 margin: 12px 0 4px;
@@ -44,7 +44,7 @@
                 justify-content: center;
                 height: 90px;
                 width: 90px;
-                background-color: var(--sd-item__main-Bg);
+                background-color: var(--color-item-bg-default);
                 border-radius: 9999px;
                 margin: 0 auto;
                 box-shadow: 0 0 6px 1px hsla(0, 0%, 0%, 0.12);

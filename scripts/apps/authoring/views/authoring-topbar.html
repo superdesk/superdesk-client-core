@@ -183,7 +183,7 @@
                 sd-hotkey-options="{global: true}"
                 data-test-id="close">
             <span class="btn__text" translate>Close</span class="btn__text">
-            <i class="icon-close-small btn__text--short sd-margin--0"></i>
+            <sd-icon-v2 name="'x'" class-name="'btn__text--short sd-margin--0'"></sd-icon-v2>
         </button>
 
       <button class="btn btn--primary" type="submit"
@@ -254,7 +254,7 @@
                 aria-label="{{ :: 'Minimize' | translate }}"
                 title="{{ :: 'Minimize' | translate }}"
                 ng-click="minimize()">
-            <i class="big-icon--minimize"></i>
+            <sd-icon-v2 name="'collapse'" size="'medium'"></sd-icon-v2>
         </button>
 
         <div id="authoring-extra-dropdown"
@@ -268,7 +268,7 @@
               dropdown__toggle
               data-test-id="actions-button"
             >
-                <i class="icon-dots-vertical"></i>
+                <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
             </button>
             <div class="dropdown__menu pull-right" data-test-id="actions-list">
                 <ul ng-controller="TemplateMenu as templateMenu">
@@ -311,7 +311,7 @@
                     <button type="button"
                         ng-click="openExport()"
                         >{{ :: 'Export' | translate }}
-                        <i class="icon-download-right-thin dropdown__submenu-icon"></i>
+                        <sd-icon-v2 name="'arrow-right-from-line'" class-name="'dropdown__submenu-icon'"></sd-icon-v2>
                       </button>
                   </li>
                 </ul>
@@ -408,7 +408,7 @@
             ng-class="{'active': views.send}"
             data-test-id="open-send-publish-pane"
           >
-            <i class="big-icon--send-to big-icon--white"></i>
+            <sd-icon-v2 name="'arrow-right-to-line'" size="'medium'" class-name="'big-icon--white'"></sd-icon-v2>
         </button>
     </div>
 </div>

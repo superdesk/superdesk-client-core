@@ -8,6 +8,8 @@ import {DEFAULT_SWIMLANE_FIELDS_CONFIG} from '../constants';
 import {appConfig} from 'appConfig';
 import {ILegacyMultiSelect, IMultiSelectNew} from './ItemList';
 import {MultiSelectCheckbox} from './MultiSelectCheckbox';
+import {IconButton} from 'superdesk-ui-framework/react';
+import {gettext} from 'core/utils';
 
 const renderGroup = (groups, item: IArticle) => groups.map((group, groupIndex) => (
     <span
@@ -55,7 +57,7 @@ export class ItemSwimlane extends React.Component<IProps, any> {
                     'active': itemSelected,
                     'selected': itemSelected,
                 })}
-                style={{borderBlockEnd: '1px solid var(--sd-colour-line--light)'}}
+                style={{borderBlockEnd: '1px solid var(--color-line-light)'}}
             >
                 <span
                     style={{
@@ -75,15 +77,14 @@ export class ItemSwimlane extends React.Component<IProps, any> {
                 <span className="sd-list-item--element-grow" />
                 {renderGroup(swimlaneViewFieldsConfig.right, item)}
                 {
-                    getActionsMenu((toggle, stopEvent) => (
+                    getActionsMenu((toggle) => (
                         <div className="sd-list-item__action-menu">
-                            <button
-                                className="icn-btn"
+                            <IconButton
+                                iconV2="ellipsis-vertical"
+                                ariaValue={gettext('Item actions')}
                                 onClick={toggle}
-                                onDoubleClick={stopEvent}
-                            >
-                                <i className="icon-dots-vertical" />
-                            </button>
+                                className="more-activity-toggle-ref"
+                            />
                         </div>
                     ))
                 }

@@ -127,13 +127,13 @@ export class InitialView extends React.PureComponent<IProps, IState> {
                         return (
                             <React.Fragment>
                                 <div>
-                                    <div className="form-label content-create-dropdown--section-label">
+                                    <div className="dropdown__menu-label pe-1 pb-0-5 pt-1">
                                         {gettext('Default desk template')}
                                     </div>
 
                                     <DropdownOption
                                         label={defaultTemplate.template_name}
-                                        icon={{name: 'plus-sign', color: 'var(--sd-colour-primary)'}}
+                                        icon={{name: 'plus-sign', color: 'var(--color-interactive-default)'}}
                                         onClick={() => {
                                             this.create({kind: 'from-template', template: defaultTemplate});
                                         }}
@@ -147,7 +147,7 @@ export class InitialView extends React.PureComponent<IProps, IState> {
                                             <div className="content-create-dropdown--spacer" />
 
                                             <div>
-                                                <div className="form-label content-create-dropdown--section-label">
+                                                <div className="dropdown__menu-label pe-1 pb-0-5 pt-1">
                                                     {gettext('Recent templates')}
                                                 </div>
                                             </div>
@@ -161,7 +161,7 @@ export class InitialView extends React.PureComponent<IProps, IState> {
                                                             privateTag={template.is_public !== true}
                                                             icon={{
                                                                 name: 'plus-sign',
-                                                                color: 'var(--sd-colour-primary)',
+                                                                color: 'var(--color-interactive-default)',
                                                             }}
                                                             onClick={() => {
                                                                 this.create({kind: 'from-template', template});

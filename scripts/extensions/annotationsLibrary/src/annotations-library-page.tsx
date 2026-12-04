@@ -9,6 +9,7 @@ import {
 } from 'superdesk-api';
 import {IKnowledgeBaseItem, IKnowledgeBaseItemBase} from './interfaces';
 import {getFields} from './GetFields';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 type IProps = React.ComponentProps<IPage['component']>;
 
@@ -69,7 +70,7 @@ export function getAnnotationsLibraryPage(superdesk: ISuperdesk): React.Componen
                                         title={gettext('Edit')}
                                         aria-label={gettext('Edit')}
                                     >
-                                        <i className="icon-pencil" />
+                                        <IconV2 name="pencil" />
                                     </button>
 
                                     <button
@@ -80,7 +81,7 @@ export function getAnnotationsLibraryPage(superdesk: ISuperdesk): React.Componen
                                         title={gettext('Remove')}
                                         aria-label={gettext('Remove')}
                                     >
-                                        <i className="icon-trash" />
+                                        <IconV2 name="trash-2" />
                                     </button>
                                 </div>
                             </ListItemActionsMenu>

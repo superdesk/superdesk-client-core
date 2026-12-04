@@ -24,42 +24,20 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
         const filtersConfig = getTagsConfig(filterIds);
 
         return (
-            <Spacer
+            <div
                 data-test-id="active-filter-tags"
-                justifyContent="stretch"
-                noWrap
-                h
-                gap="4"
-                style={{
-                    backgroundColor: 'var(--sd-colour-panel-bg--000)',
-                    paddingInline: 'calc(2 * var(--base-increment))',
-                    paddingBlock: 'calc(1 * var(--base-increment))',
-                    animation: 'dropOut2 0.3s cubic-bezier(0.695, 0.105, 0.285, 1.275) 1',
-                }}
+                className="active-filter-bar"
             >
-                <Spacer
-                    h
-                    gap="16"
-                    justifyContent="start"
-                    noWrap
-                    style={{
-                        overflowY: 'scroll',
-                    }}
-                >
-                    {gettext('Filters')}:
-                    <Spacer
-                        h
-                        gap="4"
-                        justifyContent="start"
-                        noWrap
-                    >
+                <div className="d-flex flex-row flex-grow items-center gap-1 overflow-y-auto">
+                    <span className="text-sm text-subdued font-medium">{gettext('Filters')}:</span>
+                    <div className="d-flex flex-row items-center gap-0-5">
                         {Object.entries(filteredActiveTags)
                             .map(([fieldId, values], i) => {
                                 const isLastInGroup = i === Object.keys(filteredActiveTags).length - 1;
 
                                 return (
-                                    <Spacer h gap="8" noGrow key={fieldId}>
-                                        <Spacer h gap="4" noGrow>
+                                    <div className="d-flex flex-row items-center gap-0-5" key={fieldId}>
+                                        <div className="d-flex flex-row items-center gap-1">
                                             {values.map((tagId, index) => {
                                                 const isLastTagInGroup = index === values.length - 1;
                                                 const filterConfig = filtersConfig[fieldId];
@@ -68,7 +46,7 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                                                     .find((x) => x.id === tagId).label;
 
                                                 return (
-                                                    <Spacer h gap="4" key={tagId}>
+                                                    <div className="d-flex flex-row items-center gap-1" key={tagId}>
                                                         <Tag
                                                             text={`${tagLabel}: ${optionLabel}`}
                                                             onClick={() => {
@@ -80,6 +58,8 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                                                             <Text
                                                                 style="italic"
                                                                 align="center"
+                                                                size="x-small"
+                                                                color="muted"
                                                                 noMargin
                                                             >
                                                                 {
@@ -89,18 +69,26 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                                                                 }
                                                             </Text>
                                                         )}
-                                                    </Spacer>
+                                                    </div>
                                                 );
                                             })}
-                                        </Spacer>
+                                        </div>
                                         {!isLastInGroup && (
-                                            <Text style="italic" align="center" noMargin>{gettext('AND')}</Text>
+                                            <Text
+                                                style="italic"
+                                                align="center"
+                                                size="x-small"
+                                                color="muted"
+                                                noMargin
+                                            >
+                                                {gettext('AND')}
+                                            </Text>
                                         )}
-                                    </Spacer>
+                                    </div>
                                 );
                             })}
-                    </Spacer>
-                </Spacer>
+                    </div>
+                </div>
                 <Button
                     onClick={() => {
                         this.props.removeFilter(null);
@@ -110,7 +98,7 @@ export class ActiveFilterTags extends React.PureComponent<IProps> {
                     style="hollow"
                     data-test-id="remove-all-filters"
                 />
-            </Spacer>
+            </div>
         );
     }
 }

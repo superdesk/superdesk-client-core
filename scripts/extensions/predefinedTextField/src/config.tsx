@@ -2,7 +2,7 @@
 import * as React from 'react';
 import {IConfigComponentProps, IFormField, IFormGroup, IPropsGenericFormItemComponent} from 'superdesk-api';
 import {IConfig, IPredefinedFieldOption, IExtensionConfigurationOptions} from './interfaces';
-import {Tag, Checkbox} from 'superdesk-ui-framework/react';
+import {Tag, Checkbox, IconV2} from 'superdesk-ui-framework/react';
 
 import {superdesk} from './superdesk';
 import {noop} from 'lodash';
@@ -55,7 +55,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Edit')}
                             aria-label={gettext('Edit')}
                         >
-                            <i className="icon-pencil" />
+                            <IconV2 name="pencil" />
                         </button>
 
                         <button
@@ -66,7 +66,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Remove')}
                             aria-label={gettext('Remove')}
                         >
-                            <i className="icon-trash" />
+                            <IconV2 name="trash-2" />
                         </button>
                     </div>
                 </ListItemActionsMenu>

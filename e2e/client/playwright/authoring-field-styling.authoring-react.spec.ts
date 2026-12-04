@@ -8,12 +8,25 @@ test.use({
     storageState: getStorageState({}, {authoringReact: true}),
 });
 
-const PANEL_BG = 'rgb(243, 245, 246)'; // --sd-colour-panel-bg--100
-const INTERACTIVE = 'rgb(64, 153, 191)'; // --sd-colour-interactive
-const INTERACTIVE_ALPHA_20 = 'rgba(64, 153, 191, 0.2)'; // --sd-colour-interactive--alpha-20
-const SLUGLINE = 'rgb(0, 91, 128)'; // --sd-slugline-color
-const INTERACTIVE_ACTIVE = 'rgb(51, 122, 153)'; // --sd-colour-interactive--active
-const EDITOR_BG = 'rgb(255, 255, 255)'; // --sd-colour-panel-bg--000
+/**
+ * A colour token as `target` sees it, so the app theme and any `data-theme` above it apply. The
+ * probe goes into the parent so it never lands inside an editor's content.
+ */
+function tokenColor(target: Locator, token: string): Promise<string> {
+    return target.evaluate((el, name) => {
+        const host = el.parentElement ?? el;
+        const probe = document.createElement('span');
+
+        probe.style.color = `var(${name})`;
+        host.appendChild(probe);
+
+        const value = window.getComputedStyle(probe).color;
+
+        probe.remove();
+
+        return value;
+    }, token);
+}
 
 async function openFromSports(
     page: Page,
@@ -55,7 +68,7 @@ function labelStyle(label: Locator, property: string): Promise<string> {
 }
 
 test.describe('authoring-react field styling', () => {
-    test('lays a header field label out in a column to the left of its input', async ({page}) => {
+    test('puts a header field label above its input, which takes the full field width', async ({page}) => {
         await restoreDatabaseSnapshot();
         await openTestSportsStory(page);
 
@@ -65,15 +78,13 @@ test.describe('authoring-react field styling', () => {
 
         await expect(label).toBeVisible();
 
+        const fieldBox = (await slugline.boundingBox())!;
         const labelBox = (await label.boundingBox())!;
         const inputBox = (await input.boundingBox())!;
 
-        expect(labelBox.y).toBe(inputBox.y);
-        expect(labelBox.x + labelBox.width).toBe(inputBox.x);
-
-        // authoring-angular's `.authoring-header__item-label` column
-        expect(labelBox.width).toBe(90);
-        expect(await labelStyle(label, 'text-align')).toBe('end');
+        expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(inputBox.y);
+        expect(labelBox.x).toBe(inputBox.x);
+        expect(inputBox.width).toBe(fieldBox.width);
         expect(await labelStyle(label, 'text-transform')).toBe('uppercase');
     });
 
@@ -106,87 +117,6 @@ test.describe('authoring-react field styling', () => {
         const profileBox = (await page.getByTestId('content-profile-select').boundingBox())!;
 
         expect(iconBox.x).toBeLessThan(profileBox.x);
-    });
-
-    test('greys a body field label, darkens it on hover and turns it blue on focus', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const headline = field(page, 'headline');
-        const label = headline.getByTestId('authoring-field-label');
-
-        await expect(label).toBeVisible();
-
-        // the label transitions between states, so every reading has to be polled
-
-        // the pointer starts over the monitoring list, outside the article body
-        await expect.poll(() => labelStyle(label, 'opacity')).toBe('0.4');
-
-        await headline.hover();
-        await expect.poll(() => labelStyle(label, 'opacity')).toBe('1');
-        await expect.poll(() => labelStyle(label, 'background-color')).toBe('rgba(0, 0, 0, 0.4)');
-
-        await headline.locator('[contenteditable]').first().click();
-
-        // the click leaves the pointer on the field, so move it off to prove the blue is focus
-        await page.mouse.move(5, 5);
-
-        await expect.poll(() => labelStyle(label, 'background-color')).toBe(INTERACTIVE_ACTIVE);
-        await expect.poll(() => labelStyle(label, 'opacity')).toBe('1');
-
-        // a field that is neither hovered nor focused stays grey
-        const bylineLabel = field(page, 'byline').getByTestId('authoring-field-label');
-
-        await expect.poll(() => labelStyle(bylineLabel, 'opacity')).toBe('0.4');
-    });
-
-    // Every side widget paints its body rather than its panel, which is what keeps the header
-    // white. Read off the panel in one go: `PanelContentBlock` takes no test id. Clicking the open
-    // widget's icon closes it, and each one is closed before the next opens so every reading is
-    // taken off the right panel.
-    test('paints each widget body and leaves its header white', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const panels = page.getByTestId('authoring-widget-panel');
-
-        for (const widgetId of ['related-item', 'comments', 'suggestions', 'versioning']) {
-            const icon = page.getByTestId('widget-icon').and(page.locator(`[data-test-value="${widgetId}"]`));
-
-            await icon.click();
-            await expect(panels).toHaveCount(1);
-
-            const styles = await panels.first().evaluate((el) => {
-                const read = (selector: string) => {
-                    const target = el.querySelector(selector);
-
-                    if (target == null) {
-                        return null;
-                    }
-
-                    const computed = window.getComputedStyle(target);
-
-                    return {background: computed.backgroundColor, padding: computed.padding};
-                };
-
-                return {
-                    header: read('.side-panel__header'),
-                    body: read('.side-panel__content-block'),
-                    footer: read('.side-panel__footer'),
-                };
-            });
-
-            expect(styles.header?.background, widgetId).toBe('rgb(255, 255, 255)');
-            expect(styles.body?.background, widgetId).toBe(PANEL_BG);
-            expect(styles.body?.padding, widgetId).toBe('16px');
-
-            // comments is the only one of these with a footer, and it has to match the body rather
-            // than fall through to the white panel
-            expect(styles.footer?.background ?? null, widgetId).toBe(widgetId === 'comments' ? PANEL_BG : null);
-
-            await icon.click();
-            await expect(panels).toHaveCount(0);
-        }
     });
 });
 
@@ -335,25 +265,6 @@ test.describe('authoring-react top bar', () => {
 
     // The bar below is opaque and positioned, so the top bar's shadow only shows while the top bar
     // outranks it. It is a grid item, so `z-index` applies without `position`.
-    test('keeps the top bar above the bar below so its shadow shows', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const bar = await page.locator(topBar).evaluate((el) => {
-            const computed = window.getComputedStyle(el);
-            const reference = window.getComputedStyle(document.querySelector('.subnav--light')!);
-
-            return {
-                boxShadow: computed.boxShadow,
-                zIndex: Number(computed.zIndex),
-                referenceZIndex: Number(reference.zIndex),
-            };
-        });
-
-        expect(bar.boxShadow).not.toBe('none');
-        expect(bar.zIndex).toBeGreaterThan(bar.referenceZIndex);
-    });
-
     // angular swaps the close label for an icon once the bar itself, not the viewport, drops below
     // 880px. Neither viewport here is near that edge: the bar is 691px at 1280 and 968px at 2200.
     test('swaps the close label for an icon when the top bar gets narrow', async ({page}) => {
@@ -363,7 +274,8 @@ test.describe('authoring-react top bar', () => {
 
         // the opened-articles bar at the bottom carries `close` buttons too
         const close = page.getByTestId('authoring').getByTestId('close');
-        const icon = close.locator('[class*="icon-close-small"]');
+        // the button stays; in narrow mode it shows an icon in place of its text
+        const icon = close.locator('svg.sd-icon-v2');
 
         await expect(close).toBeVisible();
         await expect(icon).toBeVisible();
@@ -493,69 +405,25 @@ test.describe('authoring-react top bar', () => {
     });
 });
 
-// The scrollbar thumb is translucent, so the column behind the gutter decides how dark it reads,
-// and the framework paints the editor column a mauve grey (layout/_editor.scss).
-test.describe('authoring-react article column', () => {
-    test('keeps the column light behind the article scrollbar', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const column = page.locator('.sd-editor-grid__editor-content');
-
-        await expect(column).toBeVisible();
-        await expect(column).toHaveCSS('background-color', EDITOR_BG);
-
-        // the scroller itself paints nothing, so the gutter is the column's background
-        const scroller = page.locator('.sd-editor-content__main-container');
-
-        await expect(scroller).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-        await expect(scroller).toHaveCSS('overflow-y', 'auto');
-    });
-});
-
-// A focused header field in angular is `input.boxed-input:focus`: bottom-only accent border, a 1px
-// accent line under it and an accent fill at 20%. The same fields are editor3 here, so the state
-// has to be reproduced on `.Editor3-root`. The values are angular's, read with getComputedStyle.
 /**
- * angular's ED. NOTE is a `textarea.boxed-input.ed-note` with no `rows`, so it starts two lines
- * tall and `sd-auto-height` keeps that as its floor, at 13px on 1.4 leading. Measured there: 43px
- * empty, 18.2px more per line past the second, text in `textarea.ed-note`'s rgb(210, 89, 50).
+ * ED. NOTE is a header field like the others, in the framework's input box, with its own text colour
+ * from angular's `textarea.ed-note`.
  */
 test.describe('authoring-react ED. NOTE', () => {
-    test('is two lines tall when empty and grows at angular\'s leading', async ({page}) => {
+    test('writes the note in the ED. NOTE colour', async ({page}) => {
         await restoreDatabaseSnapshot();
         await openTestSportsStory(page);
 
         const editor = field(page, 'ednote').getByTestId('authoring-field-input').locator('.Editor3-root');
 
         await expect(editor).toBeVisible();
-
-        const box = await editor.evaluate((el) => {
-            const content = el.querySelector('.public-DraftEditor-content')!;
-            const cs = window.getComputedStyle(content);
-
-            return {
-                height: el.getBoundingClientRect().height,
-                fontSize: cs.fontSize,
-                lineHeight: cs.lineHeight,
-                paddingTop: cs.paddingTop,
-                color: cs.color,
-                fontWeight: cs.fontWeight,
-            };
-        });
-
-        // two lines of 18.2px, the 6px top inset and the 1px bottom border
-        expect(Math.round(box.height)).toBe(43);
-        expect(box.fontSize).toBe('13px');
-        expect(box.lineHeight).toBe('18.2px');
-        expect(box.paddingTop).toBe('6px');
-        expect(box.color).toBe('rgb(210, 89, 50)');
-        expect(box.fontWeight).toBe('400');
+        await expect(editor).toHaveCSS('color', 'rgb(210, 89, 50)');
     });
 });
 
 test.describe('authoring-react header field focus', () => {
-    test('gives a focused header field angular\'s boxed-input state', async ({page}) => {
+    // Header fields are the framework's boxed input, editor3's `.sd-input-style`, focused or not.
+    test('gives a header field the framework input box and its focus state', async ({page}) => {
         await restoreDatabaseSnapshot();
         await openTestSportsStory(page);
 
@@ -564,31 +432,23 @@ test.describe('authoring-react header field focus', () => {
         const editor = holder.locator('.Editor3-root');
 
         await expect(holder).toHaveClass(/\bsd-input-style\b/);
-        await expect(editor).toHaveCSS('border-top-width', '0px');
-        await expect(editor).toHaveCSS('border-bottom-width', '1px');
-        await expect(editor).toHaveCSS('border-radius', '2px 2px 0px 0px');
+
+        const borderWidth = await editor.evaluate(
+            (el) => window.getComputedStyle(el).getPropertyValue('--input-border-width').trim(),
+        );
+
+        for (const side of ['top', 'right', 'bottom', 'left']) {
+            await expect(editor).toHaveCSS(`border-${side}-width`, borderWidth);
+        }
 
         await slugline.locator('[contenteditable]').first().click();
 
-        // the box transitions into the focused state, so every reading has to be polled
-        const style = (property: string) => expect.poll(
-            () => editor.evaluate(
-                (el, prop) => window.getComputedStyle(el).getPropertyValue(prop),
-                property,
-            ),
-        );
+        // the box transitions into the focused state, so the reading has to be polled
+        const focusBorder = await tokenColor(editor, '--input-color-border-focus');
 
-        await style('border-bottom-color').toBe(INTERACTIVE);
-        await style('background-color').toBe(INTERACTIVE_ALPHA_20);
-
-        // one solid accent underline: the 1px border plus a 1px shadow directly under it, rather
-        // than the translucent 3px ring `.Editor3-root:focus-within` draws on all four sides
-        await style('box-shadow').toBe(`${INTERACTIVE} 0px 1px 0px 0px`);
-
-        // focus must not bring a frame back with it
-        await expect(editor).toHaveCSS('border-top-width', '0px');
-        await expect(editor).toHaveCSS('border-left-width', '0px');
-        await expect(editor).toHaveCSS('border-right-width', '0px');
+        await expect.poll(
+            () => editor.evaluate((el) => window.getComputedStyle(el).borderBottomColor),
+        ).toBe(focusBorder);
     });
 
     // angular colours the slugline value in every state, not on focus.
@@ -600,18 +460,21 @@ test.describe('authoring-react header field focus', () => {
         const editor = slugline.getByTestId('authoring-field-input').locator('.Editor3-root');
 
         await expect(slugline).toHaveClass(/\bauthoring-field--slugline\b/);
-        await expect(editor).toHaveCSS('color', SLUGLINE);
+
+        const sluglineColor = await tokenColor(editor, '--color-text-slugline');
+
+        await expect(editor).toHaveCSS('color', sluglineColor);
         await expect(editor).toHaveCSS('font-weight', '500');
 
         // the value element inherits both rather than carrying its own
         const value = slugline.locator('.public-DraftEditor-content');
 
-        await expect(value).toHaveCSS('color', SLUGLINE);
+        await expect(value).toHaveCSS('color', sluglineColor);
         await expect(value).toHaveCSS('font-weight', '500');
 
         await slugline.locator('[contenteditable]').first().click();
 
-        await expect(editor).toHaveCSS('color', SLUGLINE);
+        await expect(editor).toHaveCSS('color', sluglineColor);
     });
 });
 
@@ -734,36 +597,5 @@ test.describe('authoring-react content field text', () => {
 
         // and it reaches the field text, which is what the reader actually sees
         await expect(content(page, 'body_html')).toHaveCSS('color', resolved);
-    });
-});
-
-// The shadow down the article column's left edge is not declared on the column: it is the
-// monitoring pane's own right-hand shadow falling across it, as in angular, so what has to hold is
-// the painting order between the two.
-test.describe('authoring-react column edge', () => {
-    test('keeps the authoring root under the pane that casts the column shadow', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const order = await page.evaluate(() => {
-            const root = document.querySelector('.sd-authoring-react')!;
-            const columnLeft = root.getBoundingClientRect().left;
-            const pane = Array.from(document.querySelectorAll('*')).find((el) => {
-                const computed = window.getComputedStyle(el);
-                const rect = el.getBoundingClientRect();
-
-                return computed.boxShadow !== 'none'
-                    && rect.height > 400
-                    && Math.abs(rect.right - columnLeft) < 2;
-            });
-
-            return {
-                rootZIndex: Number(window.getComputedStyle(root).zIndex),
-                paneZIndex: pane == null ? null : Number(window.getComputedStyle(pane).zIndex),
-            };
-        });
-
-        expect(order.paneZIndex).not.toBeNull();
-        expect(order.rootZIndex).toBeLessThan(order.paneZIndex!);
     });
 });

@@ -6,7 +6,7 @@ import {IUser, IVocabulary, IVocabularyItem, IArticle} from 'superdesk-api';
 import {IPropsItemListInfo} from '../ListItemInfo';
 import {SuperdeskReactComponent} from 'core/SuperdeskReactComponent';
 import {getVocabularyItemNameTranslated, gettext} from 'core/utils';
-import {Popover} from 'superdesk-ui-framework/react';
+import {Popover, IconV2} from 'superdesk-ui-framework/react';
 import {IRelatedEntitiesToFetch} from '.';
 
 const endpointUsers = '/users';
@@ -106,7 +106,7 @@ export class Authors extends SuperdeskReactComponent<IPropsItemListInfo> {
                                 className="icon-button--small"
                                 aria-label={gettext('All authors')}
                             >
-                                <i className="icon-dots" />
+                                <IconV2 name="ellipsis" />
                             </button>
 
                             <Popover

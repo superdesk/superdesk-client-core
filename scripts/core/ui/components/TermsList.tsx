@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {get} from 'lodash';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -18,7 +19,7 @@ const TermsList: React.StatelessComponent<any> = ({terms, displayField, onClick,
         <ul>
             {terms.map((term, index) => (
                 <li key={index} onClick={(!readOnly && onClick) ? onClick.bind(null, index) : null}>
-                    {(!readOnly && onClick) && <i className="icon-close-small" />}
+                    {(!readOnly && onClick) && <IconV2 name="x" />}
                     {get(term, displayField) || term}
                 </li>
             ))}

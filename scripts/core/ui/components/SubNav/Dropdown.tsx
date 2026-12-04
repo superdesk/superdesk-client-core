@@ -6,6 +6,7 @@ import {defer} from 'lodash';
 import {firstCharUpperCase} from '../utils';
 
 import {Menu, Label, Divider, Dropdown as DropMenu} from '../Dropdown/';
+import {Icon} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -71,7 +72,7 @@ export class Dropdown extends React.Component<any, any> {
                 onClick={this.props.disableSelection ? this.props.defaultAction : this.toggle}
             >
                 {this.props.icon && (
-                    <i className={this.props.icon} />
+                    <Icon name={this.props.icon} ariaHidden />
                 )}
                 {this.props.buttonLabel && this.props.buttonLabel}
                 {this.props.buttonLabel && (

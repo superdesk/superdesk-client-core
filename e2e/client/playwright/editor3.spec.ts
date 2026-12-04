@@ -71,11 +71,14 @@ test('accepting a spelling suggestion', async ({page}) => {
     expect(await getEditor3Paragraphs(page.locator(s('authoring', 'authoring-field=body_html'))))
         .toStrictEqual(['ghello world', 'ghello world']);
 
-    await page.locator(s('authoring', 'authoring-field=body_html', 'spellchecker-warning'))
-        .first()
-        .click({button: 'right'});
+    // The editor re-runs the spellchecker after it loads, which can remount an open menu, so reopen it.
+    await expect(async () => {
+        await page.locator(s('authoring', 'authoring-field=body_html', 'spellchecker-warning'))
+            .first()
+            .click({button: 'right'});
 
-    await page.locator(s('spellchecker-menu')).getByRole('button', {name: 'hello'}).click();
+        await page.locator(s('spellchecker-menu')).getByRole('button', {name: 'hello'}).click({timeout: 2000});
+    }).toPass();
 
     await expect(
         (await page.locator(s('authoring', 'authoring-field=body_html', 'spellchecker-warning')).all()).length,
@@ -103,11 +106,16 @@ test('adding word marked as a spellchecker issue to dictionary', async ({page}) 
     expect(await getEditor3Paragraphs(page.locator(s('authoring', 'authoring-field=body_html'))))
         .toStrictEqual(['ghello world', 'ghello world']);
 
-    await page.locator(s('authoring', 'authoring-field=body_html', 'spellchecker-warning'))
-        .first()
-        .click({button: 'right'});
+    // The editor re-runs the spellchecker after it loads, which can remount an open menu, so reopen it.
+    await expect(async () => {
+        await page.locator(s('authoring', 'authoring-field=body_html', 'spellchecker-warning'))
+            .first()
+            .click({button: 'right'});
 
-    await page.locator(s('spellchecker-menu')).getByRole('button', {name: 'Add to dictionary'}).click();
+        await page.locator(s('spellchecker-menu'))
+            .getByRole('button', {name: 'Add to dictionary'})
+            .click({timeout: 2000});
+    }).toPass();
 
     /**
      * it expects zero, because when a word is added to dictionary

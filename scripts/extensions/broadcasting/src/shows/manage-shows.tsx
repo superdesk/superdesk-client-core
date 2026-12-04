@@ -9,6 +9,7 @@ import {
 
 import {superdesk} from '../superdesk';
 import {IShow} from '../interfaces';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 const {gettext} = superdesk.localization;
 const {GenericFormFieldType} = superdesk.forms;
@@ -88,7 +89,7 @@ export class ManageShows extends React.Component {
                                     title={gettext('Edit')}
                                     aria-label={gettext('Edit')}
                                 >
-                                    <i className="icon-pencil" />
+                                    <IconV2 name="pencil" />
                                 </button>
 
                                 <button
@@ -99,7 +100,7 @@ export class ManageShows extends React.Component {
                                     title={gettext('Remove')}
                                     aria-label={gettext('Remove')}
                                 >
-                                    <i className="icon-trash" />
+                                    <IconV2 name="trash-2" />
                                 </button>
                             </div>
                         </ListItemActionsMenu>

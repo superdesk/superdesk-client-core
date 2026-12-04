@@ -6,6 +6,7 @@ import {KEYCODES} from '../constants';
 import {gettext} from 'core/utils';
 
 import './style.scss';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -100,7 +101,7 @@ export class ToggleBox extends React.Component<any, any> {
                     onKeyDown={this.handleKeyDown}
                 >
                     <div className="toggle-box__chevron">
-                        <i className="icon-chevron-right-thin" />
+                        <IconV2 name="chevron-right" />
                     </div>
                     <div className="toggle-box__label">{gettext(title)}</div>
                     <div className="toggle-box__line" />

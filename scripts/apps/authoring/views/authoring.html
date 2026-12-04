@@ -24,7 +24,7 @@
                                     title="{{:: 'Preview' | translate}}"
                                     ng-click="openFullPreview($event)"
                                 >
-                                    <i class="icon-preview-mode"></i>
+                                    <sd-icon-v2 name="'text-search'"></sd-icon-v2>
                                 </button>
                             </div>
 
@@ -33,7 +33,7 @@
                                 ng-class="{active: proofread}"
                                 ng-click="proofread = !proofread"
                                 title="{{:: 'Toggle theme' | translate}}">
-                                <i class="icon-adjust"></i>
+                                <sd-icon-v2 name="'contrast'"></sd-icon-v2>
                             </button>
                             <button class="spellchecker-toggle icn-btn"
                                 data-test-id="authoring-spellchecker-toggle"
@@ -41,7 +41,7 @@
                                 ng-class="{active: spellcheck.isAutoSpellchecker}"
                                 ng-click="toggleSpellchecker()"
                                 title="{{ (spellcheck.isAutoSpellchecker ? 'Spell checker on' : 'Spell checker off') | translate }} ({{spellcheckShortcutLabel}})">
-                                <i class="icon-font"></i>
+                                <sd-icon-v2 name="'spell-check'"></sd-icon-v2>
                             </button>
                             <span sd-theme-select
                                 ng-if="proofread"

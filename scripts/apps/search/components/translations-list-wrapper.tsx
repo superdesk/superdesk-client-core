@@ -2,6 +2,7 @@ import React from 'react';
 import {TranslationsList} from './fields/translations-list';
 import ng from 'core/services/ng';
 import {IArticle} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     ids: Array<IArticle['_id']>;
@@ -21,7 +22,7 @@ export class TranslationsListWrapper extends React.PureComponent<IProps> {
                             this.props.close();
                         }}
                     >
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </button>
                 </li>
 

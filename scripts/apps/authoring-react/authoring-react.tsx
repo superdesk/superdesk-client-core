@@ -21,7 +21,7 @@ import {
     IEditor3Config,
     IAuthoringReact,
 } from 'superdesk-api';
-import {Loader, SubNav} from 'superdesk-ui-framework/react';
+import {Loader} from 'superdesk-ui-framework/react';
 import * as Layout from 'superdesk-ui-framework/react/components/Layouts';
 import {gettext} from 'core/utils';
 import {AuthoringSection} from './authoring-section/authoring-section';
@@ -41,7 +41,11 @@ import {
 } from 'core/ui/components/prompt-for-unsaved-changes';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {sdApi} from 'api';
-import {AuthoringToolbar} from './subcomponents/authoring-toolbar';
+import {
+    AuthoringPrimaryToolbar,
+    AuthoringSecondaryToolbar,
+    AuthoringHeaderInfo,
+} from './subcomponents/authoring-toolbar';
 import {addInternalWebsocketEventListener, addWebsocketEventListener} from 'core/notification/notification';
 import {AUTHORING_FIELD_PREFERENCES} from 'core/constants';
 import {AuthoringActionsMenu} from './subcomponents/authoring-actions-menu';
@@ -51,8 +55,14 @@ import {preferences} from 'api/preferences';
 import {addEditorEventListener, dispatchEditorEvent} from './authoring-react-editor-events';
 import {previewAuthoringEntity} from './preview-article-modal';
 import {WithKeyBindings} from './with-keybindings';
+import {PinnedWidgetLayoutSync} from './pinned-widget-layout-sync';
 import {ProofreadingThemeModal} from './toolbar/proofreading-theme-modal';
-import {getEditorThemeStyle, IEditorTheme, IFontSizeOption} from 'apps/authoring/authoring/editor-theme';
+import {
+    getEditorFontFamily,
+    getEditorThemeDataTheme,
+    IEditorTheme,
+    IFontSizeOption,
+} from 'apps/authoring/authoring/editor-themes';
 import {showModal} from '@sourcefabric/common';
 import {notify} from 'core/notify/notify';
 import {isHttpApiError} from 'core/helpers/network';
@@ -384,10 +394,6 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                 type: 'string',
                 _id: nextPinnedWidget,
             };
-
-            dispatchEvent(new CustomEvent('resize-monitoring', {
-                detail: {value: nextPinnedWidget ? -330 : 330},
-            }));
 
             sdApi.preferences.update(PINNED_WIDGET_USER_PREFERENCE_SETTINGS, update);
 
@@ -1572,7 +1578,11 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
         const activeTheme = state.proofreadingEnabled ? state.allThemes.proofreading : state.allThemes.default;
 
         const uiTheme: IAuthoringSectionTheme = {
-            ...getEditorThemeStyle(activeTheme),
+            // Colours resolve against the `sd-editor--theme-*` class around the content section.
+            backgroundColor: 'var(--sd-editor-colour__main-bg)',
+            backgroundColorSecondary: 'var(--sd-editor-colour__controls-bg)',
+            textColor: 'var(--sd-editor-colour__txt)',
+            fontFamily: getEditorFontFamily(activeTheme.font),
             fieldTheme: {
                 headline: {
                     fontSize: getUiThemeFontSizeHeading(activeTheme.headline),
@@ -1617,10 +1627,9 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                         <WithKeyBindings keyBindings={allKeyBindings}>
                             <Layout.AuthoringFrame
                                 header={allWidgets.length < 1 ? null : (
-                                    <AuthoringToolbar
+                                    <AuthoringPrimaryToolbar
                                         entity={state.itemWithChanges}
                                         widgets={allWidgets}
-                                        backgroundColor={authoringOptions?.toolbarBgColor}
                                     />
                                 )
                                 }
@@ -1631,16 +1640,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                         headerCollapsed={this.props.headerCollapsed}
                                         toolbarCustom
                                         toolBar={secondaryToolbarWidgets.length === 0 ? null : (
-                                            <SubNav
-                                                className="authoring-secondary-toolbar"
-                                                data-test-id="authoring-secondary-toolbar"
-                                            >
-                                                <AuthoringToolbar
-                                                    entity={state.itemWithChanges}
-                                                    widgets={secondaryToolbarWidgets}
-                                                    backgroundColor={authoringOptions?.toolbarBgColor}
-                                                />
-                                            </SubNav>
+                                            <AuthoringSecondaryToolbar
+                                                entity={state.itemWithChanges}
+                                                widgets={secondaryToolbarWidgets}
+                                            />
                                         )}
                                         headerPadding={{
                                             top: 8,
@@ -1653,10 +1656,9 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                         authoringHeader={(
                                             <div style={{width: '100%'}}>
                                                 {this.props.headerToolbar != null && (
-                                                    <AuthoringToolbar
+                                                    <AuthoringHeaderInfo
                                                         entity={state.itemWithChanges}
                                                         widgets={this.props.headerToolbar(exposed) ?? []}
-                                                        backgroundColor={authoringOptions?.toolbarBgColor}
                                                     />
                                                 )}
                                                 <AuthoringSection
@@ -1684,29 +1686,34 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                         )}
                                     >
                                         {state.profile.content.count() < 1 ? null : (
-                                            <AuthoringSection
-                                                fieldRefs={this.fieldRefs}
-                                                uiTheme={uiTheme}
-                                                editorTheme={activeTheme}
-                                                padding="3.2rem 4rem 5.2rem 4rem"
-                                                fields={state.profile.content}
-                                                fieldsData={state.fieldsDataWithChanges}
-                                                onChange={this.handleFieldChange}
-                                                reinitialize={(item) => {
-                                                    this.reinitialize(state, item);
-                                                }}
-                                                language={getLanguage(state.itemWithChanges)}
-                                                userPreferencesForFields={state.userPreferencesForFields}
-                                                setUserPreferencesForFields={this.setUserPreferences}
-                                                getVocabularyItems={this.getVocabularyItems}
-                                                toggledFields={state.toggledFields}
-                                                toggleField={this.toggleField}
-                                                readOnly={readOnly}
-                                                validationErrors={state.validationErrors}
-                                                item={state.itemWithChanges}
-                                                computeLatestEntity={this.computeLatestEntity}
-                                                fieldTemplate={this.props.fieldTemplate}
-                                            />
+                                            <div
+                                                className={`theme-editor sd-editor--theme-${activeTheme.theme}`}
+                                                data-theme={getEditorThemeDataTheme(activeTheme.theme)}
+                                            >
+                                                <AuthoringSection
+                                                    fieldRefs={this.fieldRefs}
+                                                    uiTheme={uiTheme}
+                                                    editorTheme={activeTheme}
+                                                    padding="3.2rem 4rem 5.2rem 4rem"
+                                                    fields={state.profile.content}
+                                                    fieldsData={state.fieldsDataWithChanges}
+                                                    onChange={this.handleFieldChange}
+                                                    reinitialize={(item) => {
+                                                        this.reinitialize(state, item);
+                                                    }}
+                                                    language={getLanguage(state.itemWithChanges)}
+                                                    userPreferencesForFields={state.userPreferencesForFields}
+                                                    setUserPreferencesForFields={this.setUserPreferences}
+                                                    getVocabularyItems={this.getVocabularyItems}
+                                                    toggledFields={state.toggledFields}
+                                                    toggleField={this.toggleField}
+                                                    readOnly={readOnly}
+                                                    validationErrors={state.validationErrors}
+                                                    item={state.itemWithChanges}
+                                                    computeLatestEntity={this.computeLatestEntity}
+                                                    fieldTemplate={this.props.fieldTemplate}
+                                                />
+                                            </div>
                                         )}
                                     </Layout.AuthoringMain>
                                 )}
@@ -1725,6 +1732,10 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                           * `overflow-x: hidden`.
                           */}
                         {this.props.getOverlayPanel?.(exposed)}
+
+                        {isPinned && OpenWidgetComponent != null && (
+                            <PinnedWidgetLayoutSync getContainer={() => this.componentRef} />
+                        )}
                     </div>
                 </ToolbarContextProvider>
             </InlineToolbarContextProvider>

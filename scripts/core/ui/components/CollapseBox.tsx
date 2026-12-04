@@ -108,7 +108,7 @@ export class CollapseBox extends React.Component<any, any> {
                 onKeyDown={!this.state.isOpen && this.props.tabEnabled ? this.handleKeyDown : null}
                 className={classNames(
                     'sd-collapse-box',
-                    'sd-shadow--z2',
+                    'shadow--z2',
                     {
                         'sd-collapse-box--open': this.state.isOpen,
                         'sd-collapse-box--invalid': this.props.invalid,

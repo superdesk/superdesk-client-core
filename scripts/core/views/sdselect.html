@@ -18,7 +18,7 @@
           <ul>
               <li ng-repeat="i in items | filter:searchText">
                   <a ng-click="select(i); focus()">
-                  <i ng-class="{'icon-ok': i.checked, 'icon-empty': !i.checked}"></i>{{i.label}}</a>
+                  <span class="sdselect-check"><sd-icon-v2 ng-if="i.checked" name="'check'"></sd-icon-v2></span>{{i.label}}</a>
               </li>
           </ul>
         </div>

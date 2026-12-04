@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import {LineInput, Label, Select} from './';
-import {get, isObject} from 'lodash';
+import {Select} from './';
+import {get} from 'lodash';
 
 export const SelectInput: React.StatelessComponent<any> = ({
     field,
@@ -13,51 +13,43 @@ export const SelectInput: React.StatelessComponent<any> = ({
     onChange,
     readOnly,
     clearable,
-    ...props
+    hint,
+    invalid,
+    message,
+    required,
 }) => {
-    const getKey = () => {
-        let _key = '';
-
-        if (clearable) {
-            if (isObject(value)) {
-                _key = get(value, keyField, '');
-            } else {
-                _key = value;
-            }
-        } else {
-            _key = get(value, keyField, get(options, `[0].${keyField}`));
-        }
-
-        return _key;
-    };
-
-    const key = getKey();
+    const key = clearable ?
+        get(value, keyField, '') :
+        get(value, keyField, get(options, `[0].${keyField}`));
 
     const opts = options.map((opt) => ({
         key: get(opt, keyField),
         label: get(opt, labelField),
     }));
 
+    // The caller stores the whole option, not its key.
     const onChangeHandler = (_field, _key) => {
         const _value = options.find(
             (option) => get(option, keyField) === _key,
         ) || null;
 
-        onChange(_field, get(_value, keyField, ''));
+        onChange(_field, _value);
     };
 
     return (
-        <LineInput {...props} isSelect={true} readOnly={readOnly}>
-            {label && <Label text={label} />}
-            <Select
-                field={field}
-                value={key}
-                onChange={onChangeHandler}
-                options={opts}
-                readOnly={readOnly}
-                clearable={clearable}
-            />
-        </LineInput>
+        <Select
+            field={field}
+            label={label}
+            value={key}
+            onChange={onChangeHandler}
+            options={opts}
+            readOnly={readOnly}
+            clearable={clearable}
+            hint={hint}
+            invalid={invalid}
+            message={message}
+            required={required}
+        />
     );
 };
 
@@ -73,8 +65,8 @@ SelectInput.propTypes = {
     required: PropTypes.bool,
     invalid: PropTypes.bool,
     readOnly: PropTypes.bool,
-    boxed: PropTypes.bool,
-    noMargin: PropTypes.bool,
+    hint: PropTypes.node,
+    message: PropTypes.node,
 
     options: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.string,
@@ -94,8 +86,6 @@ SelectInput.defaultProps = {
     required: false,
     invalid: false,
     readOnly: false,
-    boxed: false,
-    noMargin: false,
     keyField: 'qcode',
     labelField: 'label',
     clearable: false,

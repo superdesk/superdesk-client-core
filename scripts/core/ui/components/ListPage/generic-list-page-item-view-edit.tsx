@@ -18,7 +18,7 @@ import {showUnsavedChangesModal} from './show-unsaved-changes-modal';
 import {hasValue} from '../generic-form/has-value';
 import {get, set} from 'lodash';
 import {produce} from 'immer';
-import {Button, ButtonGroup} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, IconV2} from 'superdesk-ui-framework/react';
 import {GenericFormFieldType} from '../generic-form/interfaces/form';
 import {notify} from 'core/notify/notify';
 
@@ -255,11 +255,11 @@ export class GenericListPageItemViewEdit<T extends object> extends React.Compone
                         this.props.editMode
                             ? (
                                 <div
-                                    className="side-panel__sliding-toolbar side-panel__sliding-toolbar--right"
+                                    className="side-panel__sliding-toolbar"
                                     data-test-id="toolbar"
                                 >
                                     <ButtonGroup
-                                        align="end"
+                                        className="sliding-toolbar__right"
                                         orientation="horizontal"
                                     >
                                         <Button
@@ -288,7 +288,7 @@ export class GenericListPageItemViewEdit<T extends object> extends React.Compone
                                                     onClick={this.enableEditMode}
                                                     data-test-id="list-page-edit"
                                                 >
-                                                    <i className="icon-pencil" />
+                                                    <IconV2 name="pencil" />
                                                 </button>
                                             ) : null
                                         }
@@ -297,7 +297,7 @@ export class GenericListPageItemViewEdit<T extends object> extends React.Compone
                                             onClick={this.handleClose}
                                             data-test-id="list-page-close"
                                         >
-                                            <i className="icon-close-small" />
+                                            <IconV2 name="x" />
                                         </button>
                                     </div>
                                 </SidePanelTools>

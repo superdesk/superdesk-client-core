@@ -8,6 +8,7 @@ import {EditorHighlightsHeader} from 'core/editor3/editorPopup/EditorHighlightsH
 import {FluidRows} from '../../fluid-flex-rows/fluid-rows';
 import {FluidRow} from '../../fluid-flex-rows/fluid-row';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc React
@@ -131,7 +132,7 @@ export class Comment extends React.Component<any, any> {
                                             className="btn btn--icon-only btn--hollow"
                                             data-test-id="cancel"
                                         >
-                                            <i className="icon-close-small" />
+                                            <IconV2 name="x" />
                                         </button>
                                         <button
                                             onClick={() => {
@@ -141,7 +142,7 @@ export class Comment extends React.Component<any, any> {
                                             className="btn btn--primary btn--icon-only"
                                             data-test-id="submit"
                                         >
-                                            <i className="icon-ok" />
+                                            <IconV2 name="check" />
                                         </button>
                                     </div>
                                 </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import {shallow, mount} from 'enzyme';
 import {EditorState} from 'draft-js';
+import {Icon} from 'superdesk-ui-framework/react';
 import StyleButton from '../toolbar/StyleButton';
 import {BlockStyleButtonsComponent as BlockStyleButtons} from '../toolbar/BlockStyleButtons';
 import {InlineStyleButtonsComponent as InlineStyleButtons} from '../toolbar/InlineStyleButtons';
@@ -10,7 +11,8 @@ describe('editor3.components.toolbar', () => {
         const wrapper = shallow(<StyleButton label={'h1'} />);
 
         expect(wrapper.hasClass('Editor3-styleButton')).toBe(true);
-        expect(wrapper.find('i.icon-heading-1').length).toBe(1);
+        expect(wrapper.find(Icon).prop('name')).toBe('icon-heading-1');
+        expect(wrapper.prop('data-test-value')).toBe('h1');
     });
 
     it('(StyleButton) should become active when prop is set to true', () => {

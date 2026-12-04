@@ -3,6 +3,7 @@ import {closeActionsMenu} from '../helpers';
 import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
 import {IArticle} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -73,7 +74,7 @@ export class HighlightsList extends React.Component<IProps> {
                 <li>
                     <div className="dropdown__menu-label">{gettext('Marked For')}</div>
                     <button className="dropdown__menu-close" onClick={this.closeMenu}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </button>
                 </li>
 

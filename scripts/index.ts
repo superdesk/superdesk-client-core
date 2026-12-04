@@ -29,9 +29,11 @@ import {sdApi} from 'api';
 import {httpRequestJsonLocal} from 'core/helpers/network';
 import {store} from 'core/data';
 import {registerGlobalKeybindings} from 'core/keyboard/keyboard';
+import {injectIconSprite} from 'superdesk-ui-framework/react';
 import {maybeDisplayInvalidInstanceConfigurationMessage} from 'validate-instance-configuration';
 import {registerLegacyExtensionCompatibilityLayer} from 'register-legacy-extension-compatibility-layer';
 import {dataStore} from 'data-store';
+import {applyUiTheme} from 'core/menu/ui-theme';
 
 let body = angular.element('body');
 
@@ -71,6 +73,11 @@ export function startApp(
     }
 
     started = true;
+
+    // The sprite ships as a string, so markup that writes its own <svg><use> - angular templates,
+    // plain HTML - resolves to nothing until the symbols are in the document. React `IconV2`
+    // injects them itself; this covers everything that does not go through it.
+    injectIconSprite();
 
     for (const key in customUiComponents) {
         if (customUiComponents.hasOwnProperty(key)) {
@@ -180,7 +187,8 @@ export function startApp(
 
     window['superdeskIsReady'] = true;
 
-    body.attr('data-theme', 'dark-ui');
+    // Until the user's preference loads, follow the operating system.
+    applyUiTheme('system');
 
     ng.waitForServicesToBeAvailable().then(() => {
         let initializedForSession = false;

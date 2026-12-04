@@ -3,7 +3,7 @@
 
     <div class="grid" style="margin: 0 -2rem;">
         <div class="grid__item grid__item--col-3">
-            <div class="panel-search sd-shadow--z2">
+            <div class="panel-search shadow--z2">
                 <div class="form__row">
                     <div class="sd-line-input">
                         <label class="sd-line-input__label">{{ :: 'Story GUID' | translate }}</label>
@@ -32,7 +32,7 @@
                     <li ng-repeat="product in filteredProducts" class="{{testLookup[product._id].matched ? 'match':'no-match'}}">
                         <h6>{{ product.name }} [{{ product.product_type || 'both'}}]</h6>
                         <div class="actions">
-                            <button ng-click="edit(product)" title="{{:: 'Edit product' | translate }}"><i class="icon-pencil"></i></button>
+                            <button ng-click="edit(product)" title="{{:: 'Edit product' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
                         </div>
                         <div ng-if="testLookup[product._id]">
                             <br />

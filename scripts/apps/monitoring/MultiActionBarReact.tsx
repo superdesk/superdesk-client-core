@@ -1,10 +1,10 @@
 import React from 'react';
 
 import {IExtensionActivationResult, IArticleActionBulk, IArticle} from 'superdesk-api';
-import {flatMap, groupBy} from 'lodash';
+import {flatMap} from 'lodash';
 import {extensions} from 'appConfig';
+import {Icon, IconButton, OverflowStack} from 'superdesk-ui-framework/react';
 import {DropdownTree} from 'core/ui/components/dropdown-tree';
-import {Icon} from 'core/ui/components/Icon2';
 import {sortByDisplayPriority} from 'core/helpers/sortByDisplayPriority';
 
 export interface IArticleActionBulkExtended extends IArticleActionBulk {
@@ -16,13 +16,64 @@ export interface IArticleActionBulkExtended extends IArticleActionBulk {
 
 interface IProps {
     articles: Array<IArticle>;
-    compact: boolean;
     getCoreActions(articles: Array<IArticle>): Array<IArticleActionBulkExtended>;
     hideMultiActionBar(): void;
 }
 
 interface IState {
     actions?: Array<IArticleActionBulkExtended>;
+}
+
+/**
+ * One slot in the toolbar. Actions that declare a group share a single slot and open a dropdown;
+ * everything else gets a slot of its own.
+ */
+type IToolbarEntry =
+    | {type: 'action'; action: IArticleActionBulkExtended}
+    | {type: 'group'; label: string; icon: string; actions: Array<IArticleActionBulkExtended>};
+
+/**
+ * Actions carry a full icon-font class name (`icon-trash`) — that is the shape `IArticleActionBulk`
+ * has always had, and extensions supply it too — while the framework's icon components take the
+ * bare name and resolve it against the sprite.
+ */
+function getIconName(icon: string): string {
+    return icon.startsWith('icon-') ? icon.slice('icon-'.length) : icon;
+}
+
+function getToolbarEntries(actions: Array<IArticleActionBulkExtended>): Array<IToolbarEntry> {
+    const entries: Array<IToolbarEntry> = [];
+    const entriesByGroupLabel = new Map<string, IToolbarEntry & {type: 'group'}>();
+
+    // Decided per action rather than per bucket: an action without a usable group label is
+    // its own slot, whatever the other actions around it declare.
+    for (const action of actions) {
+        const group = action.group;
+
+        if (group?.label == null) {
+            entries.push({type: 'action', action});
+
+            continue;
+        }
+
+        const existing = entriesByGroupLabel.get(group.label);
+
+        if (existing == null) {
+            const entry: IToolbarEntry & {type: 'group'} = {
+                type: 'group',
+                label: group.label,
+                icon: group.icon,
+                actions: [action],
+            };
+
+            entriesByGroupLabel.set(group.label, entry);
+            entries.push(entry);
+        } else {
+            existing.actions.push(action);
+        }
+    }
+
+    return entries;
 }
 
 function getActionsBulkFromExtensions(articles): Promise<Array<IArticleActionBulkExtended>> {
@@ -51,6 +102,7 @@ export class MultiActionBarReact extends React.Component<IProps, IState> {
         this.state = {};
 
         this.onTrigger = this.onTrigger.bind(this);
+        this.renderMenuItem = this.renderMenuItem.bind(this);
     }
     private onTrigger(action: IArticleActionBulkExtended) {
         if (action.canAutocloseMultiActionBar) {
@@ -58,6 +110,27 @@ export class MultiActionBarReact extends React.Component<IProps, IState> {
         }
 
         action.onTrigger();
+    }
+    /**
+     * A row in a dropdown or in the overflow popover — icon and label, unlike the icon-only
+     * buttons in the toolbar itself.
+     */
+    private renderMenuItem(action: IArticleActionBulkExtended, key: string, closeMenu: () => void) {
+        return (
+            <button
+                key={key}
+                className="overflow-stack__menu-item"
+                aria-label={action.label}
+                data-test-id={action.label}
+                onClick={() => {
+                    closeMenu();
+                    this.onTrigger(action);
+                }}
+            >
+                <Icon name={getIconName(action.icon)} ariaHidden={true} />
+                <span>{action.label}</span>
+            </button>
+        );
     }
     componentDidMount() {
         getActionsBulkFromExtensions(this.props.articles).then((actionsBulkFromExtensions) => {
@@ -81,126 +154,64 @@ export class MultiActionBarReact extends React.Component<IProps, IState> {
         }
     }
     render() {
-        if (this.state.actions == null) {
+        const {actions} = this.state;
+
+        if (actions == null) {
             return null;
         }
 
-        if (this.props.compact) {
-            return (
-                <div className="right-stack" data-test-id="multi-actions-dropdown">
-                    <DropdownTree
-                        getToggleElement={(isOpen, onClick) => (
-                            <button
-                                onClick={onClick}
-                                className="navbtn"
-                                data-test-id="dropdown-toggle"
-                            >
-                                <i className="icon-dots-vertical" />
-                            </button>
-                        )}
-                        groups={[{render: () => null, items: this.state.actions}]}
-                        renderItem={(key, item, closeDropdown) => (
-                            <button
-                                key={key}
-                                style={{
-                                    display: 'block',
-                                    width: '100%',
-                                    padding: 0,
-                                    textAlign: 'start',
-                                    whiteSpace: 'nowrap',
-                                }}
+        return (
+            <OverflowStack
+                type="data"
+                items={getToolbarEntries(actions)}
+                overflow={{type: 'auto'}}
+                indicatorStyle="dots"
+                indicatorIcon="dots-vertical"
+                showOnlyHiddenInPopover={true}
+                gap="loose"
+                align="end"
+                data-test-id="multi-actions"
+                renderVisibleItem={(entry: IToolbarEntry) => {
+                    if (entry.type === 'action') {
+                        return (
+                            <IconButton
+                                icon={getIconName(entry.action.icon)}
+                                ariaValue={entry.action.label}
+                                data-test-id={entry.action.label}
                                 onClick={() => {
-                                    closeDropdown();
-                                    this.onTrigger(item);
+                                    this.onTrigger(entry.action);
                                 }}
-                                data-test-id={item.label}
-                            >
-                                <span
-                                    style={{
-                                        display: 'flex',
-                                        justifyContent: 'flex-start',
-                                        alignItems: 'center',
-                                        padding: '10px',
-                                    }}
-                                >
-                                    <i className={item.icon} style={{marginInlineEnd: 10}} />
-                                    <span>{item.label}</span>
-                                </span>
-                            </button>
-                        )}
-                    />
-                </div>
-            );
-        } else {
-            const groups = groupBy(this.state.actions, (item) => item.group && item.group.label);
-            const groupNames = Object.keys(groups);
-
-            return (
-                <div className="multi-action-bar-inline" data-test-id="multi-actions-inline">
-                    {
-                        groupNames.map((group, i) => group === 'undefined'
-                            ? groups[group].map((action, key) => (
-                                <button
-                                    onClick={() => {
-                                        this.onTrigger(action);
-                                    }}
-                                    className="navbtn strict"
-                                    title={action.label}
-                                    key={key}
-                                    data-test-id={action.label}
-                                >
-                                    <Icon className={action.icon} size={22} />
-                                </button>
-                            ))
-                            : (
-                                <DropdownTree
-                                    getToggleElement={(isOpen, onClick) => (
-                                        <button
-                                            onClick={onClick}
-                                            className="navbtn"
-                                            title={groups[group][0].group.label}
-                                            data-test-id="dropdown-toggle"
-                                        >
-                                            <Icon className={groups[group][0].group.icon} size={22} />
-                                        </button>
-                                    )}
-                                    key={i}
-                                    groups={[{render: () => null, items: groups[group]}]}
-                                    renderItem={(key, item, closeDropdown) => (
-                                        <button
-                                            key={key}
-                                            style={{
-                                                display: 'block',
-                                                width: '100%',
-                                                padding: 0,
-                                                textAlign: 'start',
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                            onClick={() => {
-                                                closeDropdown();
-                                                this.onTrigger(item);
-                                            }}
-                                            data-test-id={item.label}
-                                        >
-                                            <span
-                                                style={{
-                                                    display: 'flex',
-                                                    justifyContent: 'flex-start',
-                                                    alignItems: 'center',
-                                                    padding: '10px',
-                                                }}
-                                            >
-                                                <i className={item.icon} style={{marginInlineEnd: 10}} />
-                                                <span>{item.label}</span>
-                                            </span>
-                                        </button>
-                                    )}
-                                />
-                            ),
-                        )
+                            />
+                        );
                     }
-                </div>
-            );
-        }
+
+                    return (
+                        <DropdownTree
+                            getToggleElement={(isOpen, onClick) => (
+                                <IconButton
+                                    icon={getIconName(entry.icon)}
+                                    ariaValue={entry.label}
+                                    data-test-id="dropdown-toggle"
+                                    onClick={onClick}
+                                />
+                            )}
+                            groups={[{render: () => null, items: entry.actions}]}
+                            renderItem={(key, item, closeDropdown) => this.renderMenuItem(item, key, closeDropdown)}
+                        />
+                    );
+                }}
+                /**
+                 * Groups flatten in the popover — it is already a menu, so nesting a second one
+                 * inside it would only add a click.
+                 */
+                renderHiddenItem={(entry: IToolbarEntry, index: number, closePopup: () => void) =>
+                    entry.type === 'action'
+                        ? this.renderMenuItem(entry.action, `${index}`, closePopup)
+                        : entry.actions.map(
+                            (action, i) => this.renderMenuItem(action, `${index}-${i}`, closePopup),
+                        )
+                }
+            />
+        );
     }
 }

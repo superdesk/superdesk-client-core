@@ -5,26 +5,30 @@
 @import 'variables.scss';
 @import 'animation.scss';
 
+// A floating card inside the page, on the framework's panel tokens. It is docked to the
+// leading edge, so the inset is kept against the page and not against the list beside it,
+// which brings its own spacing. The corners are clipped rather than inherited: the header
+// sits deeper than a direct child here.
 .archive-sidebar {
     position:absolute;
-    inset-block-start:0px;
-    inset-block-end:0px;
-    inset-inline-start:0;
-    width:$archive-sidebar-width;
-    background-color: $archive-sidebar-bg;
-    box-shadow: inset -1px 0px 6px 0px rgba(0,0,0,.1);
+    inset-block-start: var(--panel-floating-inset);
+    inset-block-end: var(--panel-floating-inset);
+    inset-inline-start: var(--panel-floating-inset);
+    width: calc(#{$archive-sidebar-width} - var(--panel-floating-inset));
+    background-color: var(--color-surface-base);
+    border-radius: var(--panel-floating-radius);
+    overflow: hidden;
     transition: left 0.2s ease;
-    border-inline-end: 2px solid var(--sd-colour__side-panel-border);
 
     .header {
-        height: $nav-height;
-        box-shadow: 0 1px 0 var(--sd-colour-line--light), 0 1px 2px rgba(0, 0, 0, 0.1);
-        background-color: $archive-sidebar-bg;
+        height: var(--nav-height);
+        box-shadow: 0 1px 0 var(--color-line-light), 0 1px 2px rgba(0, 0, 0, 0.1);
+        background-color: inherit;
         position: relative;
         z-index: 4;
         .icon {
             width: 48px;
-            height: $nav-height;
+            height: var(--nav-height);
             float: inline-start;
             text-align: center;
             line-height: 54px;
@@ -43,10 +47,10 @@
                 opacity: 0.7;
                 &:hover {
                     cursor: pointer;
-                    border-block-end: 3px solid var(--sd-colour-line--medium);
+                    border-block-end: 3px solid var(--color-line-medium);
                 }
                 &.active {
-                    border-block-end: 3px solid var(--sd-colour-interactive);
+                    border-block-end: 3px solid var(--color-interactive-default);
                     opacity: 1;
                 }
             }
@@ -68,13 +72,13 @@
 
     .content {
         position: absolute;
-        inset-block-start: $nav-height;
+        inset-block-start: var(--nav-height);
         inset-inline-start: 0px;
         inset-block-end: 0px;
         inset-inline-end: 0px;
         padding: 20px;
         overflow: auto;
-        padding-block-end: $bottom-view-padding + 3.2rem;
+        padding-block-end: calc(var(--bottom-bar-height) + 2rem + 3.2rem);
         &.pull { 
             inset-block-end: 60px; 
         }
@@ -93,11 +97,10 @@
         margin: 0 -20px 0 -20px;
         position: sticky;
         inset-block-start: -20px;
-        background-color: $archive-sidebar-bg;
+        background-color: transparent;
         padding-block-end: 0.4rem;
         z-index: 3;
     }
-
     .edit-search {
         font-size: 15px;
         margin: 10px -20px 15px;
@@ -105,78 +108,33 @@
             padding: 0 20px;
         }
     }
-    // .toggle-box {
-    //         .toggle-box__label {
-    //             font-size: 12px;
-    //             font-weight: 500;
-    //             color: $gray;
-    //         }
-    //     &.pane {
-    //         margin: 0 -20px;
-    //         > .toggle-content {
-    //             padding: 20px 15px;
-    //         }
-    //     }
-    //     .terms {
-    //         @include user-select(none);
-    //         clear: both;
-    //         float: inline-end;
-    //         padding-block-start: 10px;
-    //         margin-block-end: 15px;
-    //         @include clearfix();
-    //         li {
-    //             background: rgba(0,0,0,0.06);
-    //             line-height: 26px;
-    //             height: 26px;
-    //             padding: 0 6px;
-    //             @include border-radius(3px);
-    //             margin: 0 5px 5px 0;
-    //             float: inline-start;
-    //             i {
-    //                 vertical-align: sub;
-    //                 margin-inline-start: 5px;
-    //                 @include opacity(40);
-    //             }
-    //             &:hover {
-    //                 cursor: pointer;
-    //                 background: rgba(0,0,0,0.1);
-    //                 i {
-    //                     @include opacity(70);
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
-
     textarea.raw-search {
         height: 200px;
-        border: 1px solid var(--sd-colour-line--light);
-        background-color: var(--sd-colour-bg__searchbar);
+        border: 1px solid var(--color-line-light);
+        background-color: var(--color-surface-base);
         box-shadow: inset 0 1px 2px hsla(0, 0%, 0%, 0.1);
-        color: $sd-text;
+        color: var(--color-text-default);
         border-radius: 4px;
         &:focus {
-            background-color: var(--sd-colour-bg__searchbar);
-            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
+            background-color: var(--color-surface-base);
+            box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
         }
     }
-
-
 
     .search-within-filter {
         position: relative;
         margin: -19px -20px 20px -20px;
-        height: $nav-height;
+        height: var(--nav-height);
         input {
-            height: $nav-height;
+            height: var(--nav-height);
             border-width: 0 0 1px 0 !important;
             padding-inline-start: 15px;
         }
         button {
             position: absolute;
             inset-block-start: 0; inset-inline-end: 0;
-            height: $nav-height;
-            width: $nav-height - 15px;
+            height: var(--nav-height);
+            width: calc(var(--nav-height) - 15px);
             border: 0;
             background: none;
             i {
@@ -190,26 +148,26 @@
     .search-filters {
         position: relative;
         margin: 1px 0px 20px;
-        height: $nav-height;
+        height: var(--nav-height);
         input {
-            height: $nav-height;
+            height: var(--nav-height);
             border-width: 0;
-            border-block-end: 1px solid var(--sd-colour-line--light);
+            border-block-end: 1px solid var(--color-line-light);
             padding-inline-start: 42px;
-            background-color: var(--sd-colour-bg__searchbar);
+            background-color: var(--color-surface-base);
             box-shadow: inset 0 1px 2px hsla(0, 0%, 0%, 0.1);
-            color: $sd-text;
+            color: var(--color-text-default);
             &:focus {
-                background-color: var(--sd-colour-bg__searchbar);
-                box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
+                background-color: var(--color-surface-base);
+                box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
             }
 
         }
         button {
             position: absolute;
             inset-block-start: 0; inset-inline-end: 0;
-            height: $nav-height;
-            width: $nav-height - 15px;
+            height: var(--nav-height);
+            width: calc(var(--nav-height) - 15px);
             border: 0;
             background: none;
             i {
@@ -224,7 +182,7 @@
             font-size: 1.6rem;
             height: 1.6rem;
             width: 1.6rem;
-            color: $sd-text-lighter;
+            color: var(--color-text-subdued);
             position: absolute;
             inset-block-start: 14px;
             inset-inline-start: 16px;
@@ -240,7 +198,7 @@
             padding: 10px;
         }
         .list {
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             position: absolute;
             inset-inline-start: 0; inset-inline-end: 0;
             overflow: auto;
@@ -249,13 +207,13 @@
                     display: block;
                     box-sizing: border-box;
                     padding: 10px 15px 10px 20px;
-                    border-block-end: 1px solid var(--sd-colour-line--light);
+                    border-block-end: 1px solid var(--color-line-light);
                     overflow: hidden;
                     position: relative;
                     .search-item {
                         width: 80%;
                         i {
-                            color: $sd-text-light;
+                            color: var(--color-text-muted);
                             font-weight: 400;
                         }
                         .search-name {
@@ -263,7 +221,7 @@
                         }
                         .search-description {
                             font-size: 12px;
-                            color: $sd-text-light;
+                            color: var(--color-text-muted);
                         }
                     }
                     .search-button {
@@ -288,10 +246,10 @@
                         }
                     }
                     &.active {
-                        background: var(--sd-item__main-Bg--activated);
+                        background: var(--color-item-bg-activated);
                     }
                     &:first-child {
-                        border-block-start: 1px solid var(--sd-colour-line--light);
+                        border-block-start: 1px solid var(--color-line-light);
                     }
                 }
 
@@ -367,7 +325,7 @@
             display: block;
             width: 100%;
             padding: 0;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
             text-align: start;
             height: 22px;
             line-height: 22px;
@@ -382,7 +340,7 @@
             position: relative;
             margin-inline-end: 0.8rem;
             &:hover {
-                i[class*="filetype-icon-"] {
+                [class*="filetype-icon-"] {
                     visibility: hidden;
                 }
                 .sd-checkbox {
@@ -403,7 +361,7 @@
         }
 
         [class*="filetype-icon-"] {
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
         }
 
         &:hover {
@@ -420,12 +378,13 @@
             }
         }
         &:active {
-            background-color: var(--sd-colour-interactive--alpha-30);
+            background-color: var(--color-interactive-translucent-strong);
         }
         .filter-box__negate-filter {
+            display: inline-flex;
             opacity: 0;
             transition: all ease-in-out 0.1s;
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
         }
     }
     .filter-box__name {
@@ -438,7 +397,7 @@
             i {
                 margin-inline-start: 10px;
                 font-style: italic;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 font-weight: 300;
             }
     }
@@ -453,8 +412,8 @@
     padding: 16px 20px 0;
     margin-block-end: 20px;
     @include border-box();
-    height: $nav-height;
-    background: var(--sd-item__main-Bg);
+    height: var(--nav-height);
+    background: var(--color-item-bg-default);
     box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     position: relative;
     z-index: 2;
@@ -472,7 +431,7 @@
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.1em;
-    color: $sd-text-lighter;
+    color: var(--color-text-subdued);
 }
 
 .sidebar-open {
@@ -489,10 +448,10 @@
     inset-inline-start: 0;
     inset-inline-end: 0;
     z-index: 3;
-    background-color: var(--sd-colour-panel-bg--200);
+    background-color: var(--color-surface-subdued);
     padding: 16px 24px;
     text-align: end;
-    box-shadow:0 -1px 0 0 var(--sd-colour-line--medium), 0 -1px 2px 0 rgba(0, 0, 0, 0.12);
+    box-shadow:0 -1px 0 0 var(--color-line-medium), 0 -1px 2px 0 rgba(0, 0, 0, 0.12);
     .search {
         margin-block-end: 5px;
     }
@@ -518,7 +477,7 @@
     text-transform: uppercase;
     font-size: 13px;
     font-weight: 500;
-    color: $sd-text-light;
+    color: var(--color-text-muted);
     margin-block-end: 20px;
 }
 
@@ -532,7 +491,7 @@
     }
 }
 .float-search-btn {
-    background-color: var(--sd-colour-panel-bg--100);
+    background-color: var(--color-surface-muted);
     .search { margin-block-end: 0; }
 }
 .float-search-btn--shift {

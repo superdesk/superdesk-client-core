@@ -509,7 +509,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                         </Layout.MainPanel>
 
                         <Layout.RightPanel open={rundownItemAction != null}>
-                            <Layout.Panel side="right" background="grey">
+                            <Layout.Panel side="right" background="subdued">
                                 <Layout.PanelContent>
                                     {
                                         rundownItemAction != null && (
@@ -594,7 +594,6 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                         readOnly:
                                                             rundownItemAction.type !== 'edit'
                                                             && rundownItemAction.type !== 'create',
-                                                        toolbarBgColor: 'var(--sd-colour-bg__sliding-toolbar)',
                                                         actions,
                                                     };
                                                 }}

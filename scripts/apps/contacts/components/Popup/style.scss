@@ -3,13 +3,13 @@
 
 .popup {
     &__menu {
-        z-index: $zindexDropdown;
+        z-index: var(--z-index-dropdown);
         min-width: 100px;
         padding-block-start: 0 !important;
         margin: 0;
-        background-color: $dropdownBackground;
-        box-shadow: 0 2px 10px hsla(0, 0%, 0%, 0.4), 0 3px 1px -2px #0000001a;
-        border-radius: 2px;
+        background-color: var(--menu-color-bg);
+        box-shadow: var(--menu-shadow);
+        border-radius: var(--menu-radius);
         text-align: start;
 
         &--no-padding {
@@ -19,27 +19,27 @@
 
     &__menu-divider {
         height: 1px;
-        margin: 0.8rem 0;
+        margin: var(--space-1) 0;
         overflow: hidden;
-        background-color: var(--sd-colour-line--light);
+        background-color: var(--menu-separator-color);
     }
 
     &__menu-label {
         text-transform: uppercase;
         font-size: 1.1rem;
-        color: $grayLight;
+        color: var(--color-text-muted);
         font-weight: 500;
-        padding-inline-start: 1.6rem;
-        margin-block-end: .6rem;
+        padding-inline-start: var(--space-2);
+        margin-block-end: var(--space-1);
         .popup__menu-close {
             position: absolute;
-            inset-block-start: 1rem;
-            inset-inline-end: 1rem;
+            inset-block-start: var(--space-1);
+            inset-inline-end: var(--space-1);
             padding: 0;
             margin: 0;
             border: 0;
             width: auto;
-            opacity: .3;
+            opacity: .4;
             background-color: transparent;
             cursor: pointer;
             i { margin-inline-end: 0 !important; }
@@ -59,10 +59,10 @@
 
     &__menu-header {
         font-weight: 300;
-        font-size: 1.5rem;
-        color: $grayLight;
-        padding: 1rem 1rem 0 1rem;
-        border-block-end: 1px solid #e5e5e5;
+        font-size: var(--text-size-md);
+        color: var(--color-text-muted);
+        padding: var(--space-1) var(--space-1) 0 var(--space-1);
+        border-block-end: 1px solid var(--color-line-x-light);
 
         &--no-border {
             border-block-end: none;
@@ -74,9 +74,9 @@
     }
 
     &__menu-footer {
-        padding: 1rem;
-        margin-block-start: 0.6rem;
-        border-block-start: 1px solid #e5e5e5;
+        padding: var(--space-1);
+        margin-block-start: var(--space-1);
+        border-block-start: 1px solid var(--color-line-x-light);
         display: inline-block;
         width: 100%;
 
@@ -90,7 +90,7 @@
     }
 
     &__menu-content {
-        padding: 1rem;
+        padding: var(--space-1);
         min-width: 100px;
 
         &--no-padding {

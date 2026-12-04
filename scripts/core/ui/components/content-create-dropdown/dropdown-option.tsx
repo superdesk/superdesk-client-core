@@ -1,5 +1,5 @@
 import React from 'react';
-import {Label} from 'superdesk-ui-framework/react';
+import {Label, Icon} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 
 interface IProps {
@@ -23,7 +23,7 @@ export class DropdownOption extends React.PureComponent<IProps> {
             >
                 {
                     icon != null && (
-                        <i className={`icon-${icon.name}`} style={icon.color == null ? {} : {color: icon.color}} />
+                        <Icon name={icon.name} color={icon.color ?? undefined} ariaHidden />
                     )
                 }
                 <span>{label}</span>

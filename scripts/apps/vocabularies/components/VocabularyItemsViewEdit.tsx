@@ -12,6 +12,7 @@ import {Menu} from 'core/ui/components/Dropdown/Menu';
 import {dataApi} from 'core/helpers/CrudManager';
 import {ILanguage} from 'superdesk-interfaces/Language';
 import {ManageVocabularyItemTranslations} from '../ManageVocabularyItemTranslations';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface ISchemaField {
     key: string;
@@ -138,6 +139,7 @@ class InputField extends React.PureComponent<IPropsInputField> {
             case 'object': {
                 return (
                     <ObjectEditor
+                        label={field.label ?? field.key}
                         value={valueObj}
                         disabled={disabled}
                         onChange={(_value) => this.props.update(item, field.key, _value)}
@@ -342,7 +344,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 htmlFor="vocabulary-search"
                                 aria-label={gettext('Toggle search')}
                             >
-                                <i className="icon-search" />
+                                <IconV2 name="search" size="small" />
                             </label>
                             <input
                                 id="vocabulary-search"
@@ -354,7 +356,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 }}
                             />
                             <button aria-label={gettext('Clear search')} className="search-close">
-                                <i className="icon-remove-sign" />
+                                <IconV2 name="circle-x" />
                             </button>
                         </div>
                     </div>
@@ -411,8 +413,8 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 }}
                             >
                                 {this.state.sort.direction === 'ascending'
-                                    ? <i className="icon-descending" />
-                                    : <i className="icon-ascending" />
+                                    ? <IconV2 name="arrow-down-wide-narrow" />
+                                    : <IconV2 name="arrow-down-narrow-wide" />
                                 }
                             </button>
                         )}
@@ -432,7 +434,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                 });
                             }}
                         >
-                            <i className="icon-plus-sign" />
+                            <IconV2 name="circle-plus" />
                             <span>{gettext('Add Item')}</span>
                         </button>
                     </div>
@@ -523,7 +525,7 @@ export class VocabularyItemsViewEdit extends React.Component<IProps, IState> {
                                                     }}
                                                     data-test-id="remove"
                                                 >
-                                                    <i className="icon-close-small" />
+                                                    <IconV2 name="x" />
                                                 </button>
                                             </td>
                                         </tr>

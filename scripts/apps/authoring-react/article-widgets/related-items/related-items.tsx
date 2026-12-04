@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, Button, EmptyState, IconButton, Input, Loader, Menu} from 'superdesk-ui-framework/react';
+import {Badge, Button, EmptyState, IconButton, IconV2, Input, Loader, Menu} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IArticleSideWidget,
@@ -87,7 +87,7 @@ class StandardItemActions extends React.PureComponent<{item: IArticle}> {
                 template={(toggle, stopEvent) => (
                     <div onClick={stopEvent} data-test-id="related-item-actions">
                         <button className="icn-btn" onClick={toggle} aria-label={gettext('Item actions')}>
-                            <i className="icon-dots-vertical" />
+                            <IconV2 name="ellipsis-vertical" />
                         </button>
                     </div>
                 )}
@@ -396,7 +396,7 @@ export class RelatedItemsWidget
                                     }}
                                 >
                                     <Spacer h gap="8" noWrap alignItems="center" justifyContent="start">
-                                        <i className="icon-search" />
+                                        <IconV2 name="search" />
 
                                         <Input
                                             type="text"

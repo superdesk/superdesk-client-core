@@ -1,5 +1,6 @@
 import {appConfig} from 'appConfig';
 import {addEventListener, removeEventListener} from 'core/get-superdesk-api-implementation';
+import {getSpriteIcon} from 'superdesk-ui-framework';
 import {IEvents, IFullWidthPageCapabilityConfiguration} from 'superdesk-api';
 
 const HR_TEMPLATE = 'scripts/apps/workspace/views/workspace-sidenav-items-hr.html';
@@ -25,6 +26,13 @@ export function WorkspaceSidenavDirective(superdeskFlags, Keys,
             addEventListener('menuItemBadgeValueChange', handleBadgeValueChange);
 
             scope.getTemplateUrl = (item) => item.hr ? HR_TEMPLATE : (item.templateUrl || DEFAULT_TEMPLATE);
+
+            /*
+             * Menu items still register legacy icon-font names. Templates use this to pick the
+             * matching SVG sprite symbol, and fall back to the icon font when it returns null.
+             * Item templates are pulled in with ng-include, so they inherit this from here.
+             */
+            scope.getSpriteIcon = getSpriteIcon;
 
             // Filter extraItems based on privileges
             if (workspaces.extraItems) {

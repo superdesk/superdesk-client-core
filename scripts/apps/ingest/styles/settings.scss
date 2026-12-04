@@ -51,7 +51,7 @@
         .popup-subnav {
             padding-inline-start: 10px;
             label {
-                color: $sd-text-light;
+                color: var(--color-text-muted);
             }
             .TabContent {
                 margin-block-end: 20px;
@@ -163,8 +163,8 @@
 
     }
     .ui-sortable-placeholder {
-        border: 1px dashed $sd-blue !important;
-        background-color: color.scale($sd-blue, $alpha: -90%) !important;
+        border: 1px dashed var(--color-interactive-default) !important;
+        background-color: var(--color-interactive-translucent-subtle) !important;
         visibility: visible !important;
         box-shadow: none !important;
         &:after {
@@ -174,7 +174,7 @@
 }
 
 .selected-field {
-    outline: 1px solid #5ea9c8;
-    background-color: rgba(94, 169, 200, 0.1);
+    outline: 1px solid var(--color-interactive-default);
+    background-color: var(--color-interactive-translucent-subtle);
     padding: 0 1rem 1rem;
 }

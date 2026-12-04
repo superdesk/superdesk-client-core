@@ -6,6 +6,7 @@ import {IArticle} from 'superdesk-api';
 import {querySelectorParent} from 'core/helpers/dom/querySelectorParent';
 import ng from 'core/services/ng';
 import {previewItems} from 'apps/authoring/preview/fullPreviewMultiple';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item?: IArticle;
@@ -93,7 +94,7 @@ export class WidgetItem extends React.Component<IProps, any> {
                                     onClick={this.preview}
                                     title={gettext('Preview')}
                                 >
-                                    <i className="icon-external" />
+                                    <IconV2 name="external-link" />
                                 </button>
                             )
                             : ''
@@ -106,7 +107,7 @@ export class WidgetItem extends React.Component<IProps, any> {
                                     onClick={this.edit}
                                     title={gettext('Edit')}
                                 >
-                                    <i className="icon-pencil" />
+                                    <IconV2 name="pencil" />
                                 </button>
                             )}
                     </div>

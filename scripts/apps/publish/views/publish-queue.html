@@ -1,12 +1,12 @@
 <section class="main-section publish-queue" sd-loading="loading">
     <div class="preview-layout" ng-class="{closed: !selected.preview}">
 
-        <header class="subnav">
+        <header class="subnav subnav--boxed subnav--faded mb-0 ps-1-5">
                 <div class="flat-searchbar extended">
                     <div class="search-handler" role="search">
-                        <label for="search-input" class="trigger-icon"><i class="icon-search"></i></label>
+                        <label for="search-input" class="trigger-icon"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
                         <input id="search-input" data-test-id="search" type="text" placeholder="{{ :: 'Search' | translate }}" ng-model="query" ng-model-options="{debounce: 500}" ng-change="search(query)">
-                        <button class="search-close" data-test-id="search-close" ng-click="search(query = null)" ng-class="{visible: query}" aria-label="{{ :: 'Clear search' | translate }}"><i class="icon-remove-sign"></i></button>
+                        <button class="search-close" data-test-id="search-close" ng-click="search(query = null)" ng-class="{visible: query}" aria-label="{{ :: 'Clear search' | translate }}"><sd-icon-v2 name="'circle-x'"></sd-icon-v2></button>
                     </div>
                 </div>
 
@@ -76,10 +76,10 @@
 
                 <div class="refresh-box">
                     <span >{{ :: 'Last refreshed at' | translate}}: {{ lastRefreshedAt | date:'dd-MM-yyyy HH:mm:ss' }}</span>
-                    <button class="navbtn" data-test-id="refresh" ng-click="reload()" tooltip="{{:: 'Refresh' | translate}}" tooltip-placement="left"><i class="icon-refresh"></i></button>
+                    <button class="navbtn" data-test-id="refresh" ng-click="reload()" tooltip="{{:: 'Refresh' | translate}}" tooltip-placement="left"><sd-icon-v2 name="'refresh-cw'"></sd-icon-v2></button>
                 </div>
 
-                <div class="multi-action-bar" ng-show="multiSelectCount > 0">
+                <div class="sliding-toolbar" ng-show="multiSelectCount > 0">
                     <button class="btn" ng-click="cancelSelection(false)" ng-show="multiSelectCount > 0">{{ :: 'Cancel Selection' | translate}}</button>
                     <span id="multi-select-count"
                             ng-show="multiSelectCount > 0"
@@ -87,8 +87,10 @@
                             translate-n="multiSelectCount"
                             translate-plural="{{multiSelectCount}} Items selected">{{multiSelectCount}} Item selected
                     </span>
-                    <button class="btn btn--primary pull-right" ng-click="scheduleToSend()" ng-show="multiSelectCount > 0 && showResendBtn">{{ :: 'Resend' | translate}}</button>
-                    <button class="btn btn--primary pull-right" ng-click="cancelSend()" ng-show="multiSelectCount > 0 && showCancelBtn">{{ :: 'Cancel' | translate}}</button>
+                    <div class="sliding-toolbar__right">
+                        <button class="btn btn--primary" ng-click="scheduleToSend()" ng-show="multiSelectCount > 0 && showResendBtn">{{ :: 'Resend' | translate}}</button>
+                        <button class="btn btn--primary" ng-click="cancelSend()" ng-show="multiSelectCount > 0 && showCancelBtn">{{ :: 'Cancel' | translate}}</button>
+                    </div>
                 </div>
             </header>
 

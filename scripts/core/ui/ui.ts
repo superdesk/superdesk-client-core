@@ -8,13 +8,19 @@ import {AuthoringWorkspaceService} from 'apps/authoring/authoring/services/Autho
 import {appConfig} from 'appConfig';
 import {reactToAngular1} from 'superdesk-ui-framework';
 import {Spinner, IconPicker} from 'superdesk-ui-framework/react';
+import {iconComponent, iconV2Component} from './icon-components';
 import {DatePickerWrapper} from './components/DatePickerWrapper';
 import {VideoComponent} from './components/video';
 import {TextAreaInput} from './components/Form';
 import {PlainTextEditor} from './components/PlainTextEditor/PlainTextEditor';
 import {getTimezoneLabel} from 'apps/dashboard/world-clock/timezones-all-labels';
 import {FormattingOptionsTreeSelect} from 'apps/workspace/content/views/FormattingOptionsMultiSelect';
-import {IS_WIDGET_PINNED, SIDE_WIDGET_WIDTH} from 'apps/authoring/widgets/widgets';
+import {
+    getAuthoringMinWidth,
+    getMonitoringMinWidth,
+    onSplitterReset,
+    registerSplitter,
+} from 'apps/authoring/widgets/pinned-widget-layout';
 import {ReactDatePickerBridged} from './DatePickerBridged';
 
 /**
@@ -69,7 +75,7 @@ CreateButtonDirective.$inject = [];
 function CreateButtonDirective() {
     return {
         restrict: 'C',
-        template: '<i class="icon-plus-large"></i><span class="circle"></span>',
+        template: '<sd-icon-v2 name="\'plus\'"></sd-icon-v2><span class="circle"></span>',
     };
 }
 
@@ -844,13 +850,11 @@ function WeekdayPickerDirective(weekdays) {
  * resize monitoring and authoring screen
  *
  */
-splitterWidget.$inject = ['superdesk', '$timeout', '$rootScope'];
-function splitterWidget(superdesk, $timeout, $rootScope) {
+splitterWidget.$inject = ['superdesk', '$timeout', '$rootScope', 'superdeskFlags'];
+function splitterWidget(superdesk, $timeout, $rootScope, superdeskFlags) {
     return {
         link: function(scope, element) {
-            const MONITORING_MIN_WIDTH = 532;
-            const AUTHORING_MIN_WIDTH = 730;
-
+            // the min widths come from `appConfig.authoring.layout`, see pinned-widget-layout.ts
             let workspace, authoring, container;
 
             const initializeContainers = () => {
@@ -929,7 +933,7 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
             }
 
             const resizeOnDemandHandler = (resizeWith: number) => {
-                if ((workspace.outerWidth() + resizeWith) < MONITORING_MIN_WIDTH) {
+                if ((workspace.outerWidth() + resizeWith) < getMonitoringMinWidth()) {
                     return;
                 }
 
@@ -958,6 +962,59 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
                     resizeOnDemandHandler(e.detail.value);
                 });
             });
+            const setMonitoringWidth = (width: number) => {
+                initializeContainers();
+
+                const maxWidth = Math.max(container.width() - getAuthoringMinWidth(), getMonitoringMinWidth());
+
+                // outer, like `getMonitoringWidth`, so the splitter border does not drift the widths
+                workspace.outerWidth(Math.min(width, maxWidth));
+
+                resize();
+
+                $timeout(() => {
+                    afterResize();
+                }, 500, false);
+            };
+
+            // Measure the widths authoring settles at, not a frame of its opening animation;
+            // `ui-resizable-resizing` turns transitions off.
+            const measureSettled = (measure: () => number): number => {
+                const transitionsOff = workspace.hasClass('ui-resizable-resizing');
+
+                workspace.addClass('ui-resizable-resizing');
+
+                try {
+                    return measure();
+                } finally {
+                    if (!transitionsOff) {
+                        workspace.removeClass('ui-resizable-resizing');
+                    }
+                }
+            };
+
+            let unregisterSplitter = () => undefined;
+
+            // after the stored widths above are applied, so a pinned widget's room is made from them
+            $timeout(() => {
+                unregisterSplitter = registerSplitter({
+                    getMonitoringWidth: () => measureSettled(() => workspace.outerWidth()),
+                    getAuthoringWidth: () => {
+                        initializeContainers();
+
+                        // no authoring open, so nothing to make room for
+                        return authoring.length > 0 && superdeskFlags.flags.authoring === true
+                            ? measureSettled(() => authoring.outerWidth())
+                            : Infinity;
+                    },
+                    setMonitoringWidth,
+                });
+            }, 0, false);
+
+            scope.$on('$destroy', () => {
+                unregisterSplitter();
+            });
+
             /*
              * If authoring is not initialized,
              * wait, and initialize it again
@@ -973,14 +1030,15 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
 
             workspace.resizable({
                 handles: 'e',
-                minWidth: MONITORING_MIN_WIDTH,
+                minWidth: getMonitoringMinWidth(),
                 start: function(e, ui) {
-                    const WIDGET_SIDEBAR_MENU_WIDTH = 48;
-                    const totalSize = IS_WIDGET_PINNED
-                        ? (AUTHORING_MIN_WIDTH + SIDE_WIDGET_WIDTH + WIDGET_SIDEBAR_MENU_WIDTH)
-                        : AUTHORING_MIN_WIDTH;
+                    // both depend on whether a widget is pinned, so they are read per drag
+                    const minWidth = getMonitoringMinWidth();
 
-                    workspace.resizable({maxWidth: container.width() - totalSize});
+                    workspace.resizable({
+                        minWidth: minWidth,
+                        maxWidth: Math.max(container.width() - getAuthoringMinWidth(), minWidth),
+                    });
                 },
                 resize: resize,
                 stop: afterResize,
@@ -994,6 +1052,9 @@ function splitterWidget(superdesk, $timeout, $rootScope) {
 
                         $timeout(() => {
                             afterResize();
+
+                            // the default widths leave no room for a pinned widget
+                            onSplitterReset();
                         }, 500, false);
                     });
                 },
@@ -1346,6 +1407,12 @@ export default angular.module('superdesk.core.ui', [
             ['value', 'onChange'],
         ),
     )
+
+    // `<sd-icon-v2>` takes a sprite symbol id. `<sd-icon>` takes any icon name — sprite, legacy or
+    // `icon-`-prefixed — and renders the icon font where the sprite has no equivalent, so prefer it
+    // for any name that is not a hardcoded sprite symbol.
+    .component('sdIconV2', iconV2Component)
+    .component('sdIcon', iconComponent)
 
     .component('sdVideo',
         reactToAngular1(

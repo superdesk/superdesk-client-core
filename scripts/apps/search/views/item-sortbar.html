@@ -17,7 +17,7 @@
         </ul>
     </div>
     <button ng-click="toggleDir()" class="icn-btn direction" title="{{active.dir}}" aria-label="{{ 'Sort order' | translate }}">
-        <i class="icon-ascending" ng-if="active.dir === 'asc'" aria-label="{{ 'Ascending' | translate }}"></i>
-        <i class="icon-descending" ng-if="active.dir === 'desc'" aria-label="{{ 'Descending' | translate }}"></i>
+        <sd-icon-v2 name="'arrow-down-narrow-wide'" ng-if="active.dir === 'asc'" aria-label="'Ascending' | translate"></sd-icon-v2>
+        <sd-icon-v2 name="'arrow-down-wide-narrow'" ng-if="active.dir === 'desc'" aria-label="'Descending' | translate"></sd-icon-v2>
     </button>
 </div>

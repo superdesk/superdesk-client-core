@@ -1,6 +1,6 @@
 import React from 'react';
 import {gettext} from 'core/utils';
-import {Button, ButtonGroup} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     open: boolean;
@@ -94,7 +94,7 @@ export class FilterPanelComponent extends React.Component<IProps, IState> {
         return (
             <div className={'sd-main-content-grid__filter' + (this.props.open ? ' open-filters' : '')}>
                 <div className="side-panel__container side-panel__container--small">
-                    <div className="side-panel side-panel--shadow-left side-panel--bg-00">
+                    <div className="side-panel side-panel--shadow-left">
                         <div className="side-panel__header side-panel__header--border-b">
                             <h3 className="side-panel__heading">Filters</h3>
                         </div>
@@ -114,7 +114,7 @@ export class FilterPanelComponent extends React.Component<IProps, IState> {
                                                 className="sd-inset-search__cancel"
                                                 onClick={() => this.clearDeskFilter()}
                                             >
-                                                <i className="icon-remove-sign" />
+                                                <IconV2 name="circle-x" />
                                             </button>
                                         </div>
                                     </div>

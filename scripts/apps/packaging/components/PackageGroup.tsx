@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {closeActionsMenu} from 'apps/search/helpers';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export default class PackageGroup extends React.Component<any, any> {
     static propTypes: any;
@@ -27,7 +28,7 @@ export default class PackageGroup extends React.Component<any, any> {
                     data-test-value={group}
                     onClick={this.select}
                 >
-                    <i className="icon-plus" />{group}
+                    <IconV2 name="plus" />{group}
                 </button>
             </li>
         );

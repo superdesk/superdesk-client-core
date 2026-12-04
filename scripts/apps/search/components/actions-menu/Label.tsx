@@ -1,5 +1,6 @@
 import React from 'react';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     label: string;
@@ -24,7 +25,7 @@ class Label extends React.PureComponent<IProps> {
                                     aria-label={gettext('Close')}
                                     data-test-id="close"
                                 >
-                                    <i className="icon-close-small" />
+                                    <IconV2 name="x" />
                                 </button>
                             )
                             : null

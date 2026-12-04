@@ -14,7 +14,7 @@
                     <ul class="list-group" data-test-id="your-clocks">
                         <li class="list-group-item list-group-item--no-click" ng-repeat="zone in configuration.zones" data-test-id="clock-item" data-test-value="{{ zone }}">
                             <a class="sd-margin-e--auto" href="">{{ getTimezoneLabel(zone) }}</a>
-                            <a href="" class="icn-btn" ng-click="configuration.zones.splice($index, 1); notify('remove', zone)" data-test-id="remove-clock"><i class="icon-trash"></i></a>
+                            <a href="" class="icn-btn" ng-click="configuration.zones.splice($index, 1); notify('remove', zone)" data-test-id="remove-clock"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></a>
                         </li>
                     </ul>
                     <div class="alert alert-info" ng-hide="configuration.zones.length" translate>No clock here!</div>

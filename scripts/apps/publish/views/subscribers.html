@@ -1,5 +1,5 @@
 <div class="sd-page__flex-helper">
-    <div class="sd-page__header" ng-hide="hideHeader">
+    <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5" ng-hide="hideHeader">
         <sd-search-handler ng-model="search.name" data-debounce="200"></sd-search-handler>
         <div class="sortbar">
             <span class="lab" translate>Target Type:</span>
@@ -21,9 +21,9 @@
                 </select>
             </div>
         </div>
-        <span class="sd-page__element-grow"></span>
+        <span class="subnav__element-grow"></span>
         <button id="addSubscriber" class="btn btn--primary" ng-click="edit()">
-            <i class="icon-plus-sign icon-/white"></i>{{ :: 'Add New' | translate }}
+            <sd-icon-v2 name="'circle-plus'"></sd-icon-v2>{{ :: 'Add New' | translate }}
         </button>
     </div>
 
@@ -31,7 +31,7 @@
         <ul class="sd-list-item-group sd-list-item-group--space-between-items" style="max-width: 1000px;">
             <li
                 ng-repeat="subscriber in subscribers | subscribersBy:search as filtered_subscribers track by subscriber._id"
-                class="sd-list-item sd-shadow--z1"
+                class="sd-list-item shadow--z1"
                 data-test-id="subscriber-item"
                 data-test-value="{{ subscriber.name }}"
             >
@@ -52,10 +52,10 @@
                     </div>
                 </div>
                 <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
-                    <button class="icn-btn" ng-click="edit(subscriber)" data-test-id="edit-subscriber-button" title="{{:: 'Edit Subscriber' | translate }}"><i class="icon-pencil"></i></button>
+                    <button class="icn-btn" ng-click="edit(subscriber)" data-test-id="edit-subscriber-button" title="{{:: 'Edit Subscriber' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
                 </div>
             </li>
-            <li ng-show="subscribers.length > 0 && !filtered_subscribers.length" class="sd-list-item sd-list-item--no-hover sd-shadow--z1">
+            <li ng-show="subscribers.length > 0 && !filtered_subscribers.length" class="sd-list-item sd-list-item--no-hover shadow--z1">
                 <div class="sd-list-item__border"></div>
                 <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                     <div class="sd-list-item__row">
@@ -72,7 +72,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="subscriber._id"><span translate>Edit Subscriber</span> "{{ origSubscriber.name}}"</h3>
         <h3 class="modal__heading" translate ng-hide="subscriber._id">Add New Subscriber</h3>
-        <a href="" class="icn-btn" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body" sd-wizard data-name="subscribers" data-current-step="step.current" data-finish="cancel()">
         <form name="editForm">
@@ -229,7 +229,7 @@
                                  data-actions="[{label: 'Cancel', fn: cancelNewDestination}, {label: 'Save', fn: saveNewDestination}]"></div>
                             <div style="text-align:right;">
                                 <button type="button" class="btn btn--primary btn--hollow btn--large btn--expanded" ng-click="addNewDestination()" ng-show="newDestination === null">
-                                    <i class="icon-plus-sign"></i> <span translate>Add New Destination</span>
+                                    <sd-icon-v2 name="'circle-plus'"></sd-icon-v2> <span translate>Add New Destination</span>
                                 </button>
                             </div>
                         </fieldset>
@@ -273,7 +273,7 @@
                         <div class="field" ng-controller="SubscriberTokenCtrl as tokens">
                             <label translate>Authentication Token</label>
                             <ul class="sd-list-item-group sd-list-item-group--space-between-items">
-                                <li ng-repeat="token in tokens.tokens track by token._id" class="sd-list-item sd-shadow--z1">
+                                <li ng-repeat="token in tokens.tokens track by token._id" class="sd-list-item shadow--z1">
                                     <div class="sd-list-item__border"></div>
                                     <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                                         <div class="sd-list-item__row">
@@ -286,15 +286,15 @@
                                     </div>
                                     <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
                                         <button class="icn-btn" ng-click="tokens.revoke(token)" title="{{ :: 'Revoke' | translate }}">
-                                            <i class="icon-trash"></i>
+                                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                         </button>
                                         <button class="icn-btn" ng-click="tokens.copy(token._id)" title="{{ :: 'Copy' | translate }}">
-                                            <i class="icon-copy"></i>
+                                            <sd-icon-v2 name="'copy'"></sd-icon-v2>
                                         </button>
                                     </div>
                                 </li>
 
-                                <li  ng-show="tokens.tokens.length === 0" class="sd-list-item sd-list-item--no-hover sd-shadow--z1">
+                                <li  ng-show="tokens.tokens.length === 0" class="sd-list-item sd-list-item--no-hover shadow--z1">
                                     <div class="sd-list-item__border"></div>
                                     <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                                         <div class="sd-list-item__row">

@@ -5,15 +5,19 @@ import {IUser, IEditor3ValueOperational, IGenericSideWidget} from 'superdesk-api
 import {gettext} from 'core/utils';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Button, EmptyState} from 'superdesk-ui-framework/react';
+import {
+    Button,
+    EmptyState,
+    BoxedList,
+    BoxedListItem,
+    BoxedListContentRow,
+} from 'superdesk-ui-framework/react';
 import {getCustomEditor3Data, getCustomMetadataFromContentState} from 'core/editor3/helpers/editor3CustomData';
 import {getHighlightsConfig} from 'core/editor3/highlightsConfig';
 import {store} from 'core/data';
-import {Card} from 'core/ui/components/Card';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {TimeElem} from 'apps/search/components';
 import {assertNever} from 'core/helpers/typescript-helpers';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {TextWithMentions} from 'apps/users/components';
 import {getRangeAndTextForStyleInRawState} from 'core/editor3/helpers/highlights';
 import {ContentState, convertToRaw} from 'draft-js';
@@ -76,36 +80,43 @@ function getUserName(userId: IUser['_id']): string {
     return user?.display_name || user?.username || '';
 }
 
-function CommentMessage({authorId, msg, date}: {authorId: IUser['_id']; msg: string; date: string | Date}) {
+function CommentMessage({msg, authorId, date}: {authorId: IUser['_id']; msg: string; date: string | Date}) {
     return (
-        <Spacer h gap="8" justifyContent="start" noGrow>
-            <UserAvatar user={store.getState().entities.users[authorId]} />
+        <div>
+            <strong>{getUserName(authorId)}:</strong>
+            &nbsp;
+            <TextWithMentions message={msg} />
 
             <div>
-                <strong>{getUserName(authorId)}:</strong>
-                &nbsp;
-                <TextWithMentions message={msg} />
-
-                <div>
-                    <TimeElem date={date} />
-                </div>
+                <TimeElem date={date} />
             </div>
-        </Spacer>
+        </div>
     );
 }
 
 function Comment({comment}: {comment: IInlineComment}) {
     return (
-        <Card>
-            <div data-test-id="inline-comment">
+        <BoxedListItem
+            media={<UserAvatar user={store.getState().entities.users[comment.authorId]} />}
+            data-test-id="inline-comment"
+        >
+            <BoxedListContentRow>
                 <CommentMessage authorId={comment.authorId} msg={comment.msg} date={comment.date} />
+            </BoxedListContentRow>
 
-                {
-                    (comment.replies ?? []).length > 0 && (
-                        <Spacer v gap="8" style={{paddingBlockStart: 8, paddingInlineStart: 16}}>
+            {
+                (comment.replies ?? []).length > 0 && (
+                    <BoxedListContentRow>
+                        <div className="d-flex flex-col gap-1 ps-2">
                             {
                                 comment.replies.map((reply, i) => (
-                                    <div key={i} data-test-id="inline-comment-reply">
+                                    <div
+                                        key={i}
+                                        className="d-flex gap-1"
+                                        data-test-id="inline-comment-reply"
+                                    >
+                                        <UserAvatar user={store.getState().entities.users[reply.authorId]} />
+
                                         <CommentMessage
                                             authorId={reply.authorId}
                                             msg={reply.msg}
@@ -114,20 +125,16 @@ function Comment({comment}: {comment: IInlineComment}) {
                                     </div>
                                 ))
                             }
-                        </Spacer>
-                    )
-                }
+                        </div>
+                    </BoxedListContentRow>
+                )
+            }
 
-                {
-                    comment.commentedText != null && (
-                        <div
-                            className="commented-text"
-                            data-test-id="commented-text"
-                            style={{
-                                paddingBlockStart: 10,
-                                marginBottom: 0,
-                            }}
-                        >
+            {
+                comment.commentedText != null && (
+                    <BoxedListContentRow>
+                        {/* `mb-0` cancels the global `.commented-text` bottom margin */}
+                        <div className="commented-text flex-1 mb-0" data-test-id="commented-text">
                             <div>
                                 {gettext('Selected text:')}
                             </div>
@@ -138,19 +145,21 @@ function Comment({comment}: {comment: IInlineComment}) {
                                 {comment.commentedText}
                             </strong>
                         </div>
-                    )
-                }
+                    </BoxedListContentRow>
+                )
+            }
 
-                {
-                    comment.resolutionInfo != null && (
-                        <div data-test-id="resolution" style={{paddingBlockStart: 10}}>
+            {
+                comment.resolutionInfo != null && (
+                    <BoxedListContentRow>
+                        <div data-test-id="resolution">
                             {`${gettext('Resolved by')} ${getUserName(comment.resolutionInfo.resolverUserId)} `}
                             <TimeElem date={comment.resolutionInfo.date} />
                         </div>
-                    )
-                }
-            </div>
-        </Card>
+                    </BoxedListContentRow>
+                )
+            }
+        </BoxedListItem>
     );
 }
 
@@ -224,7 +233,7 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
         const widgetBody: JSX.Element = hasComments
             ? (
                 <div>
-                    <Spacer h gap="8" justifyContent="center" noGrow>
+                    <div className="d-flex justify-center gap-1 mb-2">
                         <Button
                             text={`${gettext('Unresolved')} (${unresolvedComments.length})`}
                             onClick={() => {
@@ -240,40 +249,34 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                             }}
                             type={this.state.selectedTab === 'resolved' ? 'primary' : undefined}
                         />
-                    </Spacer>
+                    </div>
 
-                    <SpacerBlock v gap="16" />
-
-                    <Spacer v gap="16">
-                        {
-                            commentsByField.map(({fieldId, comments}, i) => {
-                                return (
-                                    <div
-                                        key={i}
-                                        data-test-id="inline-comments-group"
-                                        data-test-value={allFields.get(fieldId).name}
-                                    >
-                                        <div className="field-label--base">
-                                            {allFields.get(fieldId).name}
-                                        </div>
-
-                                        <SpacerBlock v gap="8" />
-
-                                        <Spacer v gap="8">
-                                            {
-                                                comments.map((comment, j) => (
-                                                    <Comment
-                                                        key={j}
-                                                        comment={comment}
-                                                    />
-                                                ))
-                                            }
-                                        </Spacer>
+                    {
+                        commentsByField.map(({fieldId, comments}, i) => {
+                            return (
+                                <div
+                                    key={i}
+                                    data-test-id="inline-comments-group"
+                                    data-test-value={allFields.get(fieldId).name}
+                                >
+                                    <div className="field-label--base mb-1">
+                                        {allFields.get(fieldId).name}
                                     </div>
-                                );
-                            })
-                        }
-                    </Spacer>
+
+                                    <BoxedList>
+                                        {
+                                            comments.map((comment, j) => (
+                                                <Comment
+                                                    key={j}
+                                                    comment={comment}
+                                                />
+                                            ))
+                                        }
+                                    </BoxedList>
+                                </div>
+                            );
+                        })
+                    }
                 </div>
             )
             : (

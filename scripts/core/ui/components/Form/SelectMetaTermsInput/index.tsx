@@ -10,7 +10,6 @@ import {gettext} from 'core/utils';
 import {LineInput, Label} from '../';
 import {TermsList} from '../../';
 
-import './style.scss';
 
 /**
  * @ngdoc react

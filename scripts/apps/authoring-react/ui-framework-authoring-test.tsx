@@ -119,17 +119,11 @@ export class EditorTest extends React.Component<IProps, IState> {
                                     <NavButton type="default" icon="adjust" onClick={() => false} />
                                 </Dropdown>
 
-                                <Tooltip text="Minimize" flow="left">
-                                    <NavButton type="default" icon="minimize" iconSize="big" text="Minimize" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="default" icon="minimize" iconSize="big" text="Minimize" onClick={() => false} />
 
-                                <Tooltip text="More actions" flow="left">
-                                    <NavButton type="default" icon="dots-vertical" text="More actions" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="default" icon="dots-vertical" text="More actions" onClick={() => false} />
 
-                                <Tooltip text="Send to / Publish" flow="left">
-                                    <NavButton type="highlight" icon="send-to" iconSize="big" text="Send to / Publish" onClick={() => false} />
-                                </Tooltip>
+                                <NavButton toolTipFlow="left" type="highlight" icon="send-to" iconSize="big" text="Send to / Publish" onClick={() => false} />
                             </ButtonGroup>
                         </ButtonGroup>
                     </SubNav>
@@ -284,7 +278,7 @@ export class EditorTest extends React.Component<IProps, IState> {
                 )}
                 sidePanelPinned={this.state.rightPanelOpen}
                 sidePanel={(
-                    <Layout.Panel side="right" background="grey" open={this.state.rightPanelOpen} size="x-small">
+                    <Layout.Panel side="right" background="subdued" open={this.state.rightPanelOpen} size="x-small">
                         <Layout.PanelHeader title="Pinned content" onClose={() => this.setState({'rightPanelOpen': false})}>
                         </Layout.PanelHeader>
                         <Layout.PanelContent>
@@ -349,7 +343,7 @@ export class EditorTest extends React.Component<IProps, IState> {
                 )}
                 sideOverlayOpen={this.state.sideOverlayOpen}
                 sideOverlay={(
-                    <Layout.Panel background="light" open={this.state.sideOverlayOpen} size="x-small">
+                    <Layout.Panel background="base" open={this.state.sideOverlayOpen} size="x-small">
                         <Layout.PanelHeader title="Overlay Panel content" onClose={() => this.setState({'sideOverlayOpen': false})}>
                         </Layout.PanelHeader>
                         <Layout.PanelContent

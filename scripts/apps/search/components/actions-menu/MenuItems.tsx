@@ -13,6 +13,7 @@ import {sortByDisplayPriority} from 'core/helpers/sortByDisplayPriority';
 import {getArticleActionsFromExtensions} from 'core/superdesk-api-helpers';
 import ng from 'core/services/ng';
 import {once} from 'lodash';
+import {Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -204,7 +205,7 @@ export default class MenuItems extends React.Component<IProps, IState> {
                             action.onTrigger();
                         }}
                     >
-                        {action.icon == null ? null : <i className={action.icon} />}
+                        {action.icon == null ? null : <Icon name={action.icon} ariaHidden />}
                         {action.label}
                     </button>
                 </li>

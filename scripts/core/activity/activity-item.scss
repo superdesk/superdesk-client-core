@@ -1,0 +1,23 @@
+// `sd-activity-item` renders a plain button so it styles as a row inside `.dropdown__menu`.
+// The `.item-functions` strips hide the label and need the icon button box instead.
+.item-functions .item-field > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--icon-button-height-medium);
+    block-size: var(--icon-button-height-medium);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--color-text-default);
+    cursor: pointer;
+
+    [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
+        color: var(--color-text-default);
+    }
+
+    &:hover {
+        background-color: var(--color-surface-faded-translucent);
+    }
+}

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import Label from './Label';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -26,7 +27,7 @@ const Header: React.StatelessComponent<any> = (
             <Label text={text} centerText={centerText}>
                 {onClose && (
                     <button className="popup__menu-close" onClick={onClose}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </button>
                 )}
             </Label>

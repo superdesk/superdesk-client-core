@@ -71,7 +71,7 @@ export function ActionListItem({action, profiles, selected, onEdit, onDelete}: I
                             <Label text={gettext('Inactive')} style="translucent" type="default" />
                         )}
                     </Spacer>
-                    <Text size="x-small" color="light" noMargin>
+                    <Text size="x-small" color="muted" noMargin>
                         {gettext('Content profiles:')} <strong>{getProfileNames(action, profiles)}</strong>
                         &nbsp;&nbsp;&nbsp;
                         {gettext('Max. characters:')}{' '}

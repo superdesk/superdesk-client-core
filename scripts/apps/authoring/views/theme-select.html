@@ -1,11 +1,11 @@
 <button class="icn-btn" ng-click="modalEditorConfig = true">
-    <i class="icon-switches"></i>
+    <sd-icon-v2 name="'sliders-horizontal'"></sd-icon-v2>
 </button>
 
 <!-- Editor configuration modal -->
-<div sd-modal data-model="modalEditorConfig" class="modal--x-large">
+<div sd-modal data-model="modalEditorConfig" class="modal--x-large editor-theme-modal">
     <div class="modal__header">
-        <button class="modal__close pull-right icn-btn" ng-click="closeModal()"><i class="icon-close-small"></i></button>
+        <button class="modal__close pull-right icn-btn" ng-click="closeModal()"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
         <h3 class="modal__heading">{{ :: 'Configure Editor themes' | translate }}</h3>
     </div>
     <div class="modal__body modal__body--no-padding">
@@ -23,15 +23,18 @@
                 </div>
 
                 <div class="color-swatch__list">
-                    <div ng-repeat="color in themes.colors track by color.key"
-                        class="color-swatch sd-editor--theme-{{color.key}}"
-                        ng-click="pickTheme('themePref', color.key)"
-                        ng-class="{'color-swatch--selected' : themePref.theme === color.key}">
-                        <span class="color-swatch__inner">a</span>
+                    <div ng-repeat="color in themes.colors track by color.key" class="d-flex flex-col items-center gap-0-5">
+                        <div class="color-swatch sd-editor--theme-{{color.key}}"
+                            ng-attr-data-theme="{{color.dataTheme}}"
+                            ng-click="pickTheme('themePref', color.key)"
+                            ng-class="{'color-swatch--selected' : themePref.theme === color.key}">
+                            <span class="color-swatch__inner">a</span>
+                        </div>
+                        <span class="text-xs text-color-muted text-center">{{getThemeLabel(color.key)}}</span>
                     </div>
                 </div>
 
-                <div class="theme-preview sd-editor--theme-{{themePref.theme}} sd-editor--font-{{themePref.font}} sd-editor--headline-{{themePref.headline}} sd-editor--abstract-{{themePref.abstract}} sd-editor--body-{{themePref.body}}">
+                <div ng-attr-data-theme="{{getDataTheme(themePref.theme)}}" class="theme-preview sd-editor--theme-{{themePref.theme}} sd-editor--font-{{themePref.font}} sd-editor--headline-{{themePref.headline}} sd-editor--abstract-{{themePref.abstract}} sd-editor--body-{{themePref.body}}">
                     <div class="theme-preview__block">
                         <label class="theme-preview__label">{{ :: 'Headline' | translate }}</label>
                         <div class="theme-preview__text-field text-field__headline">
@@ -74,15 +77,18 @@
                 </div>
 
                 <div class="color-swatch__list">
-                    <div ng-repeat="color in themes.colors track by color.key"
-                        class="color-swatch sd-editor--theme-{{color.key}}"
-                        ng-click="pickTheme('proofreadThemePref', color.key)"
-                        ng-class="{'color-swatch--selected' : proofreadThemePref.theme === color.key}">
-                        <span class="color-swatch__inner">a</span>
+                    <div ng-repeat="color in themes.colors track by color.key" class="d-flex flex-col items-center gap-0-5">
+                        <div class="color-swatch sd-editor--theme-{{color.key}}"
+                            ng-attr-data-theme="{{color.dataTheme}}"
+                            ng-click="pickTheme('proofreadThemePref', color.key)"
+                            ng-class="{'color-swatch--selected' : proofreadThemePref.theme === color.key}">
+                            <span class="color-swatch__inner">a</span>
+                        </div>
+                        <span class="text-xs text-color-muted text-center">{{getThemeLabel(color.key)}}</span>
                     </div>
                 </div>
 
-                <div class="theme-preview sd-editor--theme-{{proofreadThemePref.theme}} sd-editor--font-{{proofreadThemePref.font}} sd-editor--headline-{{proofreadThemePref.headline}} sd-editor--abstract-{{proofreadThemePref.abstract}} sd-editor--body-{{proofreadThemePref.body}}">
+                <div ng-attr-data-theme="{{getDataTheme(proofreadThemePref.theme)}}" class="theme-preview sd-editor--theme-{{proofreadThemePref.theme}} sd-editor--font-{{proofreadThemePref.font}} sd-editor--headline-{{proofreadThemePref.headline}} sd-editor--abstract-{{proofreadThemePref.abstract}} sd-editor--body-{{proofreadThemePref.body}}">
                     <div class="theme-preview__block">
                         <label class="theme-preview__label">{{ :: 'Headline' | translate }}</label>
                         <div class="theme-preview__text-field text-field__headline">

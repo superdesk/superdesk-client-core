@@ -9,7 +9,7 @@ export const ContactName: React.StatelessComponent<any> = ({item}) => {
         : item.organisation;
 
     return (
-        <span key={`contact-name-${item._id}`} className="contact-name">
+        <span key={`contact-name-${item._id}`} className="contact-name font-medium">
             {displayContact}
         </span>
     );

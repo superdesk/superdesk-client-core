@@ -560,7 +560,7 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                         </Layout.MainPanel>
 
                         <Layout.RightPanel open={rundownItemAction != null}>
-                            <Layout.Panel side="right" background="grey" size="xx-large">
+                            <Layout.Panel side="right" background="subdued" size="xx-large">
                                 <Layout.PanelContent>
                                     {
                                         rundownItemAction != null && (
@@ -660,7 +660,6 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                                                     return {
                                                         readOnly: rundownItemAction.type === 'preview'
                                                             || isLockedInOtherSession(item),
-                                                        toolbarBgColor: 'var(--sd-colour-bg__sliding-toolbar)',
                                                         actions: actions,
                                                     };
                                                 }}

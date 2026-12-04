@@ -6,6 +6,7 @@ import ng from 'core/services/ng';
 
 import {closeActionsMenu} from '../../helpers';
 import {IActivityService} from 'core/activity/activity';
+import {Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: any;
@@ -152,7 +153,7 @@ export default class MenuItem extends React.Component<IProps, IState> {
                         >
                             {
                                 activity.icon
-                                    ? (<i className={'icon-' + activity.icon} />)
+                                    ? (<Icon name={activity.icon} ariaHidden />)
                                     : null
                             }
 
@@ -187,7 +188,7 @@ export default class MenuItem extends React.Component<IProps, IState> {
                 >
                     {
                         activity.icon
-                            ? (<i className={'icon-' + activity.icon} />)
+                            ? (<Icon name={activity.icon} ariaHidden />)
                             : null
                     }
 

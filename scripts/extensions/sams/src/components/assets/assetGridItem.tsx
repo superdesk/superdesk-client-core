@@ -161,7 +161,7 @@ export class AssetGridItem extends React.PureComponent<IProps> {
                 </GridItemContent>
                 <GridItemFooter>
                     {this.props.asset.state && (
-                        <GridItemFooterBlock multiL={true}>
+                        <GridItemFooterBlock left={true}>
                             <Icon
                                 name={typeIcon}
                                 className="sd-grid-item__type-icn sd-grid-item__footer-block-item"
@@ -172,7 +172,7 @@ export class AssetGridItem extends React.PureComponent<IProps> {
                     {actions.length === 0 ? null : (
                         <Menu items={actions}>
                             {(toggle) => (
-                                <GridItemFooterBlock singleR={true}>
+                                <GridItemFooterBlock right={true}>
                                     <div className="sd-grid-item__actions" onClick={this.stopClickPropagation}>
                                         <IconButton
                                             ariaValue="dropdown-more-options"

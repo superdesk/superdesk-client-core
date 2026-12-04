@@ -3,7 +3,7 @@
 
 .tooltip {
   position: absolute;
-  z-index: $zindexTooltip;
+  z-index: var(--z-index-tooltip);
   display: block;
   visibility: visible;
   padding: 5px;

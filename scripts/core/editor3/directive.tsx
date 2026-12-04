@@ -367,10 +367,10 @@ class Editor3Directive {
                         ReactDOM.unmountComponentAtNode(element);
 
                         const textStatistics = this.limit != null || this.headerStyles !== true ? (
-                            <Spacer h gap="8" alignItems="center" noWrap noGrow>
+                            <span className="d-flex gap-1 items-center ms-auto">
                                 <TextStatisticsConnected />
                                 <CharacterCountConfigButton field={this.fieldId} />
-                            </Spacer>
+                            </span>
                         ) : null;
 
                         const validationErrors = (() => {
@@ -413,26 +413,26 @@ class Editor3Directive {
                             }
 
                             return (
-                                <div>
-                                    <div style={{marginBlockEnd: 15}}>
-                                        <Spacer h gap="32" justifyContent="space-between" alignItems="center" noWrap>
-                                            <Spacer h gap="8" alignItems="center" noWrap noGrow>
+                                <React.Fragment>
+                                    <div style={{marginBlockEnd: 'var(--main-article-label-spacing)'}}>
+                                        <div className="d-flex justify-between items-center gap-3">
+                                            <div className="d-flex gap-1 items-center">
                                                 <div className="field__label" style={labelStyle}>{fieldName}</div>
 
                                                 {this.required && (
                                                     <span className="sd-required">{gettext('Required')}</span>
                                                 )}
-                                            </Spacer>
+                                            </div>
 
                                             {textStatistics}
-                                        </Spacer>
+                                        </div>
 
                                         {validationErrors}
                                     </div>
                                     {editor3}
 
                                     <div className="sd-editor__info-text">{this.helperText}</div>
-                                </div>
+                                </React.Fragment>
                             );
                         };
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import Submenu from './Submenu';
+import {Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     label: string;
@@ -74,7 +75,7 @@ export default class SubmenuDropdown extends React.Component<IProps, IState> {
                     aria-label={this.props.label}
                 >
                     {this.props.icon &&
-                        <i className={`icon-${this.props.icon}`} />
+                        <Icon name={this.props.icon} ariaHidden />
                     }
                     {this.props.label}
                 </button>

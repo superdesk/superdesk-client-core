@@ -1,6 +1,7 @@
 import React from 'react';
 import ng from 'core/services/ng';
 import {IArticle, IDesk} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle; // the story to be marked
@@ -33,7 +34,7 @@ export class MarkForDeskButton extends React.Component<IProps> {
                 disabled={isMarked}
                 onClick={this.markForDesk}
             >
-                <i className="icon-bell" />{desk.name}
+                <IconV2 name="bell" />{desk.name}
             </button>
         );
     }

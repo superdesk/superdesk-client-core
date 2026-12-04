@@ -8,7 +8,7 @@ import {
 } from 'superdesk-api';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
-import {DropZone3} from 'core/ui/components/drop-zone-3';
+import {DropZone} from 'superdesk-ui-framework/react';
 import {MediaCarousel} from './media-carousel/media-carousel';
 import {SpacerBlock} from 'core/ui/components/Spacer';
 import {MediaThumbnails} from './media-thumbnails';
@@ -223,12 +223,11 @@ export class Editor extends React.PureComponent<IProps> {
             <Container>
                 {
                     mediaItems.length > 0 && (
-                        <DropZone3
+                        <DropZone
+                            appearance="plain"
+                            data-test-id="drop-zone"
                             onDrop={this.handleDragDrop}
                             canDrop={canDrop}
-                            onFileSelect={this.upload}
-                            multiple={canAddMultipleItems}
-                            fileAccept={allowedMimeTypesForUpload}
                             disabled={this.props.readOnly}
                         >
                             <MediaCarousel
@@ -261,7 +260,7 @@ export class Editor extends React.PureComponent<IProps> {
                                     }
                                 }}
                             />
-                        </DropZone3>
+                        </DropZone>
                     )
                 }
 
@@ -286,7 +285,9 @@ export class Editor extends React.PureComponent<IProps> {
                         <div>
                             <SpacerBlock v gap="16" />
 
-                            <DropZone3
+                            <DropZone
+                                data-test-id="drop-zone-placeholder"
+                                text={gettext('Drop items here or click to upload')}
                                 onDrop={this.handleDragDrop}
                                 canDrop={canDrop}
                                 onFileSelect={this.upload}

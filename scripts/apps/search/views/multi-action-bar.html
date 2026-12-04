@@ -1,16 +1,15 @@
-<div class="multi-action-bar" ng-if="multi.count && display" data-test-id="multi-action-bar">
-    <button class="btn btn--hollow btn--icon-only btn--icon-only-circle me-1" ng-click="toggleDisplay()"><i class="icon-chevron-up-thin"></i></button>
+<div class="sliding-toolbar" ng-if="multi.count && display" data-test-id="multi-action-bar">
+    <button class="btn btn--hollow btn--icon-only btn--icon-only-circle me-1" ng-click="toggleDisplay()"><sd-icon-v2 name="'chevron-up'"></sd-icon-v2></button>
     <button class="btn" ng-click="multi.reset()">cancel</button>
     <span id="multi-select-count"
           translate
           translate-n="multi.count"
           translate-plural="{{ multi.count}} Items selected">{{ multi.count}} Item selected</span>
 
-    <div class="pull-right">
+    <div class="sliding-toolbar__right">
         <sd-multi-action-bar-react
             data-articles="multi.getItems()"
             data-get-core-actions="getActions"
-            data-compact="elementState === 'compact'"
             data-hide-multi-action-bar="hideMultiActionBar"
         ></sd-multi-action-bar-react>
     </div>

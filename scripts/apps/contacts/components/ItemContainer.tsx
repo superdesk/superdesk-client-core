@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import {find, join, map} from 'lodash';
 import {MAP_URL, TWITTER_URL, MAILTO_URL} from '../../contacts/constants';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export class ItemContainer extends React.Component<any, any> {
     static propTypes: any;
@@ -110,7 +111,7 @@ export class ItemContainer extends React.Component<any, any> {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <i className="icon-twitter" />
+                        <IconV2 name="twitter-x" />
                     </a>
                 );
                 title = value && `${TWITTER_URL}${item.twitter}`;
@@ -119,7 +120,9 @@ export class ItemContainer extends React.Component<any, any> {
             case 'facebook':
             case 'instagram':
                 value = (
-                    <a href={item[key]} target="_blank" rel="noopener noreferrer"><i className={`icon-${key}`} /></a>
+                    <a href={item[key]} target="_blank" rel="noopener noreferrer">
+                        <IconV2 name={`${key}-logo`} />
+                    </a>
                 );
                 title = value && item[key];
                 _class = _link;

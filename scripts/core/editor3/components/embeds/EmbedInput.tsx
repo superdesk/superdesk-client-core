@@ -5,6 +5,7 @@ import {embed, hidePopups} from '../../actions';
 import {gettext} from 'core/utils';
 import {appConfig} from 'appConfig';
 import {OverlayTrigger, Tooltip} from 'react-bootstrap';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 const fallbackAPIKey = '1d1728bf82b2ac8139453f'; // register to author's personal account
 
@@ -154,7 +155,7 @@ export class EmbedInputComponent extends React.Component<IProps, any> {
                         </Tooltip>
                     )}
                 >
-                    <i className="icon-info-sign icon--blue sd-margin-x--1" />
+                    <IconV2 name="info" className="icon--blue sd-margin-x--1" />
                 </OverlayTrigger>
                 <input
                     type="url"
@@ -165,10 +166,10 @@ export class EmbedInputComponent extends React.Component<IProps, any> {
                 />
                 <div data-test-id="embed-controls" className="input-controls">
                     <a role="button" data-test-id="submit" className="icn-btn" onClick={this.onSubmit}>
-                        <i className="icon-ok" />
+                        <IconV2 name="check" />
                     </a>
                     <a role="button" data-test-id="cancel" className="icn-btn" onClick={this.onCancel}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </a>
                 </div>
                 {error ? <div className="embed-dialog__error">{error}</div> : null}

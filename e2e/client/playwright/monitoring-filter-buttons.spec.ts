@@ -1,11 +1,11 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, Locator} from '@playwright/test';
 import {Monitoring} from './page-object-models/monitoring';
 import {restoreDatabaseSnapshot} from './utils';
 
-// the active toggle is only a CSS class, there is no aria-pressed
-const ACTIVE = /toggle-button--active/;
+// each toggle is a checkbox button; it is active while its checkbox is checked
+const checkbox = (button: Locator) => button.getByRole('checkbox', {includeHidden: true});
 
-// [item type, aria-label], in render order
+// [item type, accessible name], in render order
 const ITEM_TYPES: Array<[string, string]> = [
     ['all', 'all'],
     ['text', 'text'],
@@ -61,7 +61,8 @@ test.describe('monitoring item type filter buttons', {
 
         for (const [index, [itemType, label]] of ITEM_TYPES.entries()) {
             await expect(buttons.nth(index)).toHaveAttribute('data-test-id', `file-type-filter--${itemType}`);
-            await expect(buttons.nth(index)).toHaveAttribute('aria-label', label);
+            // `all` shows its label as text, the others are icons named by aria-label
+            await expect(checkbox(buttons.nth(index))).toHaveAccessibleName(new RegExp(`^${label}$`, 'i'));
         }
     });
 
@@ -84,7 +85,7 @@ test.describe('monitoring item type filter buttons', {
             )).sort())
             .toEqual([...names].sort());
 
-        await expect(all).toHaveClass(ACTIVE);
+        await expect(checkbox(all)).toBeChecked();
         await expectListed(LISTED.all);
 
         for (const [itemType] of ITEM_TYPES.filter(([type]) => type !== 'all')) {
@@ -92,15 +93,15 @@ test.describe('monitoring item type filter buttons', {
 
             await button.click();
 
-            await expect(button).toHaveClass(ACTIVE);
-            await expect(all).not.toHaveClass(ACTIVE);
+            await expect(checkbox(button)).toBeChecked();
+            await expect(checkbox(all)).not.toBeChecked();
             await expectListed(LISTED[itemType]);
 
             // clicking an active type toggle clears it, which is the same state as ALL
             await button.click();
 
-            await expect(all).toHaveClass(ACTIVE);
-            await expect(button).not.toHaveClass(ACTIVE);
+            await expect(checkbox(all)).toBeChecked();
+            await expect(checkbox(button)).not.toBeChecked();
             await expectListed(LISTED.all);
         }
 
@@ -110,8 +111,8 @@ test.describe('monitoring item type filter buttons', {
 
         await all.click();
 
-        await expect(all).toHaveClass(ACTIVE);
-        await expect(text).not.toHaveClass(ACTIVE);
+        await expect(checkbox(all)).toBeChecked();
+        await expect(checkbox(text)).not.toBeChecked();
         await expectListed(LISTED.all);
     });
 });

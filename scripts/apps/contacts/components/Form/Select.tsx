@@ -1,30 +1,63 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
+import {InputWrapper} from 'superdesk-ui-framework/react';
 
-export const Select: React.StatelessComponent<any> = ({field, value, onChange, options, readOnly, clearable}) => (
-    <select
-        className={classNames(
-            'sd-line-input__select',
-        )}
-        value={value}
-        onChange={(e) => onChange(field, e.target.value)}
-        name={field}
-        disabled={readOnly}
-    >
-        {clearable && (
-            <option value="" />
-        )}
-        {options.map((opt, index) => (
-            <option
-                key={opt.key || index}
-                value={opt.key}
-            >
-                {opt.label}
-            </option>
-        ))}
-    </select>
-);
+// See Input.tsx: one id per instance.
+let instanceCount = 0;
+
+export const Select: React.StatelessComponent<any> = ({
+    field,
+    value,
+    onChange,
+    options,
+    readOnly,
+    clearable,
+    className,
+    label,
+    hint,
+    invalid,
+    message,
+    required,
+}) => {
+    const htmlId = React.useMemo(() => `contacts-select-${instanceCount++}`, []);
+
+    return (
+        <InputWrapper
+            label={label}
+            htmlId={htmlId}
+            required={required}
+            disabled={readOnly}
+            invalid={invalid}
+            error={message}
+            info={hint}
+        >
+            <span className="sd-input__select-caret-wrapper">
+                <select
+                    className={classNames('sd-input__select', className)}
+                    id={htmlId}
+                    aria-describedby={htmlId + 'label'}
+                    value={value}
+                    onChange={(e) => onChange(field, e.target.value)}
+                    name={field}
+                    disabled={readOnly}
+                >
+                    {clearable && (
+                        <option value="" />
+                    )}
+                    {options.map((opt, index) => (
+                        <option
+                            key={opt.key || index}
+                            value={opt.key}
+                        >
+                            {opt.label}
+                        </option>
+                    ))}
+                </select>
+            </span>
+        </InputWrapper>
+    );
+};
 
 Select.propTypes = {
     field: PropTypes.string,
@@ -42,6 +75,12 @@ Select.propTypes = {
     })),
     readOnly: PropTypes.bool,
     clearable: PropTypes.bool,
+    className: PropTypes.string,
+    label: PropTypes.string,
+    hint: PropTypes.node,
+    invalid: PropTypes.bool,
+    message: PropTypes.node,
+    required: PropTypes.bool,
 };
 
 Select.defaultProps = {

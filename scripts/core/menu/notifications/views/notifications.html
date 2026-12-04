@@ -1,7 +1,7 @@
 <div class="notification-pane" ng-class="{show: flags.notifications}" data-theme="dark-ui" data-test-id="notification-pane">
     <div class="notification-pane__header" ng-if="flags.notifications">
         <h3 class="notification-pane__title" translate>Notifications</h3>
-        <button class="icn-btn" ng-click="toggleNotifications()"><i class="icon-close-small"></i></button>
+        <button class="icn-btn" ng-click="toggleNotifications()"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
     <div class="notification-pane__content" ng-if="flags.notifications">
         <div class="content-state__empty-container content-state__empty-container--absolute" ng-show="notifications._items.length === 0">

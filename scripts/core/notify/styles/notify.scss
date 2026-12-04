@@ -1,30 +1,44 @@
 // notify.scss
 // Styling for notifications displayed on top of the page
 // ----------------------------------------------------------------------------------------
-@use "sass:math";
-@import 'mixins.scss';
-@import 'variables.scss';
 
-
-$notif-holder-w : 340px;
+:root {
+    --notification-holder-width: 340px;
+}
 .notification-holder {
     position: fixed;
     z-index: 9050;
-    width: $notif-holder-w;
+    width: var(--notification-holder-width);
     inset-block-start: -5px;
     inset-inline-start: 50%;
-    margin-inline-start: math.div(-$notif-holder-w, 2);
+    margin-inline-start: calc(var(--notification-holder-width) / -2);
     overflow: hidden;
-    padding: 0 10px 10px;
+    padding: 0 var(--space-1-5) var(--space-1-5);
+    // The alert colours are translucent tints made for alerts inside the page. Over the page they
+    // let the content through, so each tint sits on a solid surface here.
     .alert {
-        @include box-sizing(border-box);
-        @include border-radius(5px);
-        @include box-shadow(0 2px 3px -2px #666);
-        padding: 15px 30px;
-        margin: 0 0 10px;
-        @include opacity(98);
+        --notify-tint: var(--color-warning-translucent-subtle);
+
+        background: linear-gradient(var(--notify-tint), var(--notify-tint)), var(--color-surface-base);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 2px 3px -2px lch(0% 0 0 / 0.4);
+        padding: var(--space-2) var(--space-4);
+        margin: 0 0 var(--space-1-5);
+
+        &.alert-success {
+            --notify-tint: var(--color-success-translucent-subtle);
+        }
+
+        &.alert-danger,
+        &.alert-error {
+            --notify-tint: var(--color-alert-translucent-subtle);
+        }
+
+        &.alert-info {
+            --notify-tint: var(--color-info-translucent-subtle);
+        }
         &.success {
-            border-color:#a6d5a2;
+            border-color: var(--color-success-highlight);
         }
     }
 }

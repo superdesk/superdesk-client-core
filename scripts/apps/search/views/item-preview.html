@@ -1,7 +1,7 @@
 <div id="item-preview" class="preview-pane content-item-preview" ng-if="item" ng-class="{shift: toggleLeft}" data-test-id="authoring-preview" role="region" aria-labelledby="preview-heading">
     <h3 id="preview-heading" class="a11y-only" translate>Item preview</h3>
     <button class="shift-preview__toggle" ng-class="{shift: toggleLeft}" ng-click="shiftPreview()" aria-label="{{ 'Shift preview' | translate }}">
-        <i class="icon-chevron-left-thin"></i>
+        <sd-icon-v2 name="'chevron-left'"></sd-icon-v2>
     </button>
     <header>
         <ul role="tablist" class="nav-tabs" ng-class="{'nav-tabs--small': (showRelatedTab && showHistoryTab) || (showRelatedTab && links.length) || (showHistoryTab && links.length)}">
@@ -25,7 +25,7 @@
             </li>
         </ul>
         <button ng-click="close()" class="icn-btn close-preview" aria-label="{{ 'Close preview' | translate }}">
-            <i class="icon-close-small"></i>
+            <sd-icon-v2 name="'x'"></sd-icon-v2>
         </button>
     </header>
     <div class="content">

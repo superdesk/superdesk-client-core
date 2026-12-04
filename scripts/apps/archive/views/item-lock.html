@@ -1,7 +1,7 @@
 <div class="item-locked" ng-if="lock.user && !lock.lockbyme">
     <div class="locked-content">
         <span class="lock-sign">
-            <i class="icon-lock"></i>
+            <sd-icon-v2 name="'lock-keyhole'"></sd-icon-v2>
         </span>
         <span class="text">
             <em translate>Locked by</em> {{ lock.user | username }}
@@ -13,7 +13,7 @@
 <div class="item-locked" ng-if="lock.lockbyme">
     <div class="locked-content">
         <span class="lock-sign">
-            <i class="icon-lock"></i>
+            <sd-icon-v2 name="'lock-keyhole'"></sd-icon-v2>
         </span>
         <span class="text">
             <em translate>Locked by you in another browser</em>

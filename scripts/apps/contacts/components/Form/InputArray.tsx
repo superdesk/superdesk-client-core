@@ -1,89 +1,145 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import {Row} from './';
-import {cloneDeep} from 'lodash';
+import classNames from 'classnames';
+import {gettext} from 'core/utils';
+import {FormLabel, IconV2, Tooltip} from 'superdesk-ui-framework/react';
 
-export const InputArray: React.StatelessComponent<any> = ({
-    field,
-    value,
-    onChange,
-    addButtonText,
-    component,
-    defaultValue,
-    readOnly,
-    errors,
-    ...props
-}) => {
-    const add = () => {
-        const clonedValue = cloneDeep(value);
+interface IProps<T> {
+    value: Array<T>;
 
-        clonedValue.push(cloneDeep(defaultValue));
-        onChange(field, [...clonedValue]);
-    };
+    // Shown as a blank row while the list is empty; never written to the contact until edited.
+    defaultValue: T;
+    isEmpty(row: T): boolean;
 
-    const remove = (index) => {
-        const clonedValue = cloneDeep(value);
+    // Header labels, one per column the row renders. Rows hide their own labels.
+    columns: Array<string>;
+    variant: 'email' | 'number';
+    addButtonText: string;
+    readOnly: boolean;
 
-        clonedValue.splice(index, 1);
-        onChange(field, [...clonedValue]);
-    };
+    // An error about the list as a whole, rather than one row.
+    message?: string;
+    onAdd(): void;
+    onRemove(index: number): void;
+    renderRow(row: T, index: number): React.ReactNode;
+}
 
-    const Component = component;
+/**
+ * A list of rows on one grid, so the columns line up across rows and under a single header.
+ * Always shows at least one row; removing the last row leaves an empty one in its place.
+ */
+export class InputArray<T> extends React.PureComponent<IProps<T>> {
+    private keys: Array<number> = [];
+    private nextKey = 0;
+    private container: HTMLDivElement | null = null;
+    private focusLastRow = false;
 
-    return (
-        <Row>
-            {value.map((val, index) => (
-                <Component
-                    key={index}
-                    field={`${field}[${index}]`}
-                    onChange={onChange}
-                    value={val}
-                    remove={remove.bind(null, index)}
-                    readOnly={readOnly}
-                    errors={errors}
-                    {...props}
-                />
-            ))}
+    constructor(props: IProps<T>) {
+        super(props);
 
-            {!readOnly && (
-                <button
-                    className="btn btn-small btn--expanded"
-                    onClick={add}
-                    type="button"
+        this.add = this.add.bind(this);
+    }
+
+    componentDidUpdate() {
+        if (this.focusLastRow && this.container != null) {
+            this.focusLastRow = false;
+
+            const rows = this.container.querySelectorAll('.contact-rows__row');
+            const control = rows[rows.length - 1]?.querySelector<HTMLElement>('input, select');
+
+            control?.focus();
+        }
+    }
+
+    // Keys follow rows through removals, so a row's own state stays with it.
+    private getKeys(length: number): Array<number> {
+        while (this.keys.length < length) {
+            this.keys.push(this.nextKey++);
+        }
+
+        this.keys.length = length;
+
+        return this.keys;
+    }
+
+    private add() {
+        this.focusLastRow = true;
+        this.props.onAdd();
+    }
+
+    private remove(index: number) {
+        this.keys.splice(index, 1);
+        this.props.onRemove(index);
+    }
+
+    render() {
+        const {
+            value, defaultValue, isEmpty, columns, variant, addButtonText, readOnly, message, renderRow,
+        } = this.props;
+
+        const isPlaceholder = value.length < 1;
+        const rows = isPlaceholder ? [defaultValue] : value;
+        const keys = this.getKeys(rows.length);
+        const canAdd = !isPlaceholder && !isEmpty(value[value.length - 1]);
+
+        return (
+            <div className="contact-rows__wrapper mb-2">
+                <div
+                    className={classNames('contact-rows', `contact-rows--${variant}`, {
+                        'contact-rows--read-only': readOnly,
+                    })}
+                    ref={(node) => this.container = node}
                 >
-                    {addButtonText ? addButtonText : <i className="icon-plus-large" />}
-                </button>
-            )}
-        </Row>
-    );
-};
+                    <div className="contact-rows__row contact-rows__header" aria-hidden="true">
+                        {columns.map((column) => (
+                            <FormLabel key={column} text={column} title={column} noMinWidth />
+                        ))}
+                        {!readOnly && <span />}
+                    </div>
 
-InputArray.propTypes = {
-    field: PropTypes.string.isRequired,
-    label: PropTypes.string,
-    value: PropTypes.array,
-    onChange: PropTypes.func.isRequired,
-    addButtonText: PropTypes.string,
-    component: PropTypes.func.isRequired,
-    defaultValue: PropTypes.any,
+                    {readOnly && isPlaceholder && (
+                        <span className="contact-rows__none">{gettext('None')}</span>
+                    )}
 
-    hint: PropTypes.string,
-    message: PropTypes.string,
-    required: PropTypes.bool,
-    invalid: PropTypes.bool,
-    readOnly: PropTypes.bool,
-    boxed: PropTypes.bool,
-    noMargin: PropTypes.bool,
-    errors: PropTypes.object,
-};
+                    {!(readOnly && isPlaceholder) && rows.map((row, index) => (
+                        <div key={keys[index]} className="contact-rows__row">
+                            {renderRow(row, index)}
 
-InputArray.defaultProps = {
-    value: [],
-    defaultValue: {},
-    required: false,
-    invalid: false,
-    readOnly: false,
-    boxed: false,
-    noMargin: true,
-    errors: {},
-};
+                            {!readOnly && (
+                                <Tooltip text={isPlaceholder ? null : gettext('Remove')}>
+                                    {/* type="button" keeps Enter in a text field from triggering it */}
+                                    <button
+                                        type="button"
+                                        className={classNames('icn-btn icn-btn--outline contact-rows__remove', {
+                                            'icn-btn--disabled': isPlaceholder,
+                                        })}
+                                        aria-label={gettext('Remove')}
+                                        disabled={isPlaceholder}
+                                        onClick={() => this.remove(index)}
+                                    >
+                                        <IconV2 name="trash-2" size="small-medium" />
+                                    </button>
+                                </Tooltip>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                {message && (
+                    <p className="contact-rows__message">{message}</p>
+                )}
+
+                {!readOnly && (
+                    <button
+                        type="button"
+                        className="btn btn--hollow contact-rows__add"
+                        disabled={!canAdd}
+                        onClick={this.add}
+                    >
+                        <IconV2 name="plus" size="small" />
+                        {addButtonText}
+                    </button>
+                )}
+            </div>
+        );
+    }
+}

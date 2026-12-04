@@ -1,6 +1,6 @@
 <div class="dropdown dropdown--dropright dropdown--bigger dropdown-terms">
     <input class="line-input" type="text" ng-show="adding" ng-model="newTag" ng-disabled="disabled" ng-keyup="key($event)">
-    <button class="dropdown__toggle" ng-show="!adding" ng-disabled="disabled" ng-click="adding = true" aria-label="{{ 'Add new' | translate }}"><i class="icon--white icon-plus-large"></i></button>
+    <button class="dropdown__toggle" ng-show="!adding" ng-disabled="disabled" ng-click="adding = true" aria-label="{{ 'Add new' | translate }}"><sd-icon-v2 name="'plus'" class-name="'icon--white'"></sd-icon-v2></button>
 </div>
 
 <div class="terms">
@@ -8,7 +8,7 @@
         <li ng-class="{selected: isSelected(t)}" ng-repeat="t in tags track by t" ng-click="toggle(t)">{{ t }}</li>
         <li tooltip="{{:: 'Refresh suggestions' | translate}}" tooltip-placement="left" ng-click="refresh()">
             <span ng-if="refreshing" translate>Refreshing...</span>
-            <i ng-if="!refreshing" class="alt icon-refresh"></i>
+            <sd-icon-v2 ng-if="!refreshing" name="'refresh-cw'" class-name="'alt'"></sd-icon-v2>
         </li>
     </ul>
 </div>

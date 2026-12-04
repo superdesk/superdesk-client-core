@@ -2,6 +2,7 @@ import * as React from 'react';
 import {Dropdown} from './Dropdown/Dropdown';
 import {CropLabel} from './Dropdown/CropLabel';
 import {QualityLabel} from './Dropdown/QualityLabel';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     wrapperRef: React.Ref<HTMLDivElement>;
@@ -41,7 +42,7 @@ export class VideoEditorTools extends React.PureComponent<IProps> {
                     className="btn btn--ui-dark btn--hollow btn--icon-only btn--large"
                     onClick={this.props.playPause}
                 >
-                    <i className={this.props.videoPlaying ? 'icon-pause' : 'icon-play'} />
+                    <IconV2 name={this.props.videoPlaying ? 'pause' : 'play'} />
                 </button>
                 <Dropdown
                     label={<CropLabel />}
@@ -55,11 +56,11 @@ export class VideoEditorTools extends React.PureComponent<IProps> {
                 <button
                     className={`
                         btn btn--ui-dark btn--hollow btn--icon-only btn--large
-                            ${this.props.videoDegree ? 'btn--sd-green' : ''}
+                            ${this.props.videoDegree ? 'btn--primary' : ''}
                         `}
                     onClick={this.props.onRotate}
                 >
-                    <i className="icon-rotate-left" />
+                    <IconV2 name="rotate-ccw" />
                 </button>
                 <span className={`sd-photo-preview__label mlr-auto ${getClass('info__headline')}`}>
                     {this.props.videoHeadline}

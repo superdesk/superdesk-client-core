@@ -1,6 +1,6 @@
 import * as React from 'react';
 import classNames from 'classnames';
-import {Checkbox} from 'superdesk-ui-framework/react';
+import {Checkbox, IconV2, Icon} from 'superdesk-ui-framework/react';
 
 interface IProps {
     children: React.ReactNode;
@@ -32,12 +32,12 @@ export class GridItemThumb extends React.PureComponent<IProps> {
             <div className={classes}>
                 {!this.props.icon ? null : (
                     <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                        <i className={`icon--2x icon-${this.props.icon}`} />
+                        <Icon name={this.props.icon} scale="2x" />
                     </div>
                 )}
                 {this.props.remove && (
                     <a className="icn-btn sd-grid-item__remove" onClick={this.props.remove}>
-                        <i className="icon-close-small" />
+                        <IconV2 name="x" />
                     </a>
                 )}
                 {this.props.toggleSelected == null ?

@@ -1,0 +1,5 @@
+// The icon elements render a single <svg> or <i>. Without a box of their own, the icon lays out as if
+// it were written directly in the template. Put styling classes on the icon with `class-name` instead.
+:where(sd-icon-v2, sd-icon) {
+    display: contents;
+}

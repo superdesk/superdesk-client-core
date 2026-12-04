@@ -1,5 +1,6 @@
 import * as React from 'react';
 import classNames from 'classnames';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     value: number;
@@ -108,10 +109,10 @@ export class GridItemProgressCircle extends React.Component<IProps, IState> {
                     <div className="progress-bar-container">
                         <div className={progressDoneClasses}>
                             {status === 'error' ? null : (
-                                <i className="icon-ok" ng-hide="status === 'error'" />
+                                <IconV2 name="check" />
                             )}
                             {status === 'completed' ? null : (
-                                <i className="icon-close-small" ng-hide="status === 'completed'" />
+                                <IconV2 name="x" />
                             )}
                         </div>
                         {this.props.counter !== true ? null : (

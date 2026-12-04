@@ -3,6 +3,7 @@ import {closeActionsMenu} from '../helpers';
 import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
 import {IArticle, IDesk} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -85,7 +86,7 @@ export class MarkedDesksList extends React.Component<IProps> {
                 <li key="item-marked-label">
                     <div className="dropdown__menu-label">{gettext('Marked For')}
                         <button className="dropdown__menu-close" onClick={this.closeMenu}>
-                            <i className="icon-close-small icon--white" />
+                            <IconV2 name="x" className="icon--white" />
                         </button>
                     </div>
                 </li>

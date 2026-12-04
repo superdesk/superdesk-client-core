@@ -1,25 +1,20 @@
 import {
-    EDITOR_THEME_DEFAULT,
-    getEditorThemeColors,
-    getEditorThemeFonts,
+    EDITOR_COLOR_THEMES,
+    EDITOR_FONTS,
     IEditorTheme,
+    getEditorThemeDataTheme,
     normalizeEditorTheme,
-} from '../editor-theme';
+} from '../editor-themes';
 
 export var PREFERENCES_KEY = 'editor:theme';
 
-export var DEFAULT_EDITOR_THEME = {
-    type: 'string',
-    theme: EDITOR_THEME_DEFAULT,
-};
-
-AuthoringThemesService.$inject = ['storage', 'preferencesService'];
-export function AuthoringThemesService(storage, preferencesService) {
+AuthoringThemesService.$inject = ['preferencesService'];
+export function AuthoringThemesService(preferencesService) {
     var service: any = {};
 
     service.availableThemes = {
-        fonts: getEditorThemeFonts().map(({key, label}) => ({key, label})),
-        colors: getEditorThemeColors().map(({key, label}) => ({key, label})),
+        fonts: EDITOR_FONTS,
+        colors: EDITOR_COLOR_THEMES,
         sizes: [
             {
                 label: 'S',
@@ -36,8 +31,18 @@ export function AuthoringThemesService(storage, preferencesService) {
         ],
     };
 
-    service.get = function(key: string): Promise<IEditorTheme> {
-        return preferencesService.get().then((result) => normalizeEditorTheme(result[PREFERENCES_KEY]?.[key]));
+    service.getDataTheme = getEditorThemeDataTheme;
+
+    service.get = function(key): Promise<IEditorTheme> {
+        return preferencesService.get().then((result) => {
+            const saved = result[PREFERENCES_KEY]?.[key];
+
+            try {
+                return normalizeEditorTheme(typeof saved === 'string' ? JSON.parse(saved) : saved);
+            } catch (e) {
+                return normalizeEditorTheme(null);
+            }
+        });
     };
 
     service.save = function(key: string, theme: IEditorTheme) {
@@ -53,21 +58,6 @@ export function AuthoringThemesService(storage, preferencesService) {
             result[PREFERENCES_KEY]['proofreadTheme'] = JSON.stringify(normalizeEditorTheme(payload.proofreading));
             return preferencesService.update(result);
         });
-    };
-
-    // when the user change theme of application, the theme of editor will inherit the app's
-    service.syncWithApplicationTheme = (appTheme: string, themeObject: any) => {
-        let activeThemeObject = normalizeEditorTheme(themeObject);
-
-        if (activeThemeObject.theme === 'default' || activeThemeObject.theme === 'dark') {
-            let activeTheme = appTheme === 'dark-ui'
-                ? {...activeThemeObject, theme: 'dark'}
-                : {...activeThemeObject, theme: 'default'};
-
-            return activeTheme;
-        } else {
-            return activeThemeObject;
-        }
     };
 
     return service;

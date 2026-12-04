@@ -248,7 +248,7 @@ export class MultiEditModal extends React.PureComponent<IProps, IState> {
                                         {
                                             i !== 0 && (
                                                 <div
-                                                    style={{width: 4, background: 'var(--sd-colour-bg--10)'}}
+                                                    style={{width: 4, background: 'var(--color-line-medium)'}}
                                                 />
                                             )
                                         }

@@ -3,6 +3,7 @@ import langmap from 'core/lang';
 import {gettext} from 'core/utils';
 import {dashboardRoute, appConfig} from 'appConfig';
 import {IActivity} from 'superdesk-interfaces/Activity';
+import './activity-item.scss';
 
 var constants = {
     MENU_MAIN: 'superdesk.core.menu.main',

@@ -1,6 +1,7 @@
 import React from 'react';
 import {gettext} from 'core/utils';
 import {IPropsItemListInfo} from '../ListItemInfo';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 class AssignmentComponent extends React.Component<IPropsItemListInfo> {
     render() {
@@ -16,7 +17,7 @@ class AssignmentComponent extends React.Component<IPropsItemListInfo> {
                 className="assignment-icon"
                 title={gettext('Coverage')}
             >
-                <i className="icon-calendar" />
+                <IconV2 name="calendar" />
             </span>
         );
     }

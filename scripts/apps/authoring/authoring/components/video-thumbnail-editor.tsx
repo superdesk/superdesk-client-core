@@ -1,9 +1,9 @@
 import React from 'react';
 import {IArticle} from 'superdesk-api';
-import {DropZone} from 'core/ui/components';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {getViewImage} from 'core/helpers/item';
+import {Button, DropZone, IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -17,6 +17,18 @@ const RENDITION_MAPPING = {
 };
 
 export class VideoThumbnailEditor extends React.Component<IProps> {
+    private fileInput = React.createRef<HTMLInputElement>();
+
+    constructor(props: IProps) {
+        super(props);
+
+        this.openFilePicker = this.openFilePicker.bind(this);
+    }
+
+    openFilePicker() {
+        this.fileInput.current?.click();
+    }
+
     handleFiles(files: Array<File>) {
         this.uploadFile(files[0]);
     }
@@ -100,7 +112,7 @@ export class VideoThumbnailEditor extends React.Component<IProps> {
                                     this.removeThumbnail();
                                 }}
                             >
-                                <i className="icon-close-small" />
+                                <IconV2 name="x" />
                             </a>
                         )
                     }
@@ -109,8 +121,6 @@ export class VideoThumbnailEditor extends React.Component<IProps> {
 
                     <figcaption
                         style={{
-                            border: '1px solid rgba(150, 150, 150, 0.15)',
-                            padding: '8px',
                             minHeight: '1.8rem',
                         }}
                     >
@@ -131,20 +141,39 @@ export class VideoThumbnailEditor extends React.Component<IProps> {
         } else {
             return (
                 <DropZone
-                    label=""
-                    className={showFigure ? '' : 'btn btn--hollow btn--small'}
-                    fileAccept="image/*"
-                    onFileSelect={(files) => this.handleFiles(files)}
+                    appearance="plain"
                     canDrop={(event) => {
                         return event.dataTransfer.items.length > 0
                             && event.dataTransfer.items[0].type.startsWith('image/');
                     }}
                     onDrop={(event) => {
-                        event.preventDefault();
                         this.handleFiles(Array.from(event.dataTransfer.files));
                     }}
                 >
-                    {content}
+                    {
+                        showFigure
+                            ? <div onClick={this.openFilePicker}>{content}</div>
+                            : (
+                                <Button
+                                    text={gettext('Select thumbnail')}
+                                    style="hollow"
+                                    size="small"
+                                    onClick={this.openFilePicker}
+                                />
+                            )
+                    }
+                    <input
+                        type="file"
+                        accept="image/*"
+                        className="d-none"
+                        ref={this.fileInput}
+                        onChange={(event) => {
+                            if (event.target.files.length > 0) {
+                                this.handleFiles(Array.from(event.target.files));
+                            }
+                            event.target.value = null; // reset to allow selecting same file again
+                        }}
+                    />
                 </DropZone>
             );
         }

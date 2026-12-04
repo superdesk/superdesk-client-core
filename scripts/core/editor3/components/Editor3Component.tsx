@@ -805,7 +805,6 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
 
             if (this.props.uiTheme != null) {
                 style.fontSize = this.props.uiTheme.fontSize;
-                style.color = this.props.uiTheme.textColor;
                 style.fontFamily = this.props.uiTheme.fontFamily;
             }
 
@@ -866,7 +865,6 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
                 >
                     {showToolbar && (
                         <Toolbar
-                            uiTheme={this.props.uiTheme}
                             disabled={locked || readOnly}
                             scrollContainer={scrollContainer}
                             editorNode={this.editorNode}

@@ -3,7 +3,7 @@ import {uniqueId} from 'lodash';
 import {gettext} from 'core/utils';
 import {ManualSearch} from './manual';
 import {DebounceInput} from 'react-debounce-input';
-import {IconButton} from 'superdesk-ui-framework/react';
+import {IconButton, IconV2} from 'superdesk-ui-framework/react';
 import './style.scss';
 
 interface IProps {
@@ -90,7 +90,7 @@ export default class SearchBar extends React.Component<IProps, IState> {
                 className="search-close visible"
                 onClick={this.resetSearch}
             >
-                <i className="icon-remove-sign" />
+                <IconV2 name="circle-x" size="small" />
             </button>
         );
         const showButtons = searchBarExtended && this.state.searchInputValue.trim().length > 0;
@@ -108,7 +108,7 @@ export default class SearchBar extends React.Component<IProps, IState> {
                                     onClick={() => this.props.onSearch(this.state.searchInputValue)}
                                     aria-label={gettext('Start search')}
                                 >
-                                    <i className="icon-chevron-right-thin" />
+                                    <IconV2 name="chevron-right" size="small" />
                                 </button>
                             </>
                         )
@@ -117,14 +117,14 @@ export default class SearchBar extends React.Component<IProps, IState> {
         );
 
         return (
-            <div className="SearchBar flat-searchbar extended">
+            <div className="SearchBar flat-searchbar extended ms-1-5">
                 <div className="search-handler">
                     <label
                         htmlFor={_uniqueId}
                         className="trigger-icon"
                         ref={(node) => this.dom.searchIcon = node}
                     >
-                        <i className="icon-search" />
+                        <IconV2 name="search" size="small" />
                     </label>
                     {
                         debounced != null

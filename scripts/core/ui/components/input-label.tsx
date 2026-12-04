@@ -5,7 +5,7 @@ export class InputLabel extends React.PureComponent<{text: string, errorStyle?: 
         return (
             <div
                 className="form-label"
-                style={{minHeight: 0, color: this.props.errorStyle ? 'var(--error-text-color)' : undefined}}
+                style={{minHeight: 0, color: this.props.errorStyle ? 'var(--color-text-error)' : undefined}}
             >
                 {this.props.text}
             </div>

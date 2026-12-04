@@ -1,110 +1,25 @@
 import React from 'react';
 import {IDropZoneComponentProps} from 'superdesk-api';
+import {DropZone as FrameworkDropZone} from 'superdesk-ui-framework/react';
 
-interface IState {
-    hover: boolean;
-}
-
-interface IJQueryDragEvent extends JQueryEventObject {
-    originalEvent: DragEvent;
-}
-
-export class DropZone extends React.PureComponent<IDropZoneComponentProps, IState> {
-    elem: React.RefObject<HTMLButtonElement>;
-    input: React.RefObject<HTMLInputElement>;
-
-    readonly state = {hover: false};
-
-    constructor(props) {
-        super(props);
-
-        this.elem = React.createRef();
-        this.input = React.createRef();
-
-        this.onDrop = this.onDrop.bind(this);
-        this.onDragEnter = this.onDragEnter.bind(this);
-        this.onDragLeave = this.onDragLeave.bind(this);
-    }
-
-    onDrop(event: IJQueryDragEvent) {
-        event.stopPropagation();
-        if (this.props.disabled !== true && this.props.canDrop(event.originalEvent)) {
-            event.preventDefault();
-
-            if (this.state.hover) {
-                this.setState({hover: false});
-            }
-
-            this.props.onDrop(event.originalEvent);
-        }
-    }
-
-    onDragEnter(event: IJQueryDragEvent) {
-        event.stopPropagation();
-        const isAllowed = this.props.disabled !== true && this.props.canDrop(event.originalEvent);
-
-        if (isAllowed) {
-            event.preventDefault();
-        }
-
-        if (!this.state.hover && isAllowed) {
-            this.setState({hover: true});
-        }
-    }
-
-    onDragLeave(event: IJQueryDragEvent) {
-        event.stopPropagation();
-        if (this.state.hover) {
-            this.setState({hover: false});
-        }
-    }
-
-    componentDidMount() {
-        $(this.elem.current).on('drop', this.onDrop);
-        $(this.elem.current).on('dragleave', this.onDragLeave);
-        $(this.elem.current).on('dragover dragenter', this.onDragEnter);
-    }
-
-    componentWillUnmount() {
-        $(this.elem.current).off('drop dragleave dragover dragenter');
-    }
-
+/**
+ * `superdeskApi.components.DropZone`, kept for extensions and superdesk-planning.
+ * New code should use the framework `DropZone` directly.
+ */
+export class DropZone extends React.PureComponent<React.PropsWithChildren<IDropZoneComponentProps>> {
     render() {
-        const className = (
-            this.props.className != null ? this.props.className : 'item-association'
-        ) + (this.state.hover ? ' dragover' : '');
+        const {label, children, ...props} = this.props;
+
+        // Callers pass the prompt either as `label` or as plain-text children.
+        const textChildren = typeof children === 'string';
 
         return (
-            <button
-                className={className}
-                ref={this.elem}
-                onClick={() => {
-                    if (this.input.current != null) {
-                        this.input.current.click();
-                    }
-                }}
+            <FrameworkDropZone
+                {...props}
+                text={textChildren ? children : label}
             >
-                {this.props.children ? this.props.children : (
-                    <span className="item-association__text-label">
-                        {this.props.label}
-                    </span>
-                )}
-                {this.props.onFileSelect != null && (
-                    <input
-                        type="file"
-                        style={{display: 'none'}}
-                        ref={this.input}
-                        onChange={(event) => {
-                            event.preventDefault();
-                            if (this.input.current.files.length) {
-                                this.props.onFileSelect(Array.from(this.input.current.files));
-                            }
-                            event.target.value = null; // reset to allow selecting same file again
-                        }}
-                        accept={this.props.fileAccept}
-                    />
-                )}
-            </button>
+                {textChildren ? null : children}
+            </FrameworkDropZone>
         );
     }
 }

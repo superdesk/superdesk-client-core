@@ -2,11 +2,10 @@ import React from 'react';
 import classNames from 'classnames';
 import {
     ListItemInfo,
-    ListTypeIcon,
+    ContactTypeIcon,
     ContactInfo,
     ContactFooter,
 } from 'apps/contacts/components';
-import {Spacer} from 'superdesk-ui-framework/react';
 import {IContact} from 'superdesk-api';
 
 interface IProps {
@@ -59,6 +58,31 @@ export class Item extends React.Component<IProps, IState> {
     render() {
         const {item, svc, flags, view, scope} = this.props;
 
+        if (view !== 'photogrid') {
+            return (
+                <div
+                    id={item._id}
+                    className={classNames(
+                        'sd-list-item shadow--z1 contacts-list-item',
+                        {
+                            'sd-list-item--selected': flags.selected,
+                            'sd-list-item--inactive': !item.is_active,
+                        },
+                    )}
+                    onMouseEnter={this.setHoverState}
+                    onMouseLeave={this.unsetHoverState}
+                    onClick={this.select}
+                >
+                    <div className="sd-list-item__column sd-list-item__column--no-border text-color-muted">
+                        <ContactTypeIcon contact={item} />
+                    </div>
+                    <div className="sd-list-item__column sd-list-item__column--grow">
+                        <ListItemInfo item={item} svc={svc} scope={scope} />
+                    </div>
+                </div>
+            );
+        }
+
         return (
             <li
                 id={item._id}
@@ -76,25 +100,14 @@ export class Item extends React.Component<IProps, IState> {
             >
                 <div
                     className={classNames(
-                        this.props.view === 'photogrid'
-                            ? 'sd-grid-item sd-grid-item--with-click'
-                            : 'media-box contacts',
+                        'sd-grid-item sd-grid-item--with-click',
                         {
                             selected: flags.selected,
                         },
                     )}
                 >
-                    {view === 'photogrid' ? (
-                        <Spacer gap="0" v justifyContent="start" alignItems="center">
-                            <ContactInfo item={item} />
-                            <ContactFooter item={item} />
-                        </Spacer>
-                    ) : (
-                        <Spacer gap="4" v justifyContent="start" alignItems="center">
-                            <ListTypeIcon item={item} svc={svc} />
-                            <ListItemInfo item={item} svc={svc} scope={scope} />
-                        </Spacer>
-                    )}
+                    <ContactInfo item={item} />
+                    <ContactFooter item={item} />
                 </div>
             </li>
         );

@@ -17,7 +17,6 @@
 }
 
 .compare-versions-screen {
-    height: 90%;
     overflow-y: auto;
 
     .boards-list {
@@ -95,7 +94,7 @@
                 height: 100%;
                 > .main-article {
                     border: 0;
-                    padding: 2.4rem 2.4rem $bottom-view-padding + 2.4rem;
+                    padding: 2.4rem 2.4rem calc(var(--bottom-bar-height) + 2rem + 2.4rem);
 
                     &.locked {
                         border-inline-start: 4px solid $state-border--locked;

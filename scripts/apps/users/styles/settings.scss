@@ -64,7 +64,7 @@ $roles-border: 1px solid $tableBorder;
             border: $roles-border !important;
             border-inline-end: 0 !important;
             border-color: $tableBorder !important;
-            background: $tableBackground;
+            background: var(--color-item-bg-default);
             padding: 10px 16px;
             white-space: nowrap;
             z-index: 1; // ensure that relatively positioned items in tables aren't displayed on top of the sticky toolbar
@@ -99,7 +99,7 @@ $roles-border: 1px solid $tableBorder;
         text-transform: uppercase;
         font-weight: 500;
         max-width: 270px;
-        color: var(--color-text-light);
+        color: var(--color-text-muted);
         & > div {
             display: flex;
             flex-direction: row;

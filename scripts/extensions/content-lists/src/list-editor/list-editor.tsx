@@ -409,7 +409,7 @@ export class ListEditor extends React.PureComponent<IProps, IState> {
                     style={{display: 'flex', height: '100%', width: '100%'}}
                     data-test-id="content-list--editor"
                 >
-                    <div style={{flex: 1, minWidth: 0, borderInlineEnd: '1px solid var(--sd-colour-line--medium)'}}>
+                    <div style={{flex: 1, minWidth: 0, borderInlineEnd: '1px solid var(--color-line-medium)'}}>
                         <ListPane
                             list={list}
                             lists={this.props.lists}

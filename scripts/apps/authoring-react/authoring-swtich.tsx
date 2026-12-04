@@ -10,10 +10,13 @@ export class AuthoringSwitch extends React.Component {
             <Button
                 icon="settings"
                 shape="round"
-                style="hollow"
                 size="small"
-                type="highlight"
-                text={gettext('Switch authoring')}
+                type="tertiary"
+                text={
+                    authoringReactEnabledUserSelection
+                        ? gettext('Switch to standard authoring')
+                        : gettext('Switch to authoring React')
+                }
                 onClick={() => showOptionsModal(
                     gettext('Switch authoring?'),
                     gettext('The page needs to be reloaded in order to do that.'),

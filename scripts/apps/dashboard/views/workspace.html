@@ -1,13 +1,13 @@
-<div class="subnav subnav--absolute">
+<div class="subnav subnav--absolute subnav--boxed subnav--faded mb-0">
     <h2 class="page-nav-title"><span translate>Dashboard</span> {{ dashboard.current.name | translate}}</h2>
 
     <div class="subnav__button-stack--square-buttons">
         <button ng-if="configurable" class="navbtn" ng-click="dashboard.edit = true" ng-show="dashboard.widgets.length && !dashboard.edit" sd-tooltip="{{ :: 'Rearrange widgets' | translate }}" flow="left" data-test-id="rearrange-widgets">
-            <i class="icon-switches"></i>
+            <sd-icon-v2 name="'sliders-horizontal'"></sd-icon-v2>
         </button>
 
         <button class="navbtn navbtn--blue" ng-click="dashboard.save()" ng-show="dashboard.edit" sd-tooltip="{{ :: 'Accept' | translate }}" flow="left" data-test-id="accept-rearrange">
-            <i class="svg-icon-ok inverse"></i>
+            <sd-icon-v2 name="'check'"></sd-icon-v2>
         </button>
 
         <div sd-tooltip="{{ :: 'Add widget' | translate }}" flow="left" ng-show="!dashboard.edit">
@@ -16,7 +16,7 @@
         <div class="dropdown__menu pull-right" sd-multiedit-dropdown ng-if="dashboard.current.name !== 'personal' && dashboard.current._id && !dashboard.current.desk"></div>
         <div class="dropdown" dropdown ng-if="dashboard.current.name !== 'personal' && dashboard.current._id && !dashboard.current.desk">
             <button class="navbtn dropdown__toggle" dropdown__toggle>
-                <i class="icon-dots-vertical"></i>
+                <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
             </button>
             <div class="dropdown__menu pull-right">
                 <ul>
@@ -25,13 +25,13 @@
                     </li>
                     <li>
                         <button type="button" ng-click="dashboard.rename()">
-                            <i class="icon-pencil"></i>
+                            <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                             <span translate>Rename workspace</span>
                         </button>
                     </li>
                     <li>
                         <button type="button" ng-click="dashboard.delete()">
-                            <i class="icon-trash"></i>
+                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                             <span translate>Delete workspace</span>
                         </button>
                     </li>
@@ -67,7 +67,7 @@
 <div sd-modal data-model="dashboard.add" class="modal--large modal--x-large modal--tabs" data-test-id="'widget-modal'">
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" translate>Add new widget</h3>
-        <button class="modal__close icn-btn" ng-click="dashboard.add = false"><i class="icon-close-small"></i></button>
+        <button class="modal__close icn-btn" ng-click="dashboard.add = false"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
 
     <div class="modal__body" ng-if="!dashboard.selectedWidget">

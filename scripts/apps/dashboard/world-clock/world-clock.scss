@@ -20,12 +20,12 @@
         }
         .clock-box {
             min-height: 185px;
-            border-inline-start: 1px solid var(--sd-colour-line--medium);
+            border-inline-start: 1px solid var(--color-line-medium);
             min-width: 106px;
             text-align: center;
             flex: 1 1 auto;
             header {
-                color: $sd-text;
+                color: var(--color-text-default);
                 font-size: 12px;
                 text-transform: uppercase;
                 padding: 12px 0 0;
@@ -39,22 +39,22 @@
             time {
                 display: block;
                 font-size: 12px;
-                color: $sd-text;
+                color: var(--color-text-default);
                 margin-block-start: 4px;
                 text-align: center;
             }
             .date {
                 display: block;
-                color: $sd-text-lighter;
+                color: var(--color-text-subdued);
                 font-size: 11px;
                 text-align: center;
             }
 
             &.digital {
-                background-color: var(--sd-colour-bg--02);
-                color: var(--sd-colour-bg--99);
+                background-color: var(--color-surface-dark);
+                color: var(--color-text-ondark);
 
-                header { color: var(--sd-colour-bg--99); }
+                header { color: var(--color-text-ondark); }
 
                 time {
                     padding-block-start: 27px;
@@ -62,20 +62,20 @@
                     font-size: 34px;
                     height: 45px;
                     vertical-align: middle;
-                    color: var(--sd-colour-interactive--lighten-30);
+                    color: var(--color-interactive-highlight);
                 }
             }
         }
     }
     &.widget-config {
         .nav-tabs {
-            border-block-end: 1px solid var(--sd-colour-line--medium);
+            border-block-end: 1px solid var(--color-line-medium);
         }
         .tab-content {
             padding: 20px;
             position: absolute;
             inset-inline-start: 0; inset-inline-end: 0; inset-block-end: 0;
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             margin: 0;
             padding: 20px;
             display: block;
@@ -85,15 +85,6 @@
             max-width: 100%;
             max-height: 280px;
             overflow: auto;
-            &::-webkit-scrollbar {
-                width:10px;
-                border-inline-start: 3px solid var(--color-modal-Bg);
-            }
-            &::-webkit-scrollbar-thumb {
-                border-radius: 2px;
-                border-inline-start: 3px solid var(--color-modal-Bg);
-                background: var(--sd-colour-line--medium);
-            }
         }
     }
 }

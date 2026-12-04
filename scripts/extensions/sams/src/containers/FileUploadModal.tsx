@@ -288,7 +288,7 @@ export class FileUploadModal<T> extends React.Component<IProps<T>, IState> {
                             text={gettext('Add File')}
                             onClick={this.showFileUploadDialog}
                             icon="plus-sign"
-                            type="sd-green"
+                            type="primary"
                             disabled={this.state.submitting}
                         />
                         <Button

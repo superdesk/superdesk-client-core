@@ -1,5 +1,4 @@
 import * as React from 'react';
-import classNames from 'classnames';
 
 interface IProps {
     right?: boolean;
@@ -7,16 +6,13 @@ interface IProps {
 
 export class PanelHeaderSlidingToolbar extends React.PureComponent<IProps> {
     render() {
-        const classes = classNames(
-            'subnav__sliding-toolbar',
-            {
-                'subnav__sliding-toolbar--right': this.props.right,
-            },
-        );
-
         return (
-            <div className={classes}>
-                {this.props.children}
+            <div className="sliding-toolbar">
+                {this.props.right === true ? (
+                    <div className="sliding-toolbar__right">
+                        {this.props.children}
+                    </div>
+                ) : this.props.children}
             </div>
         );
     }

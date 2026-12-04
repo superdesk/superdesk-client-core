@@ -1,4 +1,6 @@
+import {OrderedMap} from 'immutable';
 import {IArticle, IAuthoringFieldV2, IContentProfile, IFieldAdapter, IFieldsAdapter} from 'superdesk-api';
+import {sdApi} from 'api';
 import {getPackageContentProfile} from '../data-layer';
 import {PACKAGE_ITEMS_FIELD_ID} from '../fields/package-items';
 
@@ -51,6 +53,11 @@ const compositeProfile = {
 } as unknown as IContentProfile;
 
 describe('package content profile', () => {
+    // header fields look up their helper text in the vocabularies, which need the angular injector
+    beforeEach(() => {
+        spyOn(sdApi.vocabularies, 'getAll').and.returnValue(OrderedMap());
+    });
+
     it('puts the fields of the composite profile in the header, ordered as configured', () => {
         const profile = getPackageContentProfile(compositeProfile, fieldsAdapter, (id) => id);
 

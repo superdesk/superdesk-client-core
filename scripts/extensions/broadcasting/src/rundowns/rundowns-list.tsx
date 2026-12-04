@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import {WithSizeObserver, ContentListItem, Label, IconButton, Menu, Alert} from 'superdesk-ui-framework/react';
+import {WithSizeObserver, ContentListItem, Label, IconButton, Menu, Alert, IconV2} from 'superdesk-ui-framework/react';
 import {IRundown, IRundownFilters, IRundownItem, IRundownTemplate, IShow} from '../interfaces';
 
 import {superdesk} from '../superdesk';
@@ -131,7 +131,7 @@ export class RundownsList extends React.PureComponent<IProps> {
                                             itemRow: [
                                                 {
                                                     content: (
-                                                        <i className="icon-rundown" />
+                                                        <IconV2 name="tv" />
                                                     ),
                                                 },
                                             ],

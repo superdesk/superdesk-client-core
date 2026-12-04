@@ -5,13 +5,17 @@ import {IArticleSideWidget, IUser, IEditor3ValueOperational, IArticleSideWidgetC
 import {gettext} from 'core/utils';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {EmptyState, Label} from 'superdesk-ui-framework/react';
+import {
+    EmptyState,
+    Label,
+    BoxedList,
+    BoxedListItem,
+    BoxedListContentRow,
+} from 'superdesk-ui-framework/react';
 import {getCustomEditor3Data} from 'core/editor3/helpers/editor3CustomData';
 import {store} from 'core/data';
-import {Card} from 'core/ui/components/Card';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {TimeElem} from 'apps/search/components';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {getLocalizedTypeText} from 'apps/authoring/track-changes/suggestions';
 
 // Can't call `gettext` in the top level
@@ -51,34 +55,26 @@ class Suggestion extends React.PureComponent<{suggestion: ISuggestion}> {
             store.getState().entities.users[resolutionInfo.resolverUserId];
 
         return (
-            <Card>
-                <Spacer h gap="8" justifyContent="space-between" alignItems="start" noGrow>
-                    <div>
-                        <Spacer h gap="8" justifyContent="start" noGrow>
-                            <UserAvatar user={suggestionAuthor} />
+            <BoxedListItem media={<UserAvatar user={suggestionAuthor} />}>
+                <BoxedListContentRow>
+                    <div className="d-flex flex-1 items-start justify-between gap-1">
+                        <div>
+                            <strong>{suggestionAuthor.display_name}</strong>:
 
                             <div>
-                                <strong>{suggestionAuthor.display_name}</strong>:
-
-                                <div>
-                                    <TimeElem date={suggestionInfo.date} />
-                                </div>
+                                <TimeElem date={suggestionInfo.date} />
                             </div>
-                        </Spacer>
-                    </div>
+                        </div>
 
-                    <div>
                         {
                             resolutionInfo.accepted
                                 ? (<Label text={gettext('Accepted')} type="success" />)
                                 : (<Label text={gettext('Rejected')} type="alert" />)
                         }
                     </div>
-                </Spacer>
+                </BoxedListContentRow>
 
-                <SpacerBlock v gap="8" />
-
-                <div>
+                <BoxedListContentRow>
                     {
                         suggestionInfo.type === 'REPLACE_SUGGESTION'
                             ? (
@@ -116,22 +112,22 @@ class Suggestion extends React.PureComponent<{suggestion: ISuggestion}> {
                                 </strong>
                             )
                     }
-                </div>
+                </BoxedListContentRow>
 
-                <SpacerBlock v gap="8" />
+                <BoxedListContentRow>
+                    <div>
+                        {
+                            resolutionInfo.accepted
+                                ? gettext('Accepted by {{user}}', {user: suggestionResolver.display_name})
+                                : gettext('Rejected by {{user}}', {user: suggestionResolver.display_name})
+                        }
 
-                <div>
-                    {
-                        resolutionInfo.accepted
-                            ? gettext('Accepted by {{user}}', {user: suggestionResolver.display_name})
-                            : gettext('Rejected by {{user}}', {user: suggestionResolver.display_name})
-                    }
+                        &nbsp;
 
-                    &nbsp;
-
-                    <TimeElem date={resolutionInfo.date} />
-                </div>
-            </Card>
+                        <TimeElem date={resolutionInfo.date} />
+                    </div>
+                </BoxedListContentRow>
+            </BoxedListItem>
         );
     }
 }
@@ -175,32 +171,28 @@ class SuggestionsWidget extends React.PureComponent<IArticleSideWidgetComponentT
         const widgetBody: JSX.Element = resolvedSuggestions.length > 0
             ? (
                 <div>
-                    <Spacer v gap="16">
-                        {
-                            resolvedSuggestions.map(({fieldId, suggestions}, i) => {
-                                return (
-                                    <div key={i}>
-                                        <div className="field-label--base">
-                                            {allFields.get(fieldId).name}
-                                        </div>
-
-                                        <SpacerBlock v gap="8" />
-
-                                        <Spacer v gap="8">
-                                            {
-                                                suggestions.map((suggestion, j) => (
-                                                    <Suggestion
-                                                        key={j}
-                                                        suggestion={suggestion}
-                                                    />
-                                                ))
-                                            }
-                                        </Spacer>
+                    {
+                        resolvedSuggestions.map(({fieldId, suggestions}, i) => {
+                            return (
+                                <div key={i}>
+                                    <div className="field-label--base mb-1">
+                                        {allFields.get(fieldId).name}
                                     </div>
-                                );
-                            })
-                        }
-                    </Spacer>
+
+                                    <BoxedList>
+                                        {
+                                            suggestions.map((suggestion, j) => (
+                                                <Suggestion
+                                                    key={j}
+                                                    suggestion={suggestion}
+                                                />
+                                            ))
+                                        }
+                                    </BoxedList>
+                                </div>
+                            );
+                        })
+                    }
                 </div>
             )
             : (

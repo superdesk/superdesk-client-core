@@ -75,7 +75,7 @@ export class WeekView extends React.PureComponent<IProps, IState> {
                     }).sort((a, b) => compareUsers(users[a], users[b]));
 
                     return (
-                        <WeeklyCalendarGrid style={{padding: 'var(--space--2)'}}>
+                        <WeeklyCalendarGrid style={{padding: 'var(--space-2)'}}>
                             {/* grid headers */}
                             <WeeklyCalendarGridItem /> {/** spacer for user column */}
                             {days.map((day, i) => (
@@ -125,7 +125,7 @@ export class WeekView extends React.PureComponent<IProps, IState> {
                                                     </MaybeButton>
 
                                                     <SpacerBlock v gap="4" />
-                                                    <Text size="small" color="light" noMargin>
+                                                    <Text size="small" color="muted" noMargin>
                                                         @{user.username}
                                                     </Text>
                                                 </CalendarWeekDayItem>

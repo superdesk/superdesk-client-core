@@ -1,6 +1,7 @@
 import React from 'react';
 import {IArticle, IRelatedArticle} from 'superdesk-api';
 import ng from 'core/services/ng';
+import {Icon} from 'superdesk-ui-framework/react';
 
 const TYPES_TO_ICONS = {
     picture: 'icon-photo',
@@ -58,7 +59,7 @@ export class AssociatedItemsList extends React.Component<IProps, IState> {
             .filter((data) => data.count > 0)
             .map((associatedType) => (
                 <span key={associatedType.type} className="sd-text-icon sd-text-icon--aligned-r">
-                    <i className={`${associatedType.icon} sd-opacity--40`} />
+                    <Icon name={associatedType.icon} className="sd-opacity--40" ariaHidden />
                     {associatedType.count}
                 </span>
             ));

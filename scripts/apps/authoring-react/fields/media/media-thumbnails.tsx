@@ -3,6 +3,7 @@ import {arrayMove} from '@sourcefabric/common';
 import React from 'react';
 import {SortableContainer, SortableElement} from 'react-sortable-hoc';
 import {IArticle} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     mediaItems: Array<IArticle>;
@@ -46,12 +47,12 @@ const SortableItem = SortableElement(
                                     );
                                 } else {
                                     return (
-                                        <i className="icon--2x icon-video" />
+                                        <IconV2 name="video" size="large" />
                                     );
                                 }
                             } else if (item.type === 'audio') {
                                 return (
-                                    <i className="icon--2x icon-audio" />
+                                    <IconV2 name="volume-2" size="large" />
                                 );
                             }
                         })()}

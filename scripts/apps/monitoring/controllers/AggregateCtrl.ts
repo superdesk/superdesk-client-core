@@ -53,9 +53,6 @@ export function AggregateCtrl(
         return `${group.header ?? group.name} / ${group.subheader ?? group.type}`;
     };
 
-    /**
-     * All available content types
-     */
     this.fileTypes = getItemTypes();
     this.monitoringSearch = false;
     this.searchQuery = null;
@@ -453,6 +450,7 @@ export function AggregateCtrl(
 
         persistFiltersInLocalStorage();
         updateFilteringCriteria();
+        $scope.$apply();
     };
 
     this.isContentProfileFilterActive = (profileId: IContentProfile['_id']): boolean => {
@@ -483,10 +481,7 @@ export function AggregateCtrl(
         $scope.$apply();
     };
 
-    this.setFileFilter = (
-        filterValue: string,
-        $event?,
-    ) => {
+    this.setFileFilter = (filterValue: string) => {
         if (filterValue === 'all') {
             this.activeFilters.fileType = [];
         } else {
@@ -501,11 +496,7 @@ export function AggregateCtrl(
 
         persistFiltersInLocalStorage();
         updateFilteringCriteria();
-
-        if ($event?.ctrlKey) {
-            $event.stopPropagation();
-            return null;
-        }
+        $scope.$apply();
     };
 
     this.removeFilter = (value: string | null, fieldId?: string) => {

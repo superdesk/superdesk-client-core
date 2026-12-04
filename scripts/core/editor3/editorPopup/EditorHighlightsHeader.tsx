@@ -1,4 +1,5 @@
 import React from 'react';
+import {Icon, IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     availableActions: Array<any>;
@@ -48,7 +49,7 @@ export class EditorHighlightsHeader extends React.Component<IProps, IState> {
                                     onClick={() => this.toggleActionsDropdown()}
                                     data-test-id="highlight-actions-toggle"
                                 >
-                                    <i className="icon-dots-vertical" />
+                                    <IconV2 name="ellipsis-vertical" />
                                 </button>
 
                                 <ul
@@ -65,7 +66,7 @@ export class EditorHighlightsHeader extends React.Component<IProps, IState> {
                                                         action.onClick();
                                                     }}
                                                 >
-                                                    <i className={action.icon} />{action.text}
+                                                    <Icon name={action.icon} ariaHidden />{action.text}
                                                 </button>
                                             </li>
                                         ))

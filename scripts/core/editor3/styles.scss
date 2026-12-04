@@ -1,4 +1,5 @@
 //TODO: Refactor these styles into separate smaller files.
+// Colours, borders and radii live in superdesk-ui-framework (app/styles/editor/_editor3.scss).
 
 @use "sass:color";
 @use "sass:math";
@@ -7,20 +8,10 @@
 @import 'variables/_colors.scss';
 @import 'draft-js/dist/Draft.css';
 
-// colors
-$editor-neutral-border: 			var(--sd-editor-colour__controls-border);
-$editor-neutral-bg: 				var(--sd-editor-colour__controls-bg);
-$editor-neutral-color: 				var(--sd-editor-colour__txt);
-
-$editor-styleButton-color: 			var(--sd-editor-colour__txt);
-$editor-styleButton-active-color: 	var(--sd-editor-colour__button-txt--active);
-$editor-styleButton-size: 			3rem;
-
 .Editor3-root .link-toolbar {
 	font-size: 13px !important;
 	font-style: normal;
 	padding: 0 10px;
-	border-block-start: 1px solid $editor-neutral-border;
 	height: 0;
 	min-height: auto;
 	opacity: 0;
@@ -36,12 +27,7 @@ $editor-styleButton-size: 			3rem;
 	a {
 		margin-inline-start: 10px;
 		cursor: pointer;
-		color: $editor-neutral-color;
 		font-weight: 400;
-		&:hover {
-			color: var(--sd-colour-interactive);
-			border-block-end: 1px dotted var(--sd-colour-interactive);
-		}
 	}
 }
 
@@ -50,8 +36,7 @@ $editor-styleButton-size: 			3rem;
 	inset-block-start: 100%;
 	inset-inline: 0;
 	z-index: 1;
-	padding: 0 var(--space--2);
-	border-block-start: 1px solid $editor-neutral-border;
+	padding: 0 var(--space-2);
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity .2s ease;
@@ -59,22 +44,18 @@ $editor-styleButton-size: 			3rem;
 	align-items: center;
 	justify-content: space-between;
 	font-weight: 400;
-	background-color: $editor-neutral-bg;
-	box-shadow: 0px 1px 2px lch(0% 0 0 / 0.4);
 
 	&.floating-char-count--active {
-		padding: calc(0.2 * var(--base-increment)) var(--space--1);
+		padding: calc(0.2 * var(--base-increment)) var(--space-1);
 		opacity: 1;
 		pointer-events: auto;
 	}
 }
 
 .Editor3-root {
-	border: 1px solid $editor-neutral-border;
 	font-weight: 300;
 	padding: 0;
 	position: relative;
-	transition: box-shadow 0.3s ease, border-color 0.3s ease;
 
 	iframe {
 		width: 97%;
@@ -91,7 +72,6 @@ $editor-styleButton-size: 			3rem;
 		left: auto;
 		right: auto;
 		z-index: 10;
-		box-shadow: 0px 1px 5px rgba(0,0,0,0.4);
 		.link-toolbar.empty {
 			display: none;
 		}
@@ -107,20 +87,6 @@ $editor-styleButton-size: 			3rem;
 			* {
 				pointer-events: none;
 			}
-			.Editor3-styleButton,
-			.Editor3-styleButton:hover,
-			.Editor3-activeButton,
-			.Editor3-activeButton:hover {
-				color: $editor-styleButton-color;
-				opacity: 0.25;
-				[class*="icon-"] {
-					color: $editor-styleButton-color;
-				}
-			}
-			.Editor3-activeButton,
-			.Editor3-activeButton:hover {
-				background: transparent !important;
-			}
 		}
 	}
 
@@ -128,12 +94,8 @@ $editor-styleButton-size: 			3rem;
 		cursor: default;
 		position: relative;
 		padding: 1.4rem 1rem 1rem;
-		border-radius: 2px;
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(123, 123, 123, 0.3) !important;
-		transition: 0.3s linear box-shadow;
 		flex-grow: 1;
 		&:hover {
-			box-shadow: 0 1px 8px rgba(0, 0, 0, 0.46), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(123, 123, 123, 0.6) !important;
 			.image-block__remove {
 				visibility: visible;
 			}
@@ -146,28 +108,12 @@ $editor-styleButton-size: 			3rem;
 		}
 	}
 	.image-block__title, .image-block__description {
-		border: 1px solid rgba(123, 123, 123, 0);
-		border-bottom-color: rgba(123, 123, 123, 0.3);
-		padding: 0;
-		border-radius: 0;
-		background-color: transparent;
-		color: inherit;
 		font-size: 1.4rem;
 		resize: none;
 		-webkit-appearance: none;
 		-moz-appearance: none;
-		box-shadow: none !important;
 		outline: none;
 		padding: 0 0 0 0.2rem;
-		&:hover {
-			border-bottom-color: rgba(123, 123, 123, 0.6);
-		}
-		&:focus {
-			border-width: 1px !important;
-			border-color: rgba(94, 169, 200, 0.3) !important;
-			border-bottom-color: $sd-blue !important;
-			box-shadow: 0 1px 0 $sd-blue !important;
-		}
 	}
 
 	.image-block__title {
@@ -185,9 +131,6 @@ $editor-styleButton-size: 			3rem;
 		position: absolute;
 		top: -1rem;
 		right: -1rem;
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.36), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(123, 123, 123, 0.3) !important;
-		background-color: $editor-neutral-bg !important;
-		color: $editor-neutral-color;
 		visibility: hidden;
 		opacity: 1 !important;
 	}
@@ -198,7 +141,6 @@ $editor-styleButton-size: 			3rem;
 
 	.image-block__image {
 		position: relative;
-		background-color: hsl(0, 0%, 15%);
 		margin: 0 -1rem;
 		&:hover {
 			.image-block__image-overlay {
@@ -248,7 +190,6 @@ $editor-styleButton-size: 			3rem;
 	}
 
 	.multi-line-quote {
-		border-inline-start: 5px solid red;
 		font-style: italic;
 	}
 
@@ -270,55 +211,31 @@ $editor-styleButton-size: 			3rem;
 			margin-block-end: 6px;
 
 			span {
-				background: #000;
-				color: #fff;
 				padding: 5px 10px;
 				cursor: pointer;
 				font-size: 13px;
 				font-family: $baseFontFamily;
-
-				&:hover {
-					background: #444;
-				}
-
-				&:first-child {
-					border-radius: 5px 0 0 5px;
-					border-inline-end: 1px solid #999;
-				}
-
-				&:last-child {
-					border-radius: 0 5px 5px 0;
-				}
 			}
 		}
 
 		table {
-			border-block-start: 1px solid var(--sd-editor-colour__controls-border);
-			border-block-end: 1px solid var(--sd-editor-colour__controls-border);
 			td {
 				.public-DraftEditor-content {
 					margin: 0;
 					padding: 0;
 				}
 				position: relative;
-				border: 1px solid var(--sd-editor-colour__controls-border);
-				padding: var(--space--1);
-				min-width: var(--space--3);
+				padding: var(--space-1);
+				min-width: var(--space-3);
 			}
 		}
 	}
 
 	.spelling-error {
-		border-bottom-width: 1px;
-		border-bottom-style: dotted;
-		border-bottom-color: red;
 		position: relative;
 	}
 
 	.grammar-error {
-		border-bottom-width: 1px;
-		border-bottom-style: dotted;
-		border-bottom-color: blue;
 		position: relative;
 	}
 
@@ -349,8 +266,6 @@ $editor-styleButton-size: 			3rem;
 			padding: 5px 5px 5px 0;
 			margin-block-end: 5px;
 			min-height: 28px;
-			background-color: transparent;
-			border: none;
 		}
 		&__description {
 			font-size: 13px;
@@ -358,9 +273,6 @@ $editor-styleButton-size: 			3rem;
 			resize: none;
 			padding: 5px 5px 5px 0;
 			min-height: 28px;
-			color: $editor-neutral-color;
-			background-color: transparent;
-			border: none;
 			opacity: 0.7;
 		}
 
@@ -386,14 +298,7 @@ $editor-styleButton-size: 			3rem;
 	ul.public-DraftStyleDefault-ul > li {
 		list-style-type: disc;
 	}
-	&:not(.read-only):focus-within {
-		border-color: var(--sd-colour-interactive);
-		box-shadow: 0 0 0 3px var(--sd-colour-interactive--alpha-30);
-	}
 	&.read-only {
-		.embed-block:hover {
-			box-shadow: 0 1px 6px hsla(0, 0%, 0%, 0.26), 0 0 1px hsla(0, 0%, 0%, 0.1), 0 0 0 1px hsla(0, 0%, 48%, 0.3) !important;
-		}
 		.image-block__remove, .embed-block__remove, .embed-block__edit {
 			display: none !important;
 		}
@@ -404,7 +309,7 @@ $editor-styleButton-size: 			3rem;
 	.field {
 		&:focus-within {
 			.field__label {
-				background-color: var(--sd-colour-interactive--active);
+				background-color: var(--color-interactive-default);
 				opacity: 1;
 			}
 		}
@@ -424,12 +329,9 @@ $editor-styleButton-size: 			3rem;
 	font-size: 16px;
 	line-height: 1.4;
     word-break: break-word;
-	border: 1px solid var(--sd-editor-colour__controls-border);
-	border-radius: var(--b-radius--medium);
 }
 
 .Editor3-editor-single-line {
-	border-block-end: 1px solid var(--sd-colour-line--light);
 	cursor: text;
 	font-size: 16px;
 	margin-block-end: 10px;
@@ -437,7 +339,7 @@ $editor-styleButton-size: 			3rem;
 
 .Editor3-editor .public-DraftEditorPlaceholder-root,
 .Editor3-editor .public-DraftEditor-content {
-	padding: var(--space--2) var(--space--2) 0 var(--space--2);
+	padding: var(--space-2) var(--space-2) 0 var(--space-2);
 	transition: padding 0.2s ease;
 	transform-origin: top center;
 	span[style*="super"] {
@@ -455,12 +357,11 @@ $editor-styleButton-size: 			3rem;
 		content: '\E690';
 		font-family: 'sd_icons';
 		font-size: 16px;
-		color: var(--sd-colour-interactive);
 	}
 }
 
 .Editor3-editor .public-DraftEditor-content {
-	min-height: var(--space--4);
+	min-height: var(--space-4);
 
 	[data-block="true"] {
         border-block-end: 1.5em solid transparent;
@@ -468,7 +369,6 @@ $editor-styleButton-size: 			3rem;
         &.unstyled__block--over {
 			border-bottom-width: 1.5em;
 			transition: border-width 0.1s ease-in-out;
-            border-bottom-color: color.scale($blue, $alpha: -70%);
 		}
 		&:only-child {
 			border-bottom-width: 0.6em;
@@ -494,7 +394,8 @@ $editor-styleButton-size: 			3rem;
 
     .unstyled--over {
         padding-block-start: 0;
-		border-block-start: 1.5em solid color.scale($blue, $alpha: -70%);
+		border-block-start-width: 1.5em;
+		border-block-start-style: solid;
 		transition: border-width 0.1s ease-in-out;
 	}
 
@@ -517,14 +418,12 @@ $editor-styleButton-size: 			3rem;
 }
 
 .Editor3-editor .Editor3-blockquote {
-	border-inline-start: 5px solid #eee;
 	font-style: italic;
 	margin: 16px 0;
 	padding: 10px 20px;
 }
 
 .Editor3-editor .public-DraftStyleDefault-pre {
-	background-color: rgba(123, 123, 123, 0.1);
 	font-family: 'Roboto Mono', monospace !important;
 	padding: 0 2ch;
 	overflow-y: auto;
@@ -549,7 +448,6 @@ $editor-styleButton-size: 			3rem;
 			top: 0;
 			bottom: 0;
 			width: var(--preCharacterLimit);
-			border-inline-end: 1px dotted red;
 			z-index: 1;
 			pointer-events: none;
 		}
@@ -563,10 +461,6 @@ $editor-styleButton-size: 			3rem;
 	font-family: $baseFontFamily;
 	font-size: 14px !important;
 	user-select: none;
-	background-color: $editor-neutral-bg;
-	border-block-end: 1px solid;
-	border-bottom-color: $editor-neutral-border;
-	border-radius: var(--b-radius--medium) var(--b-radius--medium) 0 0;
 	line-height: 100% !important;
 
 	&.disabled {
@@ -576,7 +470,6 @@ $editor-styleButton-size: 			3rem;
 	}
 
 	.embed-dialog {
-		color: $sd-text;
 		position: absolute;
 		left: 0;
 		top: 0;
@@ -584,18 +477,13 @@ $editor-styleButton-size: 			3rem;
 		display: flex;
 		align-items: center;
 		flex-direction: row;
-		background-color: var(--sd-editor-colour__main-bg);;
 		width: 100%;
-		border: 1px solid #dedede;
 		margin: -1px 0px;
 		padding: 4px;
-		border: 1px solid rgba(0, 0, 0, 0.4);
-		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 
 		&__error {
 			padding: 3px;
 			font-size: 13px;
-			color: #a80000;
 			font-weight: 400;
 		}
 
@@ -621,82 +509,28 @@ $editor-styleButton-size: 			3rem;
 	}
 }
 
-.Editor3-styleButton {
-	&--short {
-		padding-inline-end: 0.2rem;
-		margin-inline-end: -1rem;
-	}
-	color: $editor-styleButton-color;
-	cursor: pointer;
-	margin: 0.4rem 0.2rem;
-	height: $editor-styleButton-size;
-	min-width: $editor-styleButton-size;
-	padding: 0.6rem;
-	display: inline-block;
-	border-radius: math.div($editor-styleButton-size, 2);
-	text-align: center;
-	line-height: 1.6rem;
-	[class*="icon-"] {
-		color: inherit;
-		opacity: 0.5;
-		vertical-align: middle;
-	}
-	&:hover {
-		[class*="icon-"] {
-			color: inherit;
-			opacity: 0.9;
-		}
-	}
-	.inactive {
-		[class*="icon-"] {
-			opacity: 0.2;
-		}
-		&:hover {
-			[class*="icon-"] {
-				opacity: 0.2;
-			}
-		}
-	}
-	&.Editor3-activeButton, &.Editor3-activeButton:hover {
-		color: $editor-styleButton-active-color;
-		background-color: rgba(0, 0, 0, 0.075);
-		[class*="icon-"] {
-			opacity: 1;
-		}
-	}
-}
-
 .editor3-autocomplete {
 	z-index: 1050;
 	overflow-y: auto;
-	background: #fff;
-	box-shadow: 0 3px 7px rgba(0, 0, 0, 0.5);
 
 	.item {
 		display: block;
 		width: 100%;
 		padding: 0.8rem 1.6rem;
 		text-align: start;
-		border: 2px solid transparent;
-
-		&.selected {
-			background: $sd-hover;
-			border: 2px solid $sd-blue;
-		}
-
-		&:hover {
-			background: $sd-hover;
-		}
 	}
 }
 
 .main-article {
 	.dropdown__menu {
-		color: $sd-text;
+		color: var(--color-text-default);
 	}
 }
 
+// The popover itself (`.sd-popover--wide`), so the width includes its padding
 .annotation-input {
+	inline-size: var(--width-container-md);
+
 	.dropdown__menu {
 		width: 465px;
 	}
@@ -722,7 +556,7 @@ $editor-styleButton-size: 			3rem;
 
 /** COMMENTS **/
 .comment-input, .annotation-input {
-	.dropdown a { color: $sd-blue; }
+	.dropdown a { color: var(--color-interactive-text); }
 	.dropdown__menu {
 		padding: 15px;
 
@@ -767,14 +601,14 @@ $editor-styleButton-size: 			3rem;
 		min-height: 3.2rem;
 		padding: 0.6rem;
 		&:focus {
-			border: 1px solid var(--sd-colour-interactive--alpha-70);
-			box-shadow: inset 0 0 0 3px var(--sd-colour-interactive--alpha-20);
+			border: 1px solid var(--color-interactive-translucent-strong);
+			box-shadow: inset 0 0 0 3px var(--color-interactive-translucent-subtle);
 		}
 	}
 	&__suggestions {
-		background-color: var(--color-dropdown-menu-Bg);
-		border-radius: var(--b-radius--medium);
-		box-shadow: var(--sd-shadow__dropdown);
+		background-color: var(--menu-color-bg);
+		border-radius: var(--radius-md);
+		box-shadow: var(--menu-shadow);
 
 	}
 }
@@ -789,31 +623,14 @@ $editor-styleButton-size: 			3rem;
 		font-family: 'Roboto', Helvetica, sans-serif;
 	}
 	.sd-editor__default-input {
-		border: 1px solid rgba(123, 123, 123, 0.3);
-		border-bottom-color: rgba(123, 123, 123, 0.3);
-		padding: 0;
-		border-radius: 0;
-		background-color: transparent;
-		color: inherit;
+		padding: 0 0.3rem;
 		font-size: 1.4rem;
 		resize: none;
 		-webkit-appearance: none;
 		-moz-appearance: none;
-		box-shadow: none !important;
-		outline: none;
-		padding: 0 0.3rem;
 		&--embed {
 			font-size: 1.3rem;
 			font-family: 'Roboto', Helvetica, sans-serif;
-		}
-		&:hover {
-			border-bottom-color: rgba(123, 123, 123, 0.6);
-		}
-		&:focus {
-			border-width: 1px !important;
-			border-color: rgba(94, 169, 200, 0.3) !important;
-			border-bottom-color: $sd-blue !important;
-			box-shadow: 0 1px 0 $sd-blue !important;
 		}
 	}
 	.sd-editor__info-text {
@@ -831,7 +648,7 @@ $editor-styleButton-size: 			3rem;
 	.dropdown__menu {
 		padding:0;
 		max-width: 400px;
-		color: $sd-text;
+		color: var(--color-text-default);
 	}
 	.nav-tabs--small {
 		padding: 0 !important;
@@ -846,12 +663,10 @@ $editor-styleButton-size: 			3rem;
 			background-color: transparent !important;
 			margin: 0 !important;
 			cursor: pointer;
-			color: #747474 !important;
 		}
 		&.nav-tabs__tab--active {
 			button.nav-tabs__link {
 				cursor: default !important;
-				color: var(--color-text) !important;
 			}
 		}
 	}
@@ -865,70 +680,6 @@ $editor-styleButton-size: 			3rem;
 	}
 }
 
-
-// Theme specific overrides
-
-.sd-editor--theme-turquoise, .sd-editor--theme-military {
-	.Editor3-root, .item-association {
-		border-color: rgba(0, 0, 0, 0.1);
-	}
-	.Editor3-styleButton.Editor3-activeButton,
-	.Editor3-styleButton.Editor3-activeButton:hover {
-		color: #9c27b0;
-	}
-	.DraftEditor-root {
-		a {
-			color: #9c27b0;
-		}
-	}
-}
-
-.sd-editor--theme-dark, .sd-editor--theme-blue {
-	.Editor3-styleButton.Editor3-activeButton,
-	.Editor3-styleButton.Editor3-activeButton:hover {
-		background-color: rgba(0, 0, 0, 0.3);
-	}
-}
-
-.sd-editor--theme-turquoise,
-.sd-editor--theme-military,
-.sd-editor--theme-dark,
-.sd-editor--theme-blue {
-	.btn.btn--hollow {
-		color: inherit;
-	}
-}
-
-.sd-editor--theme-dark {
-	.btn.btn--hollow {
-		border-color: rgba(170,204,209, 0.5);
-		&:hover {
-			border-color: rgba(170,204,209, 1);
-		}
-	}
-
-}
-.sd-editor--theme-blue {
-	.btn.btn--hollow {
-		border-color: rgba(255,255,255, 0.5);
-		&:hover {
-			border-color: rgba(255,255,255, 1);
-		}
-	}
-}
-
-.sd-editor--theme-blue, .sd-editor--theme-dark  {
-	.Editor3-root .image-block, .Editor3-root .embed-block {
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
-		&:hover {
-			box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
-		}
-	}
-	.media-container {
-		box-shadow: 0 1px 6px rgba(0, 0, 0, 0.26), 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
-	}
-}
-
 // Style overrides for Custom fields in the article header
 
 .Editor3-editor {
@@ -938,34 +689,28 @@ $editor-styleButton-size: 			3rem;
 	}
 }
 
-.table-controls.Editor3-controls{
+.table-controls.Editor3-controls {
 	position: sticky;
 	top: 0;
 	left: auto;
 	right: auto;
 	z-index: 10;
-	box-shadow: 0px 1px 5px #00000066;
 }
+.sd-input-style {
+	.Editor3-root {
+		font-size: var(--input-font-size-md);
+		line-height: var(--l-height-md);
+		&.read-only {
+			pointer-events: none;
+		}
 
-.sd-input-style .Editor3-root {
-	background: var(--color-input-bg);
-	color: var(--color-text);
-	border: none;
-	border-bottom: 1px solid var(--color-input-border);
-	border-radius: var(--b-radius--x-small) var(--b-radius--x-small) 0 0;
-	font-size: 14px;
-	line-height: 30px;
+		.public-DraftEditor-content {
+			padding: var(--space-1);
 
-	&.read-only {
-		opacity: 0.5;
-	}
-
-	.public-DraftEditor-content {
-		padding: 0 0.8rem;
-
-		// not selector avoids drop indicators being hidden
-		[data-block="true"]:not(.unstyled__block--over) {
-			border: 0;
+			// not selector avoids drop indicators being hidden
+			[data-block="true"]:not(.unstyled__block--over) {
+				border: 0;
+			}
 		}
 	}
 }

@@ -28,7 +28,7 @@ export class WeekViewHeaderDay extends React.PureComponent<IProps> {
                         width: '100%',
                         fontWeight: 'bold',
                         color: today
-                            ? 'var(--sd-colour-interactive--darken-20)'
+                            ? 'var(--color-interactive-text)'
                             : undefined,
                     }}
                 >
@@ -49,10 +49,10 @@ export class WeekViewHeaderDay extends React.PureComponent<IProps> {
                             justifyContent: 'center',
                             alignItems: 'center',
                             aspectRatio: '1 / 1',
-                            padding: 'var(--space--0-5)',
+                            padding: 'var(--space-0-5)',
                             borderRadius: 9999,
                             background: today
-                                ? 'var(--sd-colour-interactive--lighten-40)'
+                                ? 'var(--color-interactive-surface-selected)'
                                 : undefined,
                         }}
                     >

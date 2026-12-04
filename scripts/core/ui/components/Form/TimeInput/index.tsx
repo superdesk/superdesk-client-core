@@ -145,7 +145,7 @@ export class TimeInput extends React.Component<any, any> {
                         value={value}
                         onChange={this.onChange}
                         close={this.toggleOpenTimePicker}
-                        target="icon-time"
+                        target="sd-icon-v2"
                         popupContainer={popupContainer}
                     />
                 )}

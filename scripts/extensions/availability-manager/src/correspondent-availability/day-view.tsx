@@ -85,7 +85,7 @@ export class DayView extends React.PureComponent<IProps, IState> {
                     const canManageAvailability = hasPrivilege(privileges.user_availability_manage);
 
                     return (
-                        <BoxedList style={{padding: 'var(--space--2)'}}>
+                        <BoxedList style={{padding: 'var(--space-2)'}}>
                             {participantsIds.map((participantId) => {
                                 const record = recordsByUser[participantId] as IAvailabilityRecord | null;
                                 const user = users[participantId];
@@ -144,7 +144,7 @@ export class DayView extends React.PureComponent<IProps, IState> {
                                                         </span>
                                                     </MaybeButton>
 
-                                                    <span style={{color: 'var(--color-text-light)'}}>
+                                                    <span style={{color: 'var(--color-text-muted)'}}>
                                                         @{user.username}
                                                     </span>
 

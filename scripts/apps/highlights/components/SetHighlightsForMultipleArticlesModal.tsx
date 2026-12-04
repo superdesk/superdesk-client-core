@@ -4,7 +4,7 @@ import {connectServices} from 'core/helpers/ReactRenderAsync';
 import {IDesk, IArticle} from 'superdesk-api';
 import {getHighlightsLabel, IHighlight} from '../services/HighlightsService';
 import {Modal} from 'superdesk-ui-framework/react/components/Modal';
-import {Button, ButtonGroup} from 'superdesk-ui-framework/react';
+import {Button, ButtonGroup, CheckGroup, Checkbox} from 'superdesk-ui-framework/react';
 import {notify} from 'core/notify/notify';
 
 interface IProps {
@@ -26,7 +26,7 @@ export function getModalForMultipleHighlights(articles: Array<IArticle>, deskId:
                 selectedHighlights: [],
             };
 
-            this.handleChange = this.handleChange.bind(this);
+            this.toggleHighlight = this.toggleHighlight.bind(this);
             this.markHighlights = this.markHighlights.bind(this);
         }
 
@@ -59,21 +59,12 @@ export function getModalForMultipleHighlights(articles: Array<IArticle>, deskId:
             });
         }
 
-        handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
-            const selected = [];
-            const {options} = event.target;
-
-            for (const key in options) {
-                const optionElement = options[key];
-
-                if (optionElement.selected) {
-                    selected.push(optionElement.value);
-                }
-            }
-
-            this.setState({
-                selectedHighlights: selected,
-            });
+        toggleHighlight(highlightId: string, selected: boolean) {
+            this.setState(({selectedHighlights}) => ({
+                selectedHighlights: selected
+                    ? selectedHighlights.concat(highlightId)
+                    : selectedHighlights.filter((id) => id !== highlightId),
+            }));
         }
 
         render() {
@@ -112,23 +103,20 @@ export function getModalForMultipleHighlights(articles: Array<IArticle>, deskId:
                         this.state.highlightsForDesk.length < 1
                             ? <div>{gettext('No available highlights')}</div>
                             : (
-                                <select
-                                    multiple
-                                    value={this.state.selectedHighlights}
-                                    onChange={this.handleChange}
-                                    data-test-id="input-select-multiple"
-                                >
+                                <CheckGroup orientation="vertical" data-test-id="input-select-multiple">
                                     {
-                                        this.state.highlightsForDesk.map((highlight, i) => (
-                                            <option
-                                                key={i}
-                                                value={highlight._id}
-                                            >
-                                                {getHighlightsLabel(highlight)}
-                                            </option>
+                                        this.state.highlightsForDesk.map((highlight) => (
+                                            <Checkbox
+                                                key={highlight._id}
+                                                label={{text: getHighlightsLabel(highlight)}}
+                                                checked={this.state.selectedHighlights.includes(highlight._id)}
+                                                onChange={(selected) => {
+                                                    this.toggleHighlight(highlight._id, selected);
+                                                }}
+                                            />
                                         ))
                                     }
-                                </select>
+                                </CheckGroup>
                             )
                     }
                 </Modal>

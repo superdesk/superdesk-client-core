@@ -38,7 +38,7 @@ import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
 import {OnlyWithChildren} from '../only-with-children';
 import {connectCrudManagerHttp} from 'core/helpers/crud-manager-http';
-import {Button as UiFrameworkButton, ButtonGroup, Modal} from 'superdesk-ui-framework/react';
+import {Button as UiFrameworkButton, ButtonGroup, Modal, IconV2} from 'superdesk-ui-framework/react';
 import {Header} from 'core/ui/components/List/Header';
 import {showModal} from '@sourcefabric/common';
 import {showConfirmationPrompt} from 'core/ui/show-confirmation-prompt';
@@ -72,23 +72,21 @@ class DefaultItemsContainerComponent extends React.PureComponent {
     }
 }
 
-const subNavWrapper: React.ComponentType = (props) => (
-    <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
-        <div className="subnav">
-            <div
-                style={{
-                    display: 'flex',
-                    width: '100%',
-                    height: '100%',
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                }}
-            >
+function getSubNavWrapper(className: string): React.ComponentType {
+    const SubNavWrapper: React.ComponentType = (props) => (
+        <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
+            <div className={className}>
                 {props.children}
             </div>
         </div>
-    </div>
-);
+    );
+
+    return SubNavWrapper;
+}
+
+// Two stable components, so toggling the class never remounts the toolbar (and its search bar).
+const subNavWrapper = getSubNavWrapper('subnav subnav--boxed subnav--faded mb-0');
+const subNavWrapperFlushTop = getSubNavWrapper('subnav subnav--boxed subnav--faded my-0');
 
 export class GenericListPageComponent<T extends object, P>
     extends React.Component<IPropsGenericForm<T, P> & IPropsConnected<T>, IState<T>>
@@ -677,15 +675,14 @@ export class GenericListPageComponent<T extends object, P>
 
         return (
             <div
+                className="d-flex flex-col"
                 style={{
-                    display: 'flex',
-                    flexDirection: 'column',
                     width: '100%',
                     height: '100%',
                 }}
                 data-test-id="generic-list-page"
             >
-                <OnlyWithChildren wrapper={subNavWrapper}>
+                <OnlyWithChildren wrapper={this.props.toolbarFlushTop ? subNavWrapperFlushTop : subNavWrapper}>
                     {this.props.disallowFiltering ? null : (
                         <div>
                             <Button
@@ -720,18 +717,12 @@ export class GenericListPageComponent<T extends object, P>
                     }
 
                     <OnlyWithChildren
-                        style={{
-                            display: 'flex',
-                            marginInlineStart: 'auto',
-                            gap: '10px',
-                            paddingInline: 20,
-                        }}
+                        className="d-flex flex-row ms-auto px-2 gap-1-5"
                     >
                         {(this.props.hideItemsCount !== true && this.props.crudManager._meta.total != null) && (
-                            <span style={{display: 'flex', alignItems: 'center'}}>
+                            <span className="d-flex items-center gap-1">
                                 <span>{gettext('Total:')}</span>
-                                &nbsp;
-                                <span><span className="badge">{this.props.crudManager._meta.total}</span></span>
+                                <span className="badge">{this.props.crudManager._meta.total}</span>
                             </span>
                         )}
 
@@ -773,7 +764,7 @@ export class GenericListPageComponent<T extends object, P>
                                                 className="icn-btn"
                                                 onClick={() => this.setFiltersVisibility(false)}
                                             >
-                                                <i className="icon-close-small" />
+                                                <IconV2 name="x" />
                                             </button>
                                         </SidePanelTools>
                                     </SidePanelHeader>
@@ -849,14 +840,6 @@ export class GenericListPageComponent<T extends object, P>
                                 Object.keys(activeFilters).length < 1 ? null : (
                                     <div
                                         className="subnav"
-                                        style={{
-                                            background: 'transparent',
-                                            boxShadow: 'none',
-                                            marginBlockStart: -20,
-                                            display: 'flex',
-                                            flexDirection: 'row',
-                                            gap: 'var(--space--0-5)',
-                                        }}
                                         data-test-id="list-page--filters-active"
                                     >
                                         {

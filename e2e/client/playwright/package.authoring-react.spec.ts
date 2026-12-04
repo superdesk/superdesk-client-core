@@ -184,7 +184,7 @@ test.describe('package (authoring-react)', () => {
         await restoreDatabaseSnapshot({snapshotName: 'packages'});
 
         const {authoring} = await openPackage(page);
-        const required = (fieldId: string) => authoring.fieldContainer(fieldId).getByTestId('required-indicator');
+        const required = (fieldId: string) => authoring.fieldContainer(fieldId).locator('.form-label--required');
 
         await expect(required('slugline')).toBeVisible();
         await expect(required('subject')).toBeVisible();

@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc React
@@ -15,7 +16,9 @@ export class QueueError extends React.Component<any, any> {
     render() {
         if (this.props.item.queue_state && this.props.item.queue_state === 'error') {
             return (
-                <div className="icon-warning-sign queue-error" title={this.props.item.error_message} />
+                <span className="queue-error" title={this.props.item.error_message}>
+                    <IconV2 name="triangle-alert" />
+                </span>
             );
         }
 

@@ -1,14 +1,14 @@
 .sd-authoring-react {
     position: absolute;
-    top: $nav-height;
-    left: 0;
-    width: 100%;
-    height: calc(100% - #{$nav-height} - #{$authoring-opened-articles});
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
     overflow-y: auto;
 
-    // below the monitoring pane (100), so its shadow falls across this column
+    // below the monitoring pane (5), so its shadow falls across this column
     z-index: 1;
-    background: $white;
+    background-color: var(--color-surface-base);
 }
 
 // Portalled to the body so the scrolling `.sd-authoring-react` does not clip it; the insets keep it
@@ -16,9 +16,9 @@
 .authoring-actions-panel-overlay {
     position: fixed;
     inset-inline-end: 0;
-    inset-block-start: $nav-height;
-    inset-block-end: $authoring-opened-articles;
-    z-index: $zindexSlidePane;
+    inset-block-start: var(--nav-height);
+    inset-block-end: var(--bottom-bar-height);
+    z-index: var(--z-index-slide-pane);
     display: flex;
 }
 
@@ -63,40 +63,32 @@
             }
         }
     }
-
-    // angular sets the send to / publish arrow off-centre in its purple square
-    .sd-navbtn.sd-navbtn--highlight {
-        padding-inline-start: 9px;
-
-        .big-icon--send-to {
-            margin-inline-start: 0.3rem;
-        }
-    }
 }
 
-// angular's `.authoring-sticky` row and its `.authoring-sticky__theme-controls`
+// `.authoring-toolbar-1` is the shared group layout. In the two bars it sits inside a framework
+// `SubNav` (`.authoring-primary-toolbar`, `.authoring-secondary-toolbar`), so style it from there.
+// Bar styling goes on the `SubNav` through its props, never on the groups. `--inline` marks the
+// rows with no bar of their own: authoring-react's header and angular's `.authoring-sticky__detailed`.
+
+// standing in for angular's `.authoring-sticky` row and its `.authoring-sticky__theme-controls`
+// `.subnav` sets its own `padding-inline` from `--subnav-padding-inline`, so the inline padding
+// goes through that token; a plain `padding` here loses to it.
 .authoring-secondary-toolbar {
+    --subnav-padding-inline: var(--space-2);
     box-sizing: border-box;
-    padding: 4px 20px;
+    padding-block: var(--space-0-5);
 
     .authoring-toolbar-1 > :last-child {
         gap: 3px;
     }
 }
 
-// angular's `.proofread-toggle` and `.spellchecker-toggle`. The extra `.icn-btn` outranks its
-// own hover background, which would otherwise hide the pressed state under the pointer.
-.icn-btn.authoring-toolbar-toggle {
-    &:hover {
-        background-color: rgba(152, 152, 152, 0.3);
-    }
-
-    &.authoring-toolbar-toggle--active {
-        box-shadow: inset 0 2px 0 rgba(55, 55, 55, 0.1);
-        background-color: var(--sd-colour-interactive--active);
-        color: $white;
-        opacity: 1;
-    }
+// Pressed state of the proofread and spellchecker toggles. The extra `.icn-btn` keeps it over the
+// button's hover background.
+.icn-btn.authoring-toolbar-toggle.authoring-toolbar-toggle--active {
+    background-color: var(--color-interactive-default);
+    color: var(--color-text-ondark);
+    opacity: 1;
 }
 
 .desk-and-stage {
@@ -105,11 +97,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    font-size: 10px;
+    font-size: var(--text-size-2xs);
     @include text-light();
     letter-spacing: 0.035em;
-    line-height: 34px;
-    color: $gray;
+    line-height: var(--l-height-xs);
+    color: var(--color-text-muted);
     text-transform: uppercase;
 }
 
@@ -120,75 +112,59 @@
 }
 
 .desk-and-stage--desk {
-    color: $grayDark;
+    color: var(--color-text-default);
     @include text-semibold();
 }
 
-// Body and footer are filled rather than the panel, so the header stays white as in angular.
-.side-panel .side-panel__content-block.authoring-widget__body,
-.side-panel .side-panel__footer.authoring-widget__footer {
-    background: var(--sd-colour-panel-bg--100);
-}
-
-// one class more than the panel's `.side-panel .side-panel__content-block--padding-3`
-.side-panel .side-panel__content-block.authoring-widget__body {
-    padding: var(--gap-2);
-    min-block-size: 100%;
-    box-sizing: border-box;
-}
-
-// Label column left of the input, as in angular. `.authoring-header__item` is not reused because
-// its row padding would add to the gaps `AuthoringSection` sets.
+// Label, toggle, input and footer (hint and character count) stacked at the field's full width.
 .authoring-header-field {
     display: flex;
-    align-items: flex-start;
-
-    .authoring-header__item-label {
-        gap: var(--gap-0-5);
-    }
-
-    .authoring-header-field__body {
-        flex: 1;
-        min-width: 0;
-    }
+    flex-direction: column;
+    min-width: 0;
 
     .authoring-field-toggle {
-        margin-block-end: var(--space--1);
-    }
-
-    // same red as the required asterisk beside it, not `.form-label--invalid`'s
-    .authoring-header__item-label.form-label--invalid {
-        color: var(--sd-colour-alert);
+        margin-block-end: var(--space-1);
     }
 }
 
-// angular's `input.boxed-input:focus`, in place of editor3's own four-sided focus ring
-.authoring-header-field .sd-input-style .Editor3-root:not(.read-only):focus-within {
-    background-color: var(--sd-colour-interactive--alpha-20);
-    box-shadow: 0 1px 0 0 var(--sd-colour-interactive);
+// angular's `.authoring-header__hint`
+.authoring-header-field__hint {
+    font-size: var(--text-size-xs);
+    line-height: 1.1;
+    font-weight: 300;
+    color: var(--color-text-muted);
+}
+
+// the invalid characters error wraps onto its own line under the character count
+.editor3-mini-toolbar .editor3-invalid-chars-error {
+    flex-basis: 100%;
+    text-align: end;
+}
+
+// the character limit settings cog beside the character count
+.editor3-mini-toolbar__button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--color-text-default);
+    }
 }
 
 // angular's `input.slugline` colour, which cannot reach an editor3 block
 .authoring-field--slugline .authoring-header-field .Editor3-root {
-    color: var(--sd-slugline-color);
+    color: var(--color-text-slugline);
     font-weight: 500;
 }
 
-// angular's ED. NOTE is a textarea at the browser's default two rows, which `sd-auto-height`
-// keeps as its minimum height
-$ednote-line-height: 1.4;
-$ednote-inset: 6px;
-
+// the ED. NOTE text colour of `textarea.ed-note` in apps/authoring/styles/authoring.scss
 .authoring-field--ednote .authoring-header-field .Editor3-root {
-    font-size: 1.3rem;
-    line-height: $ednote-line-height;
-    font-weight: 400;
-    color: #d25932; // `textarea.ed-note` in apps/authoring/styles/authoring.scss
-
-    .public-DraftEditor-content {
-        padding-block-start: $ednote-inset;
-        min-height: calc(2 * #{$ednote-line-height}em + #{$ednote-inset});
-    }
+    color: #d25932;
 }
 
 // the editor theme's text colour; other themes are set inline by `Editor3Component` and still win
@@ -226,21 +202,9 @@ $ednote-inset: 6px;
     word-break: break-all;
 }
 
-// Labels are grey, darker on hover and blue on focus, as in angular. Invalid labels are exempt: the
-// red is the only sign of the error.
-.authoring-section {
-    .field-label--base:not(.field-label--base--invalid) {
-        opacity: 0.4;
-    }
-
-    &:hover .field-label--base {
-        opacity: 1;
-    }
-
-    .authoring-section__field:focus-within .field-label--base:not(.field-label--base--invalid) {
-        background: var(--sd-colour-interactive--active);
-        opacity: 1;
-    }
+// wider than the framework's `--space-1-5`, which angular authoring keeps
+.sd-authoring-react .sd-editor-content__authoring-header {
+    padding-inline: var(--space-3);
 }
 
 // The framework animates `max-height` from a 1400px ceiling on a ~400px header, so the collapse
@@ -279,39 +243,26 @@ $authoring-header-collapse-duration: 150ms;
     }
 }
 
-// Top bar colour and shadow, as in angular. z-index 6 lifts it over the editor column's toolbar (3)
-// and `.subnav` (5) so the shadow shows.
-.sd-editor-grid__editor-subnav {
-    background-color: var(--sd-colour-panel-bg--200);
-    box-shadow: var(--sd-shadow__subnav);
-    z-index: 6;
-}
-
-// The scrollbar thumb is translucent and the framework's grey here makes it read dark. Only shows
-// in the gutter. Needs the extra class: this file compiles before the framework.
-.sd-editor-grid > .sd-editor-grid__editor-content {
-    background-color: var(--sd-colour-panel-bg--000);
-}
-
 // The box editor3 draws around content fields like byline, for fields that edit plain text in an
 // input or textarea (urls, embed).
 .authoring-field-box {
     display: block;
     width: 100%;
-    padding: var(--space--2) var(--space--2) var(--space--1);
-    border: 1px solid var(--sd-editor-colour__controls-border);
-    border-radius: var(--b-radius--medium);
-    background: transparent;
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    border: var(--input-border-width) solid var(--input-color-border-default);
+    border-radius: var(--input-radius);
+    background-color: var(--input-color-bg-default);
     color: inherit;
     font-size: 1.6rem;
     font-weight: 400;
     line-height: 1.5;
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: var(--input-transition);
 
     &:not([readonly]):focus {
         outline: none;
-        border-color: var(--sd-colour-interactive);
-        box-shadow: 0 0 0 3px var(--sd-colour-interactive--alpha-30);
+        background-color: var(--input-color-bg-focus);
+        border-color: var(--input-color-border-focus);
+        box-shadow: var(--input-shadow-focus);
     }
 }
 
@@ -328,7 +279,7 @@ textarea.authoring-field-box {
 .authoring-urls-field {
     display: flex;
     flex-direction: column;
-    gap: var(--space--2);
+    gap: var(--space-2);
 }
 
 // The remove button sits beside the url, and the description lines up under the url only.
@@ -336,7 +287,7 @@ textarea.authoring-field-box {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: var(--space--1);
+    gap: var(--space-1);
 
     > textarea {
         grid-column: 1;

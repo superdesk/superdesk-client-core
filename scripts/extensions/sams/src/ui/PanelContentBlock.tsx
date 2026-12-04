@@ -4,7 +4,7 @@ import classNames from 'classnames';
 interface IProps {
     children?: React.ReactNode;
     flex?: boolean;
-    // Padding overrides based on the $sd-base-increment of 8 pixels (e.g. 1-5 equals 12 pixels etc.).
+    // Padding overrides based on the base-increment of 8 pixels (e.g. 1-5 equals 12 pixels etc.).
     // Defaults to 2 (16 pixels) without specifying a value.
     padding?: '0' | '1-5' | '3';
     className?: string;

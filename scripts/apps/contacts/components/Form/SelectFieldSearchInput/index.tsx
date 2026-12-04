@@ -1,14 +1,20 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {DebounceInput} from 'react-debounce-input';
-import {Row, LineInput, Label} from '../';
+import {InputWrapper} from 'superdesk-ui-framework/react';
 import {SelectFieldPopup} from './SelectFieldPopup';
 import {isEmpty} from 'lodash';
 import {gettext} from 'core/utils';
 
+// The field renders twice on the contacts page — in the filter panel and in the editor — so the
+// label/input pairing needs an id that is unique per instance.
+let instanceCount = 0;
+
 export class SelectFieldSearchInput extends React.Component<any, any> {
     static propTypes: any;
     static defaultProps: any;
+
+    private htmlId = `select-field-search-${instanceCount++}`;
 
     constructor(props) {
         super(props);
@@ -84,36 +90,33 @@ export class SelectFieldSearchInput extends React.Component<any, any> {
         const inputValue = initValue ? value : this.state.searchText || value || '';
 
         return (
-            <div>
-                <Row noPadding={true}>
-                    <LineInput noMargin={true}>
-                        <Label text={label} />
-                    </LineInput>
-                </Row>
+            <InputWrapper label={label} htmlId={this.htmlId}>
                 {!readOnly && (
-                    <Row noPadding={true}>
-                        <LineInput isSelect={false} noLabel={!!value}>
-                            <DebounceInput
-                                value={inputValue}
-                                className="sd-line-input__input"
-                                minLength={1}
-                                debounceTimeout={500}
-                                onChange={this.filterDataList}
-                                placeholder={gettext('Search')}
-                            />
+                    <React.Fragment>
+                        <DebounceInput
+                            id={this.htmlId}
+                            aria-describedby={this.htmlId + 'label'}
+                            value={inputValue}
+                            className="sd-input__input"
+                            minLength={1}
+                            debounceTimeout={500}
+                            onChange={this.filterDataList}
+                            placeholder={gettext('Search')}
+                        />
 
-                            {this.state.openFilterList && (
-                                <SelectFieldPopup
-                                    onClose={this.closePopup}
-                                    target="sd-line-input__input"
-                                    dataList={listData}
-                                    onChange={this.onItemChange}
-                                />
-                            )}
-                        </LineInput>
-                    </Row>
+                        {/* Popup finds its anchor by class name within its own parent node, so it
+                            has to stay a sibling of the input inside .sd-input__input-container. */}
+                        {this.state.openFilterList && (
+                            <SelectFieldPopup
+                                onClose={this.closePopup}
+                                target="sd-input__input"
+                                dataList={listData}
+                                onChange={this.onItemChange}
+                            />
+                        )}
+                    </React.Fragment>
                 )}
-            </div>
+            </InputWrapper>
         );
     }
 }

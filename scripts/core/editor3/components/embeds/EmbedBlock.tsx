@@ -10,6 +10,7 @@ import {processEmbedCode} from '../../actions';
 import {ContentBlock, ContentState} from 'draft-js';
 import {connect} from 'react-redux';
 import {IEditorStore} from 'core/editor3/store';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 // debounce to avoid multiple widget load calls on initial load
 // when it gets executed for every embed block
@@ -143,7 +144,7 @@ export class EmbedBlockComponent extends React.Component<IProps> {
                             data-test-id="embed-block-remove"
                             onMouseDown={this.onClickDelete}
                         >
-                            <i className="icon-close-small" />
+                            <IconV2 name="x" />
                         </a>
                     )
                 }
@@ -154,7 +155,7 @@ export class EmbedBlockComponent extends React.Component<IProps> {
                             data-test-id="embed-block-edit"
                             onMouseDown={this.editEmbedHtml}
                         >
-                            <i className="icon-pencil" />
+                            <IconV2 name="pencil" />
                         </a>
                     )
                 }

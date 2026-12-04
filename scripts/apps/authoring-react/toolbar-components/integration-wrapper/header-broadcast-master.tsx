@@ -3,6 +3,7 @@ import {IArticle} from 'superdesk-api';
 import {gettext} from 'core/utils';
 import {notify} from 'core/notify/notify';
 import ng from 'core/services/ng';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     item: IArticle;
@@ -74,7 +75,7 @@ export class HeaderBroadcastMaster extends React.PureComponent<IProps> {
                     aria-label={gettext('Preview master story')}
                     data-test-id="authoring-header-preview-master"
                 >
-                    <i className="icon-external" />
+                    <IconV2 name="external-link" />
                 </a>
             </span>
         );
