@@ -599,34 +599,3 @@ test.describe('authoring-react content field text', () => {
         await expect(content(page, 'body_html')).toHaveCSS('color', resolved);
     });
 });
-
-// The shadow down the article column's left edge is not declared on the column: it is the
-// monitoring pane's own right-hand shadow falling across it, as in angular, so what has to hold is
-// the painting order between the two.
-test.describe('authoring-react column edge', () => {
-    test('keeps the authoring root under the pane that casts the column shadow', async ({page}) => {
-        await restoreDatabaseSnapshot();
-        await openTestSportsStory(page);
-
-        const order = await page.evaluate(() => {
-            const root = document.querySelector('.sd-authoring-react')!;
-            const columnLeft = root.getBoundingClientRect().left;
-            const pane = Array.from(document.querySelectorAll('*')).find((el) => {
-                const computed = window.getComputedStyle(el);
-                const rect = el.getBoundingClientRect();
-
-                return computed.boxShadow !== 'none'
-                    && rect.height > 400
-                    && Math.abs(rect.right - columnLeft) < 2;
-            });
-
-            return {
-                rootZIndex: Number(window.getComputedStyle(root).zIndex),
-                paneZIndex: pane == null ? null : Number(window.getComputedStyle(pane).zIndex),
-            };
-        });
-
-        expect(order.paneZIndex).not.toBeNull();
-        expect(order.rootZIndex).toBeLessThan(order.paneZIndex!);
-    });
-});

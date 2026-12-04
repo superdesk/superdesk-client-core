@@ -461,7 +461,7 @@ test.describe('editor3 formatting styles', () => {
         return page.evaluate(() => {
             const probe = document.createElement('span');
 
-            probe.style.color = 'var(--sd-colour-interactive)';
+            probe.style.color = 'var(--color-interactive-default)';
             document.body.appendChild(probe);
 
             const colour = window.getComputedStyle(probe).color;

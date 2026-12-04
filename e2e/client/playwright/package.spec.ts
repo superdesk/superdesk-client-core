@@ -18,16 +18,18 @@ async function clickBulkAction(page: Page, action: string): Promise<void> {
     const inline = container.locator(s(action));
     const overflowToggle = container.locator(s('multi-actions--indicator'));
 
-    // Auto overflow keeps the items that did not fit mounted but hidden, so presence in the DOM
-    // is not enough to know an action is clickable.
-    if (await inline.isVisible()) {
-        await inline.click();
-    } else {
-        await overflowToggle.click();
+    // Auto overflow keeps the items that did not fit mounted but hidden, and shows all of them for a
+    // moment while it re-measures, so retry until the action is clicked where it ends up.
+    await expect(async () => {
+        if (await inline.isVisible()) {
+            await inline.click({timeout: 2000});
+        } else {
+            await overflowToggle.click({timeout: 2000});
 
-        // The popover is portalled to document.body, so it is not nested under the bar.
-        await page.locator(s('multi-actions--popover', action)).click();
-    }
+            // The popover is portalled to document.body, so it is not nested under the bar.
+            await page.locator(s('multi-actions--popover', action)).click({timeout: 2000});
+        }
+    }).toPass();
 }
 
 function packageGroupItems(page: Page, groupId: string): Locator {

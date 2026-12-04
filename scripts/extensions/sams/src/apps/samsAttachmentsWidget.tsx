@@ -130,12 +130,14 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
     }
 
     onDropFiles(event: DragEvent) {
-        if (!this.props.isUploadValid(Array.from(event.dataTransfer.files))) {
+        const files = Array.from(event.dataTransfer?.files ?? []);
+
+        if (!this.props.isUploadValid(files)) {
             return;
         }
 
         this.showUploadAssetModal({
-            initialFiles: Array.from(event.dataTransfer.files)
+            initialFiles: files
                 .map((file) => ({
                     id: Math.random().toString(36).substr(1),
                     file: file,

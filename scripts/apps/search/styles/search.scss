@@ -566,3 +566,11 @@
         max-height: 200px;
     }
 }
+
+// A real box rather than display: contents, which Chrome cannot focus.
+button.select-box {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+}

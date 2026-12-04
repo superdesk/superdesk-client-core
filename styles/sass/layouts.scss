@@ -188,6 +188,17 @@ body {
     inset-block-start: var(--subnav-height);
 }
 
+// archive/views/list.html keeps one (ingest) or two in-flow subnavs above an absolute section.
+.subnav--top + .main-section.search-page-container {
+    inset-block-start: var(--subnav-height);
+}
+.subnav--top + .subnav--top + .main-section.search-page-container {
+    inset-block-start: calc(var(--subnav-height) * 2);
+}
+.subnav--top ~ .main-section.search-page-container .list-pane > .content {
+    inset-block-start: 0;
+}
+
 .main-section.filter {
     inset-block-start: var(--subnav-height);
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
@@ -361,16 +372,6 @@ body {
     }
 }
 
-.ingest-container {
-    .list-pane {
-        inset-block-start: calc(var(--nav-height) * -1);
-    }
-}
-.archive-container {
-    .archive-sidebar {
-        inset-block-start: calc(var(--nav-height) + var(--panel-floating-inset));
-    }
-}
 
 // Slide pane
 // ---------------------------------------------

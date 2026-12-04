@@ -475,8 +475,15 @@ export class Authoring {
 
             const style = window.getComputedStyle(textbox);
 
+            // The theme can paint on a wrapper above the container, so take the first background that shows.
+            let painted: Element | null = container;
+
+            while (painted != null && toRgba(window.getComputedStyle(painted).backgroundColor).endsWith(',0')) {
+                painted = painted.parentElement;
+            }
+
             return {
-                background: toRgba(window.getComputedStyle(container).backgroundColor),
+                background: toRgba(window.getComputedStyle(painted ?? container).backgroundColor),
                 text: toRgba(style.color),
                 bodyFontSize: parseFloat(style.fontSize),
             };
