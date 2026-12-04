@@ -977,18 +977,34 @@ function splitterWidget(superdesk, $timeout, $rootScope, superdeskFlags) {
                 }, 500, false);
             };
 
+            // Measure the widths authoring settles at, not a frame of its opening animation;
+            // `ui-resizable-resizing` turns transitions off.
+            const measureSettled = (measure: () => number): number => {
+                const transitionsOff = workspace.hasClass('ui-resizable-resizing');
+
+                workspace.addClass('ui-resizable-resizing');
+
+                try {
+                    return measure();
+                } finally {
+                    if (!transitionsOff) {
+                        workspace.removeClass('ui-resizable-resizing');
+                    }
+                }
+            };
+
             let unregisterSplitter = () => undefined;
 
             // after the stored widths above are applied, so a pinned widget's room is made from them
             $timeout(() => {
                 unregisterSplitter = registerSplitter({
-                    getMonitoringWidth: () => workspace.outerWidth(),
+                    getMonitoringWidth: () => measureSettled(() => workspace.outerWidth()),
                     getAuthoringWidth: () => {
                         initializeContainers();
 
                         // no authoring open, so nothing to make room for
                         return authoring.length > 0 && superdeskFlags.flags.authoring === true
-                            ? authoring.outerWidth()
+                            ? measureSettled(() => authoring.outerWidth())
                             : Infinity;
                     },
                     setMonitoringWidth,

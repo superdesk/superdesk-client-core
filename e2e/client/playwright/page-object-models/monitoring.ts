@@ -155,24 +155,30 @@ export class Monitoring {
     }
 
     /**
-     * Runs an action of the multi-action bar, which lists actions inline when there is room for
-     * them and in a dropdown otherwise.
+     * Runs an action of the multi-action bar. Actions that do not fit the bar move behind its
+     * overflow button; the hidden ones stay in the DOM, invisible, so only a visible one is clicked.
      *
-     * Monitoring re-measures the bar 300ms after the editor opens or closes and marks nothing when
-     * done, so the form is read until two readings half a second apart agree.
+     * The bar re-measures itself whenever its width changes (the editor opening or closing) and
+     * marks nothing when done, so where the action sits is read until two readings half a second
+     * apart agree.
      */
     async executeMultiAction(action: string): Promise<void> {
-        const bar = this.page.getByTestId('multi-action-bar');
-        const inline = bar.getByTestId('multi-actions-inline');
-        const dropdown = bar.getByTestId('multi-actions-dropdown');
+        const actions = this.page.getByTestId('multi-action-bar').getByTestId('multi-actions');
+        const inline = actions.getByTestId(action).filter({visible: true});
+        const overflowButton = actions.getByTestId('multi-actions--indicator').filter({visible: true});
 
-        await expect(inline.or(dropdown)).toBeVisible();
-
-        let previousForm: 'inline' | 'dropdown' | null = null;
+        let previousForm: 'inline' | 'overflow' | null = null;
 
         await expect.poll(async () => {
-            const form = await inline.isVisible() ? 'inline' : 'dropdown';
-            const settled = form === previousForm;
+            let form: typeof previousForm = null;
+
+            if (await inline.isVisible()) {
+                form = 'inline';
+            } else if (await overflowButton.isVisible()) {
+                form = 'overflow';
+            }
+
+            const settled = form != null && form === previousForm;
 
             previousForm = form;
 
@@ -180,10 +186,10 @@ export class Monitoring {
         }, {intervals: [500]}).toBe(true);
 
         if (previousForm === 'inline') {
-            await inline.getByTestId(action).click();
+            await inline.click();
         } else {
-            await dropdown.getByTestId('dropdown-toggle').click();
-            await dropdown.getByTestId(action).click();
+            await overflowButton.click();
+            await this.page.getByTestId('multi-actions--popover').getByTestId(action).click();
         }
     }
 
@@ -206,7 +212,7 @@ export class Monitoring {
             await this.page.locator(s(`article-item=${selectedArticle}`, 'multi-select-checkbox')).check();
         }
 
-        await this.page.locator(s('multi-action-bar', 'multi-actions', action)).click();
+        await this.executeMultiAction(action);
     }
 
     async confirmExport(): Promise<void> {
