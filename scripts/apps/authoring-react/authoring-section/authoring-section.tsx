@@ -10,7 +10,7 @@ import {Map} from 'immutable';
 import {IToggledFields} from '../authoring-react';
 import {AuthoringSectionField} from './authoring-section-field';
 import {IGetFieldContainerOptions} from './get-field-container';
-import {IEditorTheme} from 'apps/authoring/authoring/editor-theme';
+import {IEditorTheme} from 'apps/authoring/authoring/editor-themes';
 
 export interface IPropsAuthoringSection<T> {
     fieldRefs: {[fieldId: string]: RefObject<HTMLDivElement>};
@@ -126,7 +126,6 @@ export class AuthoringSection<T> extends React.PureComponent<IPropsAuthoringSect
                 data-editor-abstract={editorTheme?.abstract}
                 data-editor-body={editorTheme?.body}
                 style={{
-                    backgroundColor: themeApplies ? this.props.uiTheme.backgroundColor : undefined,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: this.props.useHeaderLayout === true ? 'var(--gap-1-5)' : 'var(--gap-4)',

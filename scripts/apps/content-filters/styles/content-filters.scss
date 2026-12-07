@@ -12,7 +12,7 @@
 .panel-search {
     padding: 3rem 2rem 0rem;
     border-radius: 4px;
-    background-color: var(--sd-item__main-Bg);
+    background-color: var(--color-item-bg-default);
     min-width: 260px;
 }
 .panel-search-result {
@@ -30,7 +30,7 @@
     .content {
         .active {
             background-color: #eff7fa !important;
-            border-inline-end: 2px solid rgba(94,169,200,0.75) !important;
+            border-inline-end: 2px solid var(--color-interactive-default) !important;
             &:hover {
                 .item-functions {
                     background-color: #eff7fa;
@@ -74,7 +74,7 @@
             margin-block-end: 10px;
             overflow: hidden;
             padding: 12px;
-            border: 1px solid var(--sd-colour-line--light);
+            border: 1px solid var(--color-line-light);
             @include shadow-box;
         }
     }

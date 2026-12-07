@@ -22,7 +22,7 @@
         </div>
         <!-- refresh button -->
         <button ng-if="showRefresh" class="btn btn--primary btn--icon-only-circle btn--small" ng-click="refreshGroup(group)" tooltip="{{:: 'Refresh' | translate}}" aria-label="{{:: 'Refresh' | translate}}" tooltip-placement="left">
-            <i class="icon-repeat"></i>
+            <sd-icon-v2 name="'repeat'"></sd-icon-v2>
         </button>
         <div class="sortbar sortbar-custom-sort-groups" ng-show="customSortOptions">
             <span translate>Sorting:</span>
@@ -50,8 +50,8 @@
                 </ul>
             </div>
             <button ng-click="toggleCustomSortOrder()" class="icn-btn direction" title="{{customSortOptionActive.order}}" ng-show="customSortOptionActive">
-                <i class="icon-ascending" ng-if="customSortOptionActive.order === 'asc'"></i>
-                <i class="icon-descending" ng-if="customSortOptionActive.order === 'desc'"></i>
+                <sd-icon-v2 name="'arrow-down-narrow-wide'" ng-if="customSortOptionActive.order === 'asc'"></sd-icon-v2>
+                <sd-icon-v2 name="'arrow-down-wide-narrow'" ng-if="customSortOptionActive.order === 'desc'"></sd-icon-v2>
             </button>
         </div>
     </div>
@@ -85,7 +85,7 @@
             </div>
         </div>
         <button ng-if="showRefresh" class="btn btn--text-only btn--icon-only-circle stage-header__refresh" ng-click="refreshGroup(group)" tooltip="{{:: 'Refresh' | translate}}" tooltip-placement="left">
-            <i class="icon-repeat icon--blue"></i>
+            <sd-icon-v2 name="'repeat'" class-name="'icon--blue'"></sd-icon-v2>
         </button>
     </div>
 </div>

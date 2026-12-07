@@ -3,18 +3,18 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Ingest</h2>
         </div>
-        <div class="sd-page__header sd-page__header--white">
-            <ul class="nav nav-tabs">
-                <li ng-class="{active: tab === 'sources'}" ng-show="showIngest">
-                    <button ng-click="tab = 'sources'" translate>Ingest Sources</button>
-                </li>
-                <li ng-class="{active: tab === 'rulesets'}" ng-show="showRuleset">
-                    <button ng-click="tab = 'rulesets'" translate>Ingest Rule sets</button>
-                </li>
-                <li ng-class="{active: tab === 'routing'}" ng-show="showRouting">
-                    <button ng-click="tab = 'routing'" translate>Ingest Routing</button>
-                </li>
-            </ul>
+        <div class="subnav subnav--boxed subnav--base mt-0 mb-1">
+            <div class="sd-nav-tabs">
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'sources'}" ng-show="showIngest" ng-click="tab = 'sources'">
+                    <span translate>Ingest Sources</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'rulesets'}" ng-show="showRuleset" ng-click="tab = 'rulesets'">
+                    <span translate>Ingest Rule sets</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': tab === 'routing'}" ng-show="showRouting" ng-click="tab = 'routing'">
+                    <span translate>Ingest Routing</span>
+                </button>
+            </div>
         </div>
     
         <div class="sd-page__flex-helper" ng-if="tab === 'sources'" sd-ingest-sources-content></div>

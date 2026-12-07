@@ -3,24 +3,18 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Content Filters</h2>
         </div>
-        <div class="sd-page__header sd-page__header--white">
-            <ul class="nav nav-tabs">
-                <li ng-class="{active: ctrl.activeTab === 'filters'}">
-                    <button
-                        ng-click="ctrl.changeTab('filters')"
-                        translate>Filters</button>
-                </li>
-                <li ng-class="{active: ctrl.activeTab === 'filter_conditions'}">
-                    <button
-                        ng-click="ctrl.changeTab('filter_conditions')"
-                        translate>Filter Conditions</button>
-                </li>
-                <li ng-class="{active: ctrl.activeTab === 'filter_search'}">
-                    <button
-                        ng-click="ctrl.changeTab('filter_search')"
-                        translate>Filter Search</button>
-                </li>
-            </ul>
+        <div class="subnav subnav--boxed subnav--base mt-0 mb-1">
+            <div class="sd-nav-tabs">
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': ctrl.activeTab === 'filters'}" ng-click="ctrl.changeTab('filters')">
+                    <span translate>Filters</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': ctrl.activeTab === 'filter_conditions'}" ng-click="ctrl.changeTab('filter_conditions')">
+                    <span translate>Filter Conditions</span>
+                </button>
+                <button class="sd-nav-tabs__tab" ng-class="{'sd-nav-tabs__tab--active': ctrl.activeTab === 'filter_search'}" ng-click="ctrl.changeTab('filter_search')">
+                    <span translate>Filter Search</span>
+                </button>
+            </div>
         </div>
         <div class="sd-page__flex-helper" ng-switch="ctrl.activeTab">
             <div class="sd-page__flex-helper" ng-switch-when="filter_conditions">

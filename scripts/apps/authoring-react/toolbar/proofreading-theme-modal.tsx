@@ -3,8 +3,11 @@ import React from 'react';
 import {Button, ButtonGroup, Modal} from 'superdesk-ui-framework/react';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
-import {IEditorTheme} from 'apps/authoring/authoring/editor-theme';
 import {ProofreadingThemePanel} from './proofreading-theme-panel';
+import {IEditorTheme, IFontSizeOption} from 'apps/authoring/authoring/editor-themes';
+
+export type ITheme = IEditorTheme;
+export type {IFontSizeOption};
 
 interface IState {
     defaultTheme?: IEditorTheme;
@@ -72,6 +75,7 @@ export class ProofreadingThemeModal extends React.Component<IProps, IState> {
         return (
             <Modal
                 size="x-large"
+                className="editor-theme-modal"
                 visible
                 onHide={this.props.onHide}
                 headerTemplate={gettext('Configure Editor themes')}

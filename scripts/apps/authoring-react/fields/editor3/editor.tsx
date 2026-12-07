@@ -6,7 +6,7 @@ import {
     IEditor3ValueOperational,
     IEditor3Config,
 } from 'superdesk-api';
-import {gettextPlural} from 'core/utils';
+import {gettext, gettextPlural} from 'core/utils';
 import {getInitialSpellcheckerData} from 'core/editor3/store';
 import ng from 'core/services/ng';
 import {Provider} from 'react-redux';
@@ -37,12 +37,11 @@ import {addEditorEventListener, dispatchEditorEvent} from '../../authoring-react
 import {setFindCriteria} from './find-and-replace';
 import {getAutocompleteSuggestions} from 'core/helpers/editor';
 import {EditorState} from 'draft-js';
-import {Select, Option} from 'superdesk-ui-framework/react';
+import {Select, Option, IconV2} from 'superdesk-ui-framework/react';
 import {appendText} from 'core/editor3/helpers/draftInsertEntity';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
+import {SpacerBlock} from 'core/ui/components/Spacer';
 import {canAddArticleEmbed} from 'core/editor3/components/article-embed/can-add-article-embed';
 import {TextStatistics} from '../../../authoring/authoring/components/text-statistics';
-import {isSpacerTreeEmpty} from '@sourcefabric/common';
 import {ATTACHMENTS_FIELD_ID} from '../attachments';
 
 interface IUserPreferences {
@@ -344,76 +343,69 @@ export class Editor extends React.PureComponent<IProps, IState> {
         const invalidCharsDetected = (config.disallowedCharacters ?? []).filter((char) => plainText.includes(char));
         const showStatistics = config.showStatistics ?? true;
 
+        const showCharacterLimitConfig = characterLimitConfig != null;
+        const hasMiniToolbar = showStatistics || showCharacterLimitConfig || invalidCharsDetected.length > 0;
+
         const miniToolbar = (
-            <Spacer v gap="0" noWrap>
-                <Spacer h gap="8" noWrap>
-                    {
-                        showStatistics && (
-                            <TextStatistics
-                                text={this.props.value.contentState.getPlainText()}
-                                language={this.props.language}
-                                limit={this.props.config.maxLength}
-                                singleLine={config.singleLine ?? false}
-                            />
-                        )
-                    }
+            <div className="editor3-mini-toolbar d-flex flex-wrap justify-end items-center gap-0-5">
+                {
+                    showStatistics && (
+                        <TextStatistics
+                            text={this.props.value.contentState.getPlainText()}
+                            language={this.props.language}
+                            limit={this.props.config.maxLength}
+                            singleLine={config.singleLine ?? false}
+                        />
+                    )
+                }
 
-                    {
-                        characterLimitConfig != null && (
-                            <div>
-                                <button
-                                    onClick={() => {
-                                        showModal(({closeModal}) => (
-                                            <CharacterCountConfigModal
-                                                closeModal={closeModal}
-                                                value={characterLimitConfig.ui}
-                                                onChange={(ui) => {
-                                                    const nextValue: EditorLimit = {
-                                                        ...characterLimitConfig,
-                                                        ui: ui,
-                                                    };
+                {
+                    showCharacterLimitConfig && (
+                        <button
+                            type="button"
+                            className="editor3-mini-toolbar__button"
+                            aria-label={gettext('Character limit settings')}
+                            onClick={() => {
+                                showModal(({closeModal}) => (
+                                    <CharacterCountConfigModal
+                                        closeModal={closeModal}
+                                        value={characterLimitConfig.ui}
+                                        onChange={(ui) => {
+                                            const nextValue: EditorLimit = {
+                                                ...characterLimitConfig,
+                                                ui: ui,
+                                            };
 
-                                                    this.props.onEditorPreferencesChange({
-                                                        characterLimitMode: ui,
-                                                    });
+                                            this.props.onEditorPreferencesChange({
+                                                characterLimitMode: ui,
+                                            });
 
-                                                    this.props.value.store.dispatch(
-                                                        changeLimitConfig(nextValue),
-                                                    );
-                                                }}
-                                            />
-                                        ));
-                                    }}
-                                >
-                                    <i className="icon-settings" />
-                                </button>
-                            </div>
-                        )
-                    }
-                </Spacer>
+                                            this.props.value.store.dispatch(
+                                                changeLimitConfig(nextValue),
+                                            );
+                                        }}
+                                    />
+                                ));
+                            }}
+                        >
+                            <IconV2 name="settings" />
+                        </button>
+                    )
+                }
 
                 {
                     invalidCharsDetected.length > 0 && (
-                        <div
-                            style={{
-                                display: 'flex',
-                                gap: '10px',
-                                alignItems: 'center',
-                                justifyContent: 'end',
-                            }}
-                        >
-                            <div className="editor3-invalid-chars-error">
-                                {gettextPlural(
-                                    invalidCharsDetected.length,
-                                    'Character {{chars}} is not allowed',
-                                    'The following characters are not allowed {{chars}}',
-                                    {chars: invalidCharsDetected.join(' ')},
-                                )}
-                            </div>
+                        <div className="editor3-invalid-chars-error">
+                            {gettextPlural(
+                                invalidCharsDetected.length,
+                                'Character {{chars}} is not allowed',
+                                'The following characters are not allowed {{chars}}',
+                                {chars: invalidCharsDetected.join(' ')},
+                            )}
                         </div>
                     )
                 }
-            </Spacer>
+            </div>
         );
 
         const options = this.props.config.vocabularyId != null
@@ -424,11 +416,8 @@ export class Editor extends React.PureComponent<IProps, IState> {
 
         return (
             <Container
-                /**
-                 * if spacer is empty, pass undefined
-                 * to allow consumers apply conditional logic based on presence of mini toolbar
-                 */
-                miniToolbar={isSpacerTreeEmpty(miniToolbar) ? undefined : miniToolbar}
+                // undefined when empty, so consumers can lay out around its absence
+                miniToolbar={hasMiniToolbar ? miniToolbar : undefined}
             >
                 {
                     HelperComponent != null && (

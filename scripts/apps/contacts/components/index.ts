@@ -4,4 +4,4 @@ export {Item} from './Item';
 export {ItemList} from './ItemList';
 export {ContactInfo} from './ContactInfo';
 export {ContactFooter} from './ContactFooter';
-export {ListTypeIcon} from './ListTypeIcon';
+export {ContactTypeIcon} from './ContactTypeIcon';

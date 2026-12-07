@@ -6,6 +6,7 @@ import mentionsStyle from './mentionsStyle';
 import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {IUser} from 'superdesk-api';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IUserSuggestion {
     type: 'user';
@@ -92,7 +93,7 @@ class CommentTextArea extends React.Component<any, any> {
         return (
             <div className="entry" data-test-id="mention-suggestion">
                 {item.type === 'desk'
-                    ? <i className="icon-tasks" />
+                    ? <IconV2 name="square-check-big" />
                     : <UserAvatar size="small" user={item.user} />
                 }
                 {highlightedDisplay}

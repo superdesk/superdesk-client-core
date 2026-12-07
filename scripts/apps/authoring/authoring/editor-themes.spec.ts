@@ -1,10 +1,4 @@
-import {
-    EDITOR_THEME_DEFAULT,
-    getEditorThemeColors,
-    getEditorThemeStyle,
-    IEditorTheme,
-    normalizeEditorTheme,
-} from './editor-theme';
+import {DEFAULT_THEME, IEditorTheme, normalizeEditorTheme} from './editor-themes';
 
 const ANGULAR_DARK_SERIF: IEditorTheme = {
     font: 'serif',
@@ -64,7 +58,7 @@ describe('editor theme', () => {
 
         it('returns the default theme for missing or unreadable values', () => {
             [undefined, null, '', 'not json', '42', 42, []].forEach((value) => {
-                expect(normalizeEditorTheme(value)).toEqual(EDITOR_THEME_DEFAULT);
+                expect(normalizeEditorTheme(value)).toEqual(DEFAULT_THEME);
             });
         });
 
@@ -77,7 +71,7 @@ describe('editor theme', () => {
                 body: null,
                 textColor: 'white',
             })).toEqual({
-                ...EDITOR_THEME_DEFAULT,
+                ...DEFAULT_THEME,
                 abstract: 'small',
             });
         });
@@ -87,32 +81,7 @@ describe('editor theme', () => {
 
             theme.theme = 'dark';
 
-            expect(EDITOR_THEME_DEFAULT.theme).toBe('default');
-        });
-    });
-
-    describe('getEditorThemeStyle', () => {
-        it('gives every theme valid CSS colours', () => {
-            getEditorThemeColors().forEach(({key}) => {
-                const style = getEditorThemeStyle({...EDITOR_THEME_DEFAULT, theme: key});
-
-                [style.backgroundColor, style.backgroundColorSecondary].forEach((color) => {
-                    expect(CSS.supports('color', color)).withContext(color).toBe(true);
-                });
-
-                expect(style.textColor).toMatch(/^var\(--color-text-on(light|dark)\)$/);
-            });
-        });
-
-        it('paints the default theme white with dark text', () => {
-            const style = getEditorThemeStyle(normalizeEditorTheme({theme: 'default'}));
-
-            expect(style.backgroundColor).toBe('#ffffff');
-            expect(style.textColor).toBe('var(--color-text-onlight)');
-        });
-
-        it('maps the font key to its font family', () => {
-            expect(getEditorThemeStyle(ANGULAR_DARK_SERIF).fontFamily).toContain('Merriweather');
+            expect(DEFAULT_THEME.theme).toBe('default');
         });
     });
 });
@@ -143,7 +112,7 @@ describe('authThemes service', () => {
 
     it('reads a theme stored by authoring-react in the shared shape', (done) => inject((authThemes, $rootScope) => {
         authThemes.get('theme').then((theme) => {
-            expect(theme).toEqual({...EDITOR_THEME_DEFAULT, font: 'mono', theme: 'blue', body: 'small'});
+            expect(theme).toEqual({...DEFAULT_THEME, font: 'mono', theme: 'blue', body: 'small'});
             done();
         });
 
@@ -152,7 +121,7 @@ describe('authThemes service', () => {
 
     it('returns the default theme when none is stored', (done) => inject((authThemes, $rootScope) => {
         authThemes.get('proofreadTheme').then((theme) => {
-            expect(theme).toEqual(EDITOR_THEME_DEFAULT);
+            expect(theme).toEqual(DEFAULT_THEME);
             done();
         });
 
@@ -166,7 +135,7 @@ describe('authThemes service', () => {
         }).then(() => {
             expect(JSON.parse(stored['editor:theme'].theme)).toEqual(ANGULAR_DARK_SERIF);
             expect(JSON.parse(stored['editor:theme'].proofreadTheme)).toEqual({
-                ...EDITOR_THEME_DEFAULT,
+                ...DEFAULT_THEME,
                 theme: 'dark',
             });
             done();

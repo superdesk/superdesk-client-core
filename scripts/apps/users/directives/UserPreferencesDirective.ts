@@ -3,8 +3,8 @@
 import {gettext} from 'core/utils';
 import {appConfig, extensions, userInterfaceLanguage} from 'appConfig';
 import {applyDefault} from 'core/helpers/typescript-helpers';
-import {DEFAULT_EDITOR_THEME} from 'apps/authoring/authoring/services/AuthoringThemesService';
 import {cloneDeep, pick} from 'lodash';
+import {applyUiTheme, DEFAULT_UI_THEME} from 'core/menu/ui-theme';
 import {IExtensionActivationResult, IMultiChannelNotification} from 'superdesk-api';
 
 /**
@@ -17,11 +17,11 @@ import {IExtensionActivationResult, IMultiChannelNotification} from 'superdesk-a
  *   themselves.
  */
 UserPreferencesDirective.$inject = ['session', 'preferencesService', 'notify', 'asset',
-    'metadata', 'desks', 'modal', '$timeout', '$q', 'userList', 'lodash', 'search', 'authThemes'];
+    'metadata', 'desks', 'modal', '$timeout', '$q', 'userList', 'lodash', 'search'];
 
 export function UserPreferencesDirective(
     session, preferencesService, notify, asset, metadata, desks, modal,
-    $timeout, $q, userList, _, search, authThemes,
+    $timeout, $q, userList, _, search,
 ) {
     // human readable labels for server values
     const LABELS = {
@@ -42,7 +42,6 @@ export function UserPreferencesDirective(
         templateUrl: asset.templateUrl('apps/users/views/user-preferences.html'),
         link: function(scope, element, attrs) {
             const userLang = userInterfaceLanguage.replace('_', '-');
-            const body = angular.element('body');
             const NOTIFICATIONS_KEY = 'notifications';
 
             scope.activeNavigation = null;
@@ -155,7 +154,7 @@ export function UserPreferencesDirective(
                             preferencesService.desktopNotification.requestPermission();
                         }
 
-                        body.attr('data-theme', scope.activeTheme);
+                        applyUiTheme(scope.activeTheme);
                         notify.success(gettext('User preferences saved'));
                         scope.cancel();
                     }, (reason) => {
@@ -286,7 +285,7 @@ export function UserPreferencesDirective(
                     }
                 });
 
-                scope.activeTheme = data['application:theme']?.['theme'] ?? 'light-ui';
+                scope.activeTheme = data['application:theme']?.['theme'] ?? DEFAULT_UI_THEME;
                 // metadata service initialization is needed if its
                 // values object is undefined or any of the needed
                 // data buckets are missing in it
@@ -490,18 +489,6 @@ export function UserPreferencesDirective(
 
                     patchObject[key] = _.merge(val, scope.preferences[key]);
                 });
-
-                if (orig['editor:theme'] != null) {
-                    patchObject['editor:theme'] = {
-                        ...orig['editor:theme'],
-                        theme: JSON.stringify(authThemes.syncWithApplicationTheme(
-                            scope.activeTheme,
-                            orig['editor:theme'].theme.length
-                                ? orig['editor:theme'].theme
-                                : JSON.stringify(DEFAULT_EDITOR_THEME.theme),
-                        )),
-                    };
-                }
 
                 return patchObject;
             }

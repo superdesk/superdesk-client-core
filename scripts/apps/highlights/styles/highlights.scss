@@ -80,8 +80,8 @@
 .highlights-list-menu {
     padding: 5px 0;
     margin: 6px 0 0 0;
-    background-color: var(--color-dropdown-menu-Bg) !important;
-    border-radius: var(--b-radius--medium);
+    background-color: var(--menu-color-bg) !important;
+    border-radius: var(--menu-radius);
     max-width: 700px;
     min-width: 180px;
     overflow-y: auto;
@@ -89,11 +89,11 @@
         display: none;
     }
     &:not(.dropdown__menu) {
-        box-shadow: var(--sd-shadow__dropdown);
+        box-shadow: var(--menu-shadow);
     }
     li {
         position: relative;
-        color: var(--color-text);
+        color: var(--color-text-default);
         padding: 0.4rem 1.2rem;
         width: 100%;
         display: flex;
@@ -102,7 +102,7 @@
         justify-content: space-between;
         .dropdown__menu-label {
             padding-inline-start: 0;
-            color: var(--color-text-lighter);
+            color: var(--color-text-subdued);
             overflow: hidden;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -130,7 +130,7 @@
             flex-shrink: 0;
         }
         & span {
-            color: var(--color-text);
+            color: var(--color-text-default);
             margin: 0;
             padding: 0;
         }

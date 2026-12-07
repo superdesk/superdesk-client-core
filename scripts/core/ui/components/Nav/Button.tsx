@@ -18,7 +18,6 @@ export const Button: React.StatelessComponent<any> = ({
     children,
     dropdown,
     textWithIcon,
-    left,
     darker,
     active,
     ...props
@@ -27,7 +26,6 @@ export const Button: React.StatelessComponent<any> = ({
         className={classNames(
             'navbtn',
             {
-                'navbtn--left': left,
                 'navbtn--darker': darker,
                 'navbtn--active': active,
                 'navbtn--text-with-icon': textWithIcon,
@@ -55,7 +53,6 @@ Button.propTypes = {
     children: PropTypes.node,
     dropdown: PropTypes.bool,
     textWithIcon: PropTypes.bool,
-    left: PropTypes.bool,
     darker: PropTypes.bool,
     active: PropTypes.bool,
 };
@@ -64,7 +61,6 @@ Button.defaultProps = {
     tooltipDirection: 'top',
     dropdown: false,
     textWithIcon: false,
-    left: false,
     darker: false,
     active: false,
 };

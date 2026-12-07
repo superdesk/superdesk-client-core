@@ -150,7 +150,6 @@ class MonitoringFilteringButtonsComponent extends React.PureComponent<IProps, {b
                     height: '100%',
                     alignItems: 'center',
                     paddingInline: 10,
-                    borderInlineStart: '1px solid var(--sd-colour-line--light)',
                     whiteSpace: 'nowrap',
                 }}
             >

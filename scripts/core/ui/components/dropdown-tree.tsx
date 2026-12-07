@@ -52,7 +52,7 @@ export class DropdownTree<T> extends React.PureComponent<IPropsDropdownTree<T>, 
 
         return (
             <div
-                style={{display: 'flex', position: 'relative', lineHeight: 'initial'}}
+                className="d-flex line-height-xs text-nowrap p-relative"
                 data-test-id={this.props['data-test-id']}
             >
                 {getToggleElement(this.state.open, onClick)}

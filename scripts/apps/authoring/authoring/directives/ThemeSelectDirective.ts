@@ -1,3 +1,5 @@
+import {getEditorThemeLabel} from '../editor-themes';
+
 ThemeSelectDirective.$inject = ['authThemes'];
 export function ThemeSelectDirective(authThemes) {
     return {
@@ -7,6 +9,8 @@ export function ThemeSelectDirective(authThemes) {
             const DEFAULT_CLASS = 'main-article theme-container';
 
             scope.themes = authThemes.availableThemes;
+            scope.getDataTheme = authThemes.getDataTheme;
+            scope.getThemeLabel = getEditorThemeLabel;
 
             authThemes.get('theme').then((theme) => {
                 scope.themePref = theme;
@@ -39,6 +43,7 @@ export function ThemeSelectDirective(authThemes) {
 
                 angular.element('.page-content-container .theme-container')
                     .attr('class', DEFAULT_CLASS)
+                    .attr('data-theme', authThemes.getDataTheme(theme.theme) ?? null)
                     .addClass(themeClasses);
             };
 

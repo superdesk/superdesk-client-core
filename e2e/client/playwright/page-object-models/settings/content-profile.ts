@@ -59,7 +59,7 @@ export class ContentProfileSettings {
                 .getByRole('tab', {name: `${field.tabName} fields`}).click();
             await this.page
                 .locator(s('content-profile-editing-modal'))
-                .getByRole('button', {name: 'Add new field'}).first().click();
+                .getByRole('button', {name: 'Add new field', exact: true}).first().click();
             await this.page
                 .locator(s('tree-menu-popover'))
                 .getByRole(
@@ -128,7 +128,7 @@ export class ContentProfileSettings {
     async openFieldPicker(): Promise<Locator> {
         await this.page
             .getByTestId('content-profile-editing-modal')
-            .getByRole('button', {name: 'Add new field'})
+            .getByRole('button', {name: 'Add new field', exact: true})
             .first()
             .click();
 

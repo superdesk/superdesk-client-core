@@ -119,7 +119,7 @@ export class PickerPane extends React.PureComponent<IProps> {
                                             align="center"
                                             weight="medium"
                                             size="large"
-                                            color="lighter"
+                                            color="subdued"
                                             className="mb-0 mt-4"
                                         >
                                             {gettext('No results')}

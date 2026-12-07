@@ -11,12 +11,14 @@ import {
     EmptyState,
     Checkbox,
     BoxedList,
+    IconV2,
 } from 'superdesk-ui-framework/react';
 import {store} from 'core/data';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {Spacer} from 'core/ui/components/Spacer';
 import {MentionsInput, Mention} from 'react-mentions';
 import mentionsStyle from './mention.style';
+import './comments-widget.scss';
 import {Comment} from './Comment';
 import {IDeskSuggestion, IUserSuggestion, IUserSuggestionData} from './interfaces';
 import {COMMENTS_WIDGET_GENERIC_ID} from '.';
@@ -42,10 +44,10 @@ function renderSuggestion(item: IDeskSuggestion | IUserSuggestion, search, highl
     return (
         <React.Fragment>
             {item.type === 'desk'
-                ? <i className="icon-tasks" />
+                ? <IconV2 name="square-check-big" />
                 : <UserAvatar user={item.user} size="small" />
             }
-            <span style={{marginInlineStart: '1em'}} data-test-id="mention-suggestion">{highlightedDisplay}</span>
+            <span data-test-id="mention-suggestion">{highlightedDisplay}</span>
         </React.Fragment>
     );
 }
@@ -179,8 +181,14 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                     onChange={(ev, newValue) => {
                         this.setState({newCommentMessage: newValue});
                     }}
+                    className="comment-input"
                     style={mentionsStyle.input}
                     markup="'@[__display__](__type__:__id__)'"
+                    // Keep the trigger in the field: `@user`, `#desk`. Display only, the markup
+                    // that `save` reads is unchanged.
+                    displayTransform={(_id: string, display: string, type: string) =>
+                        (type === 'desk' ? '#' : '@') + display
+                    }
                     placeholder={gettext('Type your comment...')}
                     onKeyDown={this.handleCommentInputKeyDown}
                 >
@@ -188,7 +196,7 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                         data={this.state.mentionInputDataUsers}
                         trigger="@"
                         type="user"
-                        style={mentionsStyle.mention}
+                        className="comment-input__mention"
                         appendSpaceOnAdd
                         renderSuggestion={renderSuggestion}
                     />
@@ -197,7 +205,7 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                         data={this.state.mentionInputDataDesks}
                         trigger="#"
                         type="desk"
-                        style={mentionsStyle.mention}
+                        className="comment-input__mention"
                         appendSpaceOnAdd
                         renderSuggestion={renderSuggestion}
                     />
@@ -213,7 +221,10 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                     />
 
                     <Button
-                        text="post"
+                        text={gettext('Post')}
+                        tooltip={gettext('Post')}
+                        iconV2="send-horizontal"
+                        iconOnly
                         type="primary"
                         onClick={this.save}
                         disabled={(this.state.newCommentMessage ?? '').length < 1}

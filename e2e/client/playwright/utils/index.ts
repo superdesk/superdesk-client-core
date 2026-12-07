@@ -69,9 +69,13 @@ export async function loginAs(
     password: string,
     options?: {landsOn?: string},
 ): Promise<void> {
-    await page.goto('/');
-
     const loginPage = page.getByTestId('login-page');
+
+    // Signing out reloads the app on its own; a goto racing that reload is interrupted, so retry it.
+    await expect(async () => {
+        await page.goto('/');
+        await expect(loginPage).toBeVisible({timeout: 5000});
+    }).toPass();
 
     await loginPage.getByTestId('username').fill(username);
     await loginPage.getByTestId('password').fill(password);

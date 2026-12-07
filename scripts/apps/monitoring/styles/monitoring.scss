@@ -3,7 +3,7 @@
 
 .monitoring {
     position: absolute;
-    inset-block-start: $nav-height;
+    inset-block-start: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
     inset-block-end: 0;
@@ -15,7 +15,7 @@
             .dropdown__menu li small {
                 font-weight: 300;
                 font-style: italic;
-                color: $grayLight;
+                color: var(--color-text-subdued);
                 margin-inline-start: 1em;
             }
         }
@@ -59,9 +59,8 @@
             inset-inline-end: 0;
             inset-block-end: 0;
             overflow-y: auto;
-            @include transition(all .3s);
-            @include border-box();
-            padding: 0!important;
+            transition: all .3s ease;
+            padding: 0 !important;
             &.monitoring__content {
                 display: flex;
                 flex-direction: column;
@@ -83,17 +82,18 @@
             .stage-content {
                 max-height: 100%;
                 overflow-y: auto;
-                box-shadow: $block-shadow-depth-2;
+                box-shadow: var(--shadow-z1);
+                border-radius: var(--radius-md);
                 &:focus {
                     box-shadow: 0 0 10px 0 hsla(0, 0%, 0%, 0.32);
-                    outline: 1px solid var(--sd-colour-line--strong);
+                    outline: 1px solid var(--color-line-strong);
                 }
                 .compact-view, .mlist-view {
                     box-shadow: none;
                 }
                 &.refresh {
-                    border: 1px solid var(--sd-colour-interactive);
-                    box-shadow: 0 0 10px 0 var(--sd-colour-interactive);
+                    border: 1px solid var(--color-interactive-default);
+                    box-shadow: 0 0 10px 0 var(--color-interactive-default);
                 }
                 .list-view {
                     margin-block-end: 0;
@@ -104,14 +104,13 @@
                     //         align-items: center;
                     //         justify-content: center;
                     //         text-align: center;
-                    //         color: var(--color-text-lighter);
+                    //         color: var(--color-text-subdued);
                     //     }
                     // }
                 }
             }
 
             .inline-content-items {
-                @include border-box();
                 max-height: calc(100vh - 180px) !important;
             }
         }
@@ -138,15 +137,19 @@
             opacity: 0;
             transition: all ease-in-out 0.4s;
         }
+        // The preview is a floating card inside its panel, on the framework's panel tokens.
+        // Docked to the trailing edge, so it keeps the inset against the page and not
+        // against the list beside it, which brings its own spacing.
         .content-item-preview {
             position: absolute;
             z-index: 1;
-            inset-block-start: 0;
-            inset-inline-end: 0;
-            inset-block-end: 0;
-            width: $sidepreview-width + 160;
+            inset-block-start: var(--panel-floating-inset);
+            inset-inline-end: var(--panel-floating-inset);
+            inset-block-end: var(--panel-floating-inset);
+            width: calc(#{$sidepreview-width + 160} - var(--panel-floating-inset));
+            border-radius: var(--panel-floating-radius);
             @media only screen and (max-width : 1430px) {
-                width: $sidepreview-width - 40;
+                width: calc(#{$sidepreview-width - 40} - var(--panel-floating-inset));
             }
             .shift-preview__toggle {
                 display: none;
@@ -200,7 +203,7 @@
         }
         &.search-page-container {
             .content-item-preview {
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             }
         }
         &.search {
@@ -221,30 +224,32 @@
 .shift-preview__toggle {
     position: absolute;
     display: none;
-    width: 24px;
-    height: 48px;
+    width: var(--space-3);
+    height: var(--space-6);
     padding: 0;
     inset-block-start: 0;
-    inset-inline-end: -24px;
+    inset-inline-end: calc(var(--space-3) * -1);
     border: 0;
     line-height: 0;
     opacity: .65;
-    background-color: $white;
-    @include border-radius(0 2px 2px 0);
-    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.2), 2px 0 10px 0 rgba(0, 0, 0, 0.3);
+    background-color: var(--color-surface-base);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    box-shadow: 0 0 2px 0 lch(0% 0 0 / 0.2), 2px 0 10px 0 lch(0% 0 0 / 0.3);
 
-    i { height: 15px; }
+    i { height: var(--space-2); }
 
     &:hover {
         opacity: 1;
-        background-color: $sd-blue;
-        i { color: $white; }
+        background-color: var(--color-interactive-default);
+        i { 
+            color: var(--color-text-on-dark); 
+        }
     }
     &.shift {
         inset-block-start: 1px;
-        @include border-radius(2px 0 0 2px);
-        @include box-shadow(-1px 0px 7px 0px rgba(0, 0, 0, 0.3));
-        @include rotate(180deg);
+        border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        box-shadow: -1px 0px 7px 0px lch(0% 0 0 / 0.3);
+        transform: rotate(180deg);
     }
 }
 
@@ -313,12 +318,12 @@
         white-space: inherit !important;
         display: inline !important;
         .headline {
-            color: $sd-blue !important;
+            color: var(--color-interactive-default) !important;
         }
     }
 
     .buttons {
-        margin: 4px 0;
+        margin: var(--space-0-5) 0;
         height: 1%;
         overflow: hidden;
     }
@@ -330,43 +335,43 @@
     }
 
     .title {
-        padding-block-end: 6px;
-        margin-inline-start: 15px;
-        @include text-semibold();
+        padding-block-end: var(--space-1);
+        margin-inline-start: var(--space-2);
+        font-weight: 500;
         text-transform: uppercase;
-        font-size: 13px;
-        color: $sd-text;
+        font-size: var(--text-size-sm);
+        color: var(--color-text-default);
     }
 
     li {
         display: block;
-        padding: 5px 15px 5px 20px;
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-3);
+        border-block-end: 1px solid var(--color-line-light);
 
         .slugline {
             font-weight: 500;
-            color: #216278;
+            color: var(--color-text-slugline, #216278);
             text-transform: uppercase;
-            font-size: 12px;
-            margin-inline-end: 10px;
+            font-size: var(--text-size-xs);
+            margin-inline-end: var(--space-1);
             white-space: nowrap;
         }
 
         .headline, .desk, .stage {
-            color: #686b6c;
+            color: var(--color-text-subdued);
         }
 
         .location {
-            border-block-start: 1px solid #ebebeb;
-            margin-block-start: 10px;
+            border-block-start: 1px solid var(--color-line-light);
+            margin-block-start: var(--space-1);
         }
 
         .sender {
-            margin-block-start: 10px;
+            margin-block-start: var(--space-1);
             span {
-                @include text-semibold();
-                margin-inline-end: 5px;
-                font-size: 12px;
+                font-weight: 500;
+                margin-inline-end: var(--space-0-5);
+                font-size: var(--text-size-xs);
             }
         }
     }
@@ -376,16 +381,16 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin-inline-start: 2rem;
-    margin-inline-end: 2rem;
-    font-size: 1.5rem;
+    margin-inline-start: var(--space-2);
+    margin-inline-end: var(--space-2);
+    font-size: var(--font-size-md);
     .stage-group__split {
-        padding: 0 0.4rem 0 0.8rem;
-        opacity: 0.4;
+        padding: 0 var(--space-0-5) 0 var(--space-1);
+        opacity: 0.5;
     }
     .stage-group__badge {
-        padding: 0.4rem 0.8rem;
-        margin-inline-start: 1rem;
+        padding: var(--space-0-5) var(--space-1);
+        margin-inline-start: var(--space-1);
     }
     .dropdown.open {
         .navbtn {
@@ -396,12 +401,35 @@
             }
         }
         > .dropdown__menu {
-            margin: -4px 0 0 -10px;
+            margin: calc(var(--space-0-5) * -1) 0 0 calc(var(--space-1) * -1);
         }
     }
 }
 .navbtn.navbtn--text-only {
     &.navbtn--padding-s {
-        padding: 0 0.4rem
+        padding: 0 var(--space-0-5);
     }
+}
+
+.active-filter-bar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-1) var(--space-1-5);
+    background-color: var(--color-surface-base);
+    border-radius: var(--radius-lg);
+    margin-block-start: var(--space-1);
+    margin-inline: var(--space-1);
+    gap: var(--gap-1)
+}
+
+// The file type filters measure the room they are given, so the element and the div the react
+// bridge renders into both have to take the space the toolbar has left rather than fit their
+// content — otherwise the stack only ever measures the width of its own toggles.
+sd-monitoring-file-type-filters,
+sd-monitoring-file-type-filters > div:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    min-inline-size: 0;
 }

@@ -29,7 +29,7 @@
                             locked: lock.isLocked}" tabindex="1" ng-keyup="handleKeyEvent($event)"
                             ng-repeat="result_item in testResult track by result_item._id" ng-click="preview(result_item);"
                             >
-                                <td><i class="filetype-icon-{{result_item.type}}" ng-hide="hover || item.selected"></i></td>
+                                <td><sd-icon name="result_item.type" class-name="'filetype-icon-' + result_item.type" ng-hide="hover || item.selected"></sd-icon></td>
                                 <td><div class="state-label state-{{result_item.state}}">{{ :: result_item.state}}</div></td>
                                 <td>{{ :: result_item.unique_name}}</td>
                                 <td>{{ :: result_item.headline | limitTo: 60}}
@@ -56,7 +56,7 @@
             </li>
           </ul>
           <button ng-click="preview(null)" class="icn-btn close-preview">
-            <i class="icon-close-small"></i>
+            <sd-icon-v2 name="'x'"></sd-icon-v2>
           </button>
         </header>
         <div class="content" ng-if="selected.preview">

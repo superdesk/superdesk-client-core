@@ -2,7 +2,7 @@
 	<div ng-show="showItem === null" class="item-list">
 		<div class="live-suggest__header subnav">
 			<h3 class="subnav__page-title" translate>Live Suggestions</h3>
-			<a class="close" ng-click="ctrl.close()"><i class="icon-close-small"></i></a>
+			<a class="close" ng-click="ctrl.close()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
 		</div>
 		<div class="live-suggest__body">
 			<h6 class="no-suggestions" ng-hide="items" translate>Suggestions will appear here once the article's body starts changing...</h6>
@@ -27,19 +27,19 @@
 					<div class="info">
 						<b>{{ item.headline }}</b>
 						<span ng-show="item.duedate">
-							<i class="icon-time"></i>{{item.duedate}}
+							<sd-icon-v2 name="'clock-4'"></sd-icon-v2>{{item.duedate}}
 						</span>
 						<span ng-show="item.tasks">
-							<i class="icon-tasks"></i>{{item.tasks}}
+							<sd-icon-v2 name="'square-check-big'"></sd-icon-v2>{{item.tasks}}
 						</span>
 						<span ng-show="item.attachments">
-							<i class="icon-attachment"></i>{{item.attachments}}
+							<sd-icon-v2 name="'paperclip'"></sd-icon-v2>{{item.attachments}}
 						</span>
 						<span ng-show="item.links">
-							<i class="icon-link"></i>{{item.links}}
+							<sd-icon-v2 name="'link-2'"></sd-icon-v2>{{item.links}}
 						</span>
 						<span ng-show="item.comments">
-							<i class="icon-comment"></i>{{item.comments}}
+							<sd-icon-v2 name="'message-square'"></sd-icon-v2>{{item.comments}}
 						</span>
 						<div sd-html-preview="item.body_html" data-type="body-html"></div>
 					</div>
@@ -53,7 +53,7 @@
 			<h3 class="subnav__page-title" ng-click="ctrl.hideItem()">
 				<i class="backlink black">Back</i>
 			</h3>
-			<a class="close" ng-click="ngShow = false"><i class="icon-close-small"></i></a>
+			<a class="close" ng-click="ngShow = false"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
 		</div>
 		<div class="item-details__body">
 			<div class="line item-info">

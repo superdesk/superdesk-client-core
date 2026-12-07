@@ -17,7 +17,7 @@ export class PanelHeader extends React.PureComponent<IProps> {
             'side-panel__header',
             {
                 'side-panel__header--border-bottom': this.props.borderBottom,
-                'side-panel__header--dark-blue-grey': this.props.darkBlueGrey,
+                'side-panel__header--emphasis-strong': this.props.darkBlueGrey,
                 'side-panel__header--border-b': this.props.borderB,
             },
         );

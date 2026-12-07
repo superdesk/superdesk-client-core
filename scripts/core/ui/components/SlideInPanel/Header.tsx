@@ -8,9 +8,10 @@ import PropTypes from 'prop-types';
  */
 export const Header: React.StatelessComponent<any> = ({title, tools, children, onClose}) => (
     <div className="sd-slide-in-panel__header">
-        <div className="subnav__sliding-toolbar">
-            <div className="sliding-toolbar__inner" />
-            {tools}
+        <div className="sliding-toolbar">
+            <div className="sliding-toolbar__right">
+                {tools}
+            </div>
         </div>
         <h3 className="sd-slide-in-panel__heading">{title}</h3>
         {children}

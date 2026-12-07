@@ -59,7 +59,8 @@ export class Comment extends React.PureComponent<{ comment: IComment, users: { [
                     mentionText += mention.name.replace(/\s/gm, '_');
                     const indexTo: number = commentText.indexOf(mentionText);
 
-                    result.push(<span key={'text' + indexFrom}>{commentText.slice(indexFrom, indexTo)}&nbsp;</span>);
+                    // The saved text keeps its own spaces around mentions, so none are added here.
+                    result.push(<span key={'text' + indexFrom}>{commentText.slice(indexFrom, indexTo)}</span>);
 
                     if (mention.type === 'user') {
                         result.push(
@@ -75,7 +76,7 @@ export class Comment extends React.PureComponent<{ comment: IComment, users: { [
                         result.push(
                             (
                                 <span
-                                    style={{color: '#3d8fb1'}}
+                                    className="comment__mention"
                                     key={'mentionDesk' + indexFrom}
                                 >
                                     {mentionText}
@@ -87,7 +88,7 @@ export class Comment extends React.PureComponent<{ comment: IComment, users: { [
                     indexFrom = indexTo + mentionText.length;
                 });
 
-                result.push(<span key={'endOfMessage'}>&nbsp;{commentText.slice(indexFrom)}</span>);
+                result.push(<span key={'endOfMessage'}>{commentText.slice(indexFrom)}</span>);
 
                 return result;
             }

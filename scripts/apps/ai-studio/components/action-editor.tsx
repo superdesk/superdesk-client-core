@@ -482,7 +482,7 @@ export function ActionEditor(props: IProps) {
             data-test-id="ai-action-editor"
         >
             {/* Built from the panel header's classes, as `Layout.PanelHeader` only takes a text title */}
-            <div className="side-panel__header side-panel__header--border-b side-panel__header--darker">
+            <div className="side-panel__header side-panel__header--border-b side-panel__header--muted">
                 <div className="side-panel__header-wrapper">
                     <div className="side-panel__header-inner ai-studio-editor__title">
                         <SvgIconIllustration illustration={getActionTypeIllustration(actionType)} />

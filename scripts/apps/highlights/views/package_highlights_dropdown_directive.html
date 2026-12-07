@@ -1,7 +1,7 @@
 <div id="highlightPackage">
     <button class="dropdown__toggle sd-sidebar-menu__btn" ng-click="hideMonitoring(currentRoute.href === '/workspace/highlights', $event)" dropdown__toggle aria-label="{{ 'Highlights' | translate }}" data-test-id="highlights-menu">
         <span class="sd-sidebar-menu__main-icon element-with-badge">
-            <i class="big-icon--marked-star"></i>
+            <sd-icon-v2 name="'star'" size="'medium'"></sd-icon-v2>
     
             <span
                 ng-if="badges[item.id] != null"
@@ -13,7 +13,7 @@
         </span>
 
         <span class="sd-sidebar-menu__chevron_wrapper">
-            <i class="sd-sidebar-menu__helper-icon big-icon--chevron-left"></i>
+            <sd-icon-v2 name="'chevron-left'" size="'medium'" class-name="'sd-sidebar-menu__helper-icon'"></sd-icon-v2>
         </span>
     </button>
     <ul class="dropdown__menu pull-left">

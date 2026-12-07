@@ -5,7 +5,7 @@ import {toasted} from 'superdesk-ui-framework/react';
 import {ISystemMessage, RESOURCE} from '..';
 import {addWebsocketEventListener} from 'core/notification/notification';
 import {IWebsocketMessage, IResourceUpdateEvent, IResourceCreatedEvent, IResourceDeletedEvent} from 'superdesk-api';
-import {Position} from 'superdesk-ui-framework/react/components/ToastMessage';
+import {Position} from 'superdesk-ui-framework/react/components/Toast/ToastMessage';
 
 export class SystemMessagesComponent extends React.PureComponent <{}> {
     messages: Array<{id: string; position: Position}>;

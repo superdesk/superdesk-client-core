@@ -17,7 +17,7 @@ import {pushAssetSearchParams, popAssetSearchParams} from '../store/assets/actio
 import {getSetsById, getAvailableSetsForDesk} from '../store/sets/selectors';
 
 // UI
-import {Button} from 'superdesk-ui-framework/react';
+import {Button, DropZone} from 'superdesk-ui-framework/react';
 import {SamsApp} from './samsApp';
 import {SamsAttachmentsList} from '../components/attachments/samsAttachmentsList';
 import {showEditAttachmentModal} from '../components/attachments/editAttachmentModal';
@@ -59,7 +59,6 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
         this.fileInputNode = React.createRef<HTMLInputElement>();
 
         this.onAddFiles = this.onAddFiles.bind(this);
-        this.onDragFiles = this.onDragFiles.bind(this);
         this.onDropFiles = this.onDropFiles.bind(this);
 
         this.showUploadAssetModal = this.showUploadAssetModal.bind(this);
@@ -68,11 +67,6 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
     }
 
     onAddFiles(event: React.ChangeEvent<HTMLInputElement>) {
-        event.preventDefault();
-    }
-
-    onDragFiles(event: React.DragEvent<HTMLDivElement>) {
-        // Prevents Browser default action, such as open in new tab
         event.preventDefault();
     }
 
@@ -135,15 +129,15 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
             });
     }
 
-    onDropFiles(event: React.DragEvent<HTMLDivElement>) {
-        event.preventDefault();
+    onDropFiles(event: DragEvent) {
+        const files = Array.from(event.dataTransfer?.files ?? []);
 
-        if (!this.props.isUploadValid(Array.from(event.dataTransfer.files))) {
+        if (!this.props.isUploadValid(files)) {
             return;
         }
 
         this.showUploadAssetModal({
-            initialFiles: Array.from(event.dataTransfer.files)
+            initialFiles: files
                 .map((file) => ({
                     id: Math.random().toString(36).substr(1),
                     file: file,
@@ -155,6 +149,8 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
         const {gettext} = superdeskApi.localization;
         const {download} = superdeskApi.entities.attachment;
 
+        const canDropFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
+
         const containerClasses = classNames({
             'widget-content__main': this.props.isWidget === true,
             'sd-padding--2': this.props.isWidget === true,
@@ -162,75 +158,47 @@ class SamsAttachmentsWidgetComponent extends React.PureComponent<IProps> {
 
         return (
             <React.Fragment>
-                <div
-                    className={containerClasses}
-                    onDragOver={this.onDragFiles}
-                    onDragEnter={this.onDragFiles}
-                    onDrop={this.onDropFiles}
-                >
-                    <SamsAttachmentsList
-                        files={this.props.attachments}
-                        sets={this.props.setsById}
-                        readOnly={this.props.readOnly ?? false}
-                        editFile={this.showEditAssetModal}
-                        download={download}
-                        removeFile={this.props.removeAttachment}
-                    />
+                <div className={containerClasses}>
+                    <DropZone
+                        appearance="plain"
+                        disabled={this.props.readOnly}
+                        canDrop={canDropFiles}
+                        onDrop={this.onDropFiles}
+                    >
+                        <SamsAttachmentsList
+                            files={this.props.attachments}
+                            sets={this.props.setsById}
+                            readOnly={this.props.readOnly ?? false}
+                            editFile={this.showEditAssetModal}
+                            download={download}
+                            removeFile={this.props.removeAttachment}
+                        />
+                    </DropZone>
                 </div>
-                <div
-                    className="widget-content__footer"
-                    onDragOver={this.onDragFiles}
-                    onDrop={this.onDropFiles}
-                >
-                    {this.props.isWidget === true ? (
-                        <div className="form__row">
-                            <div className="basic-drag-block">
-                                <i className="big-icon--upload-alt" />
-                                {this.props.readOnly ? null : (
-                                    <React.Fragment>
-                                        <span className="basic-drag-block__text">
-                                            {gettext('Drag files here or')}
-                                        </span>
-                                        <a className="text-link link" onClick={() => this.showUploadAssetModal()}>
-                                            &nbsp;{gettext('browse')}
-                                        </a>
-                                        <div>
-                                            <Button
-                                                text={gettext('Or select an existing asset')}
-                                                onClick={this.showSelectAssetModal}
-                                                style="hollow"
-                                            />
-                                        </div>
-                                    </React.Fragment>
-                                )}
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="form__row">
-                            <div className="basic-drag-block">
-                                <i className="big-icon--upload-alt" />
-                                {this.props.readOnly ? null : (
-                                    <React.Fragment>
-                                        <div>
-                                            <span className="basic-drag-block__text">
-                                                {gettext('Drag files here or')}
-                                            </span>
-                                            <a className="text-link link" onClick={() => this.showUploadAssetModal()}>
-                                            &nbsp;{gettext('browse')}
-                                            </a>
-                                        </div>
-                                        <div>
-                                            <Button
-                                                text={gettext('Or select an existing asset')}
-                                                onClick={this.showSelectAssetModal}
-                                                style="hollow"
-                                            />
-                                        </div>
-                                    </React.Fragment>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                <div className="widget-content__footer">
+                    <div className="form__row">
+                        <DropZone
+                            icon
+                            iconSmall
+                            text={this.props.readOnly ? undefined : gettext('Drag files here or')}
+                            disabled={this.props.readOnly}
+                            canDrop={canDropFiles}
+                            onDrop={this.onDropFiles}
+                        >
+                            {this.props.readOnly ? null : (
+                                <React.Fragment>
+                                    <a className="text-link link" onClick={() => this.showUploadAssetModal()}>
+                                        {gettext('browse')}
+                                    </a>
+                                    <Button
+                                        text={gettext('Or select an existing asset')}
+                                        onClick={this.showSelectAssetModal}
+                                        style="hollow"
+                                    />
+                                </React.Fragment>
+                            )}
+                        </DropZone>
+                    </div>
                     <input
                         type="file"
                         ref={this.fileInputNode}

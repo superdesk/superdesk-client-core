@@ -93,7 +93,7 @@ export class WithAvailabilityRecords extends React.PureComponent<IProps, IState>
 
                                 if (!hasData) {
                                     return (
-                                        <div style={{padding: 'var(--space--2)'}}>
+                                        <div style={{padding: 'var(--space-2)'}}>
                                             <Alert style="hollow" size="small">
                                                 <div>{gettext('No data available')}</div>
                                             </Alert>

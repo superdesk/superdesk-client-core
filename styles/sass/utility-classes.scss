@@ -41,7 +41,7 @@
 }
 
 .sd-blue {
-    color: $sd-blue;
+    color: var(--color-primary-text);
 }
 // Blue text in input + blue placeholder
 .blue-text {
@@ -80,24 +80,25 @@
 
 ul.list-view.list-without-items {
     li {
-        height: 40px;
+        min-height: 60px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
-        color: var(--color-text-lighter);
+        color: var(--color-text-subdued);
+        box-shadow: var(--shadow-z1)
     }
 }
 
 .sd-grid-list.list-without-items {
     li {
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1), 0 1px 5px rgba(0, 0, 0, 0.16);
+        box-shadow: var(--shadow-z1);
+        min-height: 60px;
         display: flex;
-        line-height: 38px;
         align-content: center;
         justify-content: center;
         text-align: center;
-        color: var(--color-text-lighter);
+        color: var(--color-text-subdued);
         border-radius: 3px;
     }
 
@@ -218,11 +219,29 @@ ul.list-view.list-without-items {
 }
 
 .small-tag {
-    font-size: 12px;
-    color: #000;
-    background-color: #f5f5f5;
+    font-size: var(--text-size-xs);
+    color: var(--color-text-default);
+    background-color: var(--tag-label-color-bg-default);
     padding: 3px 6px;
     border-radius: 2px;
+}
+
+.compound-text {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--gap-0-5);
+    font-size: var(--text-size-sm);
+    color: var(--color-text-default);
+    line-height: var(--l-height-xs);
+    font-weight: 400;
+    .compound-text__label,
+    .location-desk-label {
+        color: var(--color-text-muted);
+        font-weight: 400;
+        font-style: italic;
+    }
 }
 
 // SPACER END
@@ -247,7 +266,7 @@ ul.list-view.list-without-items {
     line-height: 1;
 
     &:hover, &:active {
-        [class^="icon-"], [class*=" icon-"] {
+        [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
             color: var(--sd-color-interactive);
         }
     }
@@ -289,7 +308,7 @@ ul.list-view.list-without-items {
 }
 
 .sd-focusable:focus {
-    outline: 2px solid #5ea9c8;
+    outline: 2px solid var(--color-interactive-default);
 }
 
 .dragging-in-progress {
@@ -303,11 +322,11 @@ ul.list-view.list-without-items {
 .input-error {
     font-size: 1.2rem;
     font-style: italic;
-    color: $errorText;
+    color: var(--color-text-error);
 }
 
 .multi-edit-add-button {
-    background-color: var(--sd-colour-bg--06);
+    background-color: var(--color-surface-deep);
     height: 100%;
     align-items: center;
     display: flex;

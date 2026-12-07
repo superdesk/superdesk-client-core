@@ -39,6 +39,9 @@ declare module 'superdesk-api' {
         name: string;
         fieldType: string;
         fieldConfig: unknown & Partial<ICommonFieldConfig>;
+
+        // the field's vocabulary `helper_text`, shown under the input
+        helperText?: string;
     }
 
     export type IFieldsV2 = OrderedMap<string, IAuthoringFieldV2>;
@@ -190,6 +193,11 @@ declare module 'superdesk-api' {
     export interface IAuthoringOptions<T> {
         readOnly: boolean;
         actions: Array<ITopBarWidget<T>>;
+
+        /**
+         * @deprecated Ignored. The authoring toolbars are framework `SubNav`s and take their
+         * background from the theme.
+         */
         toolbarBgColor?: React.CSSProperties['backgroundColor'];
 
         /**
@@ -787,7 +795,7 @@ declare module 'superdesk-api' {
         footer?: JSX.Element;
 
         // only works react based authoring
-        background?: 'light' | 'grey';
+        background?: 'base' | 'muted' | 'subdued'; // default is 'muted'
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
 
         /**
@@ -2353,6 +2361,7 @@ declare module 'superdesk-api' {
 
         // styles
         contentMargin?: number;
+        toolbarFlushTop?: true; // drops the toolbar's top margin, for pages where it sits directly under a header
     }
 
     interface IFormFieldBase<T extends object> {
@@ -3532,7 +3541,7 @@ declare module 'superdesk-api' {
             InputLabel: React.ComponentType<{text: string}>;
             Icon: React.ComponentType<IPropsIcon>;
             IconBig: React.ComponentType<IPropsIconBig>;
-            TopMenuDropdownButton: React.ComponentType<{onClick: () => void; disabled?: boolean; active: boolean; pulsate?: boolean; 'data-test-id'?: string; tooltip?: string}>;
+            TopMenuDropdownButton: React.ComponentType<{onClick: () => void; disabled?: boolean; active: boolean; pulsate?: boolean; 'data-test-id'?: string; tooltip?: string; className?: string}>;
 
             // TODO: move the component with all its dependencies to a separate project and use via npm package
             getAuthoringComponent: <T extends IBaseRestApiResponse>() => React.ComponentType<IPropsAuthoring<T>>;
@@ -3932,6 +3941,24 @@ declare module 'superdesk-api' {
                 hideContentLabels: boolean;
             };
 
+            /**
+             * Widths, in px, that the monitoring/authoring splitter keeps.
+             * A pinned side widget's own width comes from CSS and is measured, not configured.
+             */
+            layout?: {
+                // narrowest the monitoring list can be dragged to. Defaults to 532.
+                monitoringMinWidth?: number;
+
+                // narrowest the article can be, not counting a pinned widget. Defaults to 730.
+                authoringMinWidth?: number;
+
+                /**
+                 * How far the monitoring list narrows to make room for a pinned widget.
+                 * 0 hides the monitoring list instead. Defaults to 200.
+                 */
+                monitoringMinWidthWhenPinned?: number;
+            };
+
             panels?: {
                 publish?: {
                     allowSeconds?: boolean;
@@ -4211,9 +4238,15 @@ declare module 'superdesk-api' {
         getVocabularyItems(vocabularyId: string): Array<IVocabularyItem>;
 
         uiTheme?: {
+            /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
             textColor: string;
+
+            /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
             backgroundColor: string;
+
+            /** @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly. */
             backgroundColorSecondary: string;
+
             fontSize: string;
             fontFamily: string;
         };
@@ -4241,11 +4274,16 @@ declare module 'superdesk-api' {
     }
 
     export interface IAuthoringSectionTheme {
+        /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
         backgroundColor: string;
 
-        // used in placed where we need to differetiate some ui components from background for example toolbars
+        /**
+         * Used where some UI components, for example toolbars, need to stand out from the background.
+         * @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly.
+         */
         backgroundColorSecondary: string;
 
+        /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
         textColor: string;
         fontFamily: string;
 

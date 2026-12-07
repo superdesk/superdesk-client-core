@@ -37,5 +37,6 @@ export const ProductionApiKeys = () => (
         disallowFiltering={true}
         disallowSorting={true}
         hideItemsCount={true}
+        toolbarFlushTop={true}
     />
 );

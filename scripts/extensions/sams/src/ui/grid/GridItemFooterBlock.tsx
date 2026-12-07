@@ -3,9 +3,8 @@ import classNames from 'classnames';
 
 interface IProps {
     children: React.ReactNode;
-    multiL?: boolean;
-    multiR?: boolean;
-    singleR?: boolean;
+    left?: boolean;
+    right?: boolean;
 }
 
 export class GridItemFooterBlock extends React.PureComponent<IProps> {
@@ -13,9 +12,8 @@ export class GridItemFooterBlock extends React.PureComponent<IProps> {
         const classes = classNames(
             'sd-grid-item__footer-block',
             {
-                'sd-grid-item__footer-block--multi-l': this.props.multiL,
-                'sd-grid-item__footer-block--multi-r': this.props.multiR,
-                'sd-grid-item__footer-block--single-r': this.props.singleR,
+                'sd-grid-item__footer-block--left': this.props.left,
+                'sd-grid-item__footer-block--right': this.props.right,
             },
         );
 

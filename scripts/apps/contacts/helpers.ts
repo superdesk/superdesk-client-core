@@ -58,29 +58,9 @@ export function getContactType(contact: IContact): string {
     return contact && _.some([contact.first_name, contact.last_name], (v) => !_.isEmpty(v)) ? 'person' : 'organisation';
 }
 
-export function validateRequiredFormFields(contact: IContact, contactTypes: Array<IContactType>): boolean {
-    return validateRequiredField(contact) &&
-        validateMinRequiredField(contact) &&
-        validateAssignableType(contact, contactTypes);
-}
-
-export function validateRequiredField(contact: IContact): boolean {
-    const REQUIRED_CONTACT_FIELDS = getContactType(contact) === 'person' ?
-        ['first_name', 'last_name'] : ['organisation'];
-
-    let invalid = _.some(REQUIRED_CONTACT_FIELDS, (field) => {
-        switch (field) {
-            default:
-                return _.isEmpty(contact[field]);
-        }
-    });
-
-    return !invalid;
-}
-
+// Empty rows are dropped on save, so they neither count nor block.
 function contactHasEmailAddress(contact: IContact): boolean {
-    return contact && contact.contact_email && contact.contact_email.length > 0 &&
-        !contact.contact_email.some((email) => !email || email.length === 0);
+    return (contact?.contact_email ?? []).some((email) => (email ?? '').trim().length > 0);
 }
 
 export function validateMinRequiredField(contact: IContact): boolean {
@@ -90,32 +70,17 @@ export function validateMinRequiredField(contact: IContact): boolean {
                 return contactHasEmailAddress(contact);
             case 'contact_phone':
             case 'mobile':
-                return _.get(contact, field.name, []).length > 0 &&
-                !_.some(_.map(contact[field.name], 'number'), (v) => _.isEmpty(v));
+                return _.some(_.get(contact, field.name, []), (row) => (row?.number ?? '').trim().length > 0);
             default:
                 return !_.isEmpty(contact[field.name]);
         }
     });
 }
 
-export function getMinRequiredFieldLabels() {
-    return getLookupFields().map((f) => f.label).join(', ');
-}
-
 export function getMinRequiredFieldLabel(field) {
     const thisField = getLookupFields().find((f) => (f.name === field));
 
     return _.get(thisField, 'label', '');
-}
-
-export function validateAssignableType(contact: IContact, contactTypes: Array<IContactType>): boolean {
-    const contactType = getContactTypeObject(contactTypes, contact.contact_type);
-
-    if (!contactType || !contactType.assignable) {
-        return true;
-    }
-
-    return contactHasEmailAddress(contact);
 }
 
 export function getContactTypeObject(contactTypes: Array<IContactType>, qcode: string): IContactType {

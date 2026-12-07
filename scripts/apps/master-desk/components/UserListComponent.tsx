@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import {UserAvatar} from 'apps/users/components/UserAvatar';
 import {IDesk, IUserRole, IUser} from 'superdesk-api';
 import {gettext} from 'core/utils';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 export interface IUserExtra {
     user: IUser;
@@ -37,7 +38,7 @@ export class UserListComponent extends React.Component<IProps> {
                 <div className="sd-board__subheader">
                     <h5 className="sd-board__subheader-title">{this.props.role?.name ?? gettext('No role')}</h5>
                 </div>
-                <ul className="sd-list-item-group sd-shadow--z2">
+                <ul className="sd-list-item-group shadow--z1">
                     {this.props.users.map((user, index) => (
                         <li className="sd-list-item" key={index} onClick={() => this.selectUser(user)}>
                             <div className="sd-list-item__border" />
@@ -64,14 +65,14 @@ export class UserListComponent extends React.Component<IProps> {
                                     {
                                         (user.data.locked ?? 0) > 0 && (
                                             <span className="sd-text-icon sd-text-icon--aligned-r user-items--locked">
-                                                <i className="icon-lock" />{user.data.locked}
+                                                <IconV2 name="lock-keyhole" />{user.data.locked}
                                             </span>
                                         )
                                     }
                                     {
                                         (user.data.assigned ?? 0) > 0 && (
                                             <span className="sd-text-icon sd-text-icon--aligned-r user-items--assigned">
-                                                <i className="icon-pick" />{user.data.assigned}
+                                                <IconV2 name="user-arrow-left" />{user.data.assigned}
                                             </span>
                                         )
                                     }

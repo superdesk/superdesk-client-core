@@ -175,7 +175,7 @@ export class Filters extends React.PureComponent<IProps> {
                     </div>
                 </Spacer>
 
-                <hr style={{borderColor: 'var(--color-border-line--light)', width: '100%', margin: 0}} />
+                <hr style={{borderColor: 'var(--color-line-x-light)', width: '100%', margin: 0}} />
 
                 <Spacer h gap="16" justifyContent="start" alignItems="center" noGrow style={{paddingInline}}>
                     <VocabularySelect

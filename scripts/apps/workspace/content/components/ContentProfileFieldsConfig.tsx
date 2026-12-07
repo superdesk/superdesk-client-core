@@ -1,5 +1,6 @@
 /* eslint-disable react/no-multi-comp */
 import React from 'react';
+import classNames from 'classnames';
 import {
     IPropsGenericFormItemComponent,
     IPropsGenericFormContainer,
@@ -11,8 +12,7 @@ import {
 import {gettext} from 'core/utils';
 import {IContentProfileType} from '../controllers/ContentProfilesController';
 import {assertNever, nameof} from 'core/helpers/typescript-helpers';
-import {SortableContainer, SortableElement} from 'react-sortable-hoc';
-import {IconButton} from 'superdesk-ui-framework/react';
+import {IconButton, SortableList} from 'superdesk-ui-framework/react';
 import {groupBy} from 'lodash';
 import {querySelectorParent} from 'core/helpers/dom/querySelectorParent';
 import ng from 'core/services/ng';
@@ -108,7 +108,6 @@ function getLabelForSection(section: IContentProfileSection) {
 
 type IPropsItem = IPropsGenericFormItemComponent<IContentProfileFieldWithSystemId> & IAdditionalProps;
 
-// wrapper is used because sortable HOC considers `index` to be its internal prop and doesn't forward it
 class ItemBase extends React.PureComponent<{wrapper: IPropsItem}> {
     render() {
         const {item, page, index, inEditMode, getId} = this.props.wrapper;
@@ -129,7 +128,7 @@ class ItemBase extends React.PureComponent<{wrapper: IPropsItem}> {
 
         return (
             <div
-                className={'sd-list-item sd-shadow--z1' + (inEditMode ? ' sd-list-item--activated' : '')}
+                className={'sd-list-item shadow--z1' + (inEditMode ? ' sd-list-item--activated' : '')}
                 onClick={(e: any) => {
                     if (
                         querySelectorParent(e.target, 'select', {self: true}) == null
@@ -215,28 +214,10 @@ class ItemBase extends React.PureComponent<{wrapper: IPropsItem}> {
     }
 }
 
-const ItemBaseSortable = SortableElement(ItemBase);
-
 class ItemComponent extends React.PureComponent<IPropsItem> {
     render() {
         return (
-            <ItemBaseSortable
-                wrapper={this.props}
-                index={this.props.index}
-            />
-        );
-    }
-}
-
-class ItemsContainerBase extends React.PureComponent {
-    render() {
-        return (
-            <div
-                className="sd-list-item-group sd-list-item-group--space-between-items sd-padding-x--2 sd-padding-y--3"
-                data-test-id="content-profile-fields"
-            >
-                {this.props.children}
-            </div>
+            <ItemBase wrapper={this.props} />
         );
     }
 }
@@ -250,8 +231,6 @@ function getNewItemTemplate(
         section: section,
     };
 }
-
-const ItemsContainerBaseSortable = SortableContainer(ItemsContainerBase);
 
 export type IContentProfileFieldWithSystemId = IContentProfileField;
 
@@ -280,28 +259,45 @@ export class ContentProfileFieldsConfig extends React.Component<IProps, IState> 
             loading: true,
         };
 
-        const onSortEnd = ({oldIndex, newIndex}) => {
+        const onReorder = (from: number, to: number) => {
             this.setState({
-                sortingInProgress: false,
-                fields: this.updateCurrentFields((_fields) => arrayMove(_fields, oldIndex, newIndex)),
+                fields: this.updateCurrentFields((_fields) => arrayMove(_fields, from, to)),
             });
         };
 
-        const beforeSortStart = () => {
-            this.setState({sortingInProgress: true});
+        const setSortingInProgress = (sortingInProgress: boolean) => {
+            this.setState({sortingInProgress});
         };
 
         class ItemsContainerComponent
             extends React.PureComponent<IPropsGenericFormContainer<IContentProfileFieldWithSystemId>> {
             render() {
                 return (
-                    <ItemsContainerBaseSortable
-                        onSortEnd={onSortEnd}
-                        updateBeforeSortStart={beforeSortStart}
-                        distance={10}
-                    >
-                        {this.props.children}
-                    </ItemsContainerBaseSortable>
+                    <SortableList
+                        items={React.Children.toArray(this.props.children) as Array<React.ReactElement>}
+                        getId={(child) => String(child.key)}
+                        onReorder={(_children, {from, to}) => onReorder(from, to)}
+                        onDragStart={() => setSortingInProgress(true)}
+                        onDragEnd={() => setSortingInProgress(false)}
+                        renderList={({listProps, children}) => (
+                            <div
+                                {...listProps}
+                                className={classNames(
+                                    listProps.className,
+                                    'sd-list-item-group sd-list-item-group--space-between-items',
+                                    'sd-padding-x--2 sd-padding-y--3',
+                                )}
+                                data-test-id="content-profile-fields"
+                            >
+                                {children}
+                            </div>
+                        )}
+                        renderItem={(child, {itemProps, handleProps}) => (
+                            <div {...itemProps} {...handleProps}>
+                                {child}
+                            </div>
+                        )}
+                    />
                 );
             }
         }

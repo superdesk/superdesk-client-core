@@ -6,6 +6,9 @@ interface IProps {
     item: IArticle;
     wrapperTemplate: React.ComponentType<{children: Array<JSX.Element>}>;
     translationTemplate: React.ComponentType<{translation: IArticle, getTranslatedFromLanguage: () => string}>;
+
+    /** Rendered instead of `wrapperTemplate` when the item has no translations. */
+    emptyTemplate?: React.ComponentType;
     initialState?: IState;
 }
 
@@ -31,6 +34,12 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
 
         const {item} = this.props;
 
+        // `getTranslations` rejects for items that were never translated, so skip the request
+        if (item.translation_id == null) {
+            this.setState({translations: [], translationsLookup: {}});
+            return;
+        }
+
         ng.get('TranslationService').getTranslations(item)
             .then((response) => {
                 const translations: Array<IArticle> = response._items;
@@ -42,6 +51,9 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
                         return result;
                     }, {}),
                 });
+            })
+            .catch(() => {
+                this.setState({translations: [], translationsLookup: {}});
             });
     }
 
@@ -54,6 +66,11 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
             new Date(b.firstcreated) > new Date(a.firstcreated) ? -1 : 1;
         const WrapperTemplate = this.props.wrapperTemplate;
         const TranslationTemplate = this.props.translationTemplate;
+        const EmptyTemplate = this.props.emptyTemplate;
+
+        if (this.state.translations.length < 1 && EmptyTemplate != null) {
+            return <EmptyTemplate />;
+        }
 
         return (
             <WrapperTemplate>

@@ -1,4 +1,4 @@
-<div class="login-screen">
+<div class="login-screen" data-theme="dark-ui">
     <div class="login-form-container">
 
         <div class="logo-handler">
@@ -14,7 +14,7 @@
                 <p class="text" translate>Please check that the following id is the same as on your device:</p>
                 <p class="transition-id">{{transactionId}}</p>
                 <fieldset class="buttons">
-                    <button ng-disabled="isLoading" id="login-btn" type="submit" class="btn btn--large btn--sd-green">
+                    <button ng-disabled="isLoading" id="login-btn" type="submit" class="btn btn--large btn--primary">
                         {{ 'Secure Log In' | translate }}
                         <div class="spinner" ng-show="isLoading">
                           <div class="dot1"></div>
@@ -30,12 +30,12 @@
                 <p class="error" ng-show="loginError" ng-switch-default translate>Sorry, but can't reach the server now.<br />Please try again later.</p>
 
                 <div class="network-error red" ng-show="serverStatus == 1">
-                    <span class="icon-unplug"></span>
+                    <span><sd-icon-v2 name="'unplug'"></sd-icon-v2></span>
                     <p translate>No server response so far.<br />Let me try again.</p>
                 </div>
 
                 <div class="network-error yellow" ng-show="serverStatus > 1">
-                    <span class="icon-unplug"></span>
+                    <span><sd-icon-v2 name="'unplug'"></sd-icon-v2></span>
                     <p translate>Trying to reconnect...<br />Please wait.</p>
                 </div>
 

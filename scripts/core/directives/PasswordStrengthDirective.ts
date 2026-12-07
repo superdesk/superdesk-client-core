@@ -1,3 +1,4 @@
+import {getSpriteIconPixels} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 
 // config holds the default configuration for the password strength calculator.
@@ -60,14 +61,18 @@ function PasswordStrength() {
             password: '=ngModel',
         },
         link: function($scope, el, attr, ngModel) {
+            var iconPixels = getSpriteIconPixels('small');
             var indicator = angular.element(
                 '<div class="password-strength">' +
                     gettext('Strength') + ': <span class="label"></span>' +
-                    '<div class="icon-question-sign"></div>' +
+                    '<span class="password-strength__help">' +
+                        '<svg class="sd-icon-v2" width="' + iconPixels + '" height="' + iconPixels + '"' +
+                        ' focusable="false" aria-hidden="true"><use href="#icon-circle-question-mark"></use></svg>' +
+                    '</span>' +
                 '</div>',
             );
 
-            indicator.find('.icon-question-sign').tooltip({
+            indicator.find('.password-strength__help').tooltip({
                 title: helpText,
                 html: true,
             });

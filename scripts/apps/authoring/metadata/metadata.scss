@@ -6,7 +6,7 @@
 
 .sd-widget.metadata {
     .widget-content {
-        background: var(--sd-colour-panel-bg--100);
+        background: var(--color-surface-muted);
     }
     .ednote {
         @include clearfix();
@@ -25,7 +25,7 @@
     margin-block-end: 20px;
     &--dotted {
         .basic-list__item {
-            border-block-end: 1px dotted var(--sd-colour-line--medium);
+            border-block-end: 1px dotted var(--color-line-medium);
         }
     }
     &--no-margin {
@@ -57,7 +57,7 @@
         text-transform: uppercase;
         padding-inline-end: 1rem;
         margin: 0;
-        color: $sd-text-lighter;
+        color: var(--color-text-subdued);
         min-width: 6rem;
         font-weight: 500;
     }

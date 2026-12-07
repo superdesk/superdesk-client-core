@@ -11,17 +11,25 @@ async function multiSelect(item: Locator): Promise<void> {
 }
 
 async function clickBulkAction(page: Page, action: string): Promise<void> {
-    const inline = page.locator(s('multi-action-bar', 'multi-actions-inline', action));
-    const compactToggle = page.locator(s('multi-action-bar', 'multi-actions-dropdown', 'dropdown-toggle'));
+    const container = page.locator(s('multi-actions'));
 
-    await expect(inline.or(compactToggle)).toBeVisible({timeout: 30000});
+    await expect(container).toBeVisible({timeout: 30000});
 
-    if (await inline.count() > 0) {
-        await inline.click();
-    } else {
-        await compactToggle.click();
-        await page.locator(s('multi-action-bar', 'multi-actions-dropdown', action)).click();
-    }
+    const inline = container.locator(s(action));
+    const overflowToggle = container.locator(s('multi-actions--indicator'));
+
+    // Auto overflow keeps the items that did not fit mounted but hidden, and shows all of them for a
+    // moment while it re-measures, so retry until the action is clicked where it ends up.
+    await expect(async () => {
+        if (await inline.isVisible()) {
+            await inline.click({timeout: 2000});
+        } else {
+            await overflowToggle.click({timeout: 2000});
+
+            // The popover is portalled to document.body, so it is not nested under the bar.
+            await page.locator(s('multi-actions--popover', action)).click({timeout: 2000});
+        }
+    }).toPass();
 }
 
 function packageGroupItems(page: Page, groupId: string): Locator {

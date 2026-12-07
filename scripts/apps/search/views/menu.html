@@ -6,7 +6,7 @@
         ng-click="hideMonitoring(currentRoute.href === '/search', $event)"
     >
         <span class="sd-sidebar-menu__main-icon element-with-badge">
-            <i class="big-icon--global-search"></i>
+            <sd-icon-v2 name="'search-list'" size="'medium'"></sd-icon-v2>
         
             <span
                 ng-if="badges[item.id] != null"
@@ -18,7 +18,7 @@
         </span>
 
         <span class="sd-sidebar-menu__chevron_wrapper">
-            <i class="sd-sidebar-menu__helper-icon big-icon--chevron-left"></i>
+            <sd-icon-v2 name="'chevron-left'" size="'medium'" class-name="'sd-sidebar-menu__helper-icon'"></sd-icon-v2>
         </span>
     </a>
     <ul ng-if="search.providers.length > 1" class="dropdown__menu pull-left">

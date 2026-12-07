@@ -114,7 +114,7 @@ export class WithWorkingHoursEditor extends React.PureComponent<IProps> {
 
                                         <div
                                             style={{
-                                                color: 'var(--color-text-light)',
+                                                color: 'var(--color-text-muted)',
                                                 paddingInline: 'var(--gap-0-5)',
                                             }}
                                         >

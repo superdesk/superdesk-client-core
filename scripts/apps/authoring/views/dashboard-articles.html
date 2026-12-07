@@ -1,31 +1,35 @@
 <div sd-modal data-model="active" data-close="closeDashboard()"
     class="modal--fullscreen animate-zoom__from-bottom-left" data-test-id="'opened-articles-dashboard'">
-    <div class="modal__header">
-        <button ng-click="closeDashboard()" title="{{ :: 'Close'|translate}}" class="modal__close pull-right animate-slide-in__from-right" data-test-id="close"><i class="icon-close-thick"></i></button>
-        <h3 class="modal__heading" translate>Currently working on</h3>        
+    <div class="modal__header modal__header--flex">
+        <h3 class="modal__heading" translate>Currently working on</h3>
+        <button ng-click="closeDashboard()" title="{{ :: 'Close'|translate}}" class="icn-btn" data-test-id="close">
+            <sd-icon-v2 name="'x'"></sd-icon-v2>
+        </button>        
     </div>
 
-    <div class="modal__body">
-        <div class="flex-grid box wrap-items small-2 medium-3 large-5 xlarge-6">
-            <div class="flex-item card-box card-box--with-click card-box--flex" ng-repeat="article in items track by article._id"  ng-class="{active: article === active}" data-test-id="item">
+    <div class="modal__body surface-color-muted">
+        <div class="sd-grid-list sd-grid-list--medium my-2 mx-1">
+            <div class="card-box card-box--with-click card-box--flex" ng-repeat="article in items track by article._id"  ng-class="{active: article === active}" data-test-id="item">
                 <a class="card-box__full-click" ng-click="edit(article, $event)" ng-href="{{ :: link(article)}}"></a>
-                <span class="close cardbox__close" ng-click="closeItem(article)"><i class="icon-close-small icon--white"></i></span>
-                <div class="card-box__header card-box__header--padded-flex">
-                    <i title="{{article.type}}" class="filetype-icon-{{article.type}} icon--white"></i><time class="card-box__time-date card-box__time-date--reverse-color" sd-reldate-complex datetime="article.versioncreated"></time>
+                
+                <div data-theme="dark-ui" class="card-box__header px-1">
+                    <span class="d-flex items-center gap-1">
+                        <sd-icon title="{{article.type}}" name="article.type" class-name="'filetype-icon-' + article.type + ' icon--white'"></sd-icon>
+                        <time class="card-box__time-date card-box__time-date--reverse-color" sd-reldate-complex datetime="article.versioncreated"></time>
+                    </span>
+                    <button class="icn-btn icn-btn--small card-box__above-full-click" ng-click="closeItem(article)" aria-label="{{ :: 'Close'|translate}}" title="{{ :: 'Close'|translate}}"><sd-icon-v2 name="'x'" class-name="'icon--white'"></sd-icon-v2></button>
                 </div>
 
-
                 <div class="card-box__article-header">
-
                     <h4 ng-show="article.headline">{{ article.headline}}</h4>
                     <h4 ng-show="!article.headline">{{ :: 'Untitled' | translate }}</h4>
                 </div>
                 <div class="card-box__content card-box__content--article">
 
                 </div>
-                <div class="card-box__footer card-box__footer--light">
+                <div class="card-box__footer justify-between">
                     <span class="state-label state-{{article.state}}">{{article.state}}</span>
-                    <span sd-item-container data-item="article" class="container"></span>
+                    <span sd-item-container data-item="article" class="compound-text"></span>
                 </div>
             </div>
         </div>

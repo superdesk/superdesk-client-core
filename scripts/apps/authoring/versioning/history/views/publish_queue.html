@@ -1,11 +1,9 @@
 <div>
-    <a ng-href="" data-test-id="toggle-transmission-details"
-       ng-if="!show_transmission_details" ng-click="showOrHideTransmissionDetails()">
-        <i class="icon-plus-small true"></i> {{ :: 'Show sent/queued items' | translate }}
+    <a ng-href="" data-test-id="toggle-transmission-details" ng-if="!show_transmission_details" ng-click="showOrHideTransmissionDetails()">
+        <sd-icon-v2 name="'plus'" class-name="'true'"></sd-icon-v2> {{ :: 'Show sent/queued items' | translate }}
     </a>
-    <a ng-href="" data-test-id="toggle-transmission-details"
-       ng-if="show_transmission_details" ng-click="showOrHideTransmissionDetails()">
-        <i class="icon-minus-small true"></i> {{ :: 'Hide sent/queued items' | translate }}
+    <a ng-href="" data-test-id="toggle-transmission-details" ng-if="show_transmission_details" ng-click="showOrHideTransmissionDetails()">
+        <sd-icon-v2 name="'minus'" class-name="'true'"></sd-icon-v2> {{ :: 'Hide sent/queued items' | translate }}
     </a>
     <ul ng-if="show_transmission_details && queuedItems.length === 0">
         <li class="alert-danger">
@@ -28,7 +26,7 @@
         </li>
     </ul>
     <div sd-modal data-model="transmitted_item" class="modal--fill">
-        <div class="modal__header"> <a href="" class="close" ng-click="hideFormattedItem()"><i class="icon-close-small"></i></a>
+        <div class="modal__header"> <a href="" class="close" ng-click="hideFormattedItem()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
             <h3 translate>Item sent to Subscriber</h3>
         </div>
         <div class="modal__body" data-test-id="transmitted-item">

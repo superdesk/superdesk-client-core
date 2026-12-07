@@ -61,7 +61,7 @@ export class ListItem extends React.PureComponent<IProps> {
                 'sd-list-item--no-bg': this.props.noBg,
                 'sd-list-item--no-hover': this.props.noHover,
                 'sd-list-item--margin': this.props.margin,
-                [`sd-shadow--z${this.props.shadow}`]: this.props.shadow,
+                [`shadow--z${this.props.shadow}`]: this.props.shadow,
                 'sd-list-item--activated': this.props.activated,
                 'sd-list-item--draggable': this.props.draggable,
                 'sd-list-item--selected': this.props.selected,

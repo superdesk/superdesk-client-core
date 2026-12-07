@@ -1,10 +1,10 @@
 <div ng-controller="FilterConditionsCtrl" class="sd-page__flex-helper">
-    <div class="sd-page__header">
+    <div class="subnav subnav--boxed subnav--faded my-0 px-1-5">
         <sd-search-handler ng-model="query.name" data-debounce="200"></sd-search-handler>
 
-        <span class="sd-page__element-grow"></span>
+        <span class="subnav__element-grow"></span>
         <button class="btn btn--primary" ng-click="edit()" data-test-id="add-new-filter-condition">
-            <i class="icon-plus-sign icon--white"></i><span translate>Add New</span>
+            <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2><span translate>Add New</span>
         </button>
     </div>
     <div class="sd-page__content" ng-if="loadedFilters">
@@ -22,14 +22,14 @@
                             ng-click="edit(filterCondition)"
                             title="{{:: 'Edit Filter Condition' | translate }}"
                         >
-                            <i class="icon-pencil"></i>
+                            <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                         </button>
                         <button
                             data-test-id="delete-filter-condition"
                             ng-click="remove(filterCondition)"
                             title="{{:: 'Remove Filter Condition' | translate }}"
                         >
-                            <i class="icon-trash"></i>
+                            <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                         </button>
                     </div>
                 </div>
@@ -41,7 +41,7 @@
         <div class="modal__header modal__header--flex">
             <h3 class="modal__heading" ng-show="filterCondition._id"><span translate>Edit Filter Condition</span> "{{ origFilterCondition.name }}"</h3>
             <h3 class="modal__heading" translate ng-hide="filterCondition._id" translate>Add New Filter Condition</h3>
-            <a href="" class="icn-btn" ng-click="cancel()"><i class="icon-close-small"></i></a>
+            <a href="" class="icn-btn" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
         </div>
         <div class="modal__body">
             <form name="editForm">

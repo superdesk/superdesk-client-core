@@ -9,7 +9,7 @@
     .packages-content {
         padding-inline-start: 10px;
         padding-inline-end: 10px;
-        background: $sd-background;
+        background: var(--color-surface-muted);
         .package-preview {
             margin-block-start: 5px;
             margin-block-end: 5px;

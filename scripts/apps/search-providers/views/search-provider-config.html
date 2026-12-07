@@ -1,8 +1,8 @@
 <div class="sd-page__flex-helper" ng-hide="hideList">
-    <div class="sd-page__header">
-        <span class="sd-page__element-grow"></span>
+    <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5">
+        <span class="subnav__element-grow"></span>
         <button id="addSearchProvider" class="btn btn--primary" ng-click="edit()" ng-disabled="noProvidersAllowed" title="{{ addProviderLabel }}">
-            <i class="icon-plus-sign icon--white"></i> <span translate>Add New</span>
+            <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2> <span translate>Add New</span>
         </button>
     </div>
 
@@ -13,8 +13,8 @@
                     <h6 id="providerType">{{ provider.name }} <small>({{ providerLabels[provider.search_provider] }})</small></h6>
                     <span class="label offProvider" ng-if="provider.is_closed" translate>Closed</span>
                     <div class="actions">
-                        <button ng-click="edit(provider)" title="{{ 'Edit Search Provider' | translate }}"><i class="icon-pencil"></i></button>
-                        <button ng-click="remove(provider)" ng-show="!provider.last_item_update" title="{{ 'Remove Search Provider' | translate }}"><i class="icon-trash"></i></button>
+                        <button ng-click="edit(provider)" title="{{ 'Edit Search Provider' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                        <button ng-click="remove(provider)" ng-show="!provider.last_item_update" title="{{ 'Remove Search Provider' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                     </div>
                 </div>
             </li>
@@ -23,7 +23,7 @@
 </div>
 
 <div sd-modal data-model="provider" data-close="cancel()" class="subscriber-modal">
-    <div class="modal__header"> <a href="" class="modal__close pull-right" ng-click="cancel()"><i class="icon-close-small"></i></a>
+    <div class="modal__header"> <a href="" class="modal__close pull-right" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
         <h3 class="modal__heading" ng-show="provider._id"><span translate>Edit Search Provider</span> "{{ origProvider.search_provider }}"</h3>
         <h3 class="modal__heading" translate ng-hide="provider._id">Add New Search Provider</h3>
     </div>
@@ -51,7 +51,7 @@
                 <div class="form__row">
                     <div class="form__row-item">
                         <label class="form-label form-label--marg-b10" translate>Default view</label>
-                        <div>
+                        <div class="sd-check__group">
                             <sd-check
                                 ng-repeat="(viewId, view) in availableListViews"
                                 type="radio"

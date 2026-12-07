@@ -6,15 +6,13 @@ import {isKilled} from 'apps/archive/utils';
 import {AuthoringWorkspaceService} from '../authoring/services/AuthoringWorkspaceService';
 import {IArticle, IAuthoringWidgetLayoutProps, IContentProfile} from 'superdesk-api';
 import {appConfig, extensions} from 'appConfig';
+import {getSpriteIcon} from 'superdesk-ui-framework';
 import {WidgetHeaderComponent} from './WidgetHeaderComponent';
 import {WidgetLayoutComponent} from './WidgetLayoutComponent';
+import {measurePinnedWidgetWidth, setPinnedWidgetWidth} from './pinned-widget-layout';
 
 export const PINNED_WIDGET_USER_PREFERENCE_SETTINGS = 'editor:pinned_widget';
 
-let PINNED_WIDGET_RESIZED = false;
-
-export let IS_WIDGET_PINNED = false;
-export const SIDE_WIDGET_WIDTH = 330;
 
 interface IWidget {
     label?: string;
@@ -347,19 +345,12 @@ function WidgetsManagerCtrl(
             $scope.pinnedWidget.pinned = false;
         }
 
-        if (!PINNED_WIDGET_RESIZED && widgetToPin && !$scope.pinnedWidget) {
-            $rootScope.$broadcast('resize:monitoring', -SIDE_WIDGET_WIDTH);
-
-            PINNED_WIDGET_RESIZED = true;
-        }
-
         if (!widgetToPin || $scope.pinnedWidget === widgetToPin) {
-            $rootScope.$broadcast('resize:monitoring', SIDE_WIDGET_WIDTH);
+            setPinnedWidgetWidth(null);
 
             angular.element('body').removeClass('main-section--pinned-tabs');
 
             $scope.pinnedWidget = null;
-            PINNED_WIDGET_RESIZED = false;
 
             this.widgetFromPreferences = null;
 
@@ -375,9 +366,14 @@ function WidgetsManagerCtrl(
             widgetToPin.pinned = true;
 
             this.updateUserPreferences(widgetToPin);
-        }
 
-        IS_WIDGET_PINNED = $scope.pinnedWidget?.pinned ?? false;
+            // the pinned column gets its class from the next digest
+            setTimeout(() => {
+                if ($scope.pinnedWidget === widgetToPin) {
+                    setPinnedWidgetWidth(measurePinnedWidgetWidth(document.querySelector('.pinned-tab__wrapper')));
+                }
+            });
+        }
 
         // Then remove the transition suppression after the DOM updates
         setTimeout(() => {
@@ -466,6 +462,13 @@ function AuthoringWidgetsDir(desks, commentsService, $injector) {
             scope.widget = null;
             scope.pinnedWidget = null;
 
+            /*
+             * Widgets still register legacy icon-font names. The template uses this to pick the
+             * matching SVG sprite symbol, and falls back to the icon font when it returns null.
+             * `SideBarTabs` does the same lookup internally for the authoring-react sidebar.
+             */
+            scope.getSpriteIcon = getSpriteIcon;
+
             scope.userLookup = desks.userLookup;
 
             function reload() {
@@ -505,6 +508,7 @@ function AuthoringWidgetsDir(desks, commentsService, $injector) {
             };
 
             scope.$on('$destroy', () => {
+                setPinnedWidgetWidth(null);
                 angular.element('body').removeClass('main-section--pinned-tabs');
 
                 if (scope.pinnedWidget) {

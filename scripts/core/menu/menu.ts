@@ -5,12 +5,16 @@ import {addInternalEventListener} from 'core/internal-events';
 import {IFullWidthPageCapabilityConfiguration} from 'superdesk-api';
 import {setupAuthoringReact} from './authoring-switch';
 import {AuthoringSwitch} from 'apps/authoring-react/authoring-swtich';
+import {ThemeSwitch} from './ThemeSwitch';
+import {applyUiTheme, DEFAULT_UI_THEME} from './ui-theme';
+import {registerMonitoringVisibility} from 'apps/authoring/widgets/pinned-widget-layout';
 
 SuperdeskFlagsService.$inject = [];
 function SuperdeskFlagsService() {
     this.flags = {
         menu: false,
         notifications: false,
+        assistantPanel: false,
     };
 
     Object.keys(appConfig.ui).filter((key) => key !== 'authoring').forEach((key) => {
@@ -64,6 +68,18 @@ angular.module('superdesk.core.menu', [
 ])
 
     .service('superdeskFlags', SuperdeskFlagsService)
+
+    // hides the monitoring list to make room for a pinned widget, when configured to
+    .run(['superdeskFlags', '$rootScope', (superdeskFlags, $rootScope) => {
+        registerMonitoringVisibility({
+            isHidden: () => superdeskFlags.flags.hideMonitoring === true,
+            setHidden: (hidden: boolean) => {
+                $rootScope.$applyAsync(() => {
+                    superdeskFlags.flags.hideMonitoring = hidden;
+                });
+            },
+        });
+    }])
     .component(
         'sdGlobalMenuHorizontal',
         reactToAngular1(
@@ -74,6 +90,10 @@ angular.module('superdesk.core.menu', [
     .component(
         'sdAuthoringSwitch',
         reactToAngular1(AuthoringSwitch),
+    )
+    .component(
+        'sdThemeSwitch',
+        reactToAngular1(ThemeSwitch, ['theme', 'onChange']),
     )
 
     // set flags for other directives
@@ -189,23 +209,19 @@ angular.module('superdesk.core.menu', [
                 require: '^sdSuperdeskView',
                 templateUrl: asset.templateUrl('core/menu/views/menu.html'),
                 link: function(scope, elem, attrs, ctrl) {
-                    let body = angular.element('body');
-
                     scope.currentRoute = null;
                     scope.flags = ctrl.flags;
                     scope.menu = [];
-                    scope.theme = 'light-ui';
+                    scope.theme = DEFAULT_UI_THEME;
+                    // Closes on outside clicks only, so the theme switch can be used in place.
+                    scope.profileDropdown = {open: false};
                     scope.isTestEnvironment = appConfig.isTestEnvironment;
                     scope.environmentName = appConfig.environmentName;
                     scope.workspaceConfig = appConfig.workspace || {}; // it's used in workspaceMenu.filter
 
                     preferencesService.get().then((result) => {
-                        scope.theme = result['application:theme']?.['theme'] != null
-                            ? result['application:theme']['theme']
-                            : 'light-ui';
-
-                        // set theme
-                        body.attr('data-theme', scope.theme);
+                        scope.theme = result['application:theme']?.['theme'] ?? DEFAULT_UI_THEME;
+                        applyUiTheme(scope.theme);
                     });
 
                     // menu items and groups - start
@@ -290,8 +306,20 @@ angular.module('superdesk.core.menu', [
                         ctrl.flags.notifications = !ctrl.flags.notifications;
                     };
 
+                    scope.toggleAssistantPanel = function() {
+                        ctrl.flags.assistantPanel = !ctrl.flags.assistantPanel;
+                    };
+
                     scope.toggleBeta = function() {
                         betaService.toggleBeta();
+                    };
+
+                    // Called from the React theme switch, outside a digest.
+                    scope.toggleTheme = function(theme) {
+                        scope.theme = theme;
+                        scope.$applyAsync();
+                        applyUiTheme(theme);
+                        preferencesService.update({'application:theme': {theme: theme}});
                     };
 
                     function setActiveMenuItem(route) {

@@ -137,11 +137,11 @@ export function getMarkedForMeComponent(superdesk: ISuperdesk) {
                             disabled={hasItemsMarked === false}
                             pulsate={hasItemsMarked}
                             data-test-id="toggle-button"
+                            className="ms-1"
                             tooltip={gettext('Marked for me')}
                         >
                             <Badge
                                 type={hasItemsMarked ? 'highlight' : 'default'}
-                                marginInlineEnd={8}
                             >
                                 {articles._items.length}
                             </Badge>
@@ -164,7 +164,11 @@ export function getMarkedForMeComponent(superdesk: ISuperdesk) {
                             </button>
                         );
                     }}
-                    wrapperStyles={{width: 430, padding: 15, paddingBlockStart: 0}}
+                    wrapperStyles={{
+                        width: 430,
+                        paddingInline: 'var(--space-2)',
+                        paddingBlockEnd: 'var(--space-2)',
+                    }}
                     data-test-id="marked-for-me-dropdown"
                 />
             );

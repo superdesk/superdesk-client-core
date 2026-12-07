@@ -13,10 +13,12 @@
     position: relative;
     width: 100%;
     display: flex;
+    // Fills what the action bar above it leaves in the form's column.
     .profile-info {
         display: flex;
         flex-direction: column;
-        height: calc(100vh - 180px);
+        flex: 1;
+        min-height: 0;
         position: relative;
         overflow-y: auto;
 
@@ -35,56 +37,20 @@
 
     .action-bar {
         position: inherit !important;
-        padding: 10px;
+        padding: var(--space-1);
         &.show {
             inset-block-start: 0px;
         }
     }
 
-    .header-info {
-        background-color: rgba(94, 169, 200, 0.11);
-        padding: 10px 0 0;
-
-        h2 { //used as contact's display name
-            text-align: center;
-            font-size: 18px;
-            line-height: 20px;
-            margin: 10px 0 4px 0;
-            padding: 0 20px;
-        }
-        h5 { // to be use for job_title
-            text-align: center;
-            font-size: 14px;
-            font-weight: normal;
-            line-height: 16px;
-            padding: 0 20px;
-            margin-block-end: 10px;
-            color: rgba(0, 0, 0, 0.75);
-        }
-
-        .active {
-            position: absolute;
-            inset-block-start: 24px;
-            inset-inline-end: 15px;
-        }
-    }
-
     .date-time {
-        color: #999;
+        color: var(--color-text-muted);
         font-weight: 300;
     }
 
     .details-info {
         flex-grow: 1;
-        padding: $sd-base-increment * 3;
-    }
-
-    .alert-info-msg {
-        font-size: 1.2rem;
-        line-height: 1.4rem;
-        transition: all .3s cubic-bezier(.55,0,.55,.2);
-        color: grey;
-        letter-spacing: .03em;
+        padding: var(--space-3);
     }
 
     .error-holder {
@@ -103,7 +69,7 @@
     }
     .validation-info {
         font-size: 11px;
-        color: #888;
+        color: var(--color-text-muted);
     }
 
     .alert {
@@ -121,8 +87,45 @@
     pointer-events: none;
 }
 
-.preview-layout .preview-pane {
+// The width of the open preview pane. The list reserves exactly this much beside it.
+// It narrows on smaller screens, and sooner while the filters panel takes room on the left.
+.contacts-section {
+    --contacts-preview-width: #{$sidepreview-width + 160};
+
+    @media only screen and (max-width: 1430px) {
+        &:has(.sd-main-content-grid__filter.open-filters) {
+            --contacts-preview-width: #{$sidepreview-width + 40};
+        }
+    }
+
+    @media only screen and (max-width: 1280px) {
+        --contacts-preview-width: #{$sidepreview-width + 40};
+    }
+}
+
+// The contact editor renders a .side-panel of its own, which is the floating card here, so
+// this pane is only the backdrop it sits on: flat, and starting at the top of the section,
+// which already clears the page's search bar and subnav. The pane carries the monitoring
+// preview's classes as well, which would otherwise make a card of it too.
+.contacts-section .preview-layout .preview-pane.content-item-preview {
     overflow-y: hidden !important;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--contacts-preview-width);
+    background: var(--color-surface-muted);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.contacts-section .preview-layout {
+    .content {
+        inset-inline-end: var(--contacts-preview-width);
+        transition: all ease-in-out 0.2s;
+    }
+
+    &.closed .content {
+        inset-inline-end: 0;
+    }
 }
 
 .sd-line-input--add-min-width {
@@ -181,7 +184,7 @@
     position: absolute !important;
     inset-block-start: 1.6rem;
     inset-inline-start: 1.2rem;
-    background: var(--sd-colour-success);
+    background: var(--color-success-default);
     height: 3.4rem;
     width: 3.4rem;
     border-radius: 50%;
@@ -223,6 +226,16 @@
         margin: 0;
     }
 
+    a {
+        color: var(--color-interactive-text);
+        text-decoration-line: underline;
+        text-decoration-style: dotted;
+
+        &:has(svg) {
+            text-decoration-line: none;
+        }
+    }
+
     .list-item-view {
         &.inactive {
             opacity: 0.5;
@@ -236,8 +249,245 @@
     }
 }
 
+.contacts-list-item {
+    .container {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-text-muted);
+    }
+
+    .sd-list-item__row > .container {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-0-5);
+    }
+
+    .contact-name,
+    svg {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    time {
+        margin-inline-start: auto;
+    }
+}
+
 .contacts-section {
     .contact-editor, .content-item-preview {
         display: flex;
     }
+
+    // The editor is a chain of flex rows between the pane and the fields; each one has to pass
+    // the pane's width down, or the form sizes to its content instead.
+    .contact-editor,
+    .contact-form,
+    .contact-form > form {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+// Email and phone lists in the contact form: one grid per list, a header row of labels,
+// then one grid row per entry.
+.contact-rows__wrapper {
+    container: contact-rows / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+}
+
+.contact-rows {
+    --contact-rows-row-gap: var(--space-1-5);
+    --contact-rows-column-gap: var(--space-1);
+    --contact-rows-type-size: var(--space-6);
+    --contact-rows-number-min-size: calc(var(--space-8) * 2);
+    --contact-rows-usage-min-size: calc(var(--space-8) + var(--space-1));
+    --contact-rows-public-min-size: var(--space-4);
+    --contact-rows-public-max-size: var(--space-6);
+
+    display: grid;
+    align-items: start;
+    row-gap: var(--contact-rows-row-gap);
+    column-gap: var(--contact-rows-column-gap);
+
+    // Rows hide their labels; don't reserve the label's line above each input.
+    .sd-input {
+        grid-template-rows: 0 auto auto;
+        min-inline-size: 0;
+    }
+
+    // Lets a select shrink below its longest option; the value is cut off with an ellipsis.
+    .sd-input__input-container {
+        min-inline-size: 0;
+    }
+
+    .sd-input__select {
+        text-overflow: ellipsis;
+    }
+
+    .form-label {
+        align-self: end;
+    }
+}
+
+.contact-rows--email {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+// Type | Number | Usage | Public | Remove. Number takes what's left once Usage fits its longest value.
+.contact-rows--number {
+    grid-template-columns:
+        var(--contact-rows-type-size)
+        minmax(var(--contact-rows-number-min-size), 1fr)
+        minmax(var(--contact-rows-usage-min-size), max-content)
+        minmax(var(--contact-rows-public-min-size), auto)
+        auto;
+}
+
+.contact-rows--read-only {
+    &.contact-rows--email {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &.contact-rows--number {
+        grid-template-columns:
+            var(--contact-rows-type-size)
+            minmax(var(--contact-rows-number-min-size), 1fr)
+            minmax(var(--contact-rows-usage-min-size), max-content)
+            minmax(var(--contact-rows-public-min-size), auto);
+    }
+}
+
+.contact-rows__row {
+    display: contents;
+}
+
+// Header labels never widen a column: long translations are cut off, with the full text as a tooltip.
+// The negative margin cancels the row gap, so labels sit as close to the inputs as a field's own label.
+.contact-rows__header {
+    .form-label {
+        display: block;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-block-end: calc(var(--contact-rows-row-gap) * -1);
+    }
+}
+
+.contact-rows--number .contact-rows__header .form-label:nth-child(4) {
+    max-inline-size: var(--contact-rows-public-max-size);
+}
+
+// Narrow panel: tighter gaps, a shorter Public header, and no Type header (the dropdown names itself).
+@container contact-rows (width < 400px) {
+    .contact-rows {
+        --contact-rows-row-gap: var(--space-1);
+        --contact-rows-column-gap: var(--space-0-5);
+        --contact-rows-public-max-size: var(--space-4);
+    }
+
+    .contact-rows--number .contact-rows__header .form-label:first-child {
+        visibility: hidden;
+    }
+}
+
+.contact-phone-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: var(--contact-rows-type-size);
+    block-size: var(--input-height-md);
+    padding-inline: var(--space-1) var(--space-0-5);
+    border: var(--input-border-width) solid var(--input-color-border-default);
+    border-radius: var(--input-radius);
+    background-color: var(--input-color-bg-default);
+    color: var(--input-color-text-default);
+
+    &:hover:not(:disabled) {
+        border-color: var(--input-color-border-hover);
+        background-color: var(--input-color-bg-hover);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--input-color-border-focus);
+        box-shadow: var(--input-shadow-focus);
+    }
+
+    &:disabled {
+        opacity: var(--input-opacity-disabled);
+        cursor: default;
+    }
+
+    .contact-phone-type__caret {
+        opacity: var(--input-caret-opacity-default);
+    }
+}
+
+// Portaled to the body with the dropdown menu, so it isn't nested under .contact-rows.
+.contact-phone-type__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.contact-rows__check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--input-height-md);
+}
+
+.contact-rows__remove {
+    block-size: var(--input-height-md);
+    inline-size: var(--input-height-md);
+}
+
+.contact-rows__none {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+}
+
+.contact-rows__message {
+    margin: 0;
+    font-size: var(--input-message-font-size);
+    color: var(--input-message-color-text-invalid);
+}
+
+.contact-rows__add {
+    align-self: flex-start;
+    gap: var(--space-1);
+}
+
+// Summary of what stopped a save, at the top of the contact form.
+.contact-save-errors {
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--color-shadow-focus);
+    }
+}
+
+.contact-save-errors__title {
+    margin: 0 0 var(--space-0-5);
+}
+
+.contact-save-errors__list {
+    margin: 0;
+    padding-inline-start: var(--space-2);
+    list-style: disc;
+}
+
+.contact-save-errors__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    cursor: pointer;
 }

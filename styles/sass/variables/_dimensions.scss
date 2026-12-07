@@ -1,27 +1,13 @@
 // variables/dimensions.scss
 // -----------------------------------------------------
 
-// Navbar
-// -------------------------
-$navbarHeight:40px;
-
 // Superdesk special vars
 // --------------------------------------------------
 $sf-main-menu-width: 300px;
 
-:root {
-    --top-navigation-height: 48px;
-}
-
-$nav-height: 48px;
-
 // Positioning
 // -------------------------
-$topspace : $nav-height;
-$subnav-height: 48px;  /*was 65*/
 $subnav-mobile-height: 45px;
-$subnav-level2: 40px;
-$main-content-padding: 20px;
 
 // Tablists and Tabpanes
 // -------------------------
@@ -37,11 +23,10 @@ $sidebar-width: 48px;
 $sidepreview-width: 400px;
 $notification-pane-width: 300px;
 
-// Article edit screen
-$authoring-opened-articles: 3.2rem;
-
 //Layout
-$bottom-view-padding: $authoring-opened-articles + 2rem;
+// The bar's own height is --bottom-bar-height, from the framework's semantic layout tokens.
+// This is that plus breathing room, for content that scrolls behind it.
+$bottom-view-padding: calc(var(--bottom-bar-height) + 2rem);
 
 //Archive
 $archive-sidebar-width: 300px;
@@ -50,4 +35,3 @@ $archive-sidebar-width: 300px;
 $generic-searchbar: 320px;
 
 
-$sd-base-increment: 0.8rem;

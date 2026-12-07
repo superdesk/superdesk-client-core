@@ -27,7 +27,7 @@ export class TranslationsWidget extends React.Component<IProps> {
                 translationTemplate={({translation, getTranslatedFromLanguage}) => (
                     <div
                         onClick={() => authoringWorkspace.popup(translation, 'edit')}
-                        className="sd-list-item sd-shadow--z1"
+                        className="sd-list-item shadow--z1"
                     >
                         <div className={listClassNames}>
                             <div className="sd-list-item__row">

@@ -1,7 +1,7 @@
 <div class="flat-searchbar" ng-class="{extended: flags.extended}">
     <div class="search-handler">
-        <label for="search-input" class="trigger-icon" ng-click="flags.extended = !flags.extended"><i class="icon-search"></i></label>
+        <label for="search-input" class="trigger-icon" ng-click="flags.extended = !flags.extended"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
         <input id="search-input" type="text" placeholder="{{ :: 'Search' | translate }}" ng-model="q" ng-model-options="{debounce: 500}" ng-change="search()">
-        <button class="search-close" ng-click="close()" aria-label="{{ :: 'Clear search' | translate }}" ng-class="{visible: q}"><i class="icon-close-small"></i></button>
+        <button class="search-close" ng-click="close()" aria-label="{{ :: 'Clear search' | translate }}" ng-class="{visible: q}"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
 </div>

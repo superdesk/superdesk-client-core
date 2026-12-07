@@ -17,7 +17,7 @@ export const Item: React.StatelessComponent<any> = (
             {'sd-list-item--no-bg': noBg},
             {'sd-list-item--no-hover': noHover},
             {'sd-list-item--margin': margin},
-            shadow ? `sd-shadow--z${shadow}` : null,
+            shadow ? `shadow--z${shadow}` : null,
             {'sd-list-item--activated': activated},
         )}
         onClick={onClick}

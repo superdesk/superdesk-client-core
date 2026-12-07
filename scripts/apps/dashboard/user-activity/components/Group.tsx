@@ -5,6 +5,7 @@ import {gettext} from 'core/utils';
 import {IGroup, IGroupData} from './UserActivityWidget';
 import {IArticle} from 'superdesk-api';
 import {WidgetItemList} from 'apps/search/components';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     group: IGroup;
@@ -38,7 +39,7 @@ export class GroupComponent extends React.Component<IProps> {
                         className={`stage-header__toggle ${group.collapsed ? 'closed' : ''}`}
                         onClick={() => toggleCollapseExpand(group)}
                     >
-                        <i className="icon-chevron-down-thin" />
+                        <IconV2 name="chevron-down" />
                     </button>
                     <span className="stage-header__name">
                         {group.label}

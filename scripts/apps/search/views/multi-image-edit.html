@@ -61,7 +61,7 @@
                                     flow="left"
                                     ng-click="onRemoveItem(image)"
                                 >
-                                    <i class="icon-close-small"></i>
+                                    <sd-icon-v2 name="'x'"></sd-icon-v2>
                                 </a>
 
                                 <span ng-if="getProgress && getProgress(image) > 0" class="sd-grid-item__progress-circle" data-test-id="upload-progress-circle">
@@ -78,7 +78,7 @@
                                 </div>
                             </div>
                             <div class="sd-grid-item__footer">
-                                <div class="sd-grid-item__footer-block sd-grid-item__footer-block--multi-l">
+                                <div class="sd-grid-item__footer-block sd-grid-item__footer-block--left">
                                     <i class="sd-grid-item__type-icn sd-grid-item__footer-block-item" ng-class="getIconForItemType(image)" data-test-id="media-grid-item-type"></i>
                                 </div>
                             </div>

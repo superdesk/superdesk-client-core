@@ -14,7 +14,7 @@
         <div class="preview-header__flex-container">
           <div class="preview-header__icon-block">
             <div class="preview-header__flex-row">
-              <i class="filetype-icon-{{selected.preview.type }}" title="{{'Article Type' | translate }}: {{selected.preview.type}}"></i>
+              <sd-icon name="selected.preview.type" class-name="'filetype-icon-' + selected.preview.type" title="{{'Article Type' | translate }}: {{selected.preview.type}}"></sd-icon>
             </div>
             <div class="preview-header__flex-row"
               sd-item-priority data-priority="selected.preview.priority"></div>
@@ -77,11 +77,11 @@
                 ng-class="{active: previewState.toggleHeader}"
                 ng-click="togglePreviewHeader()"
                 aria-label="{{:: 'Toggle header info' | translate}}"
-                tabindex="-1"><i class="icon-chevron-down-thin"></i></button>
+                tabindex="-1"><sd-icon-v2 name="'chevron-down'"></sd-icon-v2></button>
       </header>
 
         <div class="composite-nav" ng-if="selected.preview.type === 'composite'">
-          <i class="filetype-icon-large-composite"></i>
+          <sd-icon-v2 name="'package'" size="'large'"></sd-icon-v2>
           <p class="title preview-headline"
             order="{{editor['headline'].order}}"
             ng-if="selected.preview.headline"
@@ -98,7 +98,7 @@
         <div id="locked" class="clearfix" sd-item-lock data-item="selected.preview"></div>
 
         <div class="rewrite" ng-if="selected.preview.rewrite_id">{{ :: 'This story has been rewritten by: ' | translate }}<a ng-click="previewRewriteStory()"
-            class="open-item"><i class="icon-external"></i></a></div>
+            class="open-item"><sd-icon-v2 name="'external-link'"></sd-icon-v2></a></div>
 
         <p class="nav-space" ng-if="!selected.preview.headline && !lock"></p>
 

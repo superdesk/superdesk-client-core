@@ -22,7 +22,7 @@ test('selecting multiple monitoring items enables bulk actions and opens multied
 
     await expect(page.locator(s('multi-action-bar'))).toContainText('2 Items selected');
 
-    await page.locator(s('multi-action-bar', 'multi-actions-inline', 'Multi-edit')).click();
+    await page.locator(s('multi-action-bar', 'multi-actions', 'Multi-edit')).click();
 
     await expect(page).toHaveURL(/multiedit$/);
     await expect(page.locator(s('multiedit-screen', 'multiedit-article'))).toHaveCount(2);

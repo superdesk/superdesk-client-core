@@ -25,7 +25,7 @@ export class DropdownItemTemplate extends React.PureComponent<IProps> {
             height: '1.5em',
             minWidth: '1.5em',
             backgroundColor: option.color ?? 'transparent',
-            color: option.color == null ? 'black' : getTextColor(option.color),
+            color: option.color == null ? 'inherit' : getTextColor(option.color),
             display: 'inline-flex',
             justifyContent: 'center',
             alignItems: 'center',

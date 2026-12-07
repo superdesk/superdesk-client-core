@@ -46,9 +46,11 @@ export class MonitoringCustomFiltersDropdown extends React.PureComponent<IProps>
                             v
                             gap="16"
                             style={{
-                                padding: 12,
-                                backgroundColor: 'var(--color-dropdown-menu-Bg)',
-                                boxShadow: 'var(--sd-shadow__dropdown)',
+                                backgroundColor: 'var(--menu-color-bg)',
+                                boxShadow: 'var(--menu-shadow)',
+                                borderRadius: 'var(--menu-radius)',
+                                paddingBlock: 'var(--space-2)',
+                                paddingInline: 'var(--space-2)',
                                 minWidth: 500,
                                 maxWidth: 500,
                             }}

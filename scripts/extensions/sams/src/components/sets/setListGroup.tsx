@@ -34,7 +34,7 @@ export class SetListGroup extends React.PureComponent<IProps> {
                 <ListHeader title={this.props.title} marginTop={this.props.marginTop} />
                 <ListItemGroup spaceBetweenItems={true}>
                     {this.props.sets?.length === 0 ? (
-                        <ListItem inactive={true} shadow={2} noHover={true}>
+                        <ListItem inactive={true} shadow={1} noHover={true}>
                             <ListItemColumn>
                                 <ListItemRow>
                                     <span>

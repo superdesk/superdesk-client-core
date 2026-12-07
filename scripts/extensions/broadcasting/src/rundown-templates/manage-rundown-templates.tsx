@@ -160,7 +160,7 @@ export class ManageRundownTemplates extends React.PureComponent<IProps, IState> 
                     const userCreator = users._items.find(({_id}) => _id === template.value.created_by) as IUser;
 
                     return (
-                        <div style={{fontSize: '1.3rem', color: 'var(--color-text-light)'}}>
+                        <div style={{fontSize: '1.3rem', color: 'var(--color-text-muted)'}}>
                             {
                                 gettext('Created at {{time}} by {{user}}', {
                                     time: () => <DateTime dateTime={template.value._created} />,
@@ -215,7 +215,7 @@ export class ManageRundownTemplates extends React.PureComponent<IProps, IState> 
             >
                 <Layout.LayoutContainer>
                     <Layout.LeftPanel open={template == null || template.type === 'preview'}>
-                        <Layout.Panel side="left" background="grey">
+                        <Layout.Panel side="left" background="subdued">
                             <Layout.PanelHeader>
                                 <Layout.Container className="sd-padding-x--2">
                                     <SelectShow

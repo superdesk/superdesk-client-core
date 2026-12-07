@@ -6,20 +6,10 @@ import {Switch} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 
-export const RequiredIndicatorForHeader = () => (
-    <span
-        className="sd-font-size--x-small"
-        style={{color: 'var(--sd-colour-alert)'}}
-        data-test-id="required-indicator"
-    >
-        *
-    </span>
-);
-
 export const RequiredIndicatorForContent = () => (
     <span
         style={{
-            fontSize: 'var(--text-size--base)',
+            fontSize: 'var(--text-size-base)',
             fontStyle: 'italic',
         }}
     >
@@ -81,56 +71,60 @@ export function getFieldContainer(options: IGetFieldContainerOptions) {
     class HeaderLayout extends React.PureComponent<IEditorComponentContainerProps> {
         render() {
             const {miniToolbar, labelActions} = this.props;
+            const hint = validationError ?? field.helperText;
 
             return (
                 <div className="authoring-header-field">
                     <span
                         data-test-id="authoring-field-label"
                         className={classNames(
-                            'authoring-header__item-label',
-                            {'form-label--invalid': validationError != null},
+                            'form-label',
+                            {
+                                'form-label--required': field.fieldConfig.required,
+                                'form-label--invalid': validationError != null,
+                            },
                         )}
                     >
                         {field.name}
-                        {field.fieldConfig.required && (
-                            <RequiredIndicatorForHeader />
-                        )}
                         {labelActions}
                     </span>
 
-                    <div className="authoring-header-field__body">
-                        {canBeToggled && (
-                            <div className="authoring-field-toggle" data-test-id="field-toggle">{toggle}</div>
-                        )}
+                    {canBeToggled && (
+                        <div className="authoring-field-toggle" data-test-id="field-toggle">{toggle}</div>
+                    )}
 
-                        {/*
-                            `sd-input-style` is what angular puts on a header field's holder
-                            (`getTemplateForHeader` in core/editor3/directive.tsx), and the only thing
-                            that makes an editor3 field look like a boxed input: it cuts
-                            `.Editor3-root`'s border down to the bottom one, so focus reads as an
-                            underline rather than a frame.
-                        */}
-                        <div
-                            className="authoring-header__input-holder sd-input-style"
-                            data-test-id="authoring-field-input"
-                        >
-                            {this.props.children}
-
-                            <Spacer h gap="8" justifyContent="end" noGrow noWrap>
-                                {
-                                    validationError != null && (
-                                        <div className="input-field-error">{validationError}</div>
-                                    )
-                                }
-
-                                {
-                                    miniToolbar != null && (
-                                        <div>{miniToolbar}</div>
-                                    )
-                                }
-                            </Spacer>
-                        </div>
+                    {/*
+                        `sd-input-style` is what angular puts on a header field's holder
+                        (`getTemplateForHeader` in core/editor3/directive.tsx), and the only thing
+                        that makes an editor3 field look like a boxed input: it cuts
+                        `.Editor3-root`'s border down to the bottom one, so focus reads as an
+                        underline rather than a frame.
+                    */}
+                    <div
+                        className="authoring-header__input-holder sd-input-style"
+                        data-test-id="authoring-field-input"
+                    >
+                        {this.props.children}
                     </div>
+
+                    {(hint != null || miniToolbar != null) && (
+                        <div className="d-flex justify-end items-start gap-1 mt-0-5">
+                            {hint != null && (
+                                <span
+                                    className={classNames(
+                                        'flex-1',
+                                        validationError != null
+                                            ? 'input-field-error'
+                                            : 'authoring-header-field__hint',
+                                    )}
+                                >
+                                    {hint}
+                                </span>
+                            )}
+
+                            {miniToolbar}
+                        </div>
+                    )}
                 </div>
             );
         }

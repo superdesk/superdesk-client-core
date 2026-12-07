@@ -1,7 +1,7 @@
 <div class="opened-articles-bar" ng-class="{'menu-open': flags.menu}" data-test-id="opened-articles-bar">
-    <button class="opened-articles-bar__quick-actions" ng-click="openDashboard()" title="{{ 'All opened items' | translate }}" data-test-id="open-items"><i class="icon-th-large icon--white"></i></button>
+    <button class="opened-articles-bar__quick-actions" ng-click="openDashboard()" title="{{ 'All opened items' | translate }}" data-test-id="open-items"><sd-icon-v2 name="'table'" class-name="'icon--white'"></sd-icon-v2></button>
 
-    <ul ng-if="workqueue.items.length" class="opened-articles-bar__list">
+    <ul ng-if="workqueue.items.length" class="opened-articles-bar__list" data-theme="dark-ui">
         <li
             class="opened-articles-bar__item"
             ng-repeat="article in workqueue.items track by article._id"
@@ -12,16 +12,16 @@
                 <span ng-show="article.headline || article.slugline">{{ (article.headline || article.slugline) | stripHtmlTags }}</span>
                 <span ng-show="!article.headline && !article.slugline" translate>Untitled</span>
             </a>
-            <button class="opened-articles-bar__item-close" ng-click="closeItem(article)" data-test-id="close"><i class="icon-close-small icon--white"></i></button>
+            <button class="opened-articles-bar__item-close" ng-click="closeItem(article)" data-test-id="close"><sd-icon-v2 name="'x'" class-name="'icon--white'"></sd-icon-v2></button>
         </li>
     </ul>
 
-    <ul class="opened-articles-bar__multiedit" ng-if="multiEdit.items.length">
+    <ul class="opened-articles-bar__multiedit" ng-if="multiEdit.items.length" data-theme="dark-ui">
         <li class="opened-articles-bar__item opened-articles-bar__item--teal" ng-class="{'opened-articles-bar__item--active': isMultiedit}">
             <a ng-href="" class="opened-articles-bar__item-title" ng-click="openMulti()">
                 <span translate>Multiedit</span>
             </a>
-            <button class="opened-articles-bar__item-close" ng-click="closeMulti()"><i class="icon-close-small icon--white"></i></button>
+            <button class="opened-articles-bar__item-close" ng-click="closeMulti()"><sd-icon-v2 name="'x'" class-name="'icon--white'"></sd-icon-v2></button>
         </li>
     </ul>
 

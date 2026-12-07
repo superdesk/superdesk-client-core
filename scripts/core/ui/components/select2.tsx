@@ -48,15 +48,15 @@ const arrowDownStyles = {
     verticalAlign: 'middle',
     borderLeft: '0.4rem solid transparent',
     borderRight: '0.4rem solid transparent',
-    borderTop: '0.4rem solid var(--color-text)',
+    borderTop: '0.4rem solid var(--color-text-default)',
     opacity: 0.3,
 };
 
 // copied from https://github.com/reactjs/react-autocomplete/blob/master/lib/Autocomplete.js#L178
 const menuStyleDefault: React.CSSProperties = {
     borderRadius: '3px',
-    boxShadow: 'var(--sd-shadow__dropdown)',
-    background: 'var(--color-dropdown-menu-Bg)',
+    boxShadow: 'var(--menu-shadow)',
+    background: 'var(--menu-color-bg)',
     padding: '1rem 0',
     fontSize: '100%',
     position: 'fixed',
@@ -295,12 +295,11 @@ export class Select2<T> extends React.Component<IProps<T>, IState> {
                                 </div>
                                 <Button
                                     iconOnly
-                                    icon="remove-sign"
-                                    size="small"
+                                    type="tertiary"
+                                    iconV2="circle-x"
                                     disabled={this.props.disabled || this.props.required || this.props.value == null}
                                     ariaLabel={gettext('Remove')}
                                     text={gettext('Remove')}
-                                    style="text-only"
                                     onClick={() => {
                                         this.props.onSelect(null);
                                     }}
@@ -316,11 +315,15 @@ export class Select2<T> extends React.Component<IProps<T>, IState> {
                             width: '100%',
                             textAlign: 'start',
                             padding: 0,
-                            color: 'var(--color-dropdown-menu-text)',
+                            color: 'var(--color-text-default)',
                             background: 'transparent',
                         };
                         const style: React.CSSProperties = isHighlighted
-                            ? {...commonStyles, cursor: 'pointer', background: 'var(--sd-colour-interactive--alpha-20)'}
+                            ? {
+                                ...commonStyles,
+                                cursor: 'pointer',
+                                background: 'var(--color-interactive-translucent-subtle)',
+                            }
                             : commonStyles;
 
                         return (

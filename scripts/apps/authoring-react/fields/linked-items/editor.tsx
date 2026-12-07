@@ -1,6 +1,6 @@
 /* eslint-disable react/no-multi-comp */
 import React from 'react';
-import {IconButton} from 'superdesk-ui-framework/react';
+import {DropZone, IconButton, SortableList, ISortableHandleProps} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IEditorComponentProps,
@@ -10,11 +10,10 @@ import {
 } from 'superdesk-api';
 import {Spacer} from 'core/ui/components/Spacer';
 import {gettext} from 'core/utils';
-import {DropZone3} from 'core/ui/components/drop-zone-3';
 import {ArticleItemConcise} from 'core/ui/components/article-item-concise';
 import {openArticle, applicationState} from 'core/get-superdesk-api-implementation';
 import {DragHandle} from 'core/ui/components/drag-handle';
-import {arrayMove, WithSortable} from '@sourcefabric/common';
+import {arrayMove} from '@sourcefabric/common';
 import {WithArticles} from 'core/with-articles';
 import {ContentCreateDropdown} from 'core/ui/components/content-create-dropdown/content-create-dropdown';
 import {RelatedItemCreateNewButton} from 'apps/relations/directives/related-items-create-new-button';
@@ -26,10 +25,15 @@ type IProps = IEditorComponentProps<ILinkedItemsValueOperational, ILinkedItemsCo
 // angular marks a locked related item the same way
 const lockedItemStyle: React.CSSProperties = {borderInlineStart: '2px solid var(--sd-colour--locked-info)'};
 
+interface IPropsItem {
+    item: IArticle;
+    handleProps: ISortableHandleProps;
+}
+
 function getItemTemplate(that: Editor) {
-    return class SortableItemComponent extends React.PureComponent<{item: IArticle}> {
+    return class SortableItemComponent extends React.PureComponent<IPropsItem> {
         render() {
-            const {item} = this.props;
+            const {item, handleProps} = this.props;
             const {readOnly} = that.props;
             const {removeItem} = that;
 
@@ -44,7 +48,7 @@ function getItemTemplate(that: Editor) {
                 >
                     {
                         !readOnly && (
-                            <div>
+                            <div {...handleProps}>
                                 <DragHandle />
                             </div>
                         )
@@ -112,6 +116,7 @@ export class Editor extends React.PureComponent<IProps> {
         const linkedItems = (this.props.value ?? []);
         const linkedItemIds = linkedItems.map(({id}) => id);
         const {readOnly} = this.props;
+        const ItemTemplate = this.itemTemplate;
 
         const miniToolbar = readOnly
             ? undefined
@@ -135,7 +140,10 @@ export class Editor extends React.PureComponent<IProps> {
 
         return (
             <Container miniToolbar={miniToolbar}>
-                <DropZone3
+                <DropZone
+                    appearance={linkedItemIds.length > 0 ? 'plain' : 'panel'}
+                    data-test-id={linkedItemIds.length > 0 ? 'drop-zone' : 'drop-zone-placeholder'}
+                    text={gettext('Drop items here')}
                     canDrop={() => !readOnly}
                     onDrop={(event) => {
                         const item = getDroppedItem(event);
@@ -149,29 +157,29 @@ export class Editor extends React.PureComponent<IProps> {
                         linkedItemIds.length > 0 && (
                             <WithArticles ids={linkedItemIds}>
                                 {(items) => (
-                                    <WithSortable
+                                    <SortableList
                                         items={items}
-                                        itemTemplate={this.itemTemplate}
                                         getId={(item) => item._id}
-                                        options={{
-                                            shouldCancelStart: () => readOnly,
-                                            onSortEnd: ({oldIndex, newIndex}) => {
-                                                // indexes are of the items shown, without the ones that can't be found
-                                                this.props.onChange(
-                                                    arrayMove(items, oldIndex, newIndex).map(
-                                                        ({_id}) => linkedItems.find(({id}) => id === _id),
-                                                    ),
-                                                );
-                                            },
-                                            distance: 10,
-                                            helperClass: 'dragging-in-progress',
+                                        disabled={readOnly}
+                                        onReorder={(_items, {from, to}) => {
+                                            // indexes are of the items shown, without the ones that can't be found
+                                            this.props.onChange(
+                                                arrayMove(items, from, to).map(
+                                                    ({_id}) => linkedItems.find(({id}) => id === _id),
+                                                ),
+                                            );
                                         }}
+                                        renderItem={(item, {itemProps, handleProps}) => (
+                                            <div {...itemProps}>
+                                                <ItemTemplate item={item} handleProps={handleProps} />
+                                            </div>
+                                        )}
                                     />
                                 )}
                             </WithArticles>
                         )
                     }
-                </DropZone3>
+                </DropZone>
             </Container>
         );
     }

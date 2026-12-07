@@ -11,8 +11,8 @@ body {
     font-family: $baseFontFamily;
     font-size: $baseFontSize;
     line-height: $baseLineHeight;
-    color: $sd-text;
-    background-color: $sd-background;
+    color: var(--color-text-default);
+    background-color: var(--page-color-bg);
     overflow: hidden;
     height:100%;
 }
@@ -32,44 +32,35 @@ body {
         display: none;
     }
 
-    .monitoring {
-        inset-block-start: 0;
+    // The toolbar row is a fixed track, so hiding the menu has to collapse it as well.
+    .sd-app-shell {
+        grid-template-rows: [mainToolbar] 0 [contentContainer] 1fr [footerBar] auto;
     }
 
     .subnav--authoring {
         inset-block-start: 0;
-    }
-
-    .main-section {
-        // excludes $subnav-height
-        inset-block-start: $topspace;
     }
 }
 
 // main container
 // ------------------------------------
 #main-container {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inset-inline-start: 0;
-    inset-block-end: 0;
-    padding-block-start: $topspace;
+    grid-column: contentContainer;
+    grid-row: contentContainer;
+    // Stays the containing block for the absolutely positioned workspace/authoring panes inside.
+    position: relative;
     @include box-sizing(border-box);
-    background: $background-main;
+    background: var(--page-color-bg);
     overflow: hidden;
-    @include transition(all 0.3s ease);
-
-    &.menu {
-        inset-inline-start: $sf-main-menu-width;
-    }
 
     &.authoring {
         #workspace-container {
-            box-shadow: 2px 0 10px 0 rgba(0,0,0,0.3);
+            //box-shadow: 2px 0 10px 0 rgba(0,0,0,0.3);
             inset-inline-end: 44%;
-            z-index:100;
-            border-inline-end: 3px solid var(--sd-colour__splitter);
+            // Below #top-menu (6): #main-container is no stacking context, so a higher value
+            // here draws this pane over the top bar's open menus.
+            z-index: 5;
+            border-inline-end: 3px solid var(--splitter-color-border);
             @include transition(all .5s);
             @media only screen and (max-width : 1430px) {
                 inset-inline-end: 54%;
@@ -81,11 +72,11 @@ body {
             .ui-resizable-handle {
                 display: block;
                 &:hover {
-                    background-color: var(--sd-colour-interactive);
+                    background-color: var(--color-interactive-default);
                     margin-inline-start: 2px;
                     margin-inline-end: 2px;
                     width: 3px;
-                    box-shadow: 2px 0 0 0 var(--sd-colour-interactive--alpha-20), -2px 0 0 0 var(--sd-colour-interactive--alpha-20);
+                    box-shadow: 2px 0 0 0 var(--color-interactive-translucent-subtle), -2px 0 0 0 var(--color-interactive-translucent-subtle);
                 }
             }
         }
@@ -113,11 +104,29 @@ body {
         }
         #authoring-container {
             width: calc(100% - #{$sidebar-width}) !important;
+
+            // the splitter that separates it from the side menu is hidden with the monitoring list
+            border-inline-start: 1px solid var(--color-line-x-light);
         }
         .content-item-preview {
             display: none;
         }
     }
+}
+
+// Pages built on the framework's basic page grid size themselves to the viewport, which is right
+// when they are the whole page. Nested in a shell cell they have to fill the cell instead,
+// otherwise they overflow by the height of the chrome around them.
+#workspace-container > .sd-page-grid--basic,
+#main-container > .sd-page-grid--basic {
+    height: 100%;
+}
+
+// The framework's .sd-page clears a top menu that used to overlap it. The shell's toolbar row
+// already does that, so inside the content area it starts at the top.
+#main-container .sd-page,
+#workspace-container .sd-page {
+    inset-block-start: 0;
 }
 
 // authoring sidebar container
@@ -126,18 +135,17 @@ body {
     inset-block-start: 0;
     inset-inline-end: 0;
     @include box-sizing(border-box);
-    inset-block-end: $authoring-opened-articles;
+    inset-block-end: 0;
     inset-inline-start: $sidebar-width;
-    background-color: $sd-background;
+    background-color: var(--page-color-bg);
 }
 
-/**
-    Prevent top nav from rendering on top of an extension page.
-    Only needed when sidebar is shown (flags.workspace is true)
-*/
-#workspace-container > sd-extension-page {
+// Custom elements default to inline, which breaks the `height: 100%` chain between the content
+// area and the React root mounted inside them. Only needed when the sidebar is shown
+// (flags.workspace is true), which is the branch these pages render in.
+#workspace-container > sd-extension-page,
+#workspace-container > sd-master-desk {
     display: block;
-    padding-block-start: $nav-height;
     height: 100%;
 }
 
@@ -154,14 +162,16 @@ body {
 
 .main-section {
     position:absolute;
-    inset-block-start: $subnav-height+$topspace;
+    // Sits at the top of the content area. Pages that put an absolute subnav above it get the
+    // offset from the sibling rule below, rather than every page paying for it.
+    inset-block-start: 0;
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
     z-index:1;
     &.with-subnav {
         .preview-layout {
-            top : $nav-height;
+            top : var(--nav-height);
             .preview-pane {
                 .actions {
                     padding: 15px 20px;
@@ -174,15 +184,30 @@ body {
         }
     }
 }
+.subnav--absolute ~ .main-section {
+    inset-block-start: var(--subnav-height);
+}
+
+// archive/views/list.html keeps one (ingest) or two in-flow subnavs above an absolute section.
+.subnav--top + .main-section.search-page-container {
+    inset-block-start: var(--subnav-height);
+}
+.subnav--top + .subnav--top + .main-section.search-page-container {
+    inset-block-start: calc(var(--subnav-height) * 2);
+}
+.subnav--top ~ .main-section.search-page-container .list-pane > .content {
+    inset-block-start: 0;
+}
+
 .main-section.filter {
-    inset-block-start: $subnav-height+$topspace;
+    inset-block-start: var(--subnav-height);
     inset-block-end:0; inset-inline-start:0; inset-inline-end:0;
     margin:0;
     padding:0;
     z-index:1;
     &.with-subnav {
         .preview-layout {
-            top : $nav-height;
+            top : var(--nav-height);
             .preview-pane {
                 .actions {
                     padding: 15px 20px;
@@ -196,9 +221,24 @@ body {
     }
 }
 .main-section.search {
-    inset-block-start: $topspace;
+    inset-block-start: var(--space-1);
     .archive-sidebar {
-        inset-block-start:48px;
+        inset-block-start: calc(48px + var(--panel-floating-inset));
+    }
+}
+
+// The page's search bar and subnav are rows of its own grid, so the section starts at the top.
+.contacts-section {
+    inset-block-start: 0;
+
+    // The results fill a grid cell, and `.preview-layout` inside them is absolute.
+    .sd-main-content-grid__content {
+        position: relative;
+    }
+
+    // The list pane renders no header of its own here, so it clears nothing.
+    .preview-layout .list-pane > .content {
+        inset-block-start: 0;
     }
 }
 .search-label {
@@ -220,20 +260,6 @@ body {
     }
 }
 
-.main-section.contacts-section {
-    .preview-layout {
-        .content {
-            inset-inline-end: 560px;
-            transition: all ease-in-out 0.2s;
-        }
-        &.closed {
-            .content {
-                inset-inline-end: 0;
-                transition: all ease-in-out 0.2s;
-            }
-        }
-    }
-}
 
 // Preview layout
 // ------------------------------------
@@ -244,9 +270,9 @@ body {
     height: 48px;
     background: transparent;
     z-index: 1;
-    padding: $sd-base-increment $sd-base-increment * 1.5;
+    padding: var(--space-1) var(--space-1-5);
     transition: all ease 0.35s;
-    border-block-end: 1px solid var(--sd-colour-line--light);
+    border-block-end: 1px solid var(--color-line-light);
     display: flex;
     align-items: center;
     &.show {
@@ -261,10 +287,10 @@ body {
     @include transition(right ease 0.2s);
     .list-pane, .preview-pane {
         > header {
-            height: $nav-height;
+            height: var(--nav-height);
             position: absolute;
             inset-inline-start: 0; inset-inline-end: 0; inset-block-start: 0;
-            box-shadow: 0 1px 0 0 var(--sd-colour-line--x-light);
+            box-shadow: 0 1px 0 0 var(--color-line-x-light);
             z-index: 1;
             padding-inline-end: 3.6rem;
             .nav-tabs {
@@ -273,7 +299,7 @@ body {
         }
         > .content {
             position: absolute;
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             inset-inline-start: 0;
             inset-block-end: 0;
             inset-inline-end: 0;
@@ -281,18 +307,17 @@ body {
     }
     .list-pane {
         position:absolute;
-        background: $background-main;
+        background: var(--page-color-bg);
         inset-block-start: 0;
         inset-inline-end: 0;
         inset-inline-start: 0; inset-block-end:0;
-        border-inline-end: 1px solid hsl(0, 0%, 0%);
         z-index: 1;
         @include transition(right ease 0.2s);
         .shadow-list-holder {
             padding: 20px;
         }
         > header {
-            background-color:$sd-background;
+            background-color:var(--page-color-bg);
         }
         > .content {
             overflow: auto;
@@ -303,11 +328,10 @@ body {
         width: $sidepreview-width;
         inset-block-start: 48px;
         inset-inline-end: 0; inset-block-end: 0;
-        background: var(--sd-colour-panel-bg--000);
+        background: var(--color-surface-base);
         overflow-y: auto;
         @include transition(right ease 0.2s);
         z-index: 2;
-        box-shadow: inset 2px 0 3px -1px hsla(0, 0%, 0%, 0.2);
         > header {
             position: relative;
             display: flex;
@@ -324,7 +348,7 @@ body {
         }
         > .content {
             .additional-info {
-                border-block-end: 1px solid var(--sd-colour-line--light);
+                border-block-end: 1px solid var(--color-line-light);
                 padding: 10px 20px;
             }
             .action-menu {
@@ -333,7 +357,7 @@ body {
                 align-items: center;
                 justify-content: center;
                 inset-block-start: 0;
-                inset-inline-end: $sd-base-increment;
+                inset-inline-end: var(--space-1);
                 width: 3.2rem;
                 height: 4.8rem;
                 z-index: 2;
@@ -348,22 +372,12 @@ body {
     }
 }
 
-.ingest-container {
-    .list-pane {
-        inset-block-start:-$nav-height;
-    }
-}
-.archive-container {
-    .archive-sidebar {
-        inset-block-start:$nav-height;
-    }
-}
 
 // Slide pane
 // ---------------------------------------------
 
 .sd-overlay-panel {
-    z-index: $zindexSlidePane !important;
+    z-index: var(--z-index-slide-pane) !important;
 }
 
 .workspace .main-section {
@@ -382,7 +396,8 @@ body {
 .workspace .main-section {
     .archive-content {
         .sd-overlay-panel {
-            inset-block-start: 4.8rem;
+            inset-block-start: calc(var(--nav-height) + var(--space-0-5));
+            inset-block-end: var(--space-0-5);
         }
     }
 }
@@ -398,23 +413,23 @@ $slide-pane-width: 400px;
 
     width: $slide-pane-width;
     background-color: $white;
-    z-index: $zindexSlidePane;
+    z-index: var(--z-index-slide-pane);
     @include border-box();
     display: flex;
     flex-direction: column;
 
     &.slide-pane--inset {
-        inset-block-start: $nav-height * 2;
+        inset-block-start: calc(var(--nav-height) * 2);
         inset-block-end: 30px;
     }
     &.open { inset-inline-end: 0; }
 
     > .slide-pane__header {
-        height: $nav-height;
+        height: var(--nav-height);
         border-block-end: 1px solid #424242;
         h3 {
             font-size: 20px;
-            line-height: $nav-height;
+            line-height: var(--nav-height);
             color: $black;
             @include text-light();
             float: inline-start;
@@ -430,7 +445,7 @@ $slide-pane-width: 400px;
     > .slide-pane__content {
         flex-grow: 1;
         width: 100%;
-        inset-block-start: $nav-height;
+        inset-block-start: var(--nav-height);
         overflow: auto;
         padding: 20px 15px 0 20px;
         @include border-box();
@@ -440,7 +455,7 @@ $slide-pane-width: 400px;
             .dropdown__toggle, .dropdown__menu {
                 width: 100%;
                 &.focus, &:focus {
-                    outline: 2px solid $sd-blue;
+                    outline: 2px solid var(--color-interactive-default);
                 }
             }
         }
@@ -508,13 +523,13 @@ $slide-pane-width: 400px;
     > .nav, > .header, > header {
         position: absolute;
         inset-block-start: 0; inset-inline-start: 0; inset-inline-end: 0;
-        height: $nav-height;
+        height: var(--nav-height);
         border-block-end: 1px solid #f0f0f0;
         @include border-box();
     }
     > .content {
         position: absolute;
-        inset-block-start: $nav-height;
+        inset-block-start: var(--nav-height);
         inset-inline-start: 0;
         inset-inline-end: 0;
         inset-block-end: 0;
@@ -631,7 +646,7 @@ $slide-pane-width: 400px;
     width:$tabpane-width;
     inset-block-start:0;
     inset-block-end:0;
-    background: var(--sd-colour-panel-bg--100);
+    background: var(--page-color-bg);
     border-color:$tabpane-border;
     border-style: solid;
     z-index:15;
@@ -673,17 +688,17 @@ $slide-pane-width: 400px;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
     position: fixed;
-    color: var(--color-text);
-    inset-block-start: $nav-height;
+    color: var(--color-text-default);
+    inset-block-start: var(--nav-height);
     inset-block-end: 32px;
     inset-inline-end: -$notification-pane-width - 16px;
     width: $notification-pane-width;
     background: hsla(214, 13%, 12%, 0.82);
     backdrop-filter: blur(6px);
-    box-shadow: 0 2px 12px hsla(0, 0%, 0%, 0.32), 0 1px 4px hsla(0, 0%, 0%, 0.32), 0 0 0 1px var(--sd-colour-line--light);
+    box-shadow: 0 2px 12px hsla(0, 0%, 0%, 0.32), 0 1px 4px hsla(0, 0%, 0%, 0.32), 0 0 0 1px var(--color-line-light);
     z-index: 100;
     transition: right 0.3s ease-in-out;
-    border-radius: var(--b-radius--x-large);
+    border-radius: var(--radius-xl);
     margin: 12px 0;
     z-index: 1050;
     &.show {
@@ -694,7 +709,7 @@ $slide-pane-width: 400px;
         grid-column: 1 / 2;
         height: 48px;
         width: 100%;
-        border-block-end: 1px solid var(--sd-colour-line--light);
+        border-block-end: 1px solid var(--color-line-light);
         padding-inline-start: 10px;
         padding-inline-end: 10px;
         display: flex;
@@ -706,21 +721,21 @@ $slide-pane-width: 400px;
             padding-block-start: 12px;
             padding-block-end: 2px;
             .name {
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 font-size: 12px;
                 display: block;
                 line-height: 12px;
             }
             .displayname {
                 font-size: 11px;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 display: block;
                 line-height: 12px;
                 margin-block-start: 2px;
             }
         }
         .icn-btn {
-            color: var(--color-text-light);
+            color: var(--color-text-muted);
         }
         .actions {
             height: 20px;
@@ -729,7 +744,7 @@ $slide-pane-width: 400px;
             }
             a, button {
                 font-size: 10px;
-                color: var(--color-text-light);
+                color: var(--color-text-muted);
                 text-decoration: none;
                 text-transform: uppercase;
                 line-height: 20px;
@@ -741,7 +756,7 @@ $slide-pane-width: 400px;
                     border:0;
                 }
                 &:hover {
-                    color: var(--color-text);
+                    color: var(--color-text-default);
                 }
             }
         }
@@ -749,7 +764,7 @@ $slide-pane-width: 400px;
     }
     .notification-pane__title {
         font-size: 16px;
-        color: var(--color-text);
+        color: var(--color-text-default);
         padding: 10px;
         font-weight: 300;
         margin-inline-end: auto;
@@ -763,7 +778,7 @@ $slide-pane-width: 400px;
             margin-block-start: 20px;
             .title {
                 font-size: 16px;
-                color:var(--color-text);
+                color:var(--color-text-default);
                 padding: 10px;
                 @include text-light();
             }
@@ -777,20 +792,27 @@ $slide-pane-width: 400px;
 
 
 //color variables
-$main-item-color:           hsl(200, 18%, 46%);
-$main-item-color-inactive:  hsl(0, 0%, 67%);
+:root {
+    --card-box-radius: var(--radius-lg);
+    --card-box-header-color-bg-default: var(--brand-secondary-800);
+    --card-box-header-color-bg-inactive: var(--buoyant-grey-500);
+    --card-box-header-color-bg-active: var(--color-interactive-default);
+}
+[data-theme="dark-ui"] {
+    --card-box-header-color-bg-inactive: var(--buoyant-grey-700);
+    --card-box-header-color-bg-default: var(--brand-secondary-950);
+}
 
 .card-box {
     position: relative;
-    border-radius: 4px;
-    box-shadow: 0 1px 4px 0 rgba(0,0,0,0.2);
-    background-color: var(--sd-item__main-Bg);
-    font-size: 13px;
-    color: $sd-text;
+    border-radius: var(--card-box-radius);
+    box-shadow: var(--shadow-z1);
+    background-color: var(--color-item-bg-default);
+    font-size: var(--text-size-sm);
+    color: var(--color-text-default);
     &--with-click {
         &:hover {
-            background-color: var(--sd-item__main-Bg--hover);
-            box-shadow: 0 1px 8px 0 rgba(0, 0, 0, 0.5);
+            box-shadow: var(--shadow-z2);
         }
     }
     &--flex {
@@ -799,51 +821,34 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
     }
 
     .card-box__header {
-        background-color: $main-item-color;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--space-5);
+        background-color: var(--card-box-header-color-bg-default);
         padding: 0;
-        border-radius: 4px 4px 0 0;
-        color: white;
-        @include box-sizing(border-box);
+        border-start-start-radius: var(--card-box-radius);
+        border-start-end-radius: var(--card-box-radius);
+        color: var(--color-text-ondark);
         &::before {
             content: "";
             position: absolute;
             inset-block-start: 0;
             inset-inline-start: 0;
             inset-inline-end: 0;
-            height: 8px;
-            background-color: rgba(0,0,0,.2);
-            border-radius: 4px 4px 0 0;
+            height: var(--space-0-5);
+            background-color: lch(0% 0 0 / 0.2);
+            border-start-start-radius: var(--card-box-radius);
+            border-start-end-radius: var(--card-box-radius);
         }
         .dropdown {
-            float: inline-end;
-            margin-block-start: 8px;
             .dropdown__menu {
                 margin-block-start: 0;
             }
             .dropdown__toggle {
-                border: none;
-                outline: none;
-                padding: 0 8px;
-                display: block;
-                background: transparent;
-                height: 42px;
-                text-align: center;
-                line-height: 0;
-                font-size: 15px;
-                position: relative;
-                z-index: 2;
-                opacity: .4;
-                i {
-                    color: $white;
-                }
-                &:hover {
-                    opacity: .7;
-                }
-            }
-            &.open {
-                .dropdown__toggle {
-                    opacity: 1;
-                }
+                color: var(--color-text-ondark);
+                margin-inline-end: var(--space-1);
             }
         }
         &--empty {
@@ -851,37 +856,35 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         }
         &--padded-flex {
             display:flex;
-            padding: 14px 24px 6px 14px;
+            padding: var(--space-1) var(--space-1-5);
             i {
-                color: $white;
+                color: var(--color-text-ondark);
                 opacity: 0.7;
-                padding-inline-end: 10px;
+                padding-inline-end: var(--space-1);
             }
         }
     }
     &.inactive {
         .card-box__header {
-            background-color: $main-item-color-inactive;
+            background-color: var(--card-box-header-color-bg-inactive);
         }
     }
 
     &.active {
         .card-box__header {
-            background-color: var(--sd-item__main-Bg--activated);
+            background-color: var(--card-box-header-color-bg-active);
         }
     }
 
     .card-box__heading {
-        padding: 20px 16px 12px;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        padding-inline: var(--space-2) var(--space-1);
+        font-size: var(--text-size-sm);
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
-        color: $white;
+        color: var(--color-text-ondark);
         &--editable {
-            padding: 10px 16px 10px;
+            padding: var(--space-1) var(--space-2) var(--space-1);
             text-transform: initial;
             &:hover {
                 cursor: text;
@@ -890,89 +893,59 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
                 padding: 9px 0 3px 0;
             }
             > input {
-                margin-block-start: 6px;
+                margin-block-start: var(--space-1);
             }
         }
     }
     .card-box__sub-heading {
-        background-color: var(--sd-colour-panel-bg--100);
+        background-color: var(--color-surface-muted);
         font-size: 11px;
         font-weight: 500;
-        color: $sd-text;
+        color: var(--color-text-default);
         text-transform: uppercase;
-        padding: 4px 16px;
+        padding: var(--space-0-5) var(--space-2);
         &.success {
             background-color: #8bc34a;
-            color: $white;
-        }
-    }
-    .card-box__btn-group {
-        margin: 14px 6px 0 0;
-        &--right {
-            float: inline-end;
-        }
-        .btn {
-            background: transparent;
-            padding: 10px 2px;
-            color: $white;
-            opacity: 0.4;
-            &:focus, &:hover {
-                box-shadow: none;
-                opacity: 1;
-            }
-            [class^="icon-"],
-            [class*=" icon-"] {
-                color: $white;
-            }
+            color: var(--color-text-ondark);
         }
     }
     .card-box__thumbnail {
-        padding-block-start: 8px;
+        padding-block-start: var(--space-1);
         line-height: 0;
         & + .heading {
-            background-color: var(--sd-colour-panel-bg--200);
+            background-color: var(--color-surface-subdued);
             font-weight: 500;
             text-align: center;
-            color: $sd-text;
-            padding: 10px 16px;
+            color: var(--color-text-default);
+            padding: var(--space-1) var(--space-2);
         }
     }
     .card-box__content {
-        padding: 16px;
+        padding: var(--space-2);
         flex-grow: 1;
         h4 {
             text-transform: uppercase;
-            font-size: 11px;
-            color: $sd-text-light;
-            letter-spacing: 0.04em;
-            margin-block-end: 4px;
+            font-size: var(--text-size-xs);
+            color: var(--color-text-muted);
+            letter-spacing: 0.025em;
+            margin-block-end: var(--space-0-5);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
             &.with-value {
                 margin-block-end: 0;
             }
-            .label {
-                float: inline-end;
-                box-sizing: border-box;
-                height: 15px;
-                margin: auto 0;
-                padding: 3px 5px 0;
-                border-radius: 999px;
-                color: white;
-                background: hsla(0, 0%, 39%, 0.45);
-                font-size: 10px;
-                line-height: 100%;
-                letter-spacing: .06em;
-                font-weight: 400;
-            }
             .value-label {
                 float: inline-end;
-                font-size: 13px;
-                color: $sd-text;
+                font-size: var(--text-size-sm);
+                color: var(--color-text-default);
                 font-weight: 400;
                 text-transform: none;
                 letter-spacing: 0em;
             }
             &.card-box__h4--normal-case {
-                font-size: 12px;
+                font-size: var(--text-size-xs);
                 text-transform: initial;
             }
         }
@@ -989,7 +962,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         font-weight: 300;
         font-size: 1.2rem;
 
@@ -1005,7 +978,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
 
         li, .card-box__content-list-item {
             padding: 16px;
-            border-block-end: 1px solid var(--sd-colour-line--light);
+            border-block-end: 1px solid var(--color-line-x-light);
             &--inline {
                 display: flex;
                 h4 { flex: 1 1; }
@@ -1022,7 +995,7 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
             }
             &--border-bottom {
                 &:last-child {
-                    border-block-end: 1px solid var(--sd-colour-line--light);
+                    border-block-end: 1px solid var(--color-line-light);
                 }
             }
             &--small {
@@ -1034,8 +1007,8 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         }
         .creation-time {
             display: block;
-            font-size: 12px;
-            color: $sd-text-light;
+            font-size: var(--text-size-xs);
+            color: var(--color-text-muted);
             i {
                 display: inline-block;
                 opacity: 0.5;
@@ -1053,28 +1026,27 @@ $main-item-color-inactive:  hsl(0, 0%, 67%);
         padding: 16px;
     }
     .card-box__time-date {
-        font-size: 11px;
-        color: $sd-text-lighter;
+        font-size: var(--text-size-xs);
+        color: var(--color-text-subdued);
         font-weight: 300;
-        &--reverse-color {
-            color: rgba(255,255,255, 0.6);
-        }
     }
 
-    .cardbox__close {
-        position: absolute;
-        inset-block-start: 12px;
-        inset-inline-end: 6px;
+    // Lifts a control above `.card-box__full-click` so it gets its own clicks.
+    .card-box__above-full-click {
+        position: relative;
         z-index: 3;
     }
     .card-box__footer {
-        padding: 14px 16px;
-        border-block-start: 1px solid var(--sd-colour-line--medium);
-        background-color: var(--sd-item__main-Bg);
-        border-radius: 0 0 4px 4px;
-        &--light {
-            background-color: var(--sd-item__main-Bg);
-        }
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--gap-1);
+        min-height: var(--space-5);
+        padding: var(--space-1) var(--space-1-5);
+        border-block-start: 1px solid var(--color-line-x-light);
+        background-color: var(--color-item-bg-default);
+        border-end-start-radius: var(--card-box-radius);
+        border-end-end-radius: var(--card-box-radius);
     }
     .card-box__full-click {
         position: absolute;
@@ -1458,7 +1430,7 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
     &.active {
         width: 100%;
         height: 100%;
-        background: #fff url('~images/loading-large.gif') no-repeat center;
+        background: #fff url('~images/three-dots.svg') no-repeat center / 60px;
         z-index: 1000;
         opacity: 0.5;
     }
@@ -1475,19 +1447,19 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
         line-height: 33px;
         text-align: center;
         text-transform: uppercase;
-        color: $sd-text-light;
+        color: var(--color-text-muted);
         background-color: transparent;
         border: 0;
-        border-block-end: 1px solid var(--sd-colour-line--medium);
-        border-inline-end: 1px solid var(--sd-colour-line--medium);
+        border-block-end: 1px solid var(--color-line-medium);
+        border-inline-end: 1px solid var(--color-line-medium);
 
         &:last-of-type {
             border-inline-end: 0;
         }
 
         &--active {
-            color: var(--sd-colour-interactive);
-            border-block-start: 1px solid var(--sd-colour-line--medium);
+            color: var(--color-interactive-default);
+            border-block-start: 1px solid var(--color-line-medium);
             border-block-end: 0;
         }
     }
@@ -1504,11 +1476,13 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
     }
 }
 
-// Fix for height on master desk panel
+// The content area fills its cell. It used to subtract the top menu (48px) and the workqueue bar
+// (32px) from the viewport; the shell grid puts both in their own rows, so the cell is already
+// the right height.
 .sd-content-wrapper__main-content-area {
     grid-column: contentArea;
     overflow: auto;
-    height: calc(100vh - 80px);
+    height: 100%;
 }
 
 .sd-main-content-grid__content-inner {

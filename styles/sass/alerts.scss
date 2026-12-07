@@ -5,11 +5,10 @@
 .alert {
   padding: 8px 35px 8px 14px;
   margin-block-end: $baseLineHeight;
-  text-shadow: 0 1px 0 rgba(255,255,255,.5);
-  background-color: $warningBackground;
-  border: 1px solid $warningBorder;
+  background-color: var(--color-warning-translucent-subtle);
+  border: 1px solid var(--color-warning-translucent-strong);
   @include border-radius(4px);
-  color: $warningText;
+  color: var(--color-warning-text);
 }
 .alert-heading {
   color: inherit;
@@ -27,20 +26,20 @@
 // ----------------
 
 .alert-success {
-  background-color: $successBackground;
-  border-color: $successBorder;  
-  color: $successText;
+  background-color: var(--color-success-translucent-subtle);
+  border-color: var(--color-success-translucent-strong);
+  color: var(--color-success-text);
 }
 .alert-danger,
 .alert-error {
-  background-color: $errorBackground;
-  border-color: $errorBorder;
-  color: $errorText;
+  background-color: var(--color-alert-translucent-subtle);
+  border-color: var(--color-alert-translucent-strong);
+  color: var(--color-text-error);
 }
 .alert-info {
-  background-color: $infoBackground;
-  border-color: $infoBorder;
-  color: $infoText;
+  background-color: var(--color-info-translucent-subtle);
+  border-color: var(--color-info-translucent-strong);
+  color: var(--color-info-text);
 }
 
 // Block alerts

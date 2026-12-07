@@ -63,7 +63,7 @@ $search-widget-preview-width: 440px;
             display: flex;
             box-sizing: border-box;
             inset-inline-start: 0; inset-inline-end: 0; inset-block-start: 0;
-            height: $nav-height;
+            height: var(--nav-height);
             border-block-end: 1px solid #dcdcdc;
             background: #fff url(~images/search-icon.png) no-repeat 15px 16px;
             input {
@@ -91,17 +91,17 @@ $search-widget-preview-width: 440px;
         }
         .filter-list {
             position: absolute;
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             inset-inline-start: 0; inset-inline-end: 0;
-            height: $nav-height;
+            height: var(--nav-height);
             @include border-box();
             border-block-end: 1px solid #dcdcdc;
             padding: 10px;
         }
         .content-list {
             position: absolute;
-            inset-block-start: $nav-height;
-            inset-block-end: $bottom-view-padding - 2rem;
+            inset-block-start: var(--nav-height);
+            inset-block-end: var(--bottom-bar-height);
             inset-inline-start: 0;
             inset-inline-end: 0;
             padding: 0 10px 10px;
@@ -129,7 +129,7 @@ $search-widget-preview-width: 440px;
         }
         > .content-item-preview {
             position: absolute;
-            inset-block-start: $nav-height;
+            inset-block-start: var(--nav-height);
             inset-block-end: 0;
             inset-inline-start: 0 ;right: 0;
             padding: 20px;
@@ -142,7 +142,7 @@ $search-widget-preview-width: 440px;
 .sd-widget.search {
     .search-container {
         .content-list {
-             inset-block-start: 2*$nav-height;
+             inset-block-start: calc(var(--nav-height) * 2);
             > ul {
                 padding-inline-end: 10px;
                 > li {
@@ -243,7 +243,7 @@ $search-widget-preview-width: 440px;
                     }
                     &.active {
                         background: $sd-hover;
-                        border-right-color: $sd-blue;
+                        border-right-color: var(--color-interactive-default);
                     }
                     &.multi-select {
                         background: #ccfbd6;
@@ -268,7 +268,7 @@ $search-widget-preview-width: 440px;
 }
 .widget-container {
     .content-list-holder {
-        background-color: var(--sd-colour-panel-bg--100);
+        background-color: var(--color-surface-muted);
         .desk {
             width: 100%;
         }
@@ -285,17 +285,20 @@ $search-widget-preview-width: 440px;
             }
         }
     }
+    .content-item__type {
+        padding-inline: var(--space-0-5);
+    }
 }
 
 .stage-header {
     display: flex;
     align-items: center;
     height: 2.4rem;
-    margin-block-end: $sd-base-increment;
+    margin-block-end: var(--space-1);
     .stage-header__line, .stage-header__stretch-bar {
         height: 1px;
         margin: auto 4px;
-        background: var(--sd-colour-line--medium);
+        background: var(--color-line-medium);
         flex: 1;
     }
     .stage-header__stretch-bar {
@@ -303,11 +306,11 @@ $search-widget-preview-width: 440px;
         margin: auto 0;
     }
     .stage-header__name {
-        font-size: 1.1rem;
-        line-height: 1.1rem;
-        @include text-semibold();
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font-size: var(--text-size-xs);
+        line-height: var(--l-height-xs);
+        font-weight: 400;
+        //text-transform: uppercase;
+        letter-spacing: 0.03em;
         display: flex;
         align-items: center;
         a, .stage-header__name-part {
@@ -315,9 +318,9 @@ $search-widget-preview-width: 440px;
             align-items: center; 
         }
         a {
-            color: var(--sd-colour-interactive);
+            color: var(--color-interactive-text);
             &:hover {
-                color: var(--sd-colour-interactive--hover)
+                color: var(--color-interactive-default)
             }
 
         }
@@ -339,7 +342,7 @@ $search-widget-preview-width: 440px;
             -webkit-transition: all 0.2s ease;
             -o-transition: all 0.2s ease;
             transition: all 0.2s ease;
-            color: var(--color-icon-default);
+            color: var(--color-text-muted);
         }
         &.closed {
             i {
@@ -370,13 +373,13 @@ $search-widget-preview-width: 440px;
     justify-content: center;
     padding-block-start: 0;
     padding-block-end: 0;
-    padding-inline: $sd-base-increment;
-    height: $sd-base-increment * 2;
-    border-radius: 999px;
-    color: $white !important;
-    background: var(--sd-colour-interactive);
+    padding-inline: var(--space-1);
+    height: calc(var(--base-increment) * 2);
+    border-radius: var(--radius-full);
+    color: var(--color-text-ondark) !important;
+    background: var(--label-color-bg-primary);
     font-size: 9px;
-    line-height: $sd-base-increment * 2;
+    line-height: calc(var(--base-increment) * 2);
     letter-spacing: 0.125em;
     font-weight: 500;
     white-space: nowrap;
@@ -384,7 +387,7 @@ $search-widget-preview-width: 440px;
 }
 
 .label-total {
-    background: var(--sd-colour-bg--08);
+    background: var(--label-color-bg-default);
 }
 .refresh-box {
     display: flex;
@@ -474,7 +477,7 @@ $search-widget-preview-width: 440px;
     .legend {
         text-transform: none;
         font-size: 16px;
-        color: $sd-text;
+        color: var(--color-text-default);
         font-weight: 400;
         margin-block-end: 16px;
         margin-block-start: 10px;
@@ -485,9 +488,9 @@ $search-widget-preview-width: 440px;
     }
     .desk {
         padding: 5px 0;
-        border-block-end: 1px dotted var(--sd-colour-line--strong);
+        border-block-end: 1px dotted var(--color-line-strong);
         &:first-of-type{
-            border-block-start: 1px dotted var(--sd-colour-line--strong);
+            border-block-start: 1px dotted var(--color-line-strong);
         }
         &--item-count {
             display: flex;
@@ -503,7 +506,7 @@ $search-widget-preview-width: 440px;
     }
     .content {
         .desk:first-of-type {
-                border-block-start: 1px dotted var(--sd-colour-line--strong) !important;
+                border-block-start: 1px dotted var(--color-line-strong) !important;
             }
     }
     .desk-title {
@@ -518,7 +521,7 @@ $search-widget-preview-width: 440px;
         .search-description {
             font-size: 12px;
             font-weight: 300;
-            color: $sd-text-light;
+            color: var(--color-text-muted);
         }
         &--80 {
             width: 80%;

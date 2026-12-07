@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import {Item} from 'apps/contacts/components';
 import {gettext} from 'core/utils';
 import {IContact} from 'superdesk-api';
-import {COMPACT_LIST_VIEW, GRID_VIEW} from 'apps/archive/utils';
+import {GRID_VIEW} from 'apps/archive/utils';
 
 interface IProps {
     svc: {
@@ -124,7 +124,8 @@ export class ItemList extends React.Component<IProps, IState> {
         const scrollSelectedItemIfRequired = (_event, _scope) => {
             const container = _scope.viewColumn ? $(document).find('.content-list') : $(_event.currentTarget);
 
-            const selectedItemElem = $(_event.currentTarget.firstChild).children('.list-item-view.active');
+            const selectedItemElem = $(_event.currentTarget.firstChild)
+                .children('.list-item-view.active, .sd-list-item--selected');
 
             if (selectedItemElem.length > 0) {
                 // The following line translated to: top_Of_Selected_Item (minus) top_Of_Scrollable_Div
@@ -169,19 +170,25 @@ export class ItemList extends React.Component<IProps, IState> {
         }.bind(this);
         const isEmpty = !this.state.itemsList.length;
 
-        const cssClass = classNames(
-            this.state.view === GRID_VIEW ?
-                'sd-grid-list sd-grid-list--large sd-grid-list--small-margin' :
-                (this.state.view || COMPACT_LIST_VIEW) + '-view list-view',
-            {'list-without-items': isEmpty},
-        );
-
         const listItems = isEmpty && !scope.loading ?
             <span key="no-items">{gettext('There are currently no items')}</span>
             : this.state.itemsList.map(_createItem);
 
+        if (this.state.view !== GRID_VIEW) {
+            return (
+                <div className="sd-list-item-group sd-list-item-group--space-between-items">
+                    {listItems}
+                </div>
+            );
+        }
+
         return (
-            <ul className={cssClass}>
+            <ul
+                className={classNames(
+                    'sd-grid-list sd-grid-list--large sd-grid-list--small-margin',
+                    {'list-without-items': isEmpty},
+                )}
+            >
                 {listItems}
             </ul>
         );

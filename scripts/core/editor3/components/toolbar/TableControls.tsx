@@ -13,6 +13,7 @@ import {LinkToolbarForTableCell} from '../links/LinkToolbar';
 import {PopupTypes} from '../../actions';
 import {LinkInputForTableCell} from '../links/LinkInput';
 import {IEditorStore} from 'core/editor3/store';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IOwnProps {
     className: string;
@@ -79,14 +80,14 @@ const TableControlsComponent: React.FunctionComponent<IProps> = (props) => {
                             className="Editor3-styleButton Editor3-styleButton--short"
                             onClick={removeRow}
                         >
-                            <i className="icon-minus-sign" />
+                            <IconV2 name="circle-minus" />
                         </span>
 
                         <span
                             className="Editor3-styleButton"
                             onClick={addRowAfter}
                         >
-                            <i className="icon-plus-sign" />
+                            <IconV2 name="circle-plus" />
                             {' '}{gettext('row')}
                         </span>
 
@@ -94,11 +95,11 @@ const TableControlsComponent: React.FunctionComponent<IProps> = (props) => {
                             className="Editor3-styleButton Editor3-styleButton--short"
                             onClick={removeCol}
                         >
-                            <i className="icon-minus-sign" />
+                            <IconV2 name="circle-minus" />
                         </span>
 
                         <span className="Editor3-styleButton" onClick={addColAfter}>
-                            <i className="icon-plus-sign" />
+                            <IconV2 name="circle-plus" />
                             {' '}{gettext('column')}
                         </span>
                     </>

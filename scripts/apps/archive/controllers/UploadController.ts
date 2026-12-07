@@ -7,6 +7,27 @@ import {fileUploadErrorModal} from './file-upload-error-modal';
 import {showModal} from '@sourcefabric/common';
 import {sdApi} from 'api';
 import {COMPANION_FIELD_IDS, FIELD_ID_TO_STORED_FIELD} from 'apps/authoring-react/data-layer-constants';
+import {getSpriteIconPixels} from 'superdesk-ui-framework/react';
+
+// Sprite icon for each upload type that has no image preview.
+const THUMBNAIL_ICONS: {[cssType: string]: string} = {
+    image: 'image',
+    video: 'video',
+    audio: 'volume-2',
+};
+
+function getThumbnailIconName(cssType: string): string {
+    return THUMBNAIL_ICONS[cssType] ?? 'file';
+}
+
+// Thumbnails are inserted with ng-bind-html, so they carry the sprite markup rather than <sd-icon-v2>.
+function getThumbnailIcon(cssType: string): string {
+    const pixels = getSpriteIconPixels('x-large');
+    const name = getThumbnailIconName(cssType);
+
+    return `<svg class="sd-icon-v2" width="${pixels}" height="${pixels}" focusable="false" aria-hidden="true">`
+        + `<use href="#icon-${name}"></use></svg>`;
+}
 
 interface IStagedUpload {
     _id: string;
@@ -156,6 +177,7 @@ export function UploadController(
 
         return 'icon-' + (item.cssType === 'image' ? 'photo' : item.cssType);
     };
+    $scope.getThumbnailIconName = getThumbnailIconName;
     $scope.invokeImagesInput = () => {
         var el: HTMLElement = document.querySelector('#images-input');
 
@@ -530,7 +552,7 @@ export function UploadController(
                     $scope.$applyAsync(() => {
                         item.thumbnailUrl = uri;
                         item.thumbnailHtml = uri
-                            ? `<img src="${uri}" />` : `<i class="icon--2x icon-${item.cssType}"></i>`;
+                            ? `<img src="${uri}" />` : getThumbnailIcon(item.cssType);
                     });
                 }).catch(() => {
                     notify.warning(gettext('Unable to generate a preview for {{filename}}.', {filename: file.name}));

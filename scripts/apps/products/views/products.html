@@ -1,5 +1,5 @@
 <div class="sd-page__flex-helper products-content" ng-controller="ProductsConfigCtrl">
-    <div class="sd-page__header">
+    <div class="subnav subnav--boxed subnav--faded my-0 px-1-5">
         <sd-search-handler ng-model="search.name" data-debounce="200"></sd-search-handler>
         <div class="sortbar">
             <span class="lab" translate>Product Type: </span>
@@ -11,15 +11,15 @@
                 </select>
             </div>
         </div>
-        <span class="sd-page__element-grow"></span>
+        <span class="subnav__element-grow"></span>
         <button class="btn btn--primary" ng-click="newProduct()">
-            <i class="icon-plus-sign icon--white"></i>{{ :: 'Add New' | translate }}
+            <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>{{ :: 'Add New' | translate }}
         </button>
     </div>
 
     <div class="sd-page__content">
         <ul class="sd-list-item-group sd-list-item-group--space-between-items" style="max-width: 1000px;">
-            <li ng-repeat="product in products| productsBy:search as filtered_products track by product._id" class="sd-list-item sd-shadow--z1">
+            <li ng-repeat="product in products| productsBy:search as filtered_products track by product._id" class="sd-list-item shadow--z1">
                 <div class="sd-list-item__border"></div>
                 <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                     <div class="sd-list-item__row">
@@ -28,11 +28,11 @@
                     </div>
                 </div>
                 <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
-                    <button class="icn-btn" ng-click="edit(product)" title="{{:: 'Edit product' | translate }}"><i class="icon-pencil"></i></button>
-                    <button class="icn-btn" ng-click="remove(product)" title="{{:: 'Remove product' | translate }}"><i class="icon-trash"></i></button>
+                    <button class="icn-btn" ng-click="edit(product)" title="{{:: 'Edit product' | translate }}"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                    <button class="icn-btn" ng-click="remove(product)" title="{{:: 'Remove product' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </li>
-            <li ng-show="products.length > 0 && !filtered_products.length" class="sd-list-item sd-list-item--no-hover sd-shadow--z1">
+            <li ng-show="products.length > 0 && !filtered_products.length" class="sd-list-item sd-list-item--no-hover shadow--z1">
                 <div class="sd-list-item__border"></div>
                 <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                     <div class="sd-list-item__row">

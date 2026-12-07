@@ -7,9 +7,9 @@ sd-suggest {
     box-sizing: border-box;
     max-width: $panel-width;
     width: 100%;
-    border: 1px solid var(--sd-colour-line--medium);
+    border: 1px solid var(--color-line-medium);
     z-index: 100;
-    background: var(--sd-item__main-Bg);
+    background: var(--color-item-bg-default);
     position: absolute;
     inset-block-start: 0px;
     inset-inline-start: -$panel-width;
@@ -29,14 +29,14 @@ sd-suggest {
     .live-suggest {
         &__header {
             inset-block-start:0;
-            background: var(--sd-item__main-Bg);
+            background: var(--color-item-bg-default);
 
-            h3 {color: $sd-text-label;}
+            h3 {color: var(--color-text-muted);}
 
             .close i:before {
                 cursor: pointer;
                 font-weight: bold;
-                color: $sd-text;
+                color: var(--color-text-default);
                 position: relative;
                 inset-block-start: 13px;
                 inset-inline-end: 18px;
@@ -52,7 +52,7 @@ sd-suggest {
 
                 .list-item-view.active .media-box {
                     &:hover {
-                        background-color: var(--sd-item__main-Bg--hover) !important;
+                        background-color: var(--color-item-bg-hover) !important;
                     }
                     background-color: transparent !important;
                     border-inline-end: none !important;
@@ -73,7 +73,7 @@ sd-suggest {
         padding: 10px 0 5px;
 
         label {
-            color: $sd-text-label;
+            color: var(--color-text-muted);
         }
 
         &__right {

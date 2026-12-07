@@ -11,9 +11,9 @@
         max-height: 170px;
         overflow-y: auto;
         overflow-x: hidden;
-        background: var(--color-dropdown-menu-Bg);
-        color: var(--color-text);
-        box-shadow: var(--sd-shadow__dropdown);
+        background: var(--menu-color-bg);
+        color: var(--color-text-default);
+        box-shadow: var(--menu-shadow);
         border-radius: 0 0 3px 3px;
         position: absolute;
         inset-block-start: 28px;
@@ -24,10 +24,10 @@
             font-family: $baseFontFamily;
             &:hover {
                 cursor: pointer;
-                background-color: var(--sd-colour-interactive--alpha-20);
+                background-color: var(--color-interactive-translucent-subtle);
             }
             &.active {
-                background-color: var(--sd-colour-interactive--alpha-30) !important;
+                background-color: var(--color-interactive-translucent-strong) !important;
             }
             .country_state_info {
                 font-weight: 500;

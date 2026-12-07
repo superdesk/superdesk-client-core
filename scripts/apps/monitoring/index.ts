@@ -23,6 +23,7 @@ import {reactToAngular1} from 'superdesk-ui-framework';
 import {MonitoringFilteringButtons} from './directives/MonitoringFilteringButtons';
 import {ArticlesList} from './directives/ArticlesListReact';
 import {MonitoringCustomFiltersDropdown} from './directives/MonitoringListFiltersDropdown';
+import {MonitoringFileTypeFilters} from './directives/MonitoringFileTypeFilters';
 import {ActiveFilterTags} from './directives/ActiveFilterTags';
 
 /**
@@ -56,6 +57,21 @@ angular.module('superdesk.apps.monitoring', [
             ],
             [],
             'height: 100%',
+        ),
+    )
+    .component('sdMonitoringFileTypeFilters',
+        reactToAngular1(
+            MonitoringFileTypeFilters,
+            [
+                'fileTypes',
+                'activeProfiles',
+                'activeFilters',
+                'hasFileType',
+                'setFileFilter',
+                'isContentProfileFilterActive',
+                'toggleContentProfileFilter',
+            ],
+            [],
         ),
     )
     .component('sdMonitoringListFiltersDropdown',

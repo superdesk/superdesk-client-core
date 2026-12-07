@@ -37,7 +37,7 @@ $split-modal-sidebar : 200px;
     grid-template-columns: auto 1fr;
     .sidebar {
         width: $split-modal-sidebar;
-        border-inline-end: 1px solid var(--sd-colour-line--medium);
+        border-inline-end: 1px solid var(--color-line-medium);
         grid-column: 1 / 2;
     }
     .main {
@@ -88,7 +88,7 @@ $split-modal-sidebar : 200px;
         .title {
             font-size: 11px;
             text-transform: none;
-            color: $sd-text;
+            color: var(--color-text-default);
             min-width: 0;
             @include text-bold();
         }
@@ -137,7 +137,7 @@ $split-modal-sidebar : 200px;
         flex: 0 0 auto;
         padding: 20px;
         & + .main {
-            border-inline-start: 1px solid var(--sd-colour-line--light);
+            border-inline-start: 1px solid var(--color-line-light);
         }
     }
     .main {
@@ -145,7 +145,7 @@ $split-modal-sidebar : 200px;
     }
     .main + .main {
         //left: 50%; inset-inline-end: 0;
-        border-inline-start: 1px solid var(--sd-colour-line--light);
+        border-inline-start: 1px solid var(--color-line-light);
     }
     .content {
         padding: 2rem;
@@ -168,7 +168,7 @@ $split-modal-sidebar : 200px;
                 border: 0;
                 margin-block-start: 2px;
                 -webkit-appearance: none;
-                [class^="icon-"], [class*=" icon-"] {
+                [class^="icon-"], [class*=" icon-"], .sd-icon-v2 {
                     width: 24px;
                     height: 24px;
                     font-size: 24px;
@@ -317,11 +317,11 @@ $split-modal-sidebar : 200px;
 }
 
 
-$sd-leftNav-bgColor: var(--sd-colour-panel-bg--100);
-$sd-leftNav-borderColor: var(--sd-colour-line--light);
-$sd-leftNavBtn-bgHoverColor: var(--sd-colour-interactive--alpha-20);
-$sd-leftNavBtn-bgActiveColor: var(--sd-colour-interactive--alpha-10);
-$sd-leftNavBtn-borderActive: 4px solid var(--sd-colour-interactive--active);
+$sd-leftNav-bgColor: var(--color-surface-muted);
+$sd-leftNav-borderColor: var(--color-line-light);
+$sd-leftNavBtn-bgHoverColor: var(--color-interactive-translucent-subtle);
+$sd-leftNavBtn-bgActiveColor: var(--color-interactive-translucent-subtle);
+$sd-leftNavBtn-borderActive: 4px solid var(--color-interactive-text);
 $sd-leftNavBtn-transition: background-color 0.2s ease-out, color 0.1s ease-out;
 
 .modal__body--with-navigation {
@@ -335,7 +335,7 @@ $sd-leftNavBtn-transition: background-color 0.2s ease-out, color 0.1s ease-out;
         li {
             button {
                 font-size: 1.3rem;
-                color: $sd-text;
+                color: var(--color-text-default);
                 padding: 1.6rem 3rem 1.6rem 3rem;
                 text-align: start;
                 min-width: 200px;
@@ -343,12 +343,12 @@ $sd-leftNavBtn-transition: background-color 0.2s ease-out, color 0.1s ease-out;
             }
             &:hover {
                 background-color: $sd-leftNavBtn-bgHoverColor;
-                color: $sd-text;
+                color: var(--color-text-default);
                 text-decoration: none;
             }
             &:active, &.active {
                 background-color: $sd-leftNavBtn-bgActiveColor;
-                color: $sd-blue;
+                color: var(--color-interactive-text);
             }
             &.active {
                 border-inline-end: $sd-leftNavBtn-borderActive;
@@ -377,10 +377,8 @@ $sd-leftNavBtn-transition: background-color 0.2s ease-out, color 0.1s ease-out;
 
 .modal-footer--flex,
 .modal__footer--flex {
-    // border: 1px solid var(--color-line__modal);
-    // padding: $sd-base-increment $sd-base-increment * 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: math.div($sd-base-increment, 2);
+    gap: var(--gap-0-5);
 }

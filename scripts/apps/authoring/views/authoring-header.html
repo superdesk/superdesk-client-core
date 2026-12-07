@@ -18,7 +18,7 @@
     <div class="authoring-header__holder" ng-controller="MetadataWidgetCtrl" ng-if="loaded">
         <div class="authoring-header__general-info">
             <div>
-                <i class="filetype-icon-{{ :: item.type}}" title="{{getArticleTypeLabel(item)}}" data-test-id="item-type-icon" data-test-value="{{ :: item.type }}"></i>
+                <sd-icon name=":: item.type" class-name="::'filetype-icon-' + item.type" title="{{getArticleTypeLabel(item)}}" data-test-id="item-type-icon" data-test-value="{{ :: item.type }}"></sd-icon>
             </div>
             <div ng-if="item.profile && !change_profile">
                 <span class="authoring-header__label" translate>PROFILE</span>
@@ -72,7 +72,7 @@
                     <span translate>MASTER</span><b style="font-size: 14px;" ng-if="item.broadcast.status"> !</b></span>
                 <div>
                     <a id="preview-master" ng-click="previewMasterStory()" title="{{ :: 'Preview master story' | translate }}" ng-app=""class="open-item">
-                        <i class="icon-external"></i>
+                        <sd-icon-v2 name="'external-link'"></sd-icon-v2>
                     </a>
                 </div>
             </div>
@@ -624,5 +624,5 @@
 </div>
 
 <div class="authoring-header__toggle-container">
-    <button class="authoring-header__toggle" ng-class="{active: isCollapsed}" ng-click="toggleCollapsed()" tabindex="-1"><i class="icon-chevron-up-thin"></i></button>
+    <button class="authoring-header__toggle" ng-class="{active: isCollapsed}" ng-click="toggleCollapsed()" tabindex="-1"><sd-icon-v2 name="'chevron-up'"></sd-icon-v2></button>
 </div>

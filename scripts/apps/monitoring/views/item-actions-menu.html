@@ -8,13 +8,13 @@
             ng-dblclick="stopEvent($event)"
             ng-show="active || open"
             aria-label="{{ :: 'More actions' | translate }}"
-            dropdown__toggle><i class="icon-dots-vertical"></i></button>
+            dropdown__toggle><sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2></button>
 
     <ul class="dropdown dropdown--align-right dropdown__menu more-activity-menu" ng-class="{open: open}">
         <li>
             <div class="dropdown__menu-label">
                 {{ :: 'Actions' | translate }}
-                <button class="dropdown__menu-close"><i class="icon-close-small"></i></button>
+                <button class="dropdown__menu-close"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
             </div>
         </li>
         <li ng-repeat-start="group in menuGroups"></li>
@@ -31,7 +31,7 @@
 
             <!-- Render actions from extensions -->
             <a ng-if="action.kind === 'extension-action'" ng-click="action.articleAction.onTrigger()">
-                <i ng-if="action.articleAction.icon" class="{{action.articleAction.icon}}"></i>
+                <sd-icon ng-if="action.articleAction.icon" name="action.articleAction.icon"></sd-icon>
                 <span>{{action.articleAction.label}}</span>
             </a>
         </li>

@@ -227,7 +227,7 @@ export class ListCard extends React.PureComponent<IProps, IState> {
                                                 </SimpleList>
                                                 {
                                                     itemsTotal > PREVIEW_ITEMS_COUNT && (
-                                                        <Text color="lighter" className="mb-0">
+                                                        <Text color="subdued" className="mb-0">
                                                             {
                                                                 gettext('+{{n}} more', {
                                                                     n: itemsTotal - PREVIEW_ITEMS_COUNT,

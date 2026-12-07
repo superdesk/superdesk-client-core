@@ -6,7 +6,7 @@
                 class="boxed-list__item boxed-list__item--comfortable"
                 data-test-id="packages-list-item">
                 <div class="boxed-list__item-media">
-                    <i class="icon-composite icon--2x"></i>
+                    <sd-icon-v2 name="'package'" size="'large'"></sd-icon-v2>
                 </div>
                 <div class="boxed-list__item-content">
                     <span class="sd-text__date-time sd-text__date-time--small"> {{ pitem.versioncreated}}</span>
@@ -18,7 +18,7 @@
                     </span>
                 </div>
                 <div class="boxed-list__slide-in-actions" ng-show="pitem.headline || pitem.slugline">
-                    <button class="icn-btn" ng-click="openPackage(pitem)"><i class="icon-pencil"></i></button>
+                    <button class="icn-btn" ng-click="openPackage(pitem)"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
                 </div>
             </li>
         </ul>

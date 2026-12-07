@@ -17,7 +17,7 @@ export class ListItemGroup extends React.PureComponent<IProps> {
             {
                 'sd-list-item-group--space-between-items': this.props.spaceBetweenItems,
                 'sd-list-item-group--margin': this.props.margin,
-                [`sd-shadow--z${this.props.shadow}`]: this.props.shadow,
+                [`shadow--z${this.props.shadow}`]: this.props.shadow,
             },
         );
 

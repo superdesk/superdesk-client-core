@@ -9,6 +9,7 @@ import {
     openActionsMenu,
     isCheckAllowed,
 } from '../helpers';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc React
@@ -63,7 +64,7 @@ export class MarkedDesksInfo extends React.Component<any, any> {
                     ? (
                         <div className="highlights-list dropdown">
                             <button className="dropdown__toggle" data-test-id="mark-for-desk--bell">
-                                <i className="icon-bell" />
+                                <IconV2 name="bell" />
                             </button>
                         </div>
                     )
@@ -83,8 +84,7 @@ export class MarkedDesksInfo extends React.Component<any, any> {
         // eslint-disable-next-line react/no-find-dom-node
         const thisNode = ReactDOM.findDOMNode(this) as HTMLElement;
 
-        const icon = thisNode.getElementsByClassName('icon-bell')[0] ||
-        thisNode.getElementsByClassName('icon-bell')[0];
+        const icon = thisNode.getElementsByClassName('sd-icon-v2')[0];
 
         openActionsMenu(elem, icon, this.props.item._id);
     }

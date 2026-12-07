@@ -166,8 +166,14 @@ async function expectLockedByYouRefusal(page: Page, label: string): Promise<void
     await expectErrorNotification(page, `${label}: packaged item is locked by you. Unlock it and try again`);
 }
 
+/**
+ * The framework DropZone carries `drop-zone` while it wraps items and `drop-zone-placeholder` while
+ * it is the empty upload panel; DropZone3 put `drop-zone` on both.
+ */
 function dropZone(authoring: Authoring, fieldId: string): Locator {
-    return authoring.fieldContainer(fieldId).getByTestId('drop-zone').last();
+    const field = authoring.fieldContainer(fieldId);
+
+    return field.getByTestId('drop-zone').or(field.getByTestId('drop-zone-placeholder')).last();
 }
 
 // the media field fetches a dropped item before adding it, so a drop lands after a round trip

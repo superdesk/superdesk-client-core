@@ -5,14 +5,14 @@
      ng-click="toggleClass(open, $event)">
 
     <button class="dropdown__toggle" dropdown__toggle>
-        <i class="{{className}} icon-open"></i>
+        <sd-icon name="className"></sd-icon>
     </button>
 
     <ul class="dropdown dropdown__menu highlights-list-menu" ng-class="{open: open}" ng-click="$event.stopPropagation()">
         <li>
             <div class="dropdown__menu-label" translate>Marked For</div>
             <button class="dropdown__menu-close" dropdown-toggle>
-                <i class="icon-close-small icon--white"></i>
+                <sd-icon-v2 name="'x'" class-name="'icon--white'"></sd-icon-v2>
             </button>
         </li>
         <li ng-repeat="mark in markObjects | orderBy: 'name' track by mark._id" title="{{ :: mark.name }}">

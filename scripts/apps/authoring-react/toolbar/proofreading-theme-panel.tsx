@@ -3,17 +3,16 @@ import {Select, Option, RadioButtonGroup} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {Spacer} from 'core/ui/components/Spacer';
 import {BackgroundColorSelector} from './theme-selector';
+import {IFontSizeOption} from './proofreading-theme-modal';
 import {getUiThemeFontSize, getUiThemeFontSizeHeading} from '../authoring-react';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {
-    getEditorThemeColor,
-    getEditorThemeColors,
-    getEditorThemeFonts,
-    getEditorThemeStyle,
+    EDITOR_FONTS,
+    IEditorFontKey,
+    getEditorFontFamily,
+    getEditorThemeDataTheme,
     IEditorTheme,
-    IEditorThemeFont,
-    IFontSizeOption,
-} from 'apps/authoring/authoring/editor-theme';
+} from 'apps/authoring/authoring/editor-themes';
 
 interface IPropsPanel {
     slot: 'default' | 'proofreading';
@@ -28,7 +27,7 @@ interface IFontOption {
     label: string;
 }
 
-const fontOptions: Array<IFontOption> = [
+export const fontOptions: Array<IFontOption> = [
     {value: 'small', label: 'S'},
     {value: 'medium', label: 'M'},
     {value: 'large', label: 'L'},
@@ -36,11 +35,11 @@ const fontOptions: Array<IFontOption> = [
 
 export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
     render(): React.ReactNode {
+        const fontFamily = getEditorFontFamily(this.props.theme.font);
         let classes = 'proofreading-panel-content__text-field';
         let headlineClasses = `${classes} proofreading-panel-content__text-field--headline`;
         let bodyClasses = `${classes} proofreading-panel-content__text-field--body`;
         let abstractClasses = `${classes} proofreading-panel-content__text-field--abstract`;
-        const themeStyle = getEditorThemeStyle(this.props.theme);
 
         return (
             <div className="proofreading-panel" data-test-id="proofreading-panel" data-test-value={this.props.slot}>
@@ -50,12 +49,12 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <Spacer justifyContent="start" alignItems="center" gap="4" noGrow>
                                 {
                                     (() => {
-                                        let badgeClasses: string = 'proofreading-panel__badge';
+                                        let badgeClasses: string = 'badge';
 
                                         if (this.props.badgeColor === 'green') {
-                                            badgeClasses += ' proofreading-panel__badge--green';
+                                            badgeClasses += ' badge--success';
                                         } else if (this.props.badgeColor === 'grey') {
-                                            badgeClasses += ' proofreading-panel__badge--grey';
+                                            badgeClasses += ' badge--light';
                                         } else {
                                             assertNever(this.props.badgeColor);
                                         }
@@ -77,26 +76,25 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <Select
                                 label={gettext('Font')}
                                 value={this.props.theme.font}
-                                onChange={(value) => {
+                                onChange={(value: IEditorFontKey) => {
                                     this.props.onChange({
                                         ...this.props.theme,
-                                        font: value as IEditorThemeFont,
+                                        font: value,
                                     });
                                 }}
                             >
-                                {getEditorThemeFonts().map((option) => {
+                                {EDITOR_FONTS.map((option) => {
                                     return <Option key={option.key} value={option.key}>{option.label}</Option>;
                                 })}
                             </Select>
                         </div>
 
                         <BackgroundColorSelector
-                            value={getEditorThemeColor(this.props.theme)}
-                            options={getEditorThemeColors()}
-                            onChange={(item) => {
+                            value={this.props.theme.theme}
+                            onChange={(theme) => {
                                 this.props.onChange({
                                     ...this.props.theme,
-                                    theme: item.key,
+                                    theme,
                                 });
                             }}
                         />
@@ -104,11 +102,8 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                 </div>
 
                 <div
-                    className="proofreading-panel-content"
-                    style={{
-                        backgroundColor: themeStyle.backgroundColor,
-                        color: themeStyle.textColor,
-                    }}
+                    className={`proofreading-panel-content sd-editor--theme-${this.props.theme.theme}`}
+                    data-theme={getEditorThemeDataTheme(this.props.theme.theme)}
                 >
                     <Spacer v gap="16">
                         <div className="proofreading-panel-content__block">
@@ -119,7 +114,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <div
                                 className={headlineClasses}
                                 style={{
-                                    fontFamily: themeStyle.fontFamily,
+                                    fontFamily: fontFamily,
                                     fontSize: getUiThemeFontSizeHeading(this.props.theme.headline),
                                 }}
                             >
@@ -150,7 +145,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <div
                                 className={abstractClasses}
                                 style={{
-                                    fontFamily: themeStyle.fontFamily,
+                                    fontFamily: fontFamily,
                                     fontSize: getUiThemeFontSize(this.props.theme.abstract),
                                 }}
                             >
@@ -183,7 +178,7 @@ export class ProofreadingThemePanel extends React.Component<IPropsPanel> {
                             <div
                                 className={bodyClasses}
                                 style={{
-                                    fontFamily: themeStyle.fontFamily,
+                                    fontFamily: fontFamily,
                                     fontSize: getUiThemeFontSize(this.props.theme.body),
                                 }}
                             >

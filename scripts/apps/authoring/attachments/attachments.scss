@@ -31,34 +31,27 @@
 				inset-block-end: 50%;
 
 				.round-box i.icon {
-					color: $sd-blue;
+					color: var(--color-primary-default);
 				}
 			}
 
 			.round-box {
-				display: block;
-				box-sizing: border-box;
-				padding-block-start: 16px;
-				height: 90px;
-				width: 90px;
-				background-color: var(--sd-item__main-Bg);
-				border-radius: var(--b-radius--full);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				height: calc(var(--base-increment) * 10); // 80px
+				width: calc(var(--base-increment) * 10); // 80px
+				color: var(--color-text-subdued);
+				background-color: var(--color-surface-faded);
+				border-radius: var(--radius-full);
 				margin: 0 auto;
-				box-shadow: 0 0 6px 1px rgba(0,0,0,0.12);
-
-				i.icon {
-					display: block;
-					width: 56px;
-					height: 48px;
-					margin: 1.4rem auto 0 auto;
-					font-size: 5.2rem;
-					color: var(--color-text-light);
-				}
 			}
 
 			.subtext {
-				margin: 16px 0;
-				color: var(--color-text-lighter);
+				margin: var(--space-2) 0;
+				color: var(--color-text-subdued);
+				text-align: center;
+				font-size: var(--font-size-sm);
 			}
 		}
 	}

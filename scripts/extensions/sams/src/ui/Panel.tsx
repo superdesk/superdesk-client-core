@@ -4,15 +4,14 @@ import classNames from 'classnames';
 interface IProps {
     children?: React.ReactNode;
     side?: 'left' | 'right';
-    background?: 'transparent' | 'light' | 'grey' | 'dark'; // defaults to light (white)
+    background?: 'transparent' | 'base' | 'muted' | 'subdued'; // defaults to base
 }
 
 export class Panel extends React.PureComponent<IProps> {
     render() {
         const classes = classNames('side-panel', {
             [`side-panel--${this.props.side}`]: this.props.side,
-            [`side-panel--${this.props.background}`]: this.props.background !== 'light' &&
-                this.props.background !== undefined,
+            [`side-panel--${this.props.background}`]: this.props.background !== undefined,
         });
 
         return (

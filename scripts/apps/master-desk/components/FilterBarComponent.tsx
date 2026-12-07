@@ -2,6 +2,7 @@ import {gettext} from 'core/utils';
 import React from 'react';
 
 import {IFilter} from './FilterPanelComponent';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     filters: IFilter;
@@ -25,7 +26,7 @@ export class FilterBarComponent extends React.Component<IProps, {}> {
                                 <li className="sd-search-tags__tag tag-label tag-label--highlight1" key={item}>
                                     {item}: ({this.props.filters[item]})
                                     <button className="tag-label__remove" onClick={() => this.props.removeFilter(item)}>
-                                        <i className="icon-close-small" /></button>
+                                        <IconV2 name="x" /></button>
                                 </li>
                             ) : null,
                         )}

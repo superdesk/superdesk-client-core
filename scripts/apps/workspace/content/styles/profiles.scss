@@ -17,7 +17,7 @@ sd-content-schema-editor {
             }
             > li.schema-item {
                 cursor: grab;
-                border: 1px solid var(--sd-colour-line--x-light);
+                border: 1px solid var(--color-line-x-light);
                 padding: 20px;
                 margin-block-end: 12px;
                 border-radius: 6px;
@@ -54,7 +54,7 @@ sd-content-schema-editor {
                 }
 
                 &:hover {
-                    background: var(--sd-item__main-Bg);
+                    background: var(--color-item-bg-default);
                     .header button {
                         opacity: 1
                     }
@@ -73,7 +73,7 @@ sd-content-schema-editor {
                     }
                 }
                 &.ui-sortable-helper {
-                    border-color: var(--sd-colour-interactive--alpha-50);
+                    border-color: var(--color-interactive-translucent-strong);
                     box-shadow: 0 2px 8px hsla(0, 0%, 0%, 0.24), 0 0 1px hsla(0, 0%, 0%, 0.1);
                     cursor: grabbing !important;
                     .dropdown--add-more {
@@ -118,5 +118,15 @@ sd-content-schema-editor {
                 margin-block-end: 0;
             }
         }
+    }
+}
+
+// The modal body is what scrolls. These boxes grow with their content, so they never scroll, but their
+// `overflow: auto` makes the sortable field list treat the closest one as its scroll container, and dragging
+// to an edge then doesn't scroll the modal.
+sd-content-profile-fields-config {
+    .sd-column-box--3,
+    .sd-column-box__main-column {
+        overflow: visible;
     }
 }

@@ -5,10 +5,10 @@
         <div class="preview-layout monitoring-preview-layout" sd-media-query min-width="700" element-class="narrowList" data-test-id="monitoring-view">
             <div class="content-list monitoring__content" ng-class="{'sd-loader': aggregate.loading}">
                 <div class="monitoring__toolbar-container" ng-if="hideMonitoringToolbar1 !== true || hideMonitoringToolbar2 !== true">
-                    <div class="subnav" ng-if="hideMonitoringToolbar1 !== true">
+                    <div class="subnav subnav--boxed my-0" ng-if="hideMonitoringToolbar1 !== true">
                         <div class="monitoring-backlink" ng-if="monitoring.singleGroup">
-                            <button sd-tooltip="{{ 'Back to original view' | translate }}" flow="right" class="navbtn navbtn--left" ng-click="monitoring.viewMonitoringHome()">
-                                <i class="icon-arrow-left"></i>
+                            <button sd-tooltip="{{ 'Back to original view' | translate }}" flow="right" class="navbtn" ng-click="monitoring.viewMonitoringHome()">
+                                <sd-icon-v2 name="'arrow-left'"></sd-icon-v2>
                             </button>
                         </div>
 
@@ -80,12 +80,12 @@
                         <!-- search not implemented for usage with custom data source -->
                         <div ng-if="customDataSource == null" class="flat-searchbar extended monitoring-flat-searchbar">
                             <div class="search-handler" ng-class="{'search-handler--left-border': !monitoring.singleGroup}">
-                                <label for="search-input" class="trigger-icon"><i class="icon-search"></i></label>
+                                <label for="search-input" class="trigger-icon"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
                                 <input id="search-input" type="text" placeholder="{{ 'Search' | translate }}" ng-model="query"
                                        ng-keyup="aggregate.searchOnEnter($event, query)">
-                                <button class="search-close" ng-click="aggregate.search(query = null)" ng-class="{visible: query}" aria-label="{{ 'Clear search' | translate }}"><i class="icon-remove-sign"></i></button>
+                                <button class="search-close" ng-click="aggregate.search(query = null)" ng-class="{visible: query}" aria-label="{{ 'Clear search' | translate }}"><sd-icon-v2 name="'circle-x'"></sd-icon-v2></button>
                                 <button class="search-start" ng-click="aggregate.search(query);" ng-class="{visible: query}" aria-label="{{ 'Start search' | translate }}">
-                                    <i class="icon-chevron-right-thin"></i>
+                                    <sd-icon-v2 name="'chevron-right'"></sd-icon-v2>
                                 </button>
                             </div>
                         </div>
@@ -97,7 +97,7 @@
                                         ng-click="refreshGroup(monitoring.singleGroup)"
                                         class="btn btn--primary btn--icon-only-circle btn--small"
                                         sd-tooltip="{{ 'Refresh' | translate }}" flow="left" class="navbtn" aria-label="{{ 'Refresh content' | translate }}">
-                                    <i class="icon-repeat"></i>
+                                    <sd-icon-v2 name="'repeat'"></sd-icon-v2>
                                 </button>
                             </div>
                             <button
@@ -107,7 +107,7 @@
                                 aria-label="{{ 'Monitoring settings' | translate }}"
                                 data-test-id="monitoring-settings-button"
                             >
-                                <i class="icon-settings"></i>
+                                <sd-icon-v2 name="'settings'"></sd-icon-v2>
                             </button>
 
                             <sd-monitoring-filtering-buttons
@@ -132,45 +132,22 @@
                     </div>
 
                     <!-- hide-monitoring-toolbar-2 is used for spike and highlights view -->
-                    <div ng-hide="hideMonitoringToolbar2 === true" sd-media-query min-width="700" class="subnav">
+                    <div ng-hide="hideMonitoringToolbar2 === true" class="subnav subnav--boxed subnav--faded my-0 ps-1-5">
 
                         <!-- filtering by file type not implemented for usage with custom data source -->
-                        <div ng-if="(!elementState || elementState === 'comfort') && customDataSource == null" class="button-list button-list--padded" data-test-id="monitoring-filter-buttons">
-                            <a href="" ng-repeat="fileType in aggregate.fileTypes" ng-click="aggregate.setFileFilter(fileType.type)" class="toggle-button" ng-class="{'toggle-button--active': aggregate.hasFileType(fileType.type)}" title="{{ fileType.label }}" aria-label="{{ fileType.label }}" data-test-id="{{'file-type-filter--' + fileType.type}}">
-                                <span ng-if="fileType.type === 'all'" class="toggle-button__text toggle-button__text--all">{{ fileType.label }}</span>
-                                <i ng-if="fileType.type !== 'all'" class="toggle-button__icon filetype-icon-{{fileType.type}}" aria-hidden="true"></i>
-                            </a>
+                        <sd-monitoring-file-type-filters
+                            ng-if="customDataSource == null"
+                            file-types="aggregate.fileTypes"
+                            active-profiles="aggregate.activeProfiles"
+                            active-filters="aggregate.activeFilters"
+                            has-file-type="aggregate.hasFileType"
+                            set-file-filter="aggregate.setFileFilter"
+                            is-content-profile-filter-active="aggregate.isContentProfileFilterActive"
+                            toggle-content-profile-filter="aggregate.toggleContentProfileFilter"
+                        ></sd-monitoring-file-type-filters>
 
-                            <a
-                                href=""
-                                ng-repeat="profile in aggregate.activeProfiles"
-                                ng-if="profile.icon != null"
-                                ng-click="aggregate.toggleContentProfileFilter(profile)"
-                                class="toggle-button"
-                                ng-class="{'toggle-button--active': aggregate.isContentProfileFilterActive(profile._id)}"
-                                title="{{ profile.label }}"
-                                aria-label="{{ profile.label }}"
-                            >
-                                <i class="toggle-button__icon icon-{{profile.icon}}" aria-hidden="true"></i>
-                            </a>
-                        </div>
-
-                        <div class="dropdown dropdown--align-left dropdown--compact-state" dropdown  ng-if="elementState === 'compact'" sd-tooltip="{{ 'Filter file types' | translate }}" flow="right">
-                                <button class="navbtn dropdown__toggle" dropdown__toggle aria-label="{{ 'More actions' | translate }}"><i class="icon-dots"></i></button>
-                                <ul class="dropdown__menu">
-                                    <li><span class="dropdown__menu-label" translate>File types</span></li>
-                                    <li ng-repeat="fileType in aggregate.fileTypes"
-                                        ng-click="aggregate.setFileFilter(fileType.type)"
-                                        ng-class="{'dropdown__menu-item--active': aggregate.hasFileType(fileType.type)}"
-                                        title="{{ fileType.label }}">
-                                        <button>
-                                            <span ng-if="fileType.type === 'all'" class="toggle-button__text--all" translate>all</span>
-                                            <span ng-if="fileType.type !== 'all'"><i class="filetype-icon-{{fileType.type}}"></i>&nbsp;{{fileType.label}}</span>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        <div class="subnav__stretch-bar"></div>
+                        <!-- the filters stretch to fill the bar, so the gap is only needed without them -->
+                        <div class="subnav__stretch-bar" ng-if="customDataSource != null"></div>
 
                         <!-- sorting not implemented for usage with custom data source -->
                         <div sd-item-sortbar class="sortbar-container"></div>
@@ -181,12 +158,12 @@
                                 dropdown__toggle
                                 class="navbtn dropdown__toggle"
                             >
-                                <i ng-class="{'icon-list-view': !monitoring.viewColumn && (!view || view === 'compact'), 'icon-grid-view': view === 'photogrid', 'icon-kanban-view': monitoring.viewColumn, 'icon-unordered-list': view === 'compact-configurable'}"></i>
+                                <sd-icon-v2 name="!monitoring.viewColumn && (!view || view === 'compact') ? 'layout-list' : view === 'compact-configurable' ? 'list' : view === 'photogrid' ? 'layout-grid' : monitoring.viewColumn ? 'kanban' : ''"></sd-icon-v2>
                             </button>
                             <ul class="dropdown__menu">
                                 <li ng-repeat="availableView in availableViews">
                                     <button ng-click="switchView(availableView.id)">
-                                        <i class="icon-{{availableView.icon}}"></i>{{availableView.label}}
+                                        <sd-icon name="availableView.icon"></sd-icon>{{availableView.label}}
                                     </button>
                                 </li>
                             </ul>
@@ -198,25 +175,25 @@
                         </div>
 
                         <div class="dropdown dropdown--align-right dropdown--compact-state" dropdown  ng-if="type === 'monitoring'">
-                            <button class="navbtn dropdown__toggle" aria-label="{{ 'More actions' | translate }}" dropdown__toggle><i class="icon-dots-vertical"></i></button>
+                            <button class="navbtn dropdown__toggle" aria-label="{{ 'More actions' | translate }}" dropdown__toggle><sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2></button>
                             <ul class="dropdown__menu">
                                 <li ng-if="type === 'monitoring'">
                                     <button ng-click="aggregate.edit('reorder', true)">
-                                        <i class="icon-switches"></i>
+                                        <sd-icon-v2 name="'sliders-horizontal'"></sd-icon-v2>
                                         &nbsp;<span translate>Rearrange Groups</span>
                                     </button>
                                 </li>
 
                                 <li ng-if="type === 'monitoring' && aggregate.settings.type === 'workspace'">
                                     <button ng-click="initWorkspaceRename(workspace)">
-                                        <i class="icon-pencil"></i>
+                                        <sd-icon-v2 name="'pencil'"></sd-icon-v2>
                                         &nbsp;<span translate>Rename workspace</span>
                                     </button>
                                 </li>
 
                                 <li ng-if="type === 'monitoring' && aggregate.settings.type === 'workspace'">
                                     <button ng-click="workspaces.confirmAndDelete(workspace)">
-                                        <i class="icon-trash"></i>
+                                        <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                                         &nbsp;<span translate>Delete workspace</span>
                                     </button>
                                 </li>

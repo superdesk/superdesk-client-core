@@ -50,7 +50,7 @@ export class AIActionResult extends React.PureComponent<IProps> {
         return (
             <Spacer v gap="0" noWrap>
                 {outputFieldMissing && (
-                    <Text size="small" color="light">
+                    <Text size="small" color="muted">
                         {gettext(
                             'The {{field}} field is not in this content profile, so answers can only be copied.',
                             {field: outputFieldLabel},
@@ -66,7 +66,7 @@ export class AIActionResult extends React.PureComponent<IProps> {
                             </Text>
 
                             {suggestion.over_limit && (
-                                <Text size="small" color="light">
+                                <Text size="small" color="muted">
                                     {gettext('Longer than the character limit of this action.')}
                                 </Text>
                             )}

@@ -2,7 +2,9 @@ import {gettext} from 'core/utils';
 import {reactToAngular1} from 'superdesk-ui-framework';
 import {MasterDeskApp} from './MasterDeskApp';
 
-const styles = 'margin-top: 48px';
+// The wrapper reactToAngular1 renders has to pass the content area's height through to the
+// React root; the shell's toolbar row already clears the top menu, so nothing to offset.
+const styles = 'height: 100%';
 
 angular.module('superdesk.apps.master-desk', [])
     .component('sdMasterDesk', reactToAngular1(MasterDeskApp, [], [], styles))

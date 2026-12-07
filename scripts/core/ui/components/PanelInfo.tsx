@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 /**
  * @ngdoc react
@@ -9,7 +10,7 @@ import PropTypes from 'prop-types';
 const PanelInfo: React.StatelessComponent<any> = ({heading, description}) => (
     <div className="panel-info">
         <div className="panel-info__icon">
-            <i className="big-icon--comments" />
+            <IconV2 name="message-square-text" size="medium" />
         </div>
         {heading &&
             <h3 className="panel-info__heading">{heading}</h3>

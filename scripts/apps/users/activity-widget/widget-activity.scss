@@ -8,7 +8,7 @@
     .activity-holder {
         position: absolute;
         inset-inline-start: 0; inset-inline-end: 0; inset-block-start: 0; inset-block-end: 0;
-        background-color: var(--sd-colour__dashboard-widget-Bg);
+        background-color: var(--color-surface-muted);
         .shadow-list-holder {
             padding: 0 10px;
         }
@@ -22,7 +22,7 @@
                 span {
                     float: none;
                     padding: 3px 5px;
-                    color: $sd-text;
+                    color: var(--color-text-default);
                     text-transform: uppercase;
                     font-size: 11px;
                     @include text-semibold();

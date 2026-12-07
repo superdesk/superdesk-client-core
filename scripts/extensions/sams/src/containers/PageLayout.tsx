@@ -34,7 +34,7 @@ export class PageLayout extends React.PureComponent<IProps> {
                 )}
                 {this.props.leftPanel && (
                     <LeftPanel open={this.props.leftPanelOpen}>
-                        <Panel side="left" background="grey">
+                        <Panel side="left" background="subdued">
                             {this.props.leftPanel}
                         </Panel>
                     </LeftPanel>

@@ -4,4 +4,7 @@
 @import 'variables/typography';
 @import 'variables/colors';
 @import 'variables/dimensions';
-@import 'variables/misc';
+
+// Stacking order is a CSS custom property ladder, defined in
+// superdesk-ui-framework design-tokens/semantic/_semantic-elevation.scss —
+// use --z-index-* directly.

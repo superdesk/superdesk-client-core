@@ -1,4 +1,5 @@
 import React from 'react';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     type?: 'rounded' | 'square';
@@ -35,7 +36,7 @@ export class TagLabel extends React.Component<IProps> {
                                 className="tag-label__remove"
                                 data-test-id="tag-label--remove"
                             >
-                                <i className="icon-close-small" />
+                                <IconV2 name="x" />
                             </button>
                         ) : null
                 }

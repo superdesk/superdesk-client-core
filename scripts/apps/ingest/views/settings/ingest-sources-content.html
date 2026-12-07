@@ -1,8 +1,8 @@
 <div class="sd-page__flex-helper">
-    <div class="sd-page__header">
+    <div class="subnav subnav--boxed subnav--faded my-0 px-1-5">
         <div class="flat-searchbar extended">
             <div class="search-handler" >
-                <label for="search-input" class="trigger-icon"><i class="icon-search"></i></label>
+                <label for="search-input" class="trigger-icon"><sd-icon-v2 name="'search'"></sd-icon-v2></label>
                 <input id="search-input" type="text" placeholder="{{ :: 'Search' | translate }}" ng-model="query" ng-model-options="{debounce: 500}" ng-change="search(query)">
             </div>
         </div>
@@ -18,17 +18,17 @@
                 </li>
             </ul>
         </div>
-        <div class="sd-page__element-grow">
+        <div class="subnav__element-grow">
             <div sd-pagination items="providers"></div>
         </div>
         <button class="btn btn--primary" ng-click="edit()">
-            <i class="icon-plus-sign icon--white"></i><span translate>Add New</span>
+            <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2><span translate>Add New</span>
         </button>
     </div>
 
     <div class="sd-page__content">
         <ul class="sd-list-item-group sd-list-item-group--space-between-items" style="max-width: 1000px;">
-            <li class="sd-list-item sd-shadow--z1" ng-repeat="provider in providers._items" data-test-id="ingest-source" data-test-value="{{provider.name}}">
+            <li class="sd-list-item shadow--z1" ng-repeat="provider in providers._items" data-test-id="ingest-source" data-test-value="{{provider.name}}">
                 <div class="sd-list-item__border"></div>
                 <div class="sd-list-item__column sd-list-item__column--grow sd-list-item__column--no-border">
                     <div class="sd-list-item__row">
@@ -42,9 +42,9 @@
                     </div>
                 </div>
                 <div class="sd-list-item__action-menu sd-list-item__action-menu--direction-row">
-                    <button class="icn-btn" ng-click="gotoIngest(provider)" title="{{:: 'Go to items' | translate }}"><i class="icon-external"></i></button>
-                    <button class="icn-btn" ng-click="edit(provider)" title="{{:: 'Edit source' | translate }}" data-test-id="ingest-source--edit"><i class="icon-pencil"></i></button>
-                    <button class="icn-btn" ng-click="remove(provider)" ng-show="!provider.last_item_update" title="{{:: 'Remove source' | translate }}"><i class="icon-trash"></i></button>
+                    <button class="icn-btn" ng-click="gotoIngest(provider)" title="{{:: 'Go to items' | translate }}"><sd-icon-v2 name="'external-link'"></sd-icon-v2></button>
+                    <button class="icn-btn" ng-click="edit(provider)" title="{{:: 'Edit source' | translate }}" data-test-id="ingest-source--edit"><sd-icon-v2 name="'pencil'"></sd-icon-v2></button>
+                    <button class="icn-btn" ng-click="remove(provider)" ng-show="!provider.last_item_update" title="{{:: 'Remove source' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2></button>
                 </div>
             </li>
         </ul>
@@ -56,7 +56,7 @@
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" ng-show="provider._id"><span translate>Edit Source</span> "{{ provider.name}}"</h3>
         <h3 class="modal__heading" translate ng-hide="provider._id" translate>Add New Source</h3>
-        <a href="" class="icn-btn close" ng-click="cancel()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn close" ng-click="cancel()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
 
     <div class="modal__body">
@@ -112,7 +112,7 @@
                                 ng-click="addOrRemoveFileType(fileType.type, editForm)"
                                 class="toggle-button"
                                 ng-class="{'toggle-button--active': hasFileType(fileType.type)}">
-                                <i class="toggle-button__icon {{fileType.icon}}"></i>
+                                <sd-icon name="fileType.icon" class-name="'toggle-button__icon'"></sd-icon>
                             </a>
                         </div>
                     </div>

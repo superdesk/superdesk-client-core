@@ -91,7 +91,7 @@ export class ListPane extends React.PureComponent<IProps> {
                 <div className="flex-grow overflow-y-auto" data-test-id="content-list--items">
                     {
                         entries.length < 1 && !loading && (
-                            <Text align="center" weight="medium" size="large" color="lighter" className="mb-0 mt-4">
+                            <Text align="center" weight="medium" size="large" color="subdued" className="mb-0 mt-4">
                                 {gettext('Drag your articles here')}
                             </Text>
                         )

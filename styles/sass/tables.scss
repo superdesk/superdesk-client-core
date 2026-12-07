@@ -10,7 +10,7 @@
   width: 100%;
   border-collapse: collapse;
   border-spacing: 0;
-  background-color: $tableBackground;
+  background-color: var(--color-item-bg-default);
   margin-block-end: $baseLineHeight;
   // Cells
   th,
@@ -106,7 +106,7 @@
   tbody {
     tr:nth-child(odd) td,
     tr:nth-child(odd) th {
-      background-color: $tableBackgroundAccent;
+      background-color: var(--color-surface-muted);
     }
   }
 }
@@ -118,7 +118,7 @@
 .table {
   tbody tr:hover td,
   tbody tr:hover th {
-    background-color: $tableBackgroundHover;
+    background-color: var(--color-item-bg-hover);
   }
 }
 
@@ -126,10 +126,10 @@
 // STYLED TABLE
 // ------------
 .table.styled-table {
-    border-block-start: 2px solid var(--sd-colour-line--medium);
+    border-block-start: 2px solid var(--color-line-medium);
     th, td {
         vertical-align: middle;
-        background: var(--sd-item__main-Bg);
+        background: var(--color-item-bg-default);
         &.align-right {
             text-align: end;
         }
@@ -138,7 +138,7 @@
         font-size: 14px;
         font-weight: 500;
         padding: 11px;
-        color: var(--color-text);
+        color: var(--color-text-default);
     }
 }
 

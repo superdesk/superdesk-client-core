@@ -40,8 +40,8 @@ describe('editor3.components.embed-input', () => {
         const noop = () => ({});
         const wrapper = mount(<EmbedInput hidePopups={noop} onSubmit={noop} />, options);
 
-        expect(wrapper.find('.icon-ok').length).toBe(1);
-        expect(wrapper.find('.icon-close-small').length).toBe(1);
+        expect(wrapper.find('use[href="#icon-check"]').length).toBe(1);
+        expect(wrapper.find('use[href="#icon-x"]').length).toBe(1);
         expect(wrapper.find('.embed-dialog__error').length).toBe(0);
     });
 
@@ -50,7 +50,7 @@ describe('editor3.components.embed-input', () => {
         const onCancel = jasmine.createSpy();
         const wrapper = mount(<EmbedInput hidePopups={onCancel} />, options);
 
-        wrapper.find('.icon-close-small').simulate('click');
+        wrapper.find('use[href="#icon-x"]').simulate('click');
 
         expect(onCancel).toHaveBeenCalled();
     });

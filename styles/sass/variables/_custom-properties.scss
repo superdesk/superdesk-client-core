@@ -1,0 +1,31 @@
+// CSS custom properties
+// -----------------------------------------------------
+// Imported once from app.scss. Keep rules out of variables/_colors.scss:
+// that partial is imported by ~55 component stylesheets, and every rule in it
+// is emitted again in each one.
+
+:root {
+    --authoringHeaderBG: var(--color-surface-muted);
+    --sd-colour--locked-info: hsla(350, 70%, 50%, 1);
+    --sd-colour--locked-subnav: hsla(350, 70%, 90%, 1);
+
+    --sd-state-colour--navy: hsl(240, 92%, 43%);
+}
+
+[data-theme="dark-ui"] {
+    --authoringHeaderBG: var(--color-surface-muted);
+    --sd-colour--locked-info: hsla(350, 55%, 40%, 1);
+    --sd-colour--locked-subnav: hsla(350, 40%, 25%, 1);
+
+    --sd-state-colour--navy: hsl(240, 92%, 63%);
+}
+
+// Aliases of framework theme tokens are redeclared on every theme scope, as the
+// framework does, so they resolve against that scope's value instead of
+// inheriting the one resolved on :root.
+:root,
+[data-theme="light-ui"],
+[data-theme="dark-ui"],
+.dark-ui {
+    --color-text-error: var(--color-alert-text);
+}

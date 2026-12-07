@@ -1,8 +1,8 @@
 import React from 'react';
 import {Draggable, Droppable} from '@hello-pangea/dnd';
 import {IArticle, IPackageGroup, IPackageItem} from 'superdesk-api';
+import {DropZone} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
-import {DropZone3} from 'core/ui/components/drop-zone-3';
 import {DragHandle} from 'core/ui/components/drag-handle';
 import {getDroppedItem} from 'utils/dragging';
 import {PackageItemCard} from './package-item-card';
@@ -20,7 +20,9 @@ export class PackageGroupItems extends React.PureComponent<IProps> {
         const {group, readOnly} = this.props;
 
         return (
-            <DropZone3
+            <DropZone
+                appearance="plain"
+                data-test-id="drop-zone"
                 canDrop={() => !readOnly}
                 onDrop={(event) => {
                     const droppedItem = getDroppedItem(event);
@@ -93,7 +95,7 @@ export class PackageGroupItems extends React.PureComponent<IProps> {
                         </div>
                     )}
                 </Droppable>
-            </DropZone3>
+            </DropZone>
         );
     }
 }

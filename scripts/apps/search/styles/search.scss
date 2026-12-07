@@ -26,7 +26,7 @@
     .searchbar-flex-handler {
         width: 52px;
         flex-grow: 0;
-        background-color: $sd-background;
+        background-color: var(--color-surface-muted);
         .item-searchbar.focused {
             position: absolute;
             z-index: 10;
@@ -69,25 +69,35 @@
 }
 
 .filter-trigger {
-    width: 48px;
-    height: 48px;
-    line-height: 54px;
+    --item-size: 32px;
+    width: var(--item-size);
+    height: var(--item-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    background: hsla(214, 13%, 45%, 0.1);
+    background: transparent;
     flex-shrink: 0;
-    @include transition(all ease 0.1s);
+    transition: all ease 0.2s;
     overflow: hidden;
+    margin: var(--space-1);
+    border-radius: var(--radius-md);
     i {
-        @include opacity(60);
-        color: var(--color-icon-default);
+        opacity: 0.85;
+        color: var(--color-text-muted);
     }
     &:hover {
         cursor: pointer;
-    }
-    &--active {
-        background: var(--sd-colour-interactive--active);
         i {
-            color:white;
+            opacity: 1;
+        }
+    }
+    &.filter-trigger--active {
+        background: var(--color-interactive-default);
+        color: var(--color-text-ondark);
+        i {
+            color: var(--color-text-ondark);
+            opacity: 1;
         }
     }
 }
@@ -105,25 +115,29 @@
     }
 }
 
-.multi-action-bar {
-    position: absolute;
-    inset-block-start: 0;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    inset-inline-end: 0;
-    z-index: 3;
-    line-height: 48px;
-    padding: 0 16px;
-    animation: dropOut2 .3s cubic-bezier(0.695, 0.105, 0.285, 1.275) 1;
-    background-color: var(--sd-colour-bg__sliding-toolbar);
-    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.2);
+// The bar's visuals, positioning and the flex plumbing OverflowStack needs come from the
+// framework's .sliding-toolbar. What stays here is legacy button styling with no framework
+// equivalent, and the reactToAngular1 plumbing below.
+.sliding-toolbar {
+    // reactToAngular1 puts two elements between the flex area and the stack: the component
+    // element itself, and the div it renders React into. Both size to their content by
+    // default, which pins the stack to the width of its own items - it then measures that
+    // and concludes everything fits, whatever the bar's real width. They have to pass the
+    // available width down instead.
+    .sliding-toolbar__right sd-multi-action-bar-react,
+    .sliding-toolbar__right sd-multi-action-bar-react > div:first-child {
+        display: flex;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
     .navbtn {
         border: none;
         vertical-align: bottom;
     }
 
     #multi-select-count {
-        margin-inline-start: 15px;
+        margin-inline-start: var(--space-2);
     }
 
     .toggle {
@@ -131,43 +145,34 @@
         height: 23px;
         border: 0;
         padding: 0;
-        margin-inline-end: 10px;
+        margin-inline-end: var(--space-1-5);
         z-index: 3;
         line-height: 0;
         @include border-radius(23px);
-        box-shadow: 0 0 7px 0 rgba(0,0,0,0.3);
+        box-shadow: var(--shadow-z2);
         @include transition(transform 0.5s);
         i { height: 15px; }
         &.active {
             @include rotate(180deg);
         }
     }
+
     .right-stack {
-        margin-inline-end: -16px;
-    }
-}
-
-.multi-action-bar-inline {
-    display: flex;
-
-    .navbtn {
-        border: none;
+        margin-inline-end: calc(var(--space-2) * -1);
     }
 }
 
 .item-searchbar {
-    border-inline-start: 1px solid var(--sd-colour-line--light);
-    border-inline-end: 1px solid var(--sd-colour-line--light);
     position: relative;
     transition: all 0.2s ease;
     &:hover {
-        background-color: var(--sd-colour-bg__searchbar);
+        background-color: var(--color-surface-base);
     }
 
     &.focused {
-        background: var(--sd-colour-bg__searchbar);
-        box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50), inset 0 0 0 6px var(--sd-colour-interactive--alpha-20);
-        background-color: var(--sd-colour-bg__searchbar);
+        background: var(--color-surface-base);
+        box-shadow: inset 0 0 0 1px var(--color-interactive-translucent-strong), inset 0 0 0 6px var(--color-interactive-translucent-subtle);
+        background-color: var(--color-surface-base);
     }
     .search-icon {
         @include user-select(none);
@@ -176,15 +181,15 @@
         display: inline-block;
         opacity: 0.5;
         position: absolute;
-        width: $nav-height;
-        height: $nav-height;
+        width: var(--nav-height);
+        height: var(--nav-height);
         inset-block-start: 0;
         inset-inline-start: 0;
         display: flex;
         align-items: center;
         justify-content: center;
         i {
-            color: var(--color-icon-default);
+            color: var(--color-text-muted);
             margin-inline-start: 4px;
         }
     }
@@ -199,12 +204,12 @@
     }
 
     input {
-        height: $nav-height;
+        height: var(--nav-height);
         line-height: 100%;
         font-size: 14px;
         border: 0 !important;
-        padding: 0 $nav-height;
-        color: $sd-text;
+        padding: 0 var(--nav-height);
+        color: var(--color-text-default);
         background: none;
         &:focus, &:active {
             @include box-shadow(none !important);
@@ -212,7 +217,7 @@
         &::-webkit-input-placeholder,
         &::placeholder  {
             font-style: italic;
-            color: $sd-text-lighter;
+            color: var(--color-text-subdued);
         }
     }
 
@@ -242,22 +247,39 @@
 }
 
 
+// A floating card in the page, matching monitoring's .active-filter-bar.
 .search-tags {
     position: relative;
     z-index: 2;
-    padding: 0 0 0 20px;
-    box-shadow: 0 1px 0 var(--sd-colour-line--light), 0 1px 1px 0 rgba(0,0,0,0.1);
-    background-color: var(--sd-colour-panel-bg--000);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-1);
+    // The list items carry the block padding.
+    padding-inline: var(--space-1-5);
+    margin-block-start: var(--space-1);
+    margin-inline: var(--space-1);
+    background-color: var(--color-surface-base);
+    border-radius: var(--radius-lg);
+    // 24px labels + 8px block padding keep a one-row bar at 40px.
     .search-tags__list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         flex-grow: 1;
+        gap: var(--gap-0-5);
+        margin: 0;
+        padding-block: var(--space-1);
+        padding-inline: 0;
+        list-style: none;
+        // Each li holds several labels; let the labels be the flex items.
         li {
-            display: inline-block;
-            padding: 8px 0 6px 0;
+            display: contents;
         }
     }
     .tag-label {
         line-height: 1.8rem;
-        margin: 2px 1px 2px 0;
         span {
             opacity: 0.75;
             margin-inline-end: 0.5rem
@@ -274,6 +296,12 @@
             position: absolute;
             inset-inline-end: 10px; inset-block-start: 8px;
         }
+    }
+
+    // The bar is a card, so an empty one would still paint. The refresh variant keeps its
+    // button whether or not anything is tagged.
+    &:not(.refresh):not(:has(.tag-label)) {
+        display: none;
     }
 }
 
@@ -297,7 +325,7 @@
         }
     }
     .trigger-popup {
-        height: $nav-height - 1;
+        height: calc(var(--nav-height) - 1px);
         padding: 10px 10px 10px 15px;
         @include box-sizing(border-box);
         float: inline-start;
@@ -367,8 +395,8 @@
 
 .sortbar {
     .label-total {
-        margin: 0 math.div($sd-base-increment, 2);
-        background-color: var(--sd-colour-bg--09);
+        margin: 0 var(--space-0-5);
+        background-color: var(--badge-color-bg-light);
     }
 }
 
@@ -416,30 +444,6 @@
     }
 }
 
-.sd-grid-item__footer {
-    overflow: hidden;
-    .sd-grid-item__footer-block--multi-r {
-        overflow: hidden;
-        .sd-grid-item__footer-block-item {
-            flex-shrink: 1 !important;
-            overflow: hidden;
-        }
-    }
-    .sd-grid-item__footer-block-item {
-        flex-grow: 0;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        .state-label {
-            margin: 0 auto;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-}
-
-
 .workspace .main-section.search-page-container  {
 
     .preview-layout {
@@ -467,9 +471,12 @@
             opacity: 1;
             .content-item-preview {
                 inset-block-start: 0 !important;
+                inset-inline-end: 0;
                 position: relative;
-                width:100% !important;
-                height:100%;
+                margin-block: var(--panel-floating-inset);
+                margin-inline-end: var(--panel-floating-inset);
+                width: calc(100% - var(--panel-floating-inset)) !important;
+                height: calc(100% - 2 * var(--panel-floating-inset));
                 opacity: 1;
                 transition: opacity ease-in-out 0.4s;
                 transition-delay: 0.2s;
@@ -505,9 +512,9 @@
             opacity: 1;
             z-index: 3;
             .content-item-preview {
-                inset-block-start: 0 !important;
+                inset-block-start: var(--panel-floating-inset) !important;
                 position: absolute;
-                width: $sidepreview-width - 80;
+                width: calc(#{$sidepreview-width - 80} - 2 * var(--panel-floating-inset));
                 inset-inline-end: 80 - $sidepreview-width - 4;
                 opacity: 1;
                 transition: all ease-in-out 0.2s;
@@ -558,4 +565,12 @@
         max-width: 200px;
         max-height: 200px;
     }
+}
+
+// A real box rather than display: contents, which Chrome cannot focus.
+button.select-box {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
 }

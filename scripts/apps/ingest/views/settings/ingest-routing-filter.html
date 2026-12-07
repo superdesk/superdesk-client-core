@@ -5,7 +5,7 @@
             <span class="text-label" translate="">No content filter defined</span>
         </div>
         <a class="btn btn--primary btn--hollow btn--expanded" ng-click="showNewFilter = true;" ng-show="!selectedFilter">
-            <i class="icon-plus-sign"></i> {{:: 'Add filter' | translate }}
+            <sd-icon-v2 name="'circle-plus'"></sd-icon-v2> {{:: 'Add filter' | translate }}
         </a>
     </div>
 
@@ -14,7 +14,7 @@
             {{selectedFilter.name}}
             <div class="actions">
                 <button ng-click="clearSelectedFilter()" title="{{:: 'Remove filter' | translate }}">
-                    <i class="icon-trash"></i>
+                    <sd-icon-v2 name="'trash-2'"></sd-icon-v2>
                 </button>
             </div>
         </li>

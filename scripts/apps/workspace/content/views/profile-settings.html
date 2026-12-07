@@ -3,33 +3,32 @@
         <div class="sd-page__header sd-page__header--white">
             <h2 class="sd-page__page-heading" translate>Content Profiles</h2>
         </div>
-        <div class="sd-page__header">
+        <div class="subnav subnav--boxed subnav--faded mt-0 mb-1 px-1-5">
             <sd-search-handler ng-model="query.label" data-debounce="200"></sd-search-handler>
 
-            <div class="sd-check-button__group sd-check-button__group--left" style="flex-wrap: nowrap;">
+            <div class="sd-check-button__group sd-check-button__group--no-wrap flex-grow-0 ms-2">
                 <div class="sd-check__wrapper" ng-repeat="type in contentProfileTypes track by type.value">
                     <button class="sd-checkbox sd-checkbox--button-style sd-checkbox--radio"
                         ng-click="toggleContentProfileFilter(type.value)"
                         ng-class="{'checked': contentTypeFilter === type.value}"
                     >
-                        <i class="{{getContentProfileIconByProfileType(type.value)}}"></i>
+                        <sd-icon-v2 name="getContentProfileIconByProfileType(type.value)"></sd-icon-v2>
                     </button>
                 </div>
             </div>
 
-            <span class="button-group__divider button-group__divider--small button-group__divider--border sd-margin-l--2"></span>
+            <span class="button-group__divider button-group__divider--small button-group__divider--border mx-2"></span>
 
             <sd-switch ng-model="active_only"></sd-switch><label>{{:: 'Active only'| translate}}</label>
 
-            <span class="sd-page__element-grow"></span>
-            <button id="add-new-content-profile" class="btn btn--primary" ng-click="ctrl.toggleCreate()" data-close="cancel()">
-                <i class="icon-plus-sign icon--white"></i>{{ :: 'Add New' | translate }}
+            <button id="add-new-content-profile" class="btn btn--primary ms-2" ng-click="ctrl.toggleCreate()" data-close="cancel()">
+                <sd-icon-v2 name="'circle-plus'" class-name="'icon--white'"></sd-icon-v2>{{ :: 'Add New' | translate }}
             </button>
         </div>
 
         <div class="sd-page__content profile-settings desk-settings">
-            <div class="flex-grid box wrap-items small-1 medium-3 large-4 xlarge-6">
-                <div class="flex-item card-box"
+            <div class="sd-grid-list sd-grid-list--medium m-0">
+                <div class="card-box"
                     ng-repeat="type in ctrl.items| orderBy: 'label' | filter: query track by type._id"
                     ng-class="{inactive: !type.enabled}"
                     ng-show="(!active_only || (active_only && type.enabled)) && (contentTypeFilter == null || contentTypeFilter === type.type)"
@@ -37,21 +36,27 @@
                     data-test-value="{{type.label}}"
                 >
                     <div class="card-box__header">
+                        <div class="card-box__heading sd-d-flex sd-flex-align-items-center">
+                            <sd-icon ng-if="type.icon == null" name="getContentProfileIconByProfileType(type.type)" class-name="'icon--white sd-margin-r--1'"></sd-icon>
+                            <sd-icon
+                                ng-if="type.icon != null"
+                                name="type.icon"
+                                class-name="'icon--white sd-margin-r--1'"
+                                data-test-id="icon"
+                                data-test-value="{{type.icon}}"
+                            ></sd-icon>
+                            {{ type.label}}
+                        </div>
                         <div class="dropdown" dropdown data-test-id="content-profile-actions-popover">
-                            <button class="dropdown__toggle" dropdown__toggle aria-label="{{:: 'Actions' | translate }}" data-test-id="content-profile-actions">
-                                <i class="icon-dots-vertical"></i>
+                            <button class="icn-btn icn-btn--small dropdown__toggle" dropdown__toggle aria-label="{{:: 'Actions' | translate }}" data-test-id="content-profile-actions">
+                                <sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2>
                             </button>
                             <ul class="dropdown__menu more-activity-menu pull-right" data-test-id="content-profile-actions--options">
                                 <li><div class="dropdown__menu-label" translate>Actions</div></li>
                                 <li class="dropdown__menu-divider"></li>
-                                <li><button ng-click="ctrl.toggleEdit(type)" title="{{:: 'Edit Content Profile' | translate }}" aria-label="Edit"><i class="icon-pencil"></i>{{:: 'Edit'| translate}}</button></li>
-                                <li><button ng-click="ctrl.delete(type)" ng-disabled="type.is_used" title="{{:: type.is_used ? 'Sorry, but profile is in use.' : 'Remove Content Profile' | translate }}"><i class="icon-trash"></i>{{:: 'Remove'| translate}}</button></li>
+                                <li><button ng-click="ctrl.toggleEdit(type)" title="{{:: 'Edit Content Profile' | translate }}" aria-label="Edit"><sd-icon-v2 name="'pencil'"></sd-icon-v2>{{:: 'Edit'| translate}}</button></li>
+                                <li><button ng-click="ctrl.delete(type)" ng-disabled="type.is_used" title="{{:: type.is_used ? 'Sorry, but profile is in use.' : 'Remove Content Profile' | translate }}"><sd-icon-v2 name="'trash-2'"></sd-icon-v2>{{:: 'Remove'| translate}}</button></li>
                             </ul>
-                        </div>
-                        <div class="card-box__heading sd-d-flex sd-flex-align-items-center">
-                            <i ng-if="type.icon == null" class="icon--white sd-margin-r--1 {{getContentProfileIconByProfileType(type.type)}}"></i>
-                            <i ng-if="type.icon != null" class="icon--white sd-margin-r--1 icon-{{type.icon}}" data-test-id="icon" data-test-value="{{type.icon}}"></i>
-                            {{ type.label}}
                         </div>
                     </div>
                     <div class="card-box__content">
@@ -77,7 +82,7 @@
 <div sd-modal class="modal--large" data-model="creating" data-close="ctrl.toggleCreate()">
     <div class="modal__header modal__header--flex">
         <h3 class="modal__heading" translate>Add New Content Profile</h3>
-        <a href="" class="icn-btn" ng-click="ctrl.toggleCreate()"><i class="icon-close-small"></i></a>
+        <a href="" class="icn-btn" ng-click="ctrl.toggleCreate()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body">
         <form name="createForm">
@@ -87,8 +92,8 @@
                     Please note that only one content profile per content type other than text is allowed. If the content type is disabled, the limit is already reached.
                 </p>
 
-                <span class="sd-alert__info-btn sd-alert__info-btn--primary sd-shadow--z2" ng-click="showInfoLabel = true" ng-class="{'sd-alert__info-btn--hidden': showInfoLabel}">
-                    <i class="icon-info-large"></i>
+                <span class="sd-alert__info-btn sd-alert__info-btn--primary shadow--z2" ng-click="showInfoLabel = true" ng-class="{'sd-alert__info-btn--hidden': showInfoLabel}">
+                    <sd-icon-v2 name="'info'"></sd-icon-v2>
                 </span>
             </div>
 
@@ -105,7 +110,7 @@
                                 ng-class="{'btn--primary': type.value === new.type}"
                                 class="btn btn--icon-only"
                             >
-                                <i class="{{getContentProfileIconByProfileType(type.value)}}"></i>
+                                <sd-icon-v2 name="getContentProfileIconByProfileType(type.value)"></sd-icon-v2>
                             </button>
                         </div>
                     </div>
@@ -136,7 +141,7 @@
 <div sd-modal class="modal--large" data-model="editing" data-close="ctrl.toggleEdit()" data-test-id="'content-profile-editing-modal'">
     <div class="modal__header modal__header--flex">        
         <h3 class="modal__heading">{{ :: 'Editing' | translate }} "{{ editing.form.label}}"</h3>
-        <a href="" class="modal__close icn-btn" ng-click="ctrl.toggleEdit()"><i class="icon-close-small"></i></a>
+        <a href="" class="modal__close icn-btn" ng-click="ctrl.toggleEdit()"><sd-icon-v2 name="'x'"></sd-icon-v2></a>
     </div>
     <div class="modal__body sd-padding--0 sd-padding-t--2" data-test-id="content-profile-edit-view">
         <form name="editForm">
@@ -170,7 +175,7 @@
                     <div class="d-flex items-center gap-1">
                         <span ng-model="editing.form.embeddable" sd-switch></span>
                         <label style="margin: 0">{{:: 'Can be embedded' | translate }}</label>
-                        <i class="icon-info-sign" title="{{:: 'If enabled, it will be possible to embed articles using this content profile into other articles that accept embeds (configurable in content profile field settings)' | translate }}"></i>
+                        <sd-icon-v2 name="'info'" title="{{:: 'If enabled, it will be possible to embed articles using this content profile into other articles that accept embeds (configurable in content profile field settings)' | translate }}"></i>
                     </div>
                 </div>
 

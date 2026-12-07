@@ -50,7 +50,7 @@ export class WorkingDayView extends React.PureComponent<IProps> {
                     <SpacerBlock h gap="4" />
 
                     {/** PR-TODO: exact color variable needed */}
-                    <Divider length="50%" color="var(--color-text-light)" />
+                    <Divider length="50%" color="var(--color-text-muted)" />
 
                     <SpacerBlock h gap="4" />
 
@@ -143,7 +143,7 @@ export class WorkingDayView extends React.PureComponent<IProps> {
 
                     {
                         modifiedBySomeoneElseWarning != null && (
-                            <Text color="lighter" size="x-small" noMargin>
+                            <Text color="subdued" size="x-small" noMargin>
                                 {modifiedBySomeoneElseWarning}
                             </Text>
                         )

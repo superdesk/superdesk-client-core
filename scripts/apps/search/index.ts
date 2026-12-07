@@ -70,7 +70,7 @@ angular.module('superdesk.apps.search', [
         'sdMultiActionBarReact',
         reactToAngular1(
             MultiActionBarReact,
-            ['articles', 'hideMultiActionBar', 'getCoreActions', 'compact'],
+            ['articles', 'hideMultiActionBar', 'getCoreActions'],
         ),
     )
 

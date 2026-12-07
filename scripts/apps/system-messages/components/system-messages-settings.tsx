@@ -11,6 +11,7 @@ import {Label} from 'superdesk-ui-framework/react/components/Label';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {ISystemMessage, RESOURCE} from '..';
 import {Page} from 'core/ui/components/Page';
+import {IconV2} from 'superdesk-ui-framework/react';
 
 const getTypeLabel = (type: ISystemMessage['type']) => {
     switch (type) {
@@ -115,7 +116,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Edit')}
                             aria-label={gettext('Edit')}
                         >
-                            <i className="icon-pencil" />
+                            <IconV2 name="pencil" />
                         </button>
 
                         <button
@@ -126,7 +127,7 @@ class ItemComponent extends React.PureComponent<IPropsGenericFormItemComponent<I
                             title={gettext('Remove')}
                             aria-label={gettext('Remove')}
                         >
-                            <i className="icon-trash" />
+                            <IconV2 name="trash-2" />
                         </button>
                     </div>
                 </ListItemActionsMenu>
@@ -145,7 +146,7 @@ export class SystemMessagesSettingsComponent extends React.PureComponent {
         );
 
         return (
-            <Page title={gettext('System Message')}>
+            <Page>
                 <ListComponent
                     ItemComponent={ItemComponent}
                     getFormConfig={() => formConfig}

@@ -8,7 +8,7 @@
                 <li class="sort-item clearfix" ng-repeat="item in group.items">
                     <div class="item-container">
                         <div sd-package-item-preview data-item="item" data-test-id="package-items" data-test-value="{{ item.slugline }}"></div>
-                        <button class="icn-btn remove" ng-click="remove(group.id, item.residRef)"><i class="icon-close-small"></i></button>
+                        <button class="icn-btn remove" ng-click="remove(group.id, item.residRef)"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
                     </div>
                 </li>
                 <li class="fake clearfix"><div></div></li>

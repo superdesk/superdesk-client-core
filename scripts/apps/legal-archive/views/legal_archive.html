@@ -3,7 +3,7 @@
          title="{{ :: 'Filters' | translate }}"
          aria-label="{{ :: 'Filters' | translate }}"
          ng-class="{'filter-trigger--active': openAdvanceSearch}">
-        <i class="icon-filter-large"></i>
+        <sd-icon-v2 name="'funnel'"></sd-icon-v2>
     </button>
 
     <div sd-searchbar></div>
@@ -13,13 +13,13 @@
     <div sd-legal-item-sortbar ng-if="elementState !== 'compact'" class="sortbar-container"></div>
 
     <div class="view-select">
-        <button tooltip="{{ :: 'switch to grid view' | translate }}" tooltip-placement="left"  ng-show="view !== 'photogrid'" ng-click="setview('photogrid')"><i class="icon-grid-view"></i></button>
-        <button tooltip="{{ :: 'switch to list view' | translate }}" tooltip-placement="left"  ng-show="view !== 'compact'" ng-click="setview('compact')"><i class="icon-list-view"></i></button>
+        <button tooltip="{{ :: 'switch to grid view' | translate }}" tooltip-placement="left"  ng-show="view !== 'photogrid'" ng-click="setview('photogrid')"><sd-icon-v2 name="'layout-grid'"></sd-icon-v2></button>
+        <button tooltip="{{ :: 'switch to list view' | translate }}" tooltip-placement="left"  ng-show="view !== 'compact'" ng-click="setview('compact')"><sd-icon-v2 name="'layout-list'"></sd-icon-v2></button>
     </div>
 
     <div class="button-stack right-stack" ng-if="elementState === 'compact'">
         <div class="dropdown dropdown--align-right dropdown--compact-state" dropdown>
-            <button class="navbtn dropdown__toggle" dropdown__toggle><i class="icon-dots-vertical"></i></button>
+            <button class="navbtn dropdown__toggle" dropdown__toggle><sd-icon-v2 name="'ellipsis-vertical'"></sd-icon-v2></button>
             <ul class="dropdown__menu">
                 <li><span class="dropdown__menu-label">{{:: 'Pagination' | translate}}</span></li>
                 <li>
@@ -41,7 +41,7 @@
             <ul>
                 <li translate>Search</li>
             </ul>
-            <button aria-label="{{ :: 'Close panel' | translate }}" class="doopen" ng-click="openAdvanceSearch = false"><i class="icon-close-small"></i></button>
+            <button aria-label="{{ :: 'Close panel' | translate }}" class="doopen" ng-click="openAdvanceSearch = false"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
         </div>
 
         <div class="content">
@@ -128,7 +128,7 @@
                         </li>
                     </ul>
                     <button ng-click="preview(null)" class="icn-btn close-preview" data-test-id="close-preview">
-                        <i class="icon-close-small"></i>
+                        <sd-icon-v2 name="'x'"></sd-icon-v2>
                     </button>
                 </header>
                 <div class="content" ng-if="selected.preview">

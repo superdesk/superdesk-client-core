@@ -6,7 +6,7 @@
 
 .settings-page {
     position: absolute;
-    inset-block-start: $topspace;
+    inset-block-start: 0;
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
@@ -22,7 +22,7 @@
             inset-inline-start:0;
             margin: 0;
             flex-direction: column;
-            background: $sd-background;
+            background: var(--color-surface-muted);
             border-inline-end: 1px solid #ddd;
             @include box-shadow(inset -3px 0 8px -3px rgba(0,0,0,0.1));
             overflow-y: auto;
@@ -39,17 +39,17 @@
                     }
                 }
                 &.active > a {
-                    border-color: var(--sd-colour-line--light);
+                    border-color: var(--color-line-light);
                     position: relative;
                     border-radius: 0 !important;
-                    color: var(--color-text-light);
+                    color: var(--color-text-muted);
                     &:hover {
                         background: #fff;
                     }
                 }
                 &:first-child {
                     >a {
-                        border-top-color: $sd-background !important;
+                        border-top-color: var(--color-surface-muted) !important;
                     }
                 }
             }
@@ -71,10 +71,10 @@
                         padding: 10px 20px;
                         h2 {
                             font-size: 16px;
-                            color: $sd-text;
+                            color: var(--color-text-default);
                             @include text-semibold();
                             float: inline-start;
-                            line-height: $nav-height - 20;
+                            line-height: calc(var(--nav-height) - 20px);
                         }
                     }
                     > .nav  {
@@ -185,17 +185,5 @@
     .sd-checkbox {
         margin-block-end: 5px;
         margin-inline-end: 4px;
-    }
-}
-
-.sd-page__header {
-    .nav-tabs {
-        padding: 0;
-        margin: 0 0 0 -10px;
-        box-shadow: none;
-    }
-    .flat-searchbar {
-        margin-inline-start: -20px; 
-        margin-inline-end: 20px;
     }
 }

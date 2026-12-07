@@ -1,5 +1,6 @@
 import React from 'react';
 import {IArticle} from 'superdesk-api';
+import {Icon} from 'superdesk-ui-framework/react';
 import {getViewImage} from 'core/helpers/item';
 import {ILegacyMultiSelect, IMultiSelectNew} from './ItemList';
 import {MultiSelectCheckbox} from './MultiSelectCheckbox';
@@ -16,9 +17,7 @@ interface IProps {
 export const PhotoDeskPreview: React.StatelessComponent<IProps> = (props) => {
     const {multiSelect} = props;
     const item = props.item;
-    const classType = 'sd-grid-item__type-icon filetype-icon-' + props.item.type;
-
-    let preview = <i className={classType} />;
+    let preview = <Icon name={item.type} scale="3x" className="sd-grid-item__type-icon" ariaHidden />;
     const thumnail = getViewImage(props.item);
 
     if (thumnail != null) {

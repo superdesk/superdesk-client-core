@@ -23,7 +23,7 @@ export const PhotoDeskFooter: React.StatelessComponent<IProps> = (props) => {
         <div className="sd-grid-item__footer">
             {
                 Array.isArray(fieldsLeft) === true && fieldsLeft.length > 0 ? (
-                    <div className="sd-grid-item__footer-block sd-grid-item__footer-block--multi-l">
+                    <div className="sd-grid-item__footer-block sd-grid-item__footer-block--left">
                         <PhotoDeskFields
                             fieldsConfig={fieldsLeft}
                             item={item}
@@ -35,7 +35,7 @@ export const PhotoDeskFooter: React.StatelessComponent<IProps> = (props) => {
             }
             {
                 Array.isArray(fieldsRight) === true && fieldsRight.length > 0 ? (
-                    <div className="sd-grid-item__footer-block sd-grid-item__footer-block--multi-r">
+                    <div className="sd-grid-item__footer-block sd-grid-item__footer-block--right">
                         <PhotoDeskFields
                             fieldsConfig={fieldsRight}
                             item={item}

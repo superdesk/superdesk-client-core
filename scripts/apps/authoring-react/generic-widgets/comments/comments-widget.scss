@@ -1,0 +1,96 @@
+// The new-comment field, styled like Angular authoring's (`.add-comment .new-comment` in
+// `apps/authoring/comments/comments.scss`). `react-mentions` derives these class names from the
+// `className` passed to `MentionsInput`.
+.comment-input__control {
+    // The textarea is absolutely positioned over the highlighter. Without this it fills the outer
+    // wrapper, border included, and its text lands 2px off the text drawn behind it.
+    position: relative;
+
+    // Two lines of text plus the padding.
+    min-block-size: calc(2 * var(--text-size-sm) * var(--l-height-md) + 2 * var(--space-1));
+
+    // Angular's field has a 2px border at rest as well. No token has that width.
+    border: 2px solid var(--input-color-border-focus);
+    border-radius: var(--radius-lg);
+    background-color: var(--input-color-bg-default);
+    color: var(--input-color-text-default);
+    font-size: var(--text-size-sm);
+    line-height: var(--l-height-md);
+
+    &:focus-within {
+        box-shadow: var(--input-shadow-focus);
+    }
+}
+
+// The textarea and the highlighter behind it, which draws the mention chips, must share the same
+// box, or the chips drift off the text. Their borders are zeroed inline in `mention.style.ts`,
+// where they override the library's own.
+.comment-input__highlighter,
+.comment-input__input {
+    padding: var(--space-1);
+}
+
+// The highlighter behind draws the text, so mentions can be coloured. The textarea on top only
+// takes the typing, the caret and the selection.
+.comment-input__input {
+    font: inherit;
+    color: transparent;
+    caret-color: var(--input-color-text-default);
+
+    &::placeholder {
+        color: var(--input-color-text-placeholder);
+    }
+}
+
+.comment-input__mention {
+    border-radius: var(--radius-xs);
+    background-color: var(--color-interactive-translucent-subtle);
+    color: var(--color-interactive-text);
+}
+
+// A #desk mention in a posted comment. @user mentions are `UserPopup`, which uses the shared
+// `.user-link` in the same colour.
+.comment__mention {
+    color: var(--color-interactive-text);
+}
+
+// The @user / #desk list, built from the framework's menu tokens. Its block padding is inline in
+// `mention.style.ts`, where it overrides the library's.
+.comment-input__suggestions {
+    margin-block-end: var(--space-0-5);
+}
+
+.comment-input__suggestions__list {
+    inline-size: 24rem;
+    max-block-size: var(--menu-max-height);
+    overflow-y: auto;
+    border-radius: var(--menu-radius);
+    background-color: var(--menu-color-bg);
+    box-shadow: var(--menu-shadow);
+}
+
+.comment-input__suggestions__item {
+    display: flex;
+    align-items: center;
+    gap: var(--menu-item-gap);
+    min-block-size: var(--menu-item-min-height);
+    padding-block: var(--menu-item-padding-block);
+    padding-inline: var(--menu-item-padding-inline);
+    font-size: var(--menu-item-font-size);
+    line-height: var(--menu-item-line-height);
+    color: var(--menu-item-color-text-default);
+    background-color: var(--menu-item-color-bg-default);
+    transition: var(--menu-item-transition);
+    cursor: pointer;
+
+    > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// `react-mentions` moves this with the mouse as well as the arrow keys, so it covers hover too.
+.comment-input__suggestions__item--focused {
+    background-color: var(--menu-item-color-bg-focus);
+}

@@ -31,11 +31,11 @@
         <div class="sd-grid-item" ng-repeat="item in pendingItems track by item.meta_id" data-test-id="pending-upload-item" style="z-index: 1;">
             <div class="sd-grid-item__thumb">
                 <img ng-if="item.thumbnailUrl" ng-src="{{item.thumbnailUrl}}" alt="{{item.file.name}}">
-                <i ng-if="!item.thumbnailUrl" class="icon--2x" ng-class="'icon-' + (item.cssType === 'image' ? 'photo' : item.cssType)" aria-hidden="true"></i>
+                <sd-icon-v2 ng-if="!item.thumbnailUrl" name="getThumbnailIconName(item.cssType)" size="'x-large'"></sd-icon-v2>
                 <button type="button" class="icn-btn sd-grid-item__remove"
                     ng-click="onRemoveItem(item.meta)" ng-disabled="saving || item.removing"
                     aria-label="{{'Remove item' | translate}}" data-test-id="remove-pending-upload">
-                    <i class="icon-close-small" aria-hidden="true"></i>
+                    <sd-icon-v2 name="'x'"></sd-icon-v2>
                 </button>
             </div>
             <div class="sd-grid-item__content">
