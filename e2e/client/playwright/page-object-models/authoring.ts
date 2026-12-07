@@ -234,14 +234,13 @@ export class Authoring {
     }
 
     /**
-     * Waits until every editor3 field in authoring-react passes its changes on. An editor3
-     * field starts doing that about a second after it renders, and text typed earlier
-     * never reaches `fieldsData`, so it is neither saved nor counted as a change.
+     * editor3 field takes quite some time to initialize in authoring-react.
+     * Until it initializes - typing inside it doesn't update `fieldsData` in authoring-react state.
      */
     public async waitForAuthoringReactToInitialize() {
         const fields = this.page.getByTestId('authoring-field');
 
-        // the fields of an item all render at once, so the first one means all are there
+        // without this the count below is 0 before any field renders
         await expect(fields.first()).toBeAttached();
         await expect(
             fields

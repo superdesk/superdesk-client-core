@@ -18,18 +18,14 @@ on:
 permissions:
   contents: read
 
-# A new push to a branch cancels that branch's older run. Long-lived branches are left out,
-# so every commit there keeps its own result. Under `workflow_call` the github context is the
-# caller's, so the repository check gives a run started from another repository its own group.
+# A new push cancels the branch's older run, except on long-lived branches.
+# The repository check exempts runs called from another repository (`workflow_call`).
 concurrency:
   group: client-core-e2e-${{ (github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-'))) && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) }}
 
 jobs:
   prepare-e2e-server:
-    # A pull request from a branch of this repository is already covered by its push run.
-    # Under `workflow_call` the event is the caller's, so the repository check keeps those runs.
-    if: github.event_name != 'pull_request' || github.repository != 'superdesk/superdesk-client-core' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
@@ -56,9 +52,6 @@ jobs:
         retention-days: 1
 
   prepare-e2e-client:
-    # A pull request from a branch of this repository is already covered by its push run.
-    # Under `workflow_call` the event is the caller's, so the repository check keeps those runs.
-    if: github.event_name != 'pull_request' || github.repository != 'superdesk/superdesk-client-core' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     env:
       # CI runs the e2e server on :5000 (docker-compose PORT default; no AirPlay
@@ -194,9 +187,8 @@ jobs:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
 
-    # The apt mirror sometimes serves these packages at 50 to 200 kB/s and stalls the install for
-    # minutes. Their .deb files are cached under a key of the exact versions apt would install,
-    # so the install steps below only download what changed since the cache was saved.
+    # The apt mirror is sometimes very slow (50 to 200 kB/s), so the .deb files are cached,
+    # keyed on the versions apt would install.
     - name: Resolve Playwright system deps
       id: playwright-deps
       continue-on-error: true
@@ -208,7 +200,7 @@ jobs:
           exit 0
         fi
         echo "packages=$(echo $packages)" >> "$GITHUB_OUTPUT"
-        # the bracketed version is the installed one, which differs between runner images
+        # drop the installed version in brackets, it differs between runner images
         key=$(apt-get install -s --no-install-recommends $packages | grep '^Inst ' | sed 's/ \[[^]]*\]//' | sort | sha256sum | cut -d' ' -f1)
         echo "key=$key" >> "$GITHUB_OUTPUT"
 
@@ -278,7 +270,7 @@ jobs:
       working-directory: e2e/server
 
   merge-playwright-reports:
-    if: ${{ !cancelled() && needs.playwright-e2e.result != 'skipped' }}
+    if: ${{ !cancelled() }}
     needs: [playwright-e2e]
     runs-on: ubuntu-latest
     defaults:

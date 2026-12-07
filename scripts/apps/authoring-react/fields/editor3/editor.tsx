@@ -58,10 +58,7 @@ interface IState {
      */
     ready: boolean;
 
-    /**
-     * Whether changes in the editor reach `onChange` yet.
-     * Text typed before that is not added to `fieldsData`.
-     */
+    // true once editor changes reach `onChange`; text typed earlier is lost
     subscribed: boolean;
 
     autocompleteSuggestions: Array<string>;
@@ -170,7 +167,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
                     }
                 });
 
-                // a timer from an earlier initialization must not mark the current store as subscribed
+                // ignore a timer left over from an earlier initialization
                 if (!this.unmountAbortController.signal.aborted && store === this.props.value.store) {
                     this.setState({subscribed: true});
                 }

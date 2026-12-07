@@ -6,16 +6,13 @@ on:
 permissions:
   contents: read
 
-# A new push to a branch cancels that branch's older run. Long-lived branches are left out,
-# so every commit there keeps its own result.
+# A new push cancels the branch's older run, except on long-lived branches.
 concurrency:
   group: ci-${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) && github.ref || github.run_id }}
   cancel-in-progress: ${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) }}
 
 jobs:
   test:
-    # a pull request from a branch of this repository is already covered by its push run
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:
