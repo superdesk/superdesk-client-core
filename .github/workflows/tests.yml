@@ -1,10 +1,25 @@
 name: "CI"
 
+# Pushes to other branches are covered by their pull request; without one, start a run by hand.
 on:
-  [push, pull_request]
+  push:
+    branches:
+    - develop
+    - master
+    - 'release/**'
+    - 'hotfix/**'
+    - 'support/**'
+    - 'new-ui-**'
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A new push to a pull request cancels its older run; every other run gets a group of its own.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
