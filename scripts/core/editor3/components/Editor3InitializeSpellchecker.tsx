@@ -2,6 +2,7 @@ import React from 'react';
 import {getInitialSpellcheckerData, IEditorStore, initializeSpellchecker} from '../store';
 import ng from 'core/services/ng';
 import {setExternalOptions} from '../actions';
+import {getSpellchecker} from './spellchecker/default-spellcheckers';
 
 interface IProps {
     spellchecking: IEditorStore['spellchecking'];
@@ -72,6 +73,14 @@ export class Editor3InitializeSpellchecker extends React.PureComponent<IProps, I
                 spellcheck.getDictionary(language).then((dict) => {
                     spellcheck.isActiveDictionary = !!dict.length;
                     spellcheck.setLanguage(language);
+
+                    // Nothing can check this language. Disable now, because a later flip to
+                    // disabled (angular SpellcheckMenu does it) remounts the whole editor.
+                    if (getSpellchecker(language) == null) {
+                        this.handleDecoratorUpdate({enable: false, language});
+                        return;
+                    }
+
                     spellcheck.setSpellcheckerStatus(true);
 
                     initializeSpellchecker(this.props.dispatch, spellcheck).then(() => {
