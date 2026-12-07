@@ -58,6 +58,12 @@ interface IState {
      */
     ready: boolean;
 
+    /**
+     * Whether changes in the editor reach `onChange` yet.
+     * Text typed before that is not added to `fieldsData`.
+     */
+    subscribed: boolean;
+
     autocompleteSuggestions: Array<string>;
 }
 
@@ -70,6 +76,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
 
         this.state = {
             ready: false,
+            subscribed: false,
             autocompleteSuggestions: [],
         };
 
@@ -127,8 +134,8 @@ export class Editor extends React.PureComponent<IProps, IState> {
      * Can be called multiple times.
      */
     initializeEditor() {
-        if (this.state.ready === true) {
-            this.setState({ready: false});
+        if (this.state.ready === true || this.state.subscribed === true) {
+            this.setState({ready: false, subscribed: false});
         }
 
         const store = this.props.value.store;
@@ -162,6 +169,11 @@ export class Editor extends React.PureComponent<IProps, IState> {
                         this.props.onChange({store, contentState});
                     }
                 });
+
+                // a timer from an earlier initialization must not mark the current store as subscribed
+                if (!this.unmountAbortController.signal.aborted && store === this.props.value.store) {
+                    this.setState({subscribed: true});
+                }
             }, 1000);
         });
     }
@@ -474,7 +486,10 @@ export class Editor extends React.PureComponent<IProps, IState> {
                             )
                         }
 
-                        <div className={this.props.config.compact ?? false ? 'sd-input-style' : undefined}>
+                        <div
+                            className={this.props.config.compact ?? false ? 'sd-input-style' : undefined}
+                            data-editor3-subscribed={this.state.subscribed}
+                        >
                             <Editor3
                                 expandable={this.props.config.expandable}
                                 uiTheme={this.props.uiTheme}

@@ -55,6 +55,8 @@ export class AuthoringSectionField<T> extends React.PureComponent<IProps<T>> {
             fieldTemplate: this.props.fieldTemplate,
         });
 
+        const toggledOff = canBeToggled && toggledOn === false;
+
         // The field id is a class as well as a test id: a few fields are styled by name, see the
         // `authoring-field--*` rules in authoring-react.scss.
         return (
@@ -63,8 +65,9 @@ export class AuthoringSectionField<T> extends React.PureComponent<IProps<T>> {
                 className={'authoring-field authoring-field--' + field.id}
                 data-test-id="authoring-field"
                 data-test-value={field.id}
+                data-editor-type={toggledOff ? undefined : field.fieldType}
             >
-                {canBeToggled && toggledOn === false ? (
+                {toggledOff ? (
                     <Container key={field.id} />
                 ) : (
                     <FieldEditorConfig.editorComponent
