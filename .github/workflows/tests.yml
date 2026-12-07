@@ -1,28 +1,21 @@
 name: "CI"
 
-# Pushes to other branches are covered by their pull request; without one, start a run by hand.
 on:
-  push:
-    branches:
-    - develop
-    - master
-    - 'release/**'
-    - 'hotfix/**'
-    - 'support/**'
-    - 'new-ui-**'
-  pull_request:
-  workflow_dispatch:
+  [push, pull_request]
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run; every other run gets a group of its own.
+# A new push to a branch cancels that branch's older run. Long-lived branches are left out,
+# so every commit there keeps its own result.
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) }}
 
 jobs:
   test:
+    # a pull request from a branch of this repository is already covered by its push run
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:
