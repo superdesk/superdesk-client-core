@@ -75,6 +75,13 @@ function normaliseDraft(draft: IAIActionDraft): IAIActionDraft {
     };
 }
 
+/** The server requires an `output_field` even for types that ignore it, so those get their first input field */
+function withOutputField(draft: IAIActionDraft, typeOption: IAIActionTypeOption | undefined): IAIActionDraft {
+    return typeOption?.writes_input_fields === true
+        ? {...draft, output_field: draft.input_fields[0] ?? null}
+        : draft;
+}
+
 /** Sent nested under `parameters` */
 export const PARAMETER_FIELDS: Array<IAIActionDraftField> = [
     'max_characters',
@@ -102,15 +109,23 @@ function toPayload(draft: IAIActionDraft, fields: Array<IAIActionDraftField>): I
 }
 
 /** Only the changed fields. The server merges parameters, so a cleared one is sent as `null` */
-export function buildPatch(original: IAIAction, draft: IAIActionDraft): IAIActionPayload {
-    const after = normaliseDraft(draft);
+export function buildPatch(
+    original: IAIAction,
+    draft: IAIActionDraft,
+    typeOption: IAIActionTypeOption | undefined,
+): IAIActionPayload {
+    const after = normaliseDraft(withOutputField(draft, typeOption));
 
     return toPayload(after, changedFields(actionToDraft(original), after));
 }
 
 /** The POST body for a new action, leaving out empty values so the server applies its defaults */
-export function buildCreatePayload(actionType: IAIActionType, draft: IAIActionDraft): IAIActionPayload {
-    const values = normaliseDraft(draft);
+export function buildCreatePayload(
+    actionType: IAIActionType,
+    draft: IAIActionDraft,
+    typeOption: IAIActionTypeOption | undefined,
+): IAIActionPayload {
+    const values = normaliseDraft(withOutputField(draft, typeOption));
     const fields = (Object.keys(values) as Array<IAIActionDraftField>).filter((field) => values[field] != null);
 
     return {action_type: actionType, ...toPayload(values, fields)};
@@ -139,7 +154,7 @@ export function validateDraft(
         errors.input_fields = gettext('Select at least one input field');
     }
 
-    if (textOrNull(draft.output_field) == null) {
+    if (typeOption?.writes_input_fields !== true && textOrNull(draft.output_field) == null) {
         errors.output_field = gettext('Output field is required');
     }
 
