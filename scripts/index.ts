@@ -22,6 +22,7 @@ import {setupTansa} from 'apps/tansa';
 import {configurableAlgorithms} from 'core/ui/configurable-algorithms';
 import {keyBy, merge} from 'lodash';
 import {registerAuthoringReactWidgets} from 'apps/authoring-react/manage-widget-registration';
+import {registerAIActionsWidget} from 'apps/authoring-react/article-widgets/ai-actions';
 import {registerAuthoringReactFields} from 'apps/authoring-react/fields/register-fields';
 import ng from 'core/services/ng';
 import {SESSION_EVENTS} from 'core/auth/auth';
@@ -154,6 +155,7 @@ export function startApp(
                             registerAuthoringReactFields();
                         }
 
+                        registerAIActionsWidget();
                         registerLegacyExtensionCompatibilityLayer();
 
                         if (
