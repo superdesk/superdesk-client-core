@@ -21,8 +21,8 @@ permissions:
 # A new push cancels the branch's older run, except on long-lived branches.
 # The repository check exempts runs called from another repository (`workflow_call`).
 concurrency:
-  group: client-core-e2e-${{ (github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-'))) && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/') || startsWith(github.ref_name, 'support/') || startsWith(github.ref_name, 'new-ui-')) }}
+  group: client-core-e2e-${{ (github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-'))) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-')) }}
 
 jobs:
   prepare-e2e-server:
