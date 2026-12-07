@@ -101,13 +101,14 @@ export async function addEditor3Embed(field: Locator, url: string): Promise<void
     const embedForm = page.getByTestId('embed-form');
     const urlInput = embedForm.getByRole('textbox');
 
+    // Scrolling to the submit button can re-render the form and clear the uncontrolled input.
+    // An empty submit is ignored, so retry until the form closes.
     await expect(async () => {
         await urlInput.fill(url);
         await expect(urlInput).toHaveValue(url);
+        await page.getByTestId('embed-controls').getByTestId('submit').click({timeout: 2000});
+        await expect(embedForm).toBeHidden({timeout: 2000});
     }).toPass();
-
-    await page.getByTestId('embed-controls').getByTestId('submit').click();
-    await expect(embedForm).toBeHidden();
 
     await expect(embedBlocks).toHaveCount(countBefore + 1);
     await expect(embedBlocks.locator('iframe[height]')).toHaveCount(countBefore + 1);

@@ -109,6 +109,10 @@ export class EmbedInputComponent extends React.Component<IProps, any> {
     onSubmit() {
         const {value} = this.txt;
 
+        if (value.trim() === '') {
+            return;
+        }
+
         if (!value.startsWith('http://') && !value.startsWith('https://')) {
             return this.processSuccess(value);
         }
