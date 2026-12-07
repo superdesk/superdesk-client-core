@@ -9,8 +9,30 @@ import {ActionEditor, IActionEditorTab} from './action-editor';
 
 const options: IAIActionOptions = {
     action_types: [
-        {action_type: 'suggestion', user_actions: ['apply', 'copy'], uses_suggestions_count: true},
-        {action_type: 'summary', user_actions: ['apply', 'copy'], uses_suggestions_count: false},
+        {
+            action_type: 'suggestion',
+            user_actions: ['apply', 'copy'],
+            uses_suggestions_count: true,
+            writes_input_fields: false,
+        },
+        {
+            action_type: 'summary',
+            user_actions: ['apply', 'copy'],
+            uses_suggestions_count: false,
+            writes_input_fields: false,
+        },
+        {
+            action_type: 'rewrite',
+            user_actions: ['apply', 'copy', 'create_article', 'create_update'],
+            uses_suggestions_count: false,
+            writes_input_fields: true,
+        },
+        {
+            action_type: 'translation',
+            user_actions: ['apply', 'copy', 'create_article'],
+            uses_suggestions_count: false,
+            writes_input_fields: true,
+        },
     ],
     built_in_text_fields: ['headline', 'abstract', 'body_html'],
 };
@@ -36,6 +58,16 @@ const summary = {
     provider: 'provider-1',
     model: 'm-2',
     parameters: {suggestions_count: 1, max_characters: 300},
+} as IAIAction;
+
+const rewrite = {
+    ...summary,
+    _id: 'action-2',
+    name: 'Shorter',
+    action_type: 'rewrite',
+    input_fields: ['headline', 'body_html'],
+    output_field: 'abstract',
+    parameters: {max_characters: 2000},
 } as IAIAction;
 
 function render(
@@ -184,5 +216,76 @@ describe('ai studio: action editor', () => {
         wrapper.update();
 
         expect(byTestId(wrapper, 'ai-action-name').prop('disabled')).toBe(true);
+    });
+
+    it('shows a note instead of the output field for the types that write each input field back', () => {
+        (['rewrite', 'translation'] as Array<IAIActionType>).forEach((actionType) => {
+            const wrapper = render(null, actionType);
+
+            expect(byTestId(wrapper, 'ai-action-output-field').exists()).toBe(false);
+            expect(byTestId(wrapper, 'ai-action-output-note').text()).toContain('in place.');
+        });
+
+        (['suggestion', 'summary'] as Array<IAIActionType>).forEach((actionType) => {
+            const wrapper = render(null, actionType);
+
+            expect(byTestId(wrapper, 'ai-action-output-field').exists()).toBe(true);
+            expect(byTestId(wrapper, 'ai-action-output-note').exists()).toBe(false);
+        });
+    });
+
+    it('explains what max. characters limits for a rewrite and a translation', () => {
+        expect(render(null, 'rewrite').text()).toContain('Limits the body only.');
+        expect(render(null, 'translation').text()).toContain('flagged, never cut.');
+        expect(render(null, 'summary').text()).toContain('maximum length of the output field');
+    });
+
+    it('says each input field of a rewrite gets its own answer', () => {
+        expect(render(null, 'rewrite').text()).toContain('Each one gets its own answer.');
+        expect(render(null, 'summary').text()).not.toContain('Each one gets its own answer.');
+    });
+
+    it('does not point the extra instructions of a translation to an output field', () => {
+        const translation = render(null, 'translation');
+        const summaryEditor = render(summary, 'summary');
+
+        openAiSettings(translation);
+        openAiSettings(summaryEditor);
+
+        expect(byTestId(translation, 'ai-action-extra-instructions').exists()).toBe(true);
+        expect(translation.text()).not.toContain('output field');
+        expect(summaryEditor.text()).toContain('the output field are set in Configuration');
+    });
+
+    it('saves a rewrite with its first input field as the output field', async () => {
+        spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
+        const fetch = spyOn(window, 'fetch').and.returnValue(new Promise<Response>(() => undefined));
+
+        const wrapper = render(rewrite, 'rewrite');
+
+        byTestId(wrapper, 'ai-action-name').simulate('change', {target: {value: 'Much shorter'}});
+        byTestId(wrapper, 'ai-action-save').simulate('click');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(JSON.parse(fetch.calls.mostRecent().args[1].body as string)).toEqual({
+            name: 'Much shorter',
+            output_field: 'headline',
+        });
+    });
+
+    it('shows a server error on the output field of a rewrite on its input fields, where it can be fixed', async () => {
+        spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
+        spyOn(window, 'fetch').and.returnValue(Promise.resolve(
+            new Response(JSON.stringify({_issues: {output_field: 'Field is not a text field'}}), {status: 400}),
+        ));
+
+        const wrapper = render(rewrite, 'rewrite');
+
+        byTestId(wrapper, 'ai-action-name').simulate('change', {target: {value: 'Much shorter'}});
+        byTestId(wrapper, 'ai-action-save').simulate('click');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        wrapper.update();
+
+        expect(byTestId(wrapper, 'ai-action-input-fields').text()).toContain('Field is not a text field');
     });
 });
