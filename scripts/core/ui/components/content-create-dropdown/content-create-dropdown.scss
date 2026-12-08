@@ -6,18 +6,25 @@
     flex-direction: column;
     box-shadow: var(--menu-shadow);
     background-color: var(--menu-color-bg);
-    border-radius: var(--radius-sm);
-    padding-top: 8px;
-    padding-bottom: 8px;
+    border-radius: var(--menu-radius);
+    padding-block: var(--menu-padding-block);
+    padding-inline: var(--menu-padding-inline);
 }
 
 .content-create-dropdown--spacer {
     flex-basis: 1;
-    width: 100%;
+    // Runs to the surface's edges past the menu's inline padding.
+    width: calc(100% + 2 * var(--menu-padding-inline));
+    margin-inline: calc(-1 * var(--menu-padding-inline));
     height: 1px;
-    background-color: var(--color-line-x-light);
-    margin-top: 4px;
-    margin-bottom: 4px;
+    background-color: var(--menu-separator-color);
+    margin-block: var(--space-0-5);
+}
+
+// The first view's section breaks. Scoped to direct children so the spacer in
+// the More templates header keeps its own spacing.
+.content-create-dropdown > .content-create-dropdown--spacer {
+    margin-block: var(--space-1);
 }
 
 .content-create-dropdown--section-label {
@@ -27,10 +34,14 @@
 .content-create-dropdown--option {
     display: flex;
     width: 100%;
-    padding: 8px 16px;
+    min-height: var(--menu-item-min-height);
+    padding-block: var(--menu-item-padding-block);
+    padding-inline: var(--menu-item-padding-inline);
+    line-height: var(--menu-item-line-height);
     gap: 8px;
     align-items: center;
     justify-content: start;
+    border-radius: var(--menu-item-radius);
 
     &:hover {
         background-color: var(--color-interactive-translucent-subtle);

@@ -930,7 +930,8 @@ $rightfield-width:60px;
         display: none;
     }
 
-    li {
+    // Dividers size themselves to run past the menu's inline padding.
+    li:not(.dropdown__menu-divider) {
         width: 100%;
     }
 }

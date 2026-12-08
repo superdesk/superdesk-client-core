@@ -1,6 +1,6 @@
 import React from 'react';
 import {mount, ReactWrapper} from 'enzyme';
-import {Label} from 'superdesk-ui-framework/react';
+import {TreeSelect} from 'superdesk-ui-framework/react';
 import type {IContentProfile} from 'superdesk-api';
 import type {IAIProvider} from 'apps/ai-providers/interfaces';
 import type {IAIAction, IAIActionOptions, IAIActionType} from '../interfaces';
@@ -75,9 +75,12 @@ describe('ai studio: action editor', () => {
     });
 
     it('shows what editors can do with the answers, from the type', () => {
-        const labels = byTestId(render(summary, 'summary'), 'ai-action-user-actions').find(Label);
+        const userActions = render(summary, 'summary')
+            .find(TreeSelect)
+            .filterWhere((node) => node.prop('data-test-id') === 'ai-action-user-actions');
 
-        expect(labels.map((label) => label.prop('text'))).toEqual(['Apply', 'Copy']);
+        expect(userActions.prop('readOnly')).toBe(true);
+        expect(userActions.prop('value')).toEqual(['Apply', 'Copy']);
     });
 
     it('enables Save only once something changed', () => {

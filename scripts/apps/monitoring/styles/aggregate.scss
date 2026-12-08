@@ -366,7 +366,7 @@ $search-widget-preview-width: 440px;
     }
 }
 
-.notification-label, .label-total {
+.notification-label {
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
@@ -386,9 +386,6 @@ $search-widget-preview-width: 440px;
     cursor: default;
 }
 
-.label-total {
-    background: var(--label-color-bg-default);
-}
 .refresh-box {
     display: flex;
     button {

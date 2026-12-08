@@ -41,7 +41,7 @@ function setAccessibleName(element: Element, ariaLabel: string | undefined): voi
     }
 }
 
-function createSpriteIcon(symbol: string, {size = 'small', ariaLabel, className}: IIconBindings): SVGSVGElement {
+export function createSpriteIcon(symbol: string, {size = 'small', ariaLabel, className}: IIconBindings): SVGSVGElement {
     const pixels = String(getSpriteIconPixels(size));
     const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
     const use = document.createElementNS(SVG_NAMESPACE, 'use');

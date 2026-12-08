@@ -35,17 +35,41 @@ import {COMPANION_FIELD_IDS, FIELD_ID_TO_STORED_FIELD} from './data-layer-consta
  * (e.g. the stock "Text" profile) have none, and treating that as an error stopped authoring-react
  * from opening or switching to them. Default to "content" (legacy just rendered such fields) and warn.
  */
+/**
+ * The built-in fields angular's authoring header renders (authoring-header.html) whenever they are in the schema.
+ * Media items have no content profile, so their editor config carries no `section`; angular still puts these
+ * fields in the header, and so does authoring-react.
+ */
+const ANGULAR_HEADER_FIELD_IDS: ReadonlyArray<string> = [
+    'slugline',
+    'keywords',
+    'language',
+    'genre',
+    'anpa_take_key',
+    'place',
+    'priority',
+    'urgency',
+    'anpa_category',
+    'subject',
+    'company_codes',
+    'ednote',
+    'authors',
+];
+
 export function resolveFieldSection(section: string | undefined, fieldId: string): 'header' | 'content' {
     if (section === 'header' || section === 'content') {
         return section;
     }
 
-    const reason = section == null
-        ? 'has no section (predates the header/content split)'
-        : `has an unrecognized section "${section}"`;
+    if (section == null) {
+        // A field with no section predates the header/content split: place it where angular does
+        return ANGULAR_HEADER_FIELD_IDS.includes(fieldId) ? 'header' : 'content';
+    }
 
     // eslint-disable-next-line no-console
-    console.warn(`Content profile field "${fieldId}" ${reason}; defaulting to "content".`);
+    console.warn(
+        `Content profile field "${fieldId}" has an unrecognized section "${section}"; defaulting to "content".`,
+    );
 
     return 'content';
 }

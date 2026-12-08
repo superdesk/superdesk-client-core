@@ -12,6 +12,38 @@ interface IProps {
     onDeskSelect?(desk: IDesk): void;
 }
 
+// The chart draws on a canvas, which can't read CSS variables, so `var(--token)` colours
+// are resolved to the value the current theme gives them.
+function resolveCssColor(color: string): string {
+    if (!color.startsWith('var(')) {
+        return color;
+    }
+
+    const probe = document.createElement('span');
+
+    probe.style.color = color;
+    document.body.appendChild(probe);
+
+    const resolved = getComputedStyle(probe).color;
+
+    probe.remove();
+
+    return resolved;
+}
+
+function resolveDonutColors(donutData: any) {
+    // DonutChart modifies the prop which breaks JSON.stringify, use deep copy
+    const data = JSON.parse(JSON.stringify(donutData));
+
+    data.datasets.forEach((dataset) => {
+        if (Array.isArray(dataset.backgroundColor)) {
+            dataset.backgroundColor = dataset.backgroundColor.map(resolveCssColor);
+        }
+    });
+
+    return data;
+}
+
 export class CardComponent extends React.Component<IProps, {}> {
     private chartOptions: any = {
         legend: false,
@@ -51,8 +83,7 @@ export class CardComponent extends React.Component<IProps, {}> {
                                         <DonutChart
                                             width="40px"
                                             height="40px"
-                                            // DonutChart modifies the prop which breaks JSON.stringify, use deep copy
-                                            data={JSON.parse(JSON.stringify(this.props.donutData))}
+                                            data={resolveDonutColors(this.props.donutData)}
                                             options={this.chartOptions}
                                         />
 

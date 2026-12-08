@@ -255,10 +255,11 @@
 
 .workspace.authoring {
     .main-section {
+        // Narrower than its panel by the inset, as above, or it overflows the panel's start edge and is clipped
         .content-item-preview {
-            width: $sidepreview-width;
+            width: calc(#{$sidepreview-width} - var(--panel-floating-inset));
             @media only screen and (max-width : 1630px) {
-                width: $sidepreview-width - 40;
+                width: calc(#{$sidepreview-width - 40} - var(--panel-floating-inset));
             }
         }
         &.with-preview {

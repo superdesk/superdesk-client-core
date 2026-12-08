@@ -230,8 +230,8 @@ export function EditorialActionsPage() {
         const types = options?.action_types ?? [];
 
         return (
-            <SubNav data-test-id="ai-studio-subnav">
-                <div style={{flexGrow: 1, paddingInline: 16, display: 'flex', alignItems: 'center'}}>
+            <SubNav boxed color="faded" className="mb-0 ps-1-5" data-test-id="ai-studio-subnav">
+                <ButtonGroup align="start">
                     <RadioButtonGroup
                         value={filter}
                         options={[
@@ -244,7 +244,7 @@ export function EditorialActionsPage() {
                         onChange={(value: IAIActionType | typeof ALL_TYPES) => updateState({filter: value})}
                         data-test-id="ai-action-type-filter"
                     />
-                </div>
+                </ButtonGroup>
 
                 {types.length > 0 && (
                     <ButtonGroup align="end">

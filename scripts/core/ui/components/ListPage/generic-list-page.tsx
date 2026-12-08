@@ -43,6 +43,7 @@ import {Header} from 'core/ui/components/List/Header';
 import {showModal} from '@sourcefabric/common';
 import {showConfirmationPrompt} from 'core/ui/show-confirmation-prompt';
 import {showUnsavedChangesModal} from './show-unsaved-changes-modal';
+import './style.scss';
 
 interface IState<T extends object> {
     previewItem: T | null;
@@ -74,7 +75,7 @@ class DefaultItemsContainerComponent extends React.PureComponent {
 
 function getSubNavWrapper(className: string): React.ComponentType {
     const SubNavWrapper: React.ComponentType = (props) => (
-        <div style={{display: 'flex', flexDirection: 'column', width: '100%'}}>
+        <div className="generic-list-page__toolbar">
             <div className={className}>
                 {props.children}
             </div>
@@ -675,11 +676,7 @@ export class GenericListPageComponent<T extends object, P>
 
         return (
             <div
-                className="d-flex flex-col"
-                style={{
-                    width: '100%',
-                    height: '100%',
-                }}
+                className="generic-list-page"
                 data-test-id="generic-list-page"
             >
                 <OnlyWithChildren wrapper={this.props.toolbarFlushTop ? subNavWrapperFlushTop : subNavWrapper}>
@@ -697,7 +694,7 @@ export class GenericListPageComponent<T extends object, P>
 
                     {
                         this.props.fieldForSearch == null ? null : (
-                            <div style={{flexGrow: 1}}>
+                            <div className="flex-grow">
                                 <SearchBar
                                     ref={(instance) => {
                                         this.searchBarRef = instance;
@@ -796,6 +793,7 @@ export class GenericListPageComponent<T extends object, P>
                                                 }}
                                                 disabled={Object.keys(this.state.filterValues ?? {}).length === 0}
                                                 text={gettext('Clear Filters')}
+                                                type="tertiary"
                                                 data-test-id="filters-clear"
                                             />
                                             <UiFrameworkButton
@@ -803,7 +801,7 @@ export class GenericListPageComponent<T extends object, P>
                                                     this.filter();
                                                 }}
                                                 disabled={Object.keys(this.state.filterValues ?? {}).length === 0}
-                                                text={gettext('Filter')}
+                                                text={gettext('Apply Filter')}
                                                 type="primary"
                                                 data-test-id="filters-submit"
                                             />
@@ -814,10 +812,48 @@ export class GenericListPageComponent<T extends object, P>
                         ) : null
                     }
                     <PageContainerItem shrink>
-                        <div style={{margin: this.props.contentMargin ?? 20}}>
+                        {
+                            Object.keys(activeFilters).length < 1 ? null : (
+                                <div
+                                    className="search-tags"
+                                    data-test-id="list-page--filters-active"
+                                >
+                                    <ul className="search-tags__list">
+                                        {
+                                            Object.keys(activeFilters).map((field_id) => {
+                                                const currentField = getFormFieldsFlat(formConfigForFilters)
+                                                    .find(({field}) => field === field_id);
+
+                                                const filterValuePreview = getFormFieldPreviewComponent(
+                                                    this.props.crudManager.activeFilters,
+                                                    currentField,
+                                                );
+
+                                                return (
+                                                    <li key={field_id}>
+                                                        <TagLabel
+                                                            onRemove={() => {
+                                                                this.removeFilter(field_id);
+                                                            }}
+                                                        >
+                                                            {currentField.label}:&nbsp;
+                                                            <strong>{filterValuePreview}</strong>
+                                                        </TagLabel>
+                                                    </li>
+                                                );
+                                            })
+                                        }
+                                    </ul>
+                                </div>
+                            )
+                        }
+                        <div
+                            className="generic-list-page__content"
+                            style={this.props.contentMargin == null ? undefined : {margin: this.props.contentMargin}}
+                        >
                             {
                                 showPagination && (
-                                    <div style={{textAlign: 'center', marginBlockStart: -20}}>
+                                    <div className="text-center">
                                         <ReactPaginate
                                             previousLabel={gettext('prev')}
                                             nextLabel={gettext('next')}
@@ -833,39 +869,6 @@ export class GenericListPageComponent<T extends object, P>
                                             containerClassName={'bs-pagination'}
                                             activeClassName="active"
                                         />
-                                    </div>
-                                )
-                            }
-                            {
-                                Object.keys(activeFilters).length < 1 ? null : (
-                                    <div
-                                        className="subnav"
-                                        data-test-id="list-page--filters-active"
-                                    >
-                                        {
-                                            Object.keys(activeFilters).map((field_id, i) => {
-                                                const currentField = getFormFieldsFlat(formConfigForFilters).find(
-                                                    ({field}) => field === field_id,
-                                                );
-
-                                                const filterValuePreview = getFormFieldPreviewComponent(
-                                                    this.props.crudManager.activeFilters,
-                                                    currentField,
-                                                );
-
-                                                return (
-                                                    <TagLabel
-                                                        key={i}
-                                                        onRemove={() => {
-                                                            this.removeFilter(field_id);
-                                                        }}
-                                                    >
-                                                        {currentField.label}:&nbsp;
-                                                        <strong>{filterValuePreview}</strong>
-                                                    </TagLabel>
-                                                );
-                                            })
-                                        }
                                     </div>
                                 )
                             }

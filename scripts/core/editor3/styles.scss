@@ -458,6 +458,8 @@
 	position: relative;
 	width: 100%;
 	min-width: 300px;
+	// Buttons carry 0.2rem side margins: this makes the first one's start gap match the 0.4rem between buttons
+	padding-inline-start: 0.2rem;
 	font-family: $baseFontFamily;
 	font-size: 14px !important;
 	user-select: none;
