@@ -1,3 +1,2 @@
 honcho
 git+https://github.com/superdesk/superdesk-core.git@develop#egg=superdesk-core
-pyexiftool==0.5.6
