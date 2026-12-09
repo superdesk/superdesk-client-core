@@ -55,6 +55,7 @@ export class PlainText extends React.Component<IInputType<string>> {
                             {
                                 'sd-input--invalid': this.props.issues.length > 0,
                                 'sd-input--required': this.props.formField.required === true,
+                                'sd-input--readonly': this.props.disabled,
                             },
                         )
                     }
@@ -62,7 +63,7 @@ export class PlainText extends React.Component<IInputType<string>> {
                     <label className="sd-input__label">{this.props.formField.label}</label>
                     <textarea
                         className="sd-input__input pt-1"
-                        disabled={this.props.disabled}
+                        readOnly={this.props.disabled}
                         value={valueWithDefaultValue}
                         onChange={(event) => this.props.onChange(event.target.value)}
                         rows={3}
@@ -80,7 +81,7 @@ export class PlainText extends React.Component<IInputType<string>> {
         }
 
         const inputProps = {
-            disabled: this.props.disabled,
+            readonly: this.props.disabled,
             onChange: this.props.onChange,
             value: valueWithDefaultValue,
             label: this.props.formField.label,

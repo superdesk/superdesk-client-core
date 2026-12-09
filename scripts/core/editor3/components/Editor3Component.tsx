@@ -47,7 +47,7 @@ import {MEDIA_TYPES_TRIGGER_DROP_ZONE} from 'core/constants';
 import {gettext, isMacOS} from 'core/utils';
 import {canAddArticleEmbed} from './article-embed/can-add-article-embed';
 import {addInternalEventListener} from 'core/internal-events';
-import {IconButton, Spacer} from 'superdesk-ui-framework/react';
+import {IconButton} from 'superdesk-ui-framework/react';
 import {hashString} from '../helpers/hashString';
 import {customEditorControls} from 'core/editor3/CustomEditorControls';
 
@@ -818,7 +818,7 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
         })();
 
         return (
-            <Spacer v gap="0" justifyContent="center" alignItems="center" noWrap>
+            <>
                 <div
                     className={cx}
                     ref={(div) => {
@@ -861,7 +861,6 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
                     onFocus={() => {
                         this.setState({contentChangesAfterLastFocus: 0});
                     }}
-                    style={{width: '100%'}}
                 >
                     {showToolbar && (
                         <Toolbar
@@ -937,18 +936,20 @@ export class Editor3Component extends React.Component<IPropsEditor3Component, IS
                     </div>
                 </div>
                 {this.state.showExpandButton && this.props.expandable?.enabled && (
-                    <IconButton
-                        size="small"
-                        ariaValue={this.state.expanded ? gettext('Collapse') : gettext('Expand')}
-                        icon={this.state.expanded ? 'chevron-up-thin' : 'chevron-down-thin'}
-                        onClick={() => {
-                            this.setState({
-                                expanded: !this.state.expanded,
-                            });
-                        }}
-                    />
+                    <div className="d-flex justify-center">
+                        <IconButton
+                            size="small"
+                            ariaValue={this.state.expanded ? gettext('Collapse') : gettext('Expand')}
+                            icon={this.state.expanded ? 'chevron-up-thin' : 'chevron-down-thin'}
+                            onClick={() => {
+                                this.setState({
+                                    expanded: !this.state.expanded,
+                                });
+                            }}
+                        />
+                    </div>
                 )}
-            </Spacer>
+            </>
         );
     }
 }

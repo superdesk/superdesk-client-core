@@ -102,7 +102,7 @@ body, html {
     font-size: var(--form-label-font-size);
     font-weight: 400;
     font-style: normal;
-    line-height: var(--form-label-height-boxed);
+    line-height: 1;
     letter-spacing: var(--form-label-letter-spacing);
     text-transform: uppercase;
     color: var(--form-label-color-text-boxed);
@@ -279,7 +279,7 @@ body, html {
             gap: var(--space-1-5);
 
             input, select, option {
-                color: var(--sd-editor-colour__txt);
+                color: var(--sd-editor-color-text-default);
                 font-size: 14px;
                 font-weight: 400 !important;
                 -webkit-appearance: none;
@@ -366,7 +366,7 @@ body, html {
     .text-editor,
     .field__select {
         border-radius: var(--input-radius);
-        border: 1px solid var(--sd-editor-colour__controls-border);
+        border: 1px solid var(--sd-editor-color-line-light);
         min-height: var(--input-height-md);
         background: inherit;
         color: inherit;
@@ -385,7 +385,7 @@ body, html {
     }
     input {
         border-radius: var(--input-radius);
-        border: 1px solid var(--sd-editor-colour__controls-border);
+        border: 1px solid var(--sd-editor-color-line-light);
         min-height: var(--input-height-md);
         background: inherit;
         color: inherit;
@@ -488,14 +488,14 @@ body, html {
         margin: 0 auto;
     }
     figcaption {
-        border: 1px solid var(--sd-editor-colour__controls-border);
+        border: 1px solid var(--sd-editor-color-line-light);
         padding: var(--space-1);
         min-height: var(--space-2);
     }
     // text styles
-    color: var(--sd-editor-colour__txt);
+    color: var(--sd-editor-color-text-default);
     .text-editor, .headline, .abstract {
-        color: var(--sd-editor-colour__txt);
+        color: var(--sd-editor-color-text-default);
         padding-inline-start: 0;
         padding-inline-end: 0;
     }
@@ -515,7 +515,7 @@ body, html {
             min-height: var(--input-height-md);
         }
         &::placeholder, &::-webkit-input-placeholder, &::-moz-placeholder {
-            color: var(--sd-editor-colour__txt);
+            color: var(--sd-editor-color-text-default);
             opacity: 0.5;
         }
         &:focus {
@@ -528,7 +528,7 @@ body, html {
         text-transform: none;
         line-height: var(--l-height-sm);
         &::placeholder, &::-webkit-input-placeholder, &::-moz-placeholder {
-            color: var(--sd-editor-colour__txt);
+            color: var(--sd-editor-color-text-default);
             opacity: 0.5;
         }
         &:focus {
@@ -678,8 +678,8 @@ body, html {
             color: $dark-theme-text !important;
         }
         .field label {
-            background: var(--sd-editor-colour__field-label-bg);
-            color: var(--sd-editor-colour__field-label-txt);
+            background: var(--sd-editor-color-label-bg);
+            color: var(--sd-editor-color-label-text);
         }
     }
 
@@ -704,8 +704,8 @@ body, html {
             font-family: $monoFontFamily;
         }
         .field label {
-            background: var(--sd-editor-colour__field-label-bg);
-            color: var(--sd-editor-colour__field-label-txt);
+            background: var(--sd-editor-color-label-bg);
+            color: var(--sd-editor-color-label-text);
         }
     }
 
@@ -730,8 +730,8 @@ body, html {
             color: $dark-blue-theme-text !important;
         }
         .field label {
-            background: var(--sd-editor-colour__field-label-bg);
-            color: var(--sd-editor-colour__field-label-txt);
+            background: var(--sd-editor-color-label-bg);
+            color: var(--sd-editor-color-label-text);
         }
     }
 

@@ -9,6 +9,12 @@
     text-align: center;
 }
 
+// no wider than the field and no taller than half the window, keeping its ratio
+.field--media--carousel-image {
+    max-width: 100%;
+    max-height: 50vh;
+}
+
 .field--media--carousel-overlay {
     display: none;
     position: absolute;

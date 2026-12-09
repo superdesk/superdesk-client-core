@@ -23,7 +23,7 @@ export class Editor extends React.PureComponent<IProps> {
                     dateFormat={appConfig.view.dateformat}
                     onChange={this.props.onChange}
                     value={this.props.value ?? null}
-                    disabled={this.props.config.readOnly}
+                    readonly={this.props.readOnly || this.props.config?.readOnly === true}
                     fullWidth
                     timeHeaderTemplate={
                         this.props.config.getTimeHeaderTemplate?.(this.props.value, this.props.onChange)

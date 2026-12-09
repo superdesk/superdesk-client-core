@@ -67,7 +67,7 @@ export class MediaCarouselImage extends React.PureComponent<IProps> {
                     <div style={{display: 'flex', width: '100%', justifyContent: 'center'}}>
                         <img
                             src={item.renditions.viewImage.href}
-                            style={{maxHeight: '50vh'}}
+                            className="field--media--carousel-image"
                             data-test-id="media-carousel-image"
                         />
                     </div>

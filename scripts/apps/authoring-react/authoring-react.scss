@@ -1,3 +1,6 @@
+// the framework's shared read-only field style, `Input-readonly`
+@import 'superdesk-ui-framework/app/styles/form-elements/input-readonly';
+
 .sd-authoring-react {
     position: absolute;
     inset-block-start: 0;
@@ -126,6 +129,82 @@
     @include text-semibold();
 }
 
+// Header and content fields, in rows. A row holds the fields that fit in its width; a field grows
+// into space its row leaves, so a half with no other half beside it spans the row.
+.authoring-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.authoring-section--header {
+    gap: var(--gap-1-5);
+}
+
+.authoring-section--content {
+    // read-only fields in the article body show the page through, unlike those in the header
+    --input-color-bg-readonly: transparent;
+    gap: var(--gap-4);
+    padding: var(--space-4) var(--space-5) calc(var(--space-6) + var(--space-0-5));
+}
+
+.authoring-row {
+    display: flex;
+    gap: var(--gap-1-5);
+}
+
+.authoring-field {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.authoring-field--half {
+    flex-basis: 50%;
+}
+
+.authoring-field--third {
+    flex-basis: calc(100% / 3);
+}
+
+.authoring-field--quarter {
+    flex-basis: 25%;
+}
+
+// A content field: its header, then its content (the input).
+.authoring-section--content .authoring-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-1-5);
+}
+
+// the label row, then the toggle and the error when the field has them
+.authoring-field__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-0-5);
+}
+
+// In a narrow field the mini toolbar wraps under the label rather than squeezing it.
+.authoring-field__label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-0-5) var(--gap-1);
+
+    > .field-label--base {
+        white-space: nowrap;
+    }
+}
+
+// the mini toolbar comes last and sits at the far end
+.authoring-field__label-row--with-toolbar > :last-child {
+    margin-inline-start: auto;
+}
+
+.authoring-field__required {
+    font-size: var(--text-size-base);
+    font-style: italic;
+}
+
 // Label, toggle, input and footer (hint and character count) stacked at the field's full width.
 .authoring-header-field {
     display: flex;
@@ -179,7 +258,7 @@
 
 // the editor theme's text colour; other themes are set inline by `Editor3Component` and still win
 .sd-editor-content__authoring-body {
-    color: var(--sd-editor-colour__txt);
+    color: var(--sd-editor-color-text-default);
 }
 
 // per-field text styles, from `.main-article .headline` and siblings in apps/authoring/styles/themes.scss
@@ -273,6 +352,13 @@ $authoring-header-collapse-duration: 150ms;
         background-color: var(--input-color-bg-focus);
         border-color: var(--input-color-border-focus);
         box-shadow: var(--input-shadow-focus);
+    }
+    &[readonly] {
+        @include Input-readonly;
+
+        &:focus {
+            outline: none;
+        }
     }
 }
 

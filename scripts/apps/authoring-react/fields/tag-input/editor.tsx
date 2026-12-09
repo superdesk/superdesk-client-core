@@ -21,6 +21,7 @@ export class Editor extends React.PureComponent<IProps> {
                     inlineLabel
                     labelHidden
                     placeholder={gettext('Input tags here')}
+                    readonly={this.props.readOnly || this.props.config?.readOnly === true}
                     onChange={this.props.onChange}
                     value={this.props.value}
                 />

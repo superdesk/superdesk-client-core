@@ -36,6 +36,7 @@ function searchOptions(
 export class Editor extends React.PureComponent<IProps> {
     render() {
         const Container = this.props.container;
+        const readOnly = this.props.readOnly || this.props.config?.readOnly === true;
 
         return (
             <Container>
@@ -46,6 +47,7 @@ export class Editor extends React.PureComponent<IProps> {
                         inlineLabel
                         labelHidden
                         allowMultiple={false}
+                        readOnly={readOnly}
                         selectBranchWithChildren={false}
                         searchOptions={(term, callback) => searchOptions(term, callback)}
                         value={[this.props.value?.located]}
@@ -88,7 +90,9 @@ export class Editor extends React.PureComponent<IProps> {
                         }}
                         dateFormat={appConfig.view.dateformat}
                         locale={{type: 'full', payload: getLocaleForDatePicker(this.props.language)}}
-                        disabled={this.props.value?.located?.city == null}
+                        readonly={readOnly}
+                        // In read-only the dashed outline already says it can't be changed
+                        disabled={!readOnly && this.props.value?.located?.city == null}
                     />
                 </Spacer>
             </Container>

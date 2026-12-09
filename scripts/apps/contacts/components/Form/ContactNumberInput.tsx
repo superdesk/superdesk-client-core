@@ -106,7 +106,7 @@ export class ContactNumberInput extends React.PureComponent<IProps> {
                     label={usageLabel}
                     labelHidden
                     value={value.usage ?? ''}
-                    disabled={readOnly}
+                    readonly={readOnly}
                     onChange={this.onUsageChange}
                 >
                     <Option value="" />
@@ -119,7 +119,9 @@ export class ContactNumberInput extends React.PureComponent<IProps> {
                     <Checkbox
                         label={{text: publicLabel, hidden: true}}
                         checked={value.public ?? true}
-                        disabled={readOnly || value.usage === CONFIDENTIAL}
+                        // a confidential number can't be public, so the option doesn't apply
+                        disabled={value.usage === CONFIDENTIAL}
+                        readOnly={readOnly}
                         onChange={(val) => onChange({...value, public: val}, type)}
                     />
                 </div>

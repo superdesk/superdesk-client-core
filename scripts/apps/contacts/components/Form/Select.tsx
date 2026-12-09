@@ -27,7 +27,7 @@ export const Select: React.StatelessComponent<any> = ({
             label={label}
             htmlId={htmlId}
             required={required}
-            disabled={readOnly}
+            readonly={readOnly}
             invalid={invalid}
             error={message}
             info={hint}
@@ -40,6 +40,7 @@ export const Select: React.StatelessComponent<any> = ({
                     value={value}
                     onChange={(e) => onChange(field, e.target.value)}
                     name={field}
+                    // a native select has no read-only state; the wrapper styles it as read-only
                     disabled={readOnly}
                 >
                     {clearable && (

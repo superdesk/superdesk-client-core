@@ -354,7 +354,7 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                             </Heading>
                             <Spacer h gap="4" justifyContent="space-between" noWrap>
                                 <DateTime dateTime={dateline?.date} /> /
-                                <span>{dateline?.located.city}</span>
+                                <span>{dateline?.located?.city}</span>
                             </Spacer>
                         </Spacer>
 

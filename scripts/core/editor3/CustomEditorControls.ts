@@ -181,8 +181,8 @@ class CustomEditorControlsClass {
 
     private getBorderColor(borderColor: 'tag-color-1' | 'tag-color-2'): string {
         return borderColor === 'tag-color-1'
-            ? 'var(--sd-editor-colour__mark-people, blue)'
-            : 'var(--sd-editor-colour__mark-company, purple)';
+            ? 'var(--sd-editor-color-mark-people, blue)'
+            : 'var(--sd-editor-color-mark-company, purple)';
     }
 
     formatShortcut(shortcut: IShortcutConfig): string {

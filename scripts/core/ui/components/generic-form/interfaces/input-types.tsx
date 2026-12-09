@@ -5,6 +5,9 @@ export interface IInputType<T> {
     readonly formValues: {readonly [key: string]: any};
 
     readonly formField: IFormField<any>;
+
+    // true when the form is shown but not being edited (e.g. the details panel of a list page);
+    // render the field read-only, so the value stays readable, rather than disabled
     readonly disabled: boolean;
     readonly value: T;
 

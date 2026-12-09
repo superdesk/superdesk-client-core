@@ -74,7 +74,7 @@ export class MultipleHighlights extends React.Component<any, any> {
                 }),
         );
 
-        return <div>{childrenWithProps}</div>;
+        return <>{childrenWithProps}</>;
     }
 }
 

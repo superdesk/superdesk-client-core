@@ -10,6 +10,7 @@ export class Editor extends React.PureComponent<IProps> {
             <Switch
                 label={{content: ''}}
                 value={this.props.value as boolean}
+                readOnly={this.props.readOnly || this.props.config?.readOnly === true}
                 onChange={(value) => {
                     this.props.onChange(value);
                 }}

@@ -1143,11 +1143,11 @@ $modalMaxImageHeight : 250px;
     grid-gap: var(--gap-2);
     margin: var(--space-1-2) 0;
     padding-block-end: var(--space-3);
-    border-block-end: 1px dotted var(--sd-editor-colour__controls-border);
+    border-block-end: 1px dotted var(--sd-editor-color-line-light);
 
     .cropItems__item {
         text-align: center;
-        border: 1px solid var(--sd-editor-colour__controls-border);
+        border: 1px solid var(--sd-editor-color-line-light);
         //box-shadow: 0 1px 4px lch(0% 0 0 / 0.12);
         display: flex;
         flex-direction: column;

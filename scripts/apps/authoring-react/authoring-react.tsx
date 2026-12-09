@@ -1579,9 +1579,9 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
 
         const uiTheme: IAuthoringSectionTheme = {
             // Colours resolve against the `sd-editor--theme-*` class around the content section.
-            backgroundColor: 'var(--sd-editor-colour__main-bg)',
-            backgroundColorSecondary: 'var(--sd-editor-colour__controls-bg)',
-            textColor: 'var(--sd-editor-colour__txt)',
+            backgroundColor: 'var(--sd-editor-color-surface-main)',
+            backgroundColorSecondary: 'var(--sd-editor-color-surface-subdued)',
+            textColor: 'var(--sd-editor-color-text-default)',
             fontFamily: getEditorFontFamily(activeTheme.font),
             fieldTheme: {
                 headline: {
@@ -1694,7 +1694,6 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                                                     fieldRefs={this.fieldRefs}
                                                     uiTheme={uiTheme}
                                                     editorTheme={activeTheme}
-                                                    padding="3.2rem 4rem 5.2rem 4rem"
                                                     fields={state.profile.content}
                                                     fieldsData={state.fieldsDataWithChanges}
                                                     onChange={this.handleFieldChange}

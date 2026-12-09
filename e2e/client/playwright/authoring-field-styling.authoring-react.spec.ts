@@ -583,7 +583,7 @@ test.describe('authoring-react content field text', () => {
         const resolved = await body.evaluate((el) => {
             const probe = document.createElement('span');
 
-            probe.style.color = 'var(--sd-editor-colour__txt)';
+            probe.style.color = 'var(--sd-editor-color-text-default)';
             el.appendChild(probe);
 
             const value = window.getComputedStyle(probe).color;
