@@ -470,6 +470,15 @@ export const authoringStorageIArticle: IAuthoringStorage<IArticle> = {
             // when object has changes, send entire object to avoid server dropping keys
             if (diff.fields_meta != null) {
                 diff.fields_meta = _current.fields_meta;
+
+                // The server rebuilds every `fields_meta` field the patch leaves out, as HTML for all but
+                // headline, slugline and description_text. An unchanged plain-text field like byline would come
+                // back as `<p>…</p>`, so send each one's current value, which the server keeps.
+                Object.keys(_current.fields_meta ?? {}).forEach((fieldId) => {
+                    if (!diff.hasOwnProperty(fieldId) && typeof _current[fieldId] === 'string') {
+                        diff[fieldId] = _current[fieldId];
+                    }
+                });
             }
 
             // when object has changes, send entire object to avoid server dropping keys
