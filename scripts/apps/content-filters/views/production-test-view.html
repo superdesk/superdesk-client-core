@@ -47,15 +47,15 @@
         </div>
         <div class="preview-pane content-item-preview" ng-show="selected.preview" ng-init="tab = 'content'">
         <header>
-          <ul class="nav nav-tabs">
-            <li ng-class="{active: tab === 'content'}">
-              <button ng-click="tab = 'content'"><span translate>Content</span></button>
+          <ul role="tablist" class="nav-tabs">
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': tab === 'content'}" role="tab">
+              <button class="nav-tabs__link" ng-click="tab = 'content'"><span translate>Content</span></button>
             </li>
-            <li ng-class="{active: tab === 'metadata'}">
-              <button ng-click="tab = 'metadata'"><span translate>Metadata</span></button>
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': tab === 'metadata'}" role="tab">
+              <button class="nav-tabs__link" ng-click="tab = 'metadata'"><span translate>Metadata</span></button>
             </li>
           </ul>
-          <button ng-click="preview(null)" class="icn-btn close-preview">
+          <button ng-click="preview(null)" class="icn-btn icn-btn--small close-preview">
             <sd-icon-v2 name="'x'"></sd-icon-v2>
           </button>
         </header>

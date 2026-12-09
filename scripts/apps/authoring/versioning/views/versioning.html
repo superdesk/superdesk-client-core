@@ -1,9 +1,9 @@
-<ul class="nav nav-tabs">
-    <li ng-class="{active: tab === 'versions' || !tab}">
-        <button ng-click="tab = 'versions'" translate>Versions</button>
+<ul class="nav-tabs">
+    <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': tab === 'versions' || !tab}">
+        <button class="nav-tabs__link" ng-click="tab = 'versions'"><span translate>Versions</span></button>
     </li>
-    <li ng-class="{active: tab === 'history'}">
-        <button ng-click="tab = 'history'" translate>Item history</button>
+    <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': tab === 'history'}">
+        <button class="nav-tabs__link" ng-click="tab = 'history'"><span translate>Item history</span></button>
     </li>
 </ul>
 <div class="content">

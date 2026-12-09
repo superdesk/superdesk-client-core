@@ -8,7 +8,7 @@
                 <button ng-click="tab = 'filters'" class="nav-tabs__link"><span translate>Filters</span></button>
             </li>
         </ul>
-       <button aria-label="{{ :: 'Close panel' | translate }}" class="doopen" ng-click="flags.facets = !flags.facets"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
+       <button aria-label="{{ :: 'Close panel' | translate }}" class="icn-btn icn-btn--small doopen" ng-click="flags.facets = !flags.facets"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
     <div class="nav-tabs__content content">
         <div ng-if="!tab || tab === 'parameters'" class="nav-tabs__pane">
@@ -18,8 +18,8 @@
             <div sd-search-filters></div>
         </div>
     </div>
-   <div class="float-search-btn" ng-if="tab==='parameters'">
-        <a id="clear_filters" class="save-search__link" ng-click="clear()" translate>Clear filters</a>
+   <div class="float-search-btn save-search--actions" ng-if="tab==='parameters'">
+        <button id="clear_filters" type="button" class="btn btn--hollow btn--tertiary" ng-click="clear()" translate>Clear filters</button>
         <button class="btn btn--primary btn--full search" ng-click="searchItems()" translate>Search</button>
    </div>
 </div>
