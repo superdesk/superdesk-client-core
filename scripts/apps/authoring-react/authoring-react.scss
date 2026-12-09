@@ -195,8 +195,10 @@
     }
 }
 
-// the mini toolbar comes last and sits at the far end
+// The mini toolbar comes last and sits at the far end. A zero basis keeps it beside the label,
+// breaking its own items onto more lines, until even its narrowest item no longer fits.
 .authoring-field__label-row--with-toolbar > :last-child {
+    flex: 1 1 0;
     margin-inline-start: auto;
 }
 
