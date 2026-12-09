@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, Button, EmptyState, IconButton, IconV2, Input, Loader, Menu} from 'superdesk-ui-framework/react';
+import {Badge, EmptyState, IconButton, IconV2, Loader, Menu, SearchBar} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IArticleSideWidget,
@@ -386,39 +386,18 @@ export class RelatedItemsWidget
                         {mode === 'loading' && <Loader overlay />}
                         {
                             searchMode && (
-                                // the ui-framework input takes no key handler, so Enter is caught
-                                // here, as it bubbles
-                                <div
-                                    onKeyDown={(event) => {
-                                        if (event.key === 'Enter') {
-                                            this.search();
-                                        }
-                                    }}
-                                >
-                                    <Spacer h gap="8" noWrap alignItems="center" justifyContent="start">
-                                        <IconV2 name="search" />
-
-                                        <Input
-                                            type="text"
-                                            label={gettext('Search')}
-                                            inlineLabel
-                                            labelHidden
-                                            placeholder={gettext('Search')}
-                                            value={this.state.keyword}
-                                            onChange={(value) => {
-                                                this.setState({keyword: value});
-                                            }}
-                                            data-test-id="related-items-search-input"
-                                        />
-
-                                        <Button
-                                            text={gettext('Search')}
-                                            size="small"
-                                            onClick={this.search}
-                                            disabled={!hasEnoughKeywords(this.state.keyword) || searching}
-                                            data-test-id="related-items-search-button"
-                                        />
-                                    </Spacer>
+                                // the search bar takes no test id, so its wrapper carries one
+                                <div data-test-id="related-items-search">
+                                    <SearchBar
+                                        placeholder={gettext('Search')}
+                                        boxed
+                                        value={this.state.keyword}
+                                        onSubmit={(keyword) => {
+                                            if (!searching) {
+                                                this.setState({keyword}, this.search);
+                                            }
+                                        }}
+                                    />
                                 </div>
                             )
                         }

@@ -10,7 +10,7 @@ import {httpRequestJsonLocal} from 'core/helpers/network';
 import {openArticle} from 'core/get-superdesk-api-implementation';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Label, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
+import {Alert, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
 import {Spacer} from 'core/ui/components/Spacer';
 import {DateTime} from 'core/ui/components/DateTime';
 
@@ -113,7 +113,11 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
                                 }
                             </BoxedList>
                         )
-                        : <Label text={gettext('Article is not linked to any packages')} />
+                        : (
+                            <Alert style="hollow" size="small" margin="none">
+                                {gettext('Article is not linked to any packages')}
+                            </Alert>
+                        )
                 }
             />
         );

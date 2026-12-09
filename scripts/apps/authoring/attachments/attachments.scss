@@ -29,29 +29,6 @@
 
 			&.empty {
 				inset-block-end: 50%;
-
-				.round-box i.icon {
-					color: var(--color-primary-default);
-				}
-			}
-
-			.round-box {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				height: calc(var(--base-increment) * 10); // 80px
-				width: calc(var(--base-increment) * 10); // 80px
-				color: var(--color-text-subdued);
-				background-color: var(--color-surface-faded);
-				border-radius: var(--radius-full);
-				margin: 0 auto;
-			}
-
-			.subtext {
-				margin: var(--space-2) 0;
-				color: var(--color-text-subdued);
-				text-align: center;
-				font-size: var(--font-size-sm);
 			}
 		}
 	}

@@ -109,8 +109,9 @@ test.describe('metadata widget (authoring-react)', () => {
         const authoring = await openArticle(page, 'test sports story');
         let widget = await authoring.openWidgetByIcon('metadata');
 
-        await expect(widget.getByTestId('metadata-item').and(page.locator('[data-test-value="GUID"]')))
-            .toContainText(/urn:newsml:/);
+        // the guid sits in a read-only, copyable field, so it is the input's value rather than text
+        await expect(widget.getByTestId('metadata-item').and(page.locator('[data-test-value="GUID"]')).locator('input'))
+            .toHaveValue(/urn:newsml:/);
 
         await widget.getByLabel('USAGE TERMS').fill(USAGE_TERMS);
         await widget.getByLabel('LANGUAGE').selectOption({label: 'Deutsch'});
@@ -250,8 +251,7 @@ test.describe('related items widget search (authoring-react)', () => {
         const authoring = await openArticle(page, 'Story 3');
         const panel = await authoring.openWidgetByIcon('related-item');
         const widget = panel.getByTestId('related-items-widget');
-        const searchInput = widget.getByTestId('related-items-search-input');
-        const searchButton = widget.getByTestId('related-items-search-button');
+        const searchInput = widget.getByTestId('related-items-search').locator('input');
         const results = widget.getByTestId('related-item');
 
         await expect(searchInput).toHaveValue('Story 3');
@@ -259,12 +259,12 @@ test.describe('related items widget search (authoring-react)', () => {
         await expect(results).toContainText('Story 3 sibling');
 
         await searchInput.fill('slugline nothing shares');
-        await searchButton.click();
+        await searchInput.press('Enter');
         await expect(widget.getByTestId('related-items-empty-state')).toBeVisible();
         await expect(results).toHaveCount(0);
 
         await searchInput.fill('Story 3');
-        await searchButton.click();
+        await searchInput.press('Enter');
         await expect(results).toHaveCount(1);
         await expect(results).toContainText('Story 3 sibling');
     });
