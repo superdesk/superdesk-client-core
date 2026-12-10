@@ -20,9 +20,9 @@
                     data-test-id="authoring-widget"
                     data-test-value="{{widget.label}}"
                 >
-                    <span id="unread-count" class="sd-sidetab-menu__info-label badge badge--primary" ng-show="widget._id == 'comments' && comments.length">{{ comments.length }}</span>
+                    <span id="unread-count" class="sd-sidetab-menu__info-label badge badge--highlight" ng-show="widget._id == 'comments' && comments.length">{{ comments.length }}</span>
 
-                    <span class="sd-sidetab-menu__info-label badge badge--primary"
+                    <span class="sd-sidetab-menu__info-label badge badge--highlight"
                         ng-if="badge(widget)">{{ badge(widget) }}</span>
 
                     <span class="sd-sidetab-menu__main-icon">

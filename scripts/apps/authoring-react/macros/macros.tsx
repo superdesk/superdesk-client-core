@@ -18,7 +18,7 @@ import {Button} from 'superdesk-ui-framework/react/components/Button';
 import {sdApi} from 'api';
 import {dispatchInternalEvent} from 'core/internal-events';
 import {generatePatch} from 'core/patch';
-import {Alert, Loader, ToggleBox} from 'superdesk-ui-framework/react';
+import {EmptyState, Loader, ToggleBox} from 'superdesk-ui-framework/react';
 import {Switch} from 'superdesk-ui-framework/react/components/Switch';
 import {omitFields} from '../data-layer';
 import {assertNever, nameof} from 'core/helpers/typescript-helpers';
@@ -332,10 +332,12 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                             editMode={false}
                         />
                     )}
-                    body={(
-                        <Alert style="hollow" size="small" margin="none">
-                            {gettext('No macros configured.')}
-                        </Alert>
+                    body={<React.Fragment />}
+                    empty={(
+                        <EmptyState
+                            title={gettext('No macros configured.')}
+                            illustration="3"
+                        />
                     )}
                 />
             );

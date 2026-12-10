@@ -1,4 +1,5 @@
 import React from 'react';
+import {debounce} from 'lodash';
 import * as Nav from 'superdesk-ui-framework/react/components/Navigation';
 import {IArticle, IArticleSideWidget, IExposedFromAuthoring} from 'superdesk-api';
 import {ISideBarTab} from 'superdesk-ui-framework/react/components/Navigation/SideBarTabs';
@@ -18,6 +19,12 @@ interface IState {
 }
 
 export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IProps, IState> {
+    private badgesRequest = 0;
+    private unmounted = false;
+
+    // fields data changes on every keystroke; badges may come from the server
+    private updateBadgesDebounced = debounce(() => this.updateBadges(), 300);
+
     constructor(props: IProps) {
         super(props);
 
@@ -26,16 +33,28 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
         };
     }
 
-    componentDidMount(): void {
+    /**
+     * Asked again whenever the item or its fields data change, so a count (attachments, say)
+     * follows edits as it does in angular authoring.
+     */
+    updateBadges(): void {
+        const {item, fieldsData} = this.props.options;
+        const request = ++this.badgesRequest;
+
         Promise.all(
-            getWidgetsFromExtensions(this.props.options.item).map((widget) => {
+            getWidgetsFromExtensions(item).map((widget) => {
                 if (widget.getBadge == null) {
                     return Promise.resolve({badge: null, widget});
                 } else {
-                    return widget.getBadge(this.props.options.item).then((badge) => ({badge, widget}));
+                    return widget.getBadge(item, fieldsData).then((badge) => ({badge, widget}));
                 }
             }),
         ).then((result) => {
+            // a slower, older request must not overwrite a newer answer
+            if (this.unmounted || request !== this.badgesRequest) {
+                return;
+            }
+
             const badges: IState['badges'] = {};
 
             for (const {widget, badge} of result) {
@@ -44,6 +63,24 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
 
             this.setState({badges});
         });
+    }
+
+    componentDidMount(): void {
+        this.updateBadges();
+    }
+
+    componentDidUpdate(prevProps: IProps): void {
+        if (
+            prevProps.options.item !== this.props.options.item
+            || prevProps.options.fieldsData !== this.props.options.fieldsData
+        ) {
+            this.updateBadgesDebounced();
+        }
+    }
+
+    componentWillUnmount(): void {
+        this.unmounted = true;
+        this.updateBadgesDebounced.cancel();
     }
 
     /**

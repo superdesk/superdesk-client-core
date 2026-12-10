@@ -794,6 +794,19 @@ declare module 'superdesk-api' {
         body: JSX.Element;
         footer?: JSX.Element;
 
+        /**
+         * Shown instead of `body` when set, filling the widget's content area and centred in it.
+         * For an `EmptyState` where nothing exists yet; a search with no results keeps its
+         * `NoResults` in the body, under the search field.
+         */
+        empty?: JSX.Element;
+
+        /**
+         * Stretches the body to the full height of the content area, so a body-wide target (a
+         * drop zone, say) covers the space below short content too.
+         */
+        bodyFill?: boolean;
+
         // only works react based authoring
         background?: 'base' | 'muted' | 'subdued'; // default is 'muted'
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
@@ -921,9 +934,14 @@ declare module 'superdesk-api' {
         buttonType?: 'default' | 'primary' | 'highlight' | 'success' | 'warning' | 'alert';
 
         /**
-         * Up to 2 symbols
+         * Up to 2 symbols.
+         *
+         * authoring-react asks again whenever the item or its fields data change, so a count
+         * stays current while editing; `fieldsData` holds the values of fields in the content
+         * profile, which reach `item` only on save. Angular authoring asks once and passes no
+         * `fieldsData`.
          */
-        getBadge?: (item: IArticle) => Promise<string | null>;
+        getBadge?: (item: IArticle, fieldsData?: IFieldsData) => Promise<string | null>;
     }
 
     export type IComment = {

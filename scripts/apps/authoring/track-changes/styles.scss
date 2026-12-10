@@ -28,35 +28,11 @@
     }
 
     .notification-list--empty {
+        // the empty state inside brings its own layout and colours
         li {
             background-color: transparent;
             box-shadow: none;
-            padding: 16% 0 0;
-            text-align: center;
-            color: var(--color-text-muted);
-            h3 {
-                font-weight: 400;
-                margin: 12px 0 4px;
-            }
-            .round-box {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                height: 90px;
-                width: 90px;
-                background-color: var(--color-item-bg-default);
-                border-radius: 9999px;
-                margin: 0 auto;
-                box-shadow: 0 0 6px 1px hsla(0, 0%, 0%, 0.12);
-            }
-            i {
-                display: block;
-                width: 52px;
-                height: 52px;
-                opacity: 0.2;
-                font-size: 5.2rem;
-                line-height: 1;
-            }
+            padding: 0;
         }
     }
 }

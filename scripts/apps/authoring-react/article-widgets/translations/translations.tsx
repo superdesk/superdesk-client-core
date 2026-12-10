@@ -13,7 +13,18 @@ import {TRANSLATIONS_WIDGET_ID} from './constants';
 
 const getLabel = () => gettext('Translations');
 
-class Translations extends React.Component<IArticleSideWidgetComponentType> {
+interface IState {
+    // null until TranslationsBody has loaded them
+    hasTranslations: boolean | null;
+}
+
+class Translations extends React.Component<IArticleSideWidgetComponentType, IState> {
+    constructor(props: IArticleSideWidgetComponentType) {
+        super(props);
+
+        this.state = {hasTranslations: null};
+    }
+
     render() {
         return (
             <AuthoringWidgetLayout
@@ -29,12 +40,9 @@ class Translations extends React.Component<IArticleSideWidgetComponentType> {
                     <TranslationsBody
                         initialState={this.props.initialState}
                         item={this.props.article}
-                        emptyTemplate={() => (
-                            <EmptyState
-                                title={gettext('There are no translations')}
-                                size="small"
-                            />
-                        )}
+                        onLoad={(translations) => {
+                            this.setState({hasTranslations: translations.length > 0});
+                        }}
                         wrapperTemplate={
                             ({children}) => (
                                 <BoxedList density="comfortable" data-test-id="translations-widget">
@@ -92,6 +100,12 @@ class Translations extends React.Component<IArticleSideWidgetComponentType> {
                         )}
                     />
                 )}
+                empty={this.state.hasTranslations === false ? (
+                    <EmptyState
+                        title={gettext('No translations yet')}
+                        illustration="3"
+                    />
+                ) : undefined}
             />
         );
     }

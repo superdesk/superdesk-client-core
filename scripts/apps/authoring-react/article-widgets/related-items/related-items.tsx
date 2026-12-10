@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, EmptyState, IconButton, IconV2, Loader, Menu, SearchBar} from 'superdesk-ui-framework/react';
+import {Badge, IconButton, IconV2, Loader, Menu, NoResults, SearchBar} from 'superdesk-ui-framework/react';
 import {
     IArticle,
     IArticleSideWidget,
@@ -341,18 +341,6 @@ export class RelatedItemsWidget
         return actions;
     }
 
-    getEmptyStateTitle(): string {
-        if (this.state.searching) {
-            return gettext('Searching');
-        }
-
-        if (this.state.mode === 'search' && !this.state.searched) {
-            return gettext('Search for an item to relate');
-        }
-
-        return gettext('No items found');
-    }
-
     canAssociateAsUpdate(target: IArticle): boolean {
         return canAssociateAsUpdate({
             currentItem: this.props.article,
@@ -383,7 +371,7 @@ export class RelatedItemsWidget
                 )}
                 body={(
                     <Spacer v gap="16" noWrap alignItems="stretch" data-test-id="related-items-widget">
-                        {mode === 'loading' && <Loader overlay />}
+                        {(mode === 'loading' || searching) && <Loader overlay />}
                         {
                             searchMode && (
                                 // the search bar takes no test id, so its wrapper carries one
@@ -403,13 +391,16 @@ export class RelatedItemsWidget
                         }
 
                         {
-                            itemsToDisplay.length < 1 && mode !== 'loading' ? (
-                                <div data-test-id="related-items-empty-state">
-                                    <EmptyState
-                                        title={this.getEmptyStateTitle()}
-                                        size="small"
-                                    />
-                                </div>
+                            itemsToDisplay.length < 1 ? (
+                                // nothing to say before a search has run, or while one is running
+                                searchMode && this.state.searched && !searching ? (
+                                    <div data-test-id="related-items-empty-state">
+                                        <NoResults
+                                            text={gettext('No items found')}
+                                            description={gettext('Try other keywords or change the search settings.')}
+                                        />
+                                    </div>
+                                ) : null
                             ) : (
                                 <ul className="boxed-list">
                                     {
@@ -424,7 +415,7 @@ export class RelatedItemsWidget
                                                         <span
                                                             title={gettext('Can be associated as an update')}
                                                             data-test-id="related-item-update-badge"
-                                                            className="sd-margin-end--1"
+                                                            className="me-1"
                                                         >
                                                             <Badge text="U" type="success" shape="square" />
                                                         </span>

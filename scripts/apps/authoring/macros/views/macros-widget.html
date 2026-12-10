@@ -1,4 +1,9 @@
 <div class="sd-padding-all--2 widget-content__main" ng-controller="Macros">
+    <sd-empty-state
+        ng-if="!loading && macros && macros.length === 0"
+        title="'No macros configured.' | translate"
+        illustration="'3'"
+    ></sd-empty-state>
     <div class="macro-option" ng-show="groupedMacros">
         <span translate>Group Macros</span>
         <span class="pull-right" sd-switch ng-model="groupedList" data-test-id="group-macros-toggle"></span>

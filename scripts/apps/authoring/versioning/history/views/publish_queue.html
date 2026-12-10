@@ -5,11 +5,11 @@
     <a ng-href="" data-test-id="toggle-transmission-details" ng-if="show_transmission_details" ng-click="showOrHideTransmissionDetails()">
         <sd-icon-v2 name="'minus'" class-name="'true'"></sd-icon-v2> {{ :: 'Hide sent/queued items' | translate }}
     </a>
-    <ul ng-if="show_transmission_details && queuedItems.length === 0">
-        <li class="alert-danger">
-            <div translate>Not been transmitted to any subscriber</div>
-        </li>
-    </ul>
+    <sd-no-results
+        ng-if="show_transmission_details && queuedItems.length === 0"
+        text="'Not been transmitted to any subscriber' | translate"
+        align="'start'"
+    ></sd-no-results>
     <ul ng-if="show_transmission_details && queuedItems.length > 0">
         <li ng-repeat="queuedItem in queuedItems track by queuedItem._id" ng-click="showFormattedItem(queuedItem)"
             data-test-id="queued-item" data-test-value="{{queuedItem.destination.name}}">

@@ -2,7 +2,8 @@
 import * as React from 'react';
 import classNames from 'classnames';
 
-import {FileiconFilter, FilesizeFilter} from 'core/ui/ui';
+import {attachmentIcon, FilesizeFilter} from 'core/ui/ui';
+import {IconV2} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {IArticle, IAttachment} from 'superdesk-api';
 import {WithAttachments} from 'apps/authoring/attachments/AttachmentsWrapper';
@@ -16,7 +17,6 @@ interface IAttachmentItemProps {
 export class AttachmentItem extends React.PureComponent<IAttachmentItemProps> {
     render() {
         const {attachment} = this.props;
-        const fileicon = 'big-icon--' + FileiconFilter()(attachment.mimetype);
         const filesize = FilesizeFilter()(attachment.media.length);
 
         const className = classNames('sd-list-item', {
@@ -32,7 +32,7 @@ export class AttachmentItem extends React.PureComponent<IAttachmentItemProps> {
                 data-test-value={attachment.title}
             >
                 <div className="sd-list-item__column sd-list-item__column--no-border">
-                    <i className={fileicon} />
+                    <IconV2 name={attachmentIcon(attachment.mimetype)} size="medium" />
                 </div>
                 <div className="sd-list-item__column sd-list-item__column--grow">
                     <div className="sd-list-item__row">

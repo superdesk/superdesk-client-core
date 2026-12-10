@@ -33,3 +33,23 @@
 		}
 	}
 }
+
+// the difference view colours the cell behind the item, so the item drops its own surface
+.boxed-list__item.attachments-list__item--plain {
+    --item-bg-color: transparent;
+    box-shadow: none;
+}
+
+// The list's drop target highlights a little outside the cards rather than on their edges. It grows
+// into the body's padding instead of padding itself, so the cards don't move when a drag starts.
+// The tint goes on the border element rather than a box-shadow ring, so the corner radius doesn't
+// have to grow with the offset; the cards are positioned and come later, so they paint above it.
+.sd-dropzone__drop-target.attachments-drop-target.sd-dropzone__drop-target--ondragover {
+    background-color: transparent;
+
+    .sd-dropzone__target-border {
+        inset: calc(var(--space-1) * -1);
+        border-radius: calc(var(--dropzone-radius) + var(--space-0-5));
+        background-color: var(--color-interactive-translucent-subtle);
+    }
+}

@@ -272,9 +272,12 @@ function openCommentsWidget(page: Page): Promise<Locator> {
     return new AuthoringReact(page).openWidgetByIcon('inline-comments');
 }
 
-/** The widget's tab buttons carry their count in the label, e.g. "Unresolved (1)". */
+/**
+ * The widget's segmented tabs carry their count in the label, e.g. "Unresolved (1)". They are
+ * radios, so this matches the label text: clicking it selects the tab.
+ */
 function getWidgetTab(widget: Locator, tab: 'Unresolved' | 'Resolved'): Locator {
-    return widget.getByRole('button', {name: new RegExp(`^${tab} \\(\\d+\\)$`)});
+    return widget.getByText(new RegExp(`^${tab} \\(\\d+\\)$`));
 }
 
 const SAM = {username: 'samgamgee', password: 'samgamgee'};

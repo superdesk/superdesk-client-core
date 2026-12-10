@@ -63,7 +63,7 @@ export class Editor extends React.PureComponent<IProps> {
                                 onAttachmentUpdated={this.handleAttachmentUpdated}
                                 readOnly={readOnly}
                                 isWidget={false}
-                                isUploadValid={(files) => isUploadValid(files, readOnly, attachments)}
+                                isUploadValid={(files) => isUploadValid(files, readOnly, attachments.length)}
                             />
                         );
                     }}

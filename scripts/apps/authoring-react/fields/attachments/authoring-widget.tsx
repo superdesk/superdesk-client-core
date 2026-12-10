@@ -1,4 +1,5 @@
 import React from 'react';
+import {noop} from 'lodash';
 import {
     IAttachment,
     IAttachmentsValueOperational,
@@ -6,7 +7,14 @@ import {
     IArticleSideWidgetComponentType,
 } from 'superdesk-api';
 import {CC} from 'core/ui/configurable-ui-components';
-import {AttachmentsWidgetComponent} from 'apps/authoring/attachments/AttachmentsWidgetComponent';
+import {
+    editAttachmentInModal,
+    uploadAttachments,
+} from 'apps/authoring/attachments/AttachmentsWidgetComponent';
+import {AttachmentsList} from 'apps/authoring/attachments/AttachmentsList';
+import {DropZone, EmptyState} from 'superdesk-ui-framework/react';
+import {appConfig} from 'appConfig';
+import {gettext, gettextPlural} from 'core/utils';
 import {isUploadValid} from 'apps/authoring/attachments/AttachmentsWidget';
 import {WithLiveResources} from 'core/with-resources';
 import {dispatchCustomEvent} from 'core/get-superdesk-api-implementation';
@@ -86,44 +94,154 @@ export class AuthoringAttachmentsWidget extends React.PureComponent<IArticleSide
         dispatchCustomEvent('attachmentUpdated', val);
     }
 
+    private upload(files: Array<File>, attachmentsCount: number): void {
+        uploadAttachments(
+            files,
+            (filesToCheck) => isUploadValid(filesToCheck, this.props.readOnly, attachmentsCount),
+            this.addAttachments,
+        );
+    }
+
+    private renderDropZone(fill: boolean, attachmentsCount: number): JSX.Element {
+        const upload = (files: Array<File>) => this.upload(files, attachmentsCount);
+
+        return (
+            <DropZone
+                icon
+                iconSmall={!fill}
+                heading={fill ? gettext('Attach files') : undefined}
+                text={gettext('Drag files here or click to browse')}
+                canDrop={(event) => event.dataTransfer?.types.includes('Files') === true}
+                onDrop={(event) => {
+                    upload(Array.from(event.dataTransfer?.files ?? []));
+                }}
+                onFileSelect={upload}
+                multiple
+                className={fill ? 'flex-grow' : undefined}
+                data-test-id="attach-files"
+            />
+        );
+    }
+
     render() {
         const {readOnly} = this.props;
-
-        const AttachmentsEditor = CC.AuthoringAttachmentsWidget != null ?
-            CC.AuthoringAttachmentsWidget :
-            AttachmentsWidgetComponent;
-
         const ids = this.getAttachments().map(({id}) => id);
+        const heading = (
+            <AuthoringWidgetHeading
+                widgetId={ATTACHMENTS_WIDGET_ID}
+                widgetName={getWidgetLabel()}
+                editMode={false}
+            />
+        );
+
+        // an extension's own attachments component lays itself out, as before
+        if (CC.AuthoringAttachmentsWidget != null) {
+            const AttachmentsEditor = CC.AuthoringAttachmentsWidget;
+
+            return (
+                <AuthoringWidgetLayout
+                    bodyClassName="authoring-widget__body"
+                    header={heading}
+                    body={(
+                        <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
+                            {([res]: Array<IRestApiResponse<IAttachment>>) => {
+                                const attachments = res._items;
+
+                                return (
+                                    <AttachmentsEditor
+                                        attachments={attachments}
+                                        addAttachments={this.addAttachments}
+                                        removeAttachment={this.removeAttachment}
+                                        onAttachmentUpdated={this.handleAttachmentUpdated}
+                                        readOnly={readOnly}
+                                        isWidget={true}
+                                        isUploadValid={(files) => isUploadValid(files, readOnly, attachments.length)}
+                                    />
+                                );
+                            }}
+                        </WithLiveResources>
+                    )}
+                />
+            );
+        }
+
+        const limitReached = ids.length >= appConfig.attachments_max_files;
+        const canUpload = !readOnly && !limitReached;
+
+        if (ids.length < 1) {
+            // nothing attached yet: the whole content area is the drop target
+            return (
+                <AuthoringWidgetLayout
+                    bodyClassName="authoring-widget__body"
+                    header={heading}
+                    body={<React.Fragment />}
+                    empty={canUpload ? (
+                        <div className="attachments-pane d-flex flex-col flex-grow" data-test-id="attachments-pane">
+                            <AttachmentsList
+                                attachments={[]}
+                                readOnly={readOnly}
+                                editAttachment={noop}
+                                removeAttachment={noop}
+                            />
+                            {this.renderDropZone(true, 0)}
+                        </div>
+                    ) : (
+                        <div className="attachments-pane d-flex flex-col flex-grow" data-test-id="attachments-pane">
+                            <EmptyState title={gettext('No attachments yet')} illustration="3" />
+                        </div>
+                    )}
+                />
+            );
+        }
 
         return (
             <AuthoringWidgetLayout
                 bodyClassName="authoring-widget__body"
-                header={(
-                    <AuthoringWidgetHeading
-                        widgetId={ATTACHMENTS_WIDGET_ID}
-                        widgetName={getWidgetLabel()}
-                        editMode={false}
-                    />
-                )}
+                header={heading}
+                bodyFill
                 body={(
-                    <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
-                        {([res]: Array<IRestApiResponse<IAttachment>>) => {
-                            const attachments = res._items;
-
-                            return (
-                                <AttachmentsEditor
-                                    attachments={attachments}
-                                    addAttachments={this.addAttachments}
-                                    removeAttachment={this.removeAttachment}
-                                    onAttachmentUpdated={this.handleAttachmentUpdated}
-                                    readOnly={readOnly}
-                                    isWidget={true}
-                                    isUploadValid={(files) => isUploadValid(files, readOnly, attachments)}
-                                />
-                            );
+                    // the whole body takes drops, not just the footer; it only shows while a file is dragged over
+                    <DropZone
+                        appearance="plain"
+                        canDrop={(event) => event.dataTransfer?.types.includes('Files') === true}
+                        onDrop={(event) => {
+                            this.upload(Array.from(event.dataTransfer?.files ?? []), ids.length);
                         }}
-                    </WithLiveResources>
+                        disabled={!canUpload}
+                        className="attachments-drop-target flex-grow"
+                    >
+                        <div className="attachments-pane" data-test-id="attachments-pane">
+                            <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
+                                {([res]: Array<IRestApiResponse<IAttachment>>) => (
+                                    <AttachmentsList
+                                        attachments={res._items}
+                                        readOnly={readOnly}
+                                        editAttachment={(attachment) => {
+                                            editAttachmentInModal(attachment, this.handleAttachmentUpdated);
+                                        }}
+                                        removeAttachment={this.removeAttachment}
+                                    />
+                                )}
+                            </WithLiveResources>
+
+                            {
+                                !readOnly && limitReached && (
+                                    <p className="text-sm text-color-muted text-center mt-2">
+                                        {gettextPlural(
+                                            appConfig.attachments_max_files,
+                                            'File limit reached. Only 1 file can be attached.',
+                                            'File limit reached. Only {{count}} files can be attached.',
+                                            {count: appConfig.attachments_max_files},
+                                        )}
+                                    </p>
+                                )
+                            }
+                        </div>
+                    </DropZone>
                 )}
+
+                // once files are attached, more can be added from the footer
+                footer={canUpload ? this.renderDropZone(false, ids.length) : undefined}
             />
         );
     }

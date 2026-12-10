@@ -40,10 +40,7 @@
                 </div>
             </li>
             <li class="no-suggestions" ng-show="items.length === 0">
-                <div class="round-box">
-                    <sd-icon-v2 name="'toast-check'" size="'medium'"></sd-icon-v2>
-                </div>
-                <h3 translate>No suggestions have been resolved</h3>
+                <sd-empty-state title="'No suggestions have been resolved' | translate" illustration="'3'"></sd-empty-state>
             </li>
         </ul>
     </div>

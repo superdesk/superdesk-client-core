@@ -15,6 +15,44 @@ import {attachmentsApi} from './attachmentsService';
 import {showUploadAttachmentsModal} from './UploadAttachmentsModal';
 import {DropZone, IconV2} from 'superdesk-ui-framework/react';
 
+/**
+ * Opens the upload dialog for files picked or dropped, if they may be attached. Shared with the
+ * authoring-react widget, which lays out the list and the drop zone itself.
+ */
+export function uploadAttachments(
+    files: Array<File>,
+    isUploadValid: IAttachmentsWidgetProps['isUploadValid'],
+    addAttachments: IAttachmentsWidgetProps['addAttachments'],
+): void {
+    if (isUploadValid(files) === true) {
+        showUploadAttachmentsModal({
+            files: files,
+            onUploaded: (attachments: Array<IAttachment>) => {
+                addAttachments(attachments);
+            },
+        });
+    }
+}
+
+export function editAttachmentInModal(
+    attachment: IAttachment,
+    onAttachmentUpdated: IAttachmentsWidgetProps['onAttachmentUpdated'],
+): void {
+    showModal(({closeModal}) => (
+        <AttachmentsEditorModal
+            closeEdit={closeModal}
+            attachment={attachment}
+            saveAttachment={(original, updates) => {
+                attachmentsApi.save(original, updates)
+                    .then((updated) => {
+                        onAttachmentUpdated(updated);
+                        closeModal();
+                    });
+            }}
+        />
+    ));
+}
+
 export class AttachmentsWidgetComponent extends React.PureComponent<IAttachmentsWidgetProps> {
     fileInputNode: React.RefObject<HTMLInputElement>;
 
@@ -53,30 +91,11 @@ export class AttachmentsWidgetComponent extends React.PureComponent<IAttachments
     }
 
     showUploadModal(files: Array<File>) {
-        if (this.props.isUploadValid(files) === true) {
-            showUploadAttachmentsModal({
-                files: files,
-                onUploaded: (attachments: Array<IAttachment>) => {
-                    this.props.addAttachments(attachments);
-                },
-            });
-        }
+        uploadAttachments(files, this.props.isUploadValid, this.props.addAttachments);
     }
 
     editAttachment(attachment: IAttachment) {
-        showModal(({closeModal}) => (
-            <AttachmentsEditorModal
-                closeEdit={closeModal}
-                attachment={attachment}
-                saveAttachment={(original, updates) => {
-                    attachmentsApi.save(original, updates)
-                        .then((updated) => {
-                            this.props.onAttachmentUpdated(updated);
-                            closeModal();
-                        });
-                }}
-            />
-        ));
+        editAttachmentInModal(attachment, this.props.onAttachmentUpdated);
     }
 
     render() {

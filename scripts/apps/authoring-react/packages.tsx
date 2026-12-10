@@ -10,7 +10,7 @@ import {httpRequestJsonLocal} from 'core/helpers/network';
 import {openArticle} from 'core/get-superdesk-api-implementation';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Alert, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
+import {EmptyState, Loader, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
 import {Spacer} from 'core/ui/components/Spacer';
 import {DateTime} from 'core/ui/components/DateTime';
 
@@ -72,10 +72,7 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
     }
 
     render(): JSX.Element {
-        // loading
-        if (this.state.packages == null) {
-            return null;
-        }
+        const {packages} = this.state;
 
         return (
             <AuthoringWidgetLayout
@@ -88,11 +85,13 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
                     />
                 )}
                 body={
-                    this.state.packages !== 'no-packages'
-                        ? (
+                    packages == null ? <Loader overlay /> : packages === 'no-packages'
+                        // the layout shows `empty` instead
+                        ? <React.Fragment />
+                        : (
                             <BoxedList>
                                 {
-                                    this.state.packages.map((packageItem) => (
+                                    packages.map((packageItem) => (
                                         <BoxedListItem key={packageItem._id}>
                                             <Spacer h gap="16" noWrap data-test-id="packages-list-item">
                                                 <Icon name="package" size="big" />
@@ -113,12 +112,13 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
                                 }
                             </BoxedList>
                         )
-                        : (
-                            <Alert style="hollow" size="small" margin="none">
-                                {gettext('Article is not linked to any packages')}
-                            </Alert>
-                        )
                 }
+                empty={packages === 'no-packages' ? (
+                    <EmptyState
+                        title={gettext('Article is not linked to any packages')}
+                        illustration="3"
+                    />
+                ) : undefined}
             />
         );
     }

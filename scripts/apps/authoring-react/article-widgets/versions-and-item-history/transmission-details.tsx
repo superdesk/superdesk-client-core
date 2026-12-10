@@ -3,7 +3,7 @@ import {IHistoryItem} from 'apps/authoring/versioning/history/HistoryController'
 import {IArticle, IPublishQueueItem} from 'superdesk-api';
 import {sdApi} from 'api';
 import {gettext} from 'core/utils';
-import {IconButton, Modal} from 'superdesk-ui-framework/react';
+import {IconButton, Modal, NoResults} from 'superdesk-ui-framework/react';
 import {showModal} from '@sourcefabric/common';
 import {TimeElem} from 'apps/search/components/TimeElem';
 import {Spacer} from 'core/ui/components/Spacer';
@@ -57,7 +57,7 @@ export class TransmissionDetails extends React.PureComponent<IProps, IState> {
 
         if (queueItems.length < 1) {
             return (
-                <div>{gettext('Item has not been transmitted to any subscriber')}</div>
+                <NoResults text={gettext('Item has not been transmitted to any subscriber')} align="start" />
             );
         }
 
