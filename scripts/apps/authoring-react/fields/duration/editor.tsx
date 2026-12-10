@@ -23,7 +23,7 @@ export class Editor extends React.PureComponent<IProps> {
                     onChange={(val) => {
                         this.props.onChange(val);
                     }}
-                    disabled={this.props.readOnly}
+                    readonly={this.props.readOnly}
                 />
             </Container>
         );

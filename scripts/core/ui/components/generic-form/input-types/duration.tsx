@@ -40,6 +40,7 @@ export class DurationComponent extends React.Component<IInputType<number>> {
                     invalid={this.props.issues.length > 0}
                     error={this.props.issues[0]}
                     required={this.props.formField.required === true}
+                    readonly={this.props.disabled}
                 />
 
                 {

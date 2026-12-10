@@ -60,7 +60,7 @@ export class FrequencySimple extends React.PureComponent<IProps> {
                                     });
                                 }
                             }}
-                            disabled={this.props.readOnly}
+                            readOnly={this.props.readOnly}
                         />
                     ))
                 }

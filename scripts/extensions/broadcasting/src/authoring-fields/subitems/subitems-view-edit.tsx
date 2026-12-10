@@ -111,7 +111,7 @@ export class SubitemsViewEdit extends React.PureComponent<IProps> {
                                                                 );
                                                             }
                                                         }}
-                                                        disabled={this.props.readOnly}
+                                                        readonly={this.props.readOnly}
                                                     />
                                                 </div>
 

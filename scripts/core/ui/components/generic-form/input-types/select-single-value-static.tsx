@@ -28,6 +28,7 @@ export class SelectSingleValue extends React.Component<IProps> {
                         'sd-input--invalid': this.props.issues.length > 0,
                         'sd-input--required': this.props.formField.required === true,
                         'sd-input--boxed': this.props.formField.component_parameters?.style?.boxed,
+                        'sd-input--readonly': this.props.disabled,
                     },
                 )}
             >

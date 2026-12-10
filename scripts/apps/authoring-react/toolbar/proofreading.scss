@@ -28,8 +28,8 @@
 .proofreading-panel-content {
     flex: 1 1;
     padding: 2rem;
-    background-color: var(--sd-editor-colour__main-bg);
-    color: var(--sd-editor-colour__txt);
+    background-color: var(--sd-editor-color-surface-main);
+    color: var(--sd-editor-color-text-default);
 }
 
 .proofreading-panel-content__label {
@@ -46,7 +46,7 @@
     font-size: 1rem;
     white-space: nowrap;
     font-weight: 400;
-    background-color: var(--sd-editor-colour__field-label-bg);
+    background-color: var(--sd-editor-color-label-bg);
     color: white;
     font-family: "Roboto";
 }
@@ -58,7 +58,7 @@
     padding: 1rem 0 0.5rem;
     margin-bottom: 0.8rem;
     line-height: 140%;
-    border-bottom: 1px dotted var(--sd-editor-colour__main-border);
+    border-bottom: 1px dotted var(--sd-editor-color-line-default);
 }
 
 .proofreading-panel-content__text-field--headline {

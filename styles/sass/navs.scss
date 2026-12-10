@@ -58,49 +58,6 @@
 }
 
 
-// TABS
-// ----
-
-
-//Make the list-items overlay the bottom border
-.nav-tabs {
-    height: var(--nav-height);
-    > li {
-        margin-block-end: -1px;
-    }
-}
-
-// Actual tabs (as links)
-.nav-tabs > li > a,
-.nav-tabs > li > button {
-    padding: 8px 0px;
-    margin: 0 10px;
-    line-height: 30px;
-    font-size: 14px;
-    height: var(--nav-height);
-    background: none;
-    color: var(--color-text-muted);
-    border:0;
-    border-block-end: 3px solid transparent;
-    &:hover {
-        border-bottom-color: var(--color-line-strong);
-        background: none;
-        text-decoration: none;
-    }
-}
-
-//Active state, and it's :hover to override normal :hover
-.nav-tabs > .active > a,
-.nav-tabs > .active > a:hover,
-.nav-tabs > .active > button,
-.nav-tabs > .active > button:hover {
-    background: none;
-    border-bottom-color: var(--color-interactive-default);
-    cursor: default;
-    color: var(--color-text-default);
-}
-
-
 // PILLS
 // -----
 
@@ -133,32 +90,6 @@
     margin-inline-end: 0; // no need for the gap between nav items
 }
 
-// Tabs
-.nav-tabs.nav-stacked {
-    border-block-end: 0;
-    height: auto;
-}
-.nav-tabs.nav-stacked > li {
-    > a {
-        border: 1px solid #ddd;
-        @include border-radius(0);
-        margin: 0;
-    }
-    &.active a {
-        background: #fff;
-    }
-}
-.nav-tabs.nav-stacked > li:first-child > a {
-    @include border-radius(4px 4px 0 0);
-}
-.nav-tabs.nav-stacked > li:last-child > a {
-    @include border-radius(0 0 4px 4px);
-}
-.nav-tabs.nav-stacked > li > a:hover {
-    border-color: #ddd;
-    z-index: 2;
-}
-
 // Pills
 .nav-pills.nav-stacked > li > a {
     margin-block-end: 3px;
@@ -173,7 +104,6 @@
 // ---------
 
 // Position the menu
-.nav-tabs .dropdown__menu,
 .nav-pills .dropdown__menu {
     margin-block-start: 1px;
     border-width: 1px;
@@ -185,18 +115,15 @@
 // Default dropdown links
 // -------------------------
 // Make carets use linkColor to start
-.nav-tabs .dropdown__toggle .dropdown__caret,
 .nav-pills .dropdown__toggle .dropdown__caret {
     color: $linkColor;
 }
-.nav-tabs .dropdown__toggle:hover .dropdown__caret,
 .nav-pills .dropdown__toggle:hover .dropdown__caret {
     color: $linkColorHover;
 }
 
 // Active dropdown links
 // -------------------------
-.nav-tabs .active .dropdown__toggle .dropdown__caret,
 .nav-pills .active .dropdown__toggle .dropdown__caret {
     color: $grayDark;
 }
@@ -210,7 +137,6 @@
 
 // Open dropdowns
 // -------------------------
-.nav-tabs .open .dropdown__toggle,
 .nav-pills .open .dropdown__toggle,
 .nav > .open.active > a:hover {
     color: $white;
@@ -247,13 +173,6 @@
     width: 100%;
 }
 
-// Remove border on bottom, left, right
-.tabs-below .nav-tabs,
-.tabs-right .nav-tabs,
-.tabs-left .nav-tabs {
-    border-block-end: 0;
-}
-
 // Show/hide tabbable areas
 .tab-content > .tab-pane,
 .pill-content > .pill-pane {
@@ -263,40 +182,6 @@
 .pill-content > .active {
     display: block;
 }
-
-
-// LEFT & RIGHT
-// ------------
-
-// Common styles
-.tabs-left .nav-tabs > li{
-    float: none;
-}
-.tabs-left .nav-tabs > li > a{
-    min-width: 74px;
-    margin-inline-end: 0;
-    margin-block-end: 3px;
-}
-
-// Tabs on the left
-.tabs-left .nav-tabs {
-    float: inline-start;
-    margin-inline-end: 19px;
-    border-inline-end: 1px solid #ddd;
-}
-.tabs-left .nav-tabs > li > a {
-    margin-inline-end: -1px;
-    @include border-radius(4px 0 0 4px);
-}
-.tabs-left .nav-tabs > li > a:hover {
-    border-color: $grayLighter #ddd $grayLighter $grayLighter;
-}
-.tabs-left .nav-tabs .active > a,
-.tabs-left .nav-tabs .active > a:hover {
-    border-color: #ddd transparent #ddd #ddd;
-    *border-right-color: $white;
-}
-
 
 
 // SUBNAV

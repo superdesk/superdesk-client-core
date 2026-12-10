@@ -3,11 +3,13 @@ import {IAuthoringFieldV2, IAuthoringSectionTheme, IFieldsData} from 'superdesk-
 import {getField} from 'apps/fields';
 import {getFieldContainer, IGetFieldContainerOptions} from './get-field-container';
 import {IPropsAuthoringSection} from './authoring-section';
+import classNames from 'classnames';
 import memoizeOne from 'memoize-one';
 import {shallowEqualObjects} from 'shallow-equal';
 
 interface IProps<T> {
     field: IAuthoringFieldV2;
+    width: number; // percent of the row
     fieldsData: IFieldsData;
     onChange: IPropsAuthoringSection<T>['onChange'];
     reinitialize(item: T): void;
@@ -26,6 +28,19 @@ interface IProps<T> {
     item: T;
     computeLatestEntity(options?: {preferIncomplete?: boolean}): any;
     fieldTemplate: IGetFieldContainerOptions['fieldTemplate'];
+}
+
+// 100 is the default and needs no class
+function getWidthClass(width: number): string | null {
+    if (width >= 100) {
+        return null;
+    } else if (width >= 50) {
+        return 'authoring-field--half';
+    } else if (width >= 33) {
+        return 'authoring-field--third';
+    } else {
+        return 'authoring-field--quarter';
+    }
 }
 
 export class AuthoringSectionField<T> extends React.PureComponent<IProps<T>> {
@@ -51,6 +66,7 @@ export class AuthoringSectionField<T> extends React.PureComponent<IProps<T>> {
             field: field,
             toggledOn: toggledOn,
             toggleField: this.props.toggleField,
+            readOnly: this.props.readOnly,
             validationError: this.props.validationError,
             fieldTemplate: this.props.fieldTemplate,
         });
@@ -60,7 +76,11 @@ export class AuthoringSectionField<T> extends React.PureComponent<IProps<T>> {
         return (
             <div
                 ref={this.props.fieldRef}
-                className={'authoring-field authoring-field--' + field.id}
+                className={classNames(
+                    'authoring-field',
+                    'authoring-field--' + field.id,
+                    getWidthClass(this.props.width),
+                )}
                 data-test-id="authoring-field"
                 data-test-value={field.id}
             >

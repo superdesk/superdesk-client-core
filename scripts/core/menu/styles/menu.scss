@@ -275,15 +275,19 @@ sd-system-messages {
         max-height: 550px;
         overflow: auto;
         margin: 0;
-        padding: 0;
+        padding-block: var(--menu-padding-block);
+        padding-inline: var(--menu-padding-inline);
         z-index: 4;
         background-color: var(--menu-color-bg);
         border-radius: var(--menu-radius);
         margin-block-start: var(--space-0-5);
+        // Labels and the action row carry a rule, so they run to the surface's
+        // edges and take the menu's inline padding back on their content. The
+        // label's inline-start spacing comes from the framework.
         .dropdown__menu-label {
-            padding: 8px 16px;
+            margin-inline-end: calc(-1 * var(--menu-padding-inline));
             margin-block-start: 8px;
-            border-block-start: 1px solid var(--color-line-light);
+            border-block-start: 1px solid var(--menu-separator-color);
             &:first-of-type {
                 margin-block-start: 0;
                 border-block-start: 0;
@@ -298,7 +302,8 @@ sd-system-messages {
             font-size: 1.4rem;
             line-height: 1;
             margin: 0;
-            padding: 10px 15px;
+            padding-block: 10px;
+            padding-inline: var(--menu-item-padding-inline);
             border-radius: 0;
         }
         button {
@@ -310,8 +315,9 @@ sd-system-messages {
             font-size: 1.4rem;
             line-height: 1;
             margin: 0;
-            padding: 10px 15px;
-            border-radius: 0;
+            padding-block: 10px;
+            padding-inline: var(--menu-item-padding-inline);
+            border-radius: var(--menu-item-radius);
             position: relative;
             display: flex;
             align-items: center;
@@ -329,11 +335,16 @@ sd-system-messages {
             &.action-btn {
                 font-size: 13px;
                 margin-block-start: 8px;
-                padding: 12px 15px;
+                margin-inline: calc(-1 * var(--menu-padding-inline));
+                width: calc(100% + 2 * var(--menu-padding-inline));
+                padding-block: 12px;
+                padding-inline: calc(var(--menu-item-padding-inline) + var(--menu-padding-inline));
                 height: 4.8rem;
                 text-transform: none;
                 color: var(--color-text-muted) !important;
-                border-block-start: 1px solid var(--color-line-light);
+                border-block-start: 1px solid var(--menu-separator-color);
+                // Its top rule is a divider, so the corners stay square.
+                border-radius: 0;
                 i {
                     color: var(--color-interactive-default) !important;
                 }

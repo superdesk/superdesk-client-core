@@ -17,10 +17,11 @@ interface IProps {
     isWidget: boolean;
 }
 
-export function isUploadValid(files: Array<File>, readOnly: boolean, currentAttachments: Array<IAttachment>): boolean {
+// takes the count rather than the attachments: the authoring-react widget's footer only has the ids
+export function isUploadValid(files: Array<File>, readOnly: boolean, currentCount: number): boolean {
     if (files.length === 0 || readOnly) {
         return false;
-    } else if (files.length + currentAttachments.length >= appConfig.attachments_max_files) {
+    } else if (files.length + currentCount > appConfig.attachments_max_files) {
         notify.error(gettextPlural(
             appConfig.attachments_max_files,
             'Too many files selected. Only 1 file is allowed',
@@ -92,7 +93,7 @@ export class AttachmentsWidget extends React.PureComponent<IProps> {
                             onAttachmentUpdated={(attachment) => {
                                 dispatchCustomEvent('attachmentUpdated', attachment);
                             }}
-                            isUploadValid={(files: Array<File>) => isUploadValid(files, readOnly, attachments)}
+                            isUploadValid={(files: Array<File>) => isUploadValid(files, readOnly, attachments.length)}
                         />
                     );
                 }}

@@ -35,17 +35,41 @@ import {COMPANION_FIELD_IDS, FIELD_ID_TO_STORED_FIELD} from './data-layer-consta
  * (e.g. the stock "Text" profile) have none, and treating that as an error stopped authoring-react
  * from opening or switching to them. Default to "content" (legacy just rendered such fields) and warn.
  */
+/**
+ * The built-in fields angular's authoring header renders (authoring-header.html) whenever they are in the schema.
+ * Media items have no content profile, so their editor config carries no `section`; angular still puts these
+ * fields in the header, and so does authoring-react.
+ */
+const ANGULAR_HEADER_FIELD_IDS: ReadonlyArray<string> = [
+    'slugline',
+    'keywords',
+    'language',
+    'genre',
+    'anpa_take_key',
+    'place',
+    'priority',
+    'urgency',
+    'anpa_category',
+    'subject',
+    'company_codes',
+    'ednote',
+    'authors',
+];
+
 export function resolveFieldSection(section: string | undefined, fieldId: string): 'header' | 'content' {
     if (section === 'header' || section === 'content') {
         return section;
     }
 
-    const reason = section == null
-        ? 'has no section (predates the header/content split)'
-        : `has an unrecognized section "${section}"`;
+    if (section == null) {
+        // A field with no section predates the header/content split: place it where angular does
+        return ANGULAR_HEADER_FIELD_IDS.includes(fieldId) ? 'header' : 'content';
+    }
 
     // eslint-disable-next-line no-console
-    console.warn(`Content profile field "${fieldId}" ${reason}; defaulting to "content".`);
+    console.warn(
+        `Content profile field "${fieldId}" has an unrecognized section "${section}"; defaulting to "content".`,
+    );
 
     return 'content';
 }
@@ -446,6 +470,15 @@ export const authoringStorageIArticle: IAuthoringStorage<IArticle> = {
             // when object has changes, send entire object to avoid server dropping keys
             if (diff.fields_meta != null) {
                 diff.fields_meta = _current.fields_meta;
+
+                // The server rebuilds every `fields_meta` field the patch leaves out, as HTML for all but
+                // headline, slugline and description_text. An unchanged plain-text field like byline would come
+                // back as `<p>…</p>`, so send each one's current value, which the server keeps.
+                Object.keys(_current.fields_meta ?? {}).forEach((fieldId) => {
+                    if (!diff.hasOwnProperty(fieldId) && typeof _current[fieldId] === 'string') {
+                        diff[fieldId] = _current[fieldId];
+                    }
+                });
             }
 
             // when object has changes, send entire object to avoid server dropping keys

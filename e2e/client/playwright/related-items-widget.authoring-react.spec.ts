@@ -81,7 +81,7 @@ test.describe('related items widget in authoring-react', () => {
         await expectTextColumnNotCollapsed(relatedItem);
 
         // the search, and the settings that shape it, belong to the other mode
-        await expect(page.getByTestId('related-items-search-input')).toHaveCount(0);
+        await expect(page.getByTestId('related-items-search')).toHaveCount(0);
         await expect(page.getByTestId('widget-configuration')).toHaveCount(0);
     });
 
@@ -197,7 +197,7 @@ test.describe('related items widget in authoring-react', () => {
         const widget = await openWidgetFor(page, 'story 2');
 
         // the search starts from the article's own slugline, as in authoring-angular
-        await expect(widget.getByTestId('related-items-search-input')).toHaveValue('story 2');
+        await expect(widget.getByTestId('related-items-search').locator('input')).toHaveValue('story 2');
 
         // no snapshot item can match: every one of them predates the default "today" window
         await expect(widget.getByTestId('related-items-empty-state')).toHaveText(/No items found/);
@@ -217,8 +217,8 @@ test.describe('related items widget in authoring-react', () => {
             (request) => searchQueryContains(request.url(), 'slugline.phrase:("test sports story")'),
         );
 
-        await widget.getByTestId('related-items-search-input').fill('test sports story');
-        await widget.getByTestId('related-items-search-input').press('Enter');
+        await widget.getByTestId('related-items-search').locator('input').fill('test sports story');
+        await widget.getByTestId('related-items-search').locator('input').press('Enter');
 
         await search;
     });

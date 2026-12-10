@@ -45,12 +45,12 @@
 
                             <span ng-if="monitoring.singleGroup.subheader && monitoring.singleGroup.singleViewType == null">
                                 {{ monitoring.singleGroup.header}} / {{ monitoring.singleGroup.subheader}} {{ monitoring.singleGroup.type}}
-                                <span class="label-total">{{ monitoring.totalItems}}</span>
+                                <span class="badge">{{ monitoring.totalItems}}</span>
                             </span>
 
                             <span ng-if="monitoring.singleGroup.singleViewType === 'desk'">
                                 {{ monitoring.singleGroup.header }} {{ monitoring.singleGroup.singleViewType}}
-                                <span class="label-total">{{ monitoring.totalItems}}</span>
+                                <span class="badge">{{ monitoring.totalItems}}</span>
                             </span>
                         </h2>
 

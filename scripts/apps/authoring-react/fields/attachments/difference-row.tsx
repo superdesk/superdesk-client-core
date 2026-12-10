@@ -3,6 +3,7 @@ import {noop} from 'lodash';
 import {IAttachment} from 'superdesk-api';
 import {AttachmentsListItem} from 'apps/authoring/attachments/AttachmentsListItem';
 import {gettext} from 'core/utils';
+import {BoxedList} from 'superdesk-ui-framework/react';
 import {SpacerBlock} from 'core/ui/components/Spacer';
 
 interface IProps {
@@ -43,13 +44,16 @@ export class DifferenceRow extends React.PureComponent<IProps> {
         return (
             <div key={attachment._id} className="tr"> {/** child of .css-table */}
                 <div className="td" style={{backgroundColor: change == null ? undefined : change.backgroundColor}}>
-                    <AttachmentsListItem
-                        attachment={attachment}
-                        readOnly={true}
-                        editAttachment={noop}
-                        removeAttachment={noop}
-                        noBackground={change != null}
-                    />
+                    {/* the item is a list item, so it needs its list */}
+                    <BoxedList>
+                        <AttachmentsListItem
+                            attachment={attachment}
+                            readOnly={true}
+                            editAttachment={noop}
+                            removeAttachment={noop}
+                            noBackground={change != null}
+                        />
+                    </BoxedList>
                 </div>
 
                 {

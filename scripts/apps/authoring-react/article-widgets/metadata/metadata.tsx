@@ -3,8 +3,16 @@ import {IArticleSideWidget, IArticleSideWidgetComponentType} from 'superdesk-api
 import {gettext} from 'core/utils';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {Spacer} from 'core/ui/components/Spacer';
-import {Input, Select, Switch, Option, Heading, ContentDivider, Label} from 'superdesk-ui-framework/react';
+import {
+    CopyableTextBox,
+    Input,
+    Label,
+    Option,
+    Select,
+    SimpleList,
+    SimpleListItem,
+    Switch,
+} from 'superdesk-ui-framework/react';
 import {MetadataItem} from './metadata-item';
 import {dataApi} from 'core/helpers/CrudManager';
 import {ILanguage} from 'superdesk-interfaces/Language';
@@ -14,6 +22,12 @@ import Datetime from 'core/datetime/datetime';
 import {sdApi} from 'api';
 import {StatusInfo} from 'apps/search/components/fields/state';
 import {AnnotationsPreview} from './AnnotationsPreview';
+import {appConfig} from 'appConfig';
+
+/** Rows a site hides with `infoRemovedFields`, whatever the field's value. Same check as Angular's widget. */
+function isRemovedField(fieldId: string): boolean {
+    return appConfig.infoRemovedFields?.hasOwnProperty(fieldId) === true;
+}
 
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Metadata');
@@ -102,11 +116,9 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                     />
                 )}
                 body={(
-                    <Spacer v gap="16" noWrap>
-                        <Spacer h gap="64" justifyContent="space-between" noWrap data-test-id="not-for-publication">
-                            <Heading type="h6" align="start">
-                                {gettext('Not For Publication')}
-                            </Heading>
+                    <SimpleList border borderTop={false} paddingBottom={false}>
+                        <SimpleListItem justify="space-between" data-test-id="not-for-publication">
+                            <span className="simple-list__item-label">{gettext('Not For Publication')}</span>
                             <Switch
                                 label={{content: ''}} // TODO: Implement accessibility
                                 onChange={() => {
@@ -120,14 +132,10 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                                 }}
                                 value={flags.marked_for_not_publication}
                             />
-                        </Spacer>
+                        </SimpleListItem>
 
-                        <ContentDivider border type="dotted" margin="none" />
-
-                        <Spacer h gap="64" justifyContent="space-between" noWrap data-test-id="legal">
-                            <Heading type="h6" align="start">
-                                {gettext('Legal')}
-                            </Heading>
+                        <SimpleListItem justify="space-between" data-test-id="legal">
+                            <span className="simple-list__item-label">{gettext('Legal')}</span>
                             <Switch
                                 label={{content: ''}} // TODO: Implement accessibility
                                 onChange={() => {
@@ -138,44 +146,46 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                                 }}
                                 value={flags.marked_for_legal}
                             />
-                        </Spacer>
+                        </SimpleListItem>
 
-                        <ContentDivider border type="dotted" margin="x-small" />
+                        {!isRemovedField('usageterms') && (
+                            <SimpleListItem stacked>
+                                <Input
+                                    label={gettext('Usage terms').toUpperCase()}
+                                    inlineLabel
+                                    type="text"
+                                    value={usageterms ?? ''}
+                                    onChange={(value) => {
+                                        onItemChange({
+                                            ...article,
+                                            usageterms: value,
+                                        });
+                                    }}
+                                />
+                            </SimpleListItem>
+                        )}
 
-                        <Input
-                            label={gettext('Usage terms').toUpperCase()}
-                            inlineLabel
-                            type="text"
-                            value={usageterms ?? ''}
-                            onChange={(value) => {
-                                onItemChange({
-                                    ...article,
-                                    usageterms: value,
-                                });
-                            }}
-                        />
-
-                        <ContentDivider border type="dotted" margin="x-small" />
-
-                        <Select
-                            inlineLabel
-                            label={gettext('Language').toUpperCase()}
-                            value={language}
-                            onChange={(val) => {
-                                onItemChange({
-                                    ...article,
-                                    language: val,
-                                });
-                            }}
-                        >
-                            {
-                                this.state.languages.map((lang) =>
-                                    <Option value={lang.language} key={lang._id}>{lang.label}</Option>,
-                                )
-                            }
-                        </Select>
-
-                        <ContentDivider border type="dotted" margin="x-small" />
+                        {!isRemovedField('language') && (
+                            <SimpleListItem stacked>
+                                <Select
+                                    inlineLabel
+                                    label={gettext('Language').toUpperCase()}
+                                    value={language}
+                                    onChange={(val) => {
+                                        onItemChange({
+                                            ...article,
+                                            language: val,
+                                        });
+                                    }}
+                                >
+                                    {
+                                        this.state.languages.map((lang) =>
+                                            <Option value={lang.language} key={lang._id}>{lang.label}</Option>,
+                                        )
+                                    }
+                                </Select>
+                            </SimpleListItem>
+                        )}
 
                         {(pubstatus?.length ?? 0) > 0 && (
                             <MetadataItem
@@ -212,12 +222,10 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                             />
                         )}
 
-                        {<>
-                            <Spacer h gap="64" justifyContent="space-between" noWrap>
-                                <Heading type="h6">
-                                    {gettext('State').toUpperCase()}
-                                </Heading>
-                                <Spacer h gap="4" justifyContent="start" noWrap style={{flexWrap: 'wrap'}} >
+                        <MetadataItem
+                            label={gettext('State')}
+                            value={(
+                                <span className="d-flex flex-wrap justify-end gap-0-5">
                                     <StatusInfo item={article} clickable={false} />
                                     {article.embargo && (
                                         <Label
@@ -254,10 +262,9 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                                             type="alert"
                                         />
                                     )}
-                                </Spacer>
-                            </Spacer>
-                            <ContentDivider border type="dotted" margin="x-small" />
-                        </>}
+                                </span>
+                            )}
+                        />
 
                         {ingest_provider != null && (
                             <MetadataItem
@@ -303,11 +310,11 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                             <MetadataItem
                                 label={gettext('Signal')}
                                 value={(
-                                    <div>
+                                    <span>
                                         {(signal.map(({name, qcode}) => (
                                             <Fragment key={name}>{name ?? qcode}</Fragment>
                                         )))}
-                                    </div>
+                                    </span>
                                 )}
                             />
                         )}
@@ -348,17 +355,9 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
 
                         {(ednote?.length ?? 0) > 0 && <MetadataItem label={gettext('Editorial note')} value={ednote} />}
 
-                        <Spacer v gap="4" justifyContent="space-between">
-                            <Heading type="h6" align="start">
-                                {gettext('Dateline').toUpperCase()}
-                            </Heading>
-                            <Spacer h gap="4" justifyContent="space-between" noWrap>
-                                <DateTime dateTime={dateline?.date} /> /
-                                <span>{dateline?.located.city}</span>
-                            </Spacer>
-                        </Spacer>
-
-                        <ContentDivider border type="dotted" margin="x-small" />
+                        {(dateline?.text?.length ?? 0) > 0 && (
+                            <MetadataItem label={gettext('Dateline')} value={dateline.text} />
+                        )}
 
                         <MetadataItem label={gettext('Byline')} value={byline} />
 
@@ -400,22 +399,28 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                             />
                         )}
 
-                        <MetadataItem label={gettext('Guid').toUpperCase()} value={guid} />
+                        <SimpleListItem stacked data-test-id="metadata-item" data-test-value="GUID">
+                            <CopyableTextBox
+                                label={gettext('Guid').toUpperCase()}
+                                value={guid}
+                                toastMessagePosition="bottom-right"
+                            />
+                        </SimpleListItem>
 
-                        <Input
-                            label={gettext('Unique name').toUpperCase()}
-                            inlineLabel
-                            type="text"
-                            value={unique_name}
-                            onChange={(value) => {
-                                onItemChange({
-                                    ...article,
-                                    unique_name: value,
-                                });
-                            }}
-                        />
-
-                        <ContentDivider border type="dotted" margin="x-small" />
+                        <SimpleListItem stacked>
+                            <Input
+                                label={gettext('Unique name').toUpperCase()}
+                                inlineLabel
+                                type="text"
+                                value={unique_name}
+                                onChange={(value) => {
+                                    onItemChange({
+                                        ...article,
+                                        unique_name: value,
+                                    });
+                                }}
+                            />
+                        </SimpleListItem>
 
                         <MetadataItem label={gettext('Type')} value={type} />
 
@@ -427,9 +432,11 @@ class MetadataWidget extends React.PureComponent<IArticleSideWidgetComponentType
                         )}
 
                         {article.type === 'picture' && article.archive_description !== article.description_text && (
-                            <AnnotationsPreview article={article} />
+                            <SimpleListItem stacked>
+                                <AnnotationsPreview article={article} />
+                            </SimpleListItem>
                         )}
-                    </Spacer>
+                    </SimpleList>
                 )}
             />
         );

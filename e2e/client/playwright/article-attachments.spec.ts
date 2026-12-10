@@ -170,10 +170,8 @@ test.describe('article attachments', () => {
 
         await expect(textCard.getByTestId('file-preview')).toBeVisible();
         await expect(textCard.getByTestId('file-preview').getByTestId('remove-file')).toBeVisible();
-        await expect(textCard.getByTestId('filename')).toHaveValue(TEXT_FILE);
-        await expect(textCard.getByTestId('filename')).toBeDisabled();
-        await expect(textCard.getByTestId('filesize')).toHaveValue(TEXT_FILE_SIZE);
-        await expect(textCard.getByTestId('filesize')).toBeDisabled();
+        await expect(textCard.getByTestId('filename')).toHaveText(TEXT_FILE);
+        await expect(textCard.getByTestId('filesize')).toHaveText(`${TEXT_FILE_SIZE} b`);
 
         const uploadButton = widget.uploadDialog.getByTestId('upload');
 

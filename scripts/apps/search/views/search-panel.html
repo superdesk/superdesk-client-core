@@ -4,23 +4,27 @@
       <div class="backlink-toolbar" ng-show="editingSearch && !activateSearchPane">
         <button ng-click="cancel()" class="backlink"><span translate>Back / Cancel</span></button>
       </div>
-        <ul ng-show="!editingSearch || activateSearchPane" role="tablist">
-            <li role="tab" ng-class="{active: sTab === 'advancedSearch'}" ng-click="changeTab('advancedSearch')" translate>Advanced Search</li>
+        <ul ng-show="!editingSearch || activateSearchPane" role="tablist" class="nav-tabs">
+            <li class="nav-tabs__tab" role="tab" ng-class="{'nav-tabs__tab--active': sTab === 'advancedSearch'}">
+                <button class="nav-tabs__link" ng-click="changeTab('advancedSearch')"><span translate>Advanced Search</span></button>
+            </li>
             <li id="saved_searches_tab"
-                role="tab" 
+                class="nav-tabs__tab"
+                role="tab"
                 ng-show="privileges.saved_searches == 1"
-                ng-class="{active: sTab === 'savedSearches'}"
-                ng-click="changeTab('savedSearches')" translate>Saved
+                ng-class="{'nav-tabs__tab--active': sTab === 'savedSearches'}">
+                <button class="nav-tabs__link" ng-click="changeTab('savedSearches')"><span translate>Saved</span></button>
             </li>
             <li id="raw_search_tab"
                 data-test-id="raw-search-tab"
+                class="nav-tabs__tab"
                 role="tab"
                 ng-if="isAdmin()"
-                ng-class="{active: sTab === 'rawSearch'}"
-                ng-click="changeTab('rawSearch')"
-                translate>Raw</li>
+                ng-class="{'nav-tabs__tab--active': sTab === 'rawSearch'}">
+                <button class="nav-tabs__link" ng-click="changeTab('rawSearch')"><span translate>Raw</span></button>
+            </li>
         </ul>
-        <button aria-label="{{ :: 'Close panel' | translate }}" class="doopen" ng-click="closeFacets()"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
+        <button aria-label="{{ :: 'Close panel' | translate }}" class="icn-btn icn-btn--small doopen" ng-click="closeFacets()"><sd-icon-v2 name="'x'"></sd-icon-v2></button>
     </div>
 
     <div

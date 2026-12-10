@@ -195,12 +195,8 @@ class SuggestionsWidget extends React.PureComponent<IArticleSideWidgetComponentT
                     }
                 </div>
             )
-            : (
-                <EmptyState
-                    title={gettext('There are no resolved suggestions')}
-                    illustration="3"
-                />
-            );
+            // the layout shows `empty` instead
+            : <React.Fragment />;
 
         return (
             <AuthoringWidgetLayout
@@ -213,6 +209,12 @@ class SuggestionsWidget extends React.PureComponent<IArticleSideWidgetComponentT
                     />
                 )}
                 body={widgetBody}
+                empty={resolvedSuggestions.length > 0 ? undefined : (
+                    <EmptyState
+                        title={gettext('There are no resolved suggestions')}
+                        illustration="3"
+                    />
+                )}
             />
         );
     }

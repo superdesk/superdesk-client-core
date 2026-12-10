@@ -1306,6 +1306,11 @@ figure.preview-overlay-on {
     }
 }
 
+// The preview's picture opens the full media view on click
+.picture-preview__rendition {
+    cursor: pointer;
+}
+
 .featuremedia-confirmation {
     .picture-preview {
         > div {

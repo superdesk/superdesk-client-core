@@ -4,7 +4,7 @@
         <sd-icon-v2 name="'chevron-left'"></sd-icon-v2>
     </button>
     <header>
-        <ul role="tablist" class="nav-tabs" ng-class="{'nav-tabs--small': (showRelatedTab && showHistoryTab) || (showRelatedTab && links.length) || (showHistoryTab && links.length)}">
+        <ul role="tablist" class="nav-tabs">
             <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': vm.current_tab === 'content'}" role="tab">
                 <button class="nav-tabs__link" ng-click="vm.current_tab = 'content'" title="{{ 'Content' | translate }}"><span translate>Content</span></button>
             </li>
@@ -24,7 +24,7 @@
                 <button class="nav-tabs__link" ng-click="vm.current_tab = 'assignment'"  title="{{ 'Assignment' | translate }}" translate>Assignment</button>
             </li>
         </ul>
-        <button ng-click="close()" class="icn-btn close-preview" aria-label="{{ 'Close preview' | translate }}">
+        <button ng-click="close()" class="icn-btn icn-btn--small close-preview" aria-label="{{ 'Close preview' | translate }}">
             <sd-icon-v2 name="'x'"></sd-icon-v2>
         </button>
     </header>

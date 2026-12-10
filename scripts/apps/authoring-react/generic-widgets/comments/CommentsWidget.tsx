@@ -9,6 +9,7 @@ import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
 import {
     Button,
     EmptyState,
+    Loader,
     Checkbox,
     BoxedList,
     IconV2,
@@ -157,22 +158,16 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
     render() {
         const hasComments = this.state.comments?.length > 0;
 
-        const widgetBody: JSX.Element = hasComments
-            ? (
-                <BoxedList>
-                    {
-                        this.state.comments.map((comment, i) =>
-                            (<Comment key={i} comment={comment} users={this.state.users} />),
-                        )
-                    }
-                </BoxedList>
-            )
-            : (
-                <EmptyState
-                    title={gettext('No comments have been posted')}
-                    illustration="3"
-                />
-            );
+        // until the comments load, so the empty state does not flash first
+        const widgetBody: JSX.Element = this.state.comments == null ? <Loader overlay /> : (
+            <BoxedList>
+                {
+                    (this.state.comments ?? []).map((comment, i) =>
+                        (<Comment key={i} comment={comment} users={this.state.users} />),
+                    )
+                }
+            </BoxedList>
+        );
 
         const widgetFooter: JSX.Element = (
             <Spacer v gap="8" >
@@ -245,6 +240,12 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                     />
                 )}
                 body={widgetBody}
+                empty={this.state.comments == null || hasComments ? undefined : (
+                    <EmptyState
+                        title={gettext('No comments have been posted')}
+                        illustration="3"
+                    />
+                )}
                 footer={widgetFooter}
             />
         );

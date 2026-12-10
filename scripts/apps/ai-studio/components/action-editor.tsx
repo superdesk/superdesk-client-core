@@ -4,17 +4,17 @@ import {
     Alert,
     Button,
     ButtonGroup,
+    FormGroupItem,
+    FormGroupV2,
     FormLabel,
+    FormLayout,
     Input,
-    Label,
     Option,
     Select,
-    Spacer,
     SvgIconIllustration,
     Switch,
     TabLabel,
     Tabs,
-    Text,
     TextArea,
     TreeSelect,
 } from 'superdesk-ui-framework/react';
@@ -250,84 +250,101 @@ export function ActionEditor(props: IProps) {
             ids.map((id) => items.find((option) => option.id === id)).filter((option) => option != null);
 
         return (
-            <div style={{display: 'flex', flexDirection: 'column', gap: 24}}>
-                <div data-test-id="ai-action-active">
-                    <Switch
-                        label={{content: gettext('Active')}}
-                        value={draft.active}
-                        disabled={saving}
-                        onChange={(active) => update({active})}
-                    />
-                </div>
+            <>
+                <FormGroupV2>
+                    <FormGroupItem composite data-test-id="ai-action-active">
+                        <Switch
+                            label={{content: gettext('Active')}}
+                            value={draft.active}
+                            disabled={saving}
+                            onChange={(active) => update({active})}
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
 
-                <Input
-                    type="text"
-                    label={gettext('Name')}
-                    required
-                    value={draft.name}
-                    error={errors.name}
-                    onChange={(name) => update({name})}
-                    disabled={saving}
-                    data-test-id="ai-action-name"
-                />
-
-                <TreeSelect<ISelectOption>
-                    kind="synchronous"
-                    label={gettext('Content profiles')}
-                    info={gettext('Leave empty to offer the action for every content profile.')}
-                    allowMultiple
-                    value={pick(profileOptions, draft.content_profiles)}
-                    getOptions={() => toNodes(profileOptions)}
-                    getId={({id}) => id}
-                    getLabel={({label}) => label}
-                    error={errors.content_profiles}
-                    onChange={(selected) => update({content_profiles: selected.map(({id}) => id)})}
-                    disabled={saving}
-                    data-test-id="ai-action-content-profiles"
-                />
-
-                <TreeSelect<ISelectOption>
-                    // Options are read once on mount and depend on the selected profiles
-                    key={draft.content_profiles.join(',')}
-                    kind="synchronous"
-                    label={gettext('Input fields')}
-                    info={gettext('Text fields enabled in at least one of the content profiles.')}
-                    required
-                    allowMultiple
-                    value={pick(inputOptions, draft.input_fields)}
-                    getOptions={() => toNodes(inputOptions)}
-                    getId={({id}) => id}
-                    getLabel={({label}) => label}
-                    error={errors.input_fields}
-                    onChange={(selected) => update({input_fields: selected.map(({id}) => id)})}
-                    disabled={saving}
-                    data-test-id="ai-action-input-fields"
-                />
-
-                <Select
-                    label={gettext('Output field')}
-                    info={
-                        fieldOptions.output.length < 1
-                            ? gettext('No text field is enabled in every one of the content profiles.')
-                            : gettext('Text fields enabled in every one of the content profiles.')
-                    }
-                    required
-                    value={draft.output_field ?? ''}
-                    error={errors.output_field}
-                    onChange={(value) => update({output_field: value === '' ? null : value})}
-                    disabled={saving}
-                    data-test-id="ai-action-output-field"
-                >
-                    {draft.output_field == null && <Option value="">{gettext('Select a field')}</Option>}
-                    {outputOptions.map(({id, label}) => (
-                        <Option key={id} value={id}>{label}</Option>
-                    ))}
-                </Select>
-
-                <Spacer h gap="16" alignItems="start">
-                    {[
+                <FormGroupV2>
+                    <FormGroupItem>
                         <Input
-                            key="max-characters"
+                            type="text"
+                            label={gettext('Name')}
+                            required
+                            value={draft.name}
+                            error={errors.name}
+                            onChange={(name) => update({name})}
+                            disabled={saving}
+                            data-test-id="ai-action-name"
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <TreeSelect<ISelectOption>
+                            kind="synchronous"
+                            label={gettext('Content profiles')}
+                            info={gettext('Leave empty to offer the action for every content profile.')}
+                            allowMultiple
+                            value={pick(profileOptions, draft.content_profiles)}
+                            getOptions={() => toNodes(profileOptions)}
+                            getId={({id}) => id}
+                            getLabel={({label}) => label}
+                            error={errors.content_profiles}
+                            onChange={(selected) => update({content_profiles: selected.map(({id}) => id)})}
+                            disabled={saving}
+                            data-test-id="ai-action-content-profiles"
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <TreeSelect<ISelectOption>
+                            // Options are read once on mount and depend on the selected profiles
+                            key={draft.content_profiles.join(',')}
+                            kind="synchronous"
+                            label={gettext('Input fields')}
+                            info={gettext('Text fields enabled in at least one of the content profiles.')}
+                            required
+                            allowMultiple
+                            value={pick(inputOptions, draft.input_fields)}
+                            getOptions={() => toNodes(inputOptions)}
+                            getId={({id}) => id}
+                            getLabel={({label}) => label}
+                            error={errors.input_fields}
+                            onChange={(selected) => update({input_fields: selected.map(({id}) => id)})}
+                            disabled={saving}
+                            data-test-id="ai-action-input-fields"
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <Select
+                            label={gettext('Output field')}
+                            info={
+                                fieldOptions.output.length < 1
+                                    ? gettext('No text field is enabled in every one of the content profiles.')
+                                    : gettext('Text fields enabled in every one of the content profiles.')
+                            }
+                            required
+                            value={draft.output_field ?? ''}
+                            error={errors.output_field}
+                            onChange={(value) => update({output_field: value === '' ? null : value})}
+                            disabled={saving}
+                            data-test-id="ai-action-output-field"
+                        >
+                            {draft.output_field == null && <Option value="">{gettext('Select a field')}</Option>}
+                            {outputOptions.map(({id, label}) => (
+                                <Option key={id} value={id}>{label}</Option>
+                            ))}
+                        </Select>
+                    </FormGroupItem>
+                </FormGroupV2>
+
+                <FormGroupV2 grid>
+                    <FormGroupItem colSpan={typeOption?.uses_suggestions_count === true ? 2 : 4}>
+                        <Input
                             type="number"
                             label={gettext('Max. characters')}
                             // eslint-disable-next-line max-len
@@ -337,11 +354,11 @@ export function ActionEditor(props: IProps) {
                             onChange={(value) => update({max_characters: numberInputToValue(value)})}
                             disabled={saving}
                             data-test-id="ai-action-max-characters"
-                        />,
-                        // Spacer gives every child a slot, so a hidden one is left out rather than `false`
-                        typeOption?.uses_suggestions_count === true && (
+                        />
+                    </FormGroupItem>
+                    {typeOption?.uses_suggestions_count === true && (
+                        <FormGroupItem colSpan={2}>
                             <Input
-                                key="suggestions-count"
                                 type="number"
                                 label={gettext('No. of suggestions')}
                                 info={gettext('From {{min}} to {{max}}.', {
@@ -355,28 +372,32 @@ export function ActionEditor(props: IProps) {
                                 disabled={saving}
                                 data-test-id="ai-action-suggestions-count"
                             />
-                        ),
-                    ].filter(Boolean)}
-                </Spacer>
-
-                <div data-test-id="ai-action-user-actions">
-                    <FormLabel text={gettext('User actions')} />
-                    {typeOption == null ? (
-                        <Text>{gettext('Editors are not offered actions of this type yet.')}</Text>
-                    ) : (
-                        <>
-                            <div className="ai-studio-user-actions">
-                                {userActions.map((label) => (
-                                    <Label key={label} text={label} style="translucent" noTransform />
-                                ))}
-                            </div>
-                            <div className="sd-input__hint">
-                                {gettext('What editors can do with each answer. Set by the action type.')}
-                            </div>
-                        </>
+                        </FormGroupItem>
                     )}
-                </div>
-            </div>
+                </FormGroupV2>
+
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <TreeSelect<string>
+                            kind="synchronous"
+                            label={gettext('User actions')}
+                            info={
+                                typeOption == null
+                                    ? gettext('Editors are not offered actions of this type yet.')
+                                    : gettext('What editors can do with each answer. Set by the action type.')
+                            }
+                            allowMultiple
+                            readOnly
+                            value={userActions}
+                            getOptions={() => []}
+                            getId={(label) => label}
+                            getLabel={(label) => label}
+                            onChange={() => undefined}
+                            data-test-id="ai-action-user-actions"
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+            </>
         );
     };
 
@@ -398,78 +419,91 @@ export function ActionEditor(props: IProps) {
         );
 
         return (
-            <div style={{display: 'flex', flexDirection: 'column', gap: 24}}>
-                {providerOptions.length < 1 ? (
-                    <div data-test-id="ai-action-no-providers">
-                        <FormLabel text={gettext('Provider')} />
-                        <Alert type="warning" style="hollow" size="small" margin="none">
-                            <span>
-                                {gettext('There are no active AI providers yet.')}{' '}
+            <>
+                <FormGroupV2>
+                    {providerOptions.length < 1 ? (
+                        <FormGroupItem composite data-test-id="ai-action-no-providers">
+                            <FormLabel text={gettext('Provider')} />
+                            <Alert type="warning" style="hollow" size="small" margin="none">
+                                <span>
+                                    {gettext('There are no active AI providers yet.')}{' '}
+                                    {providersLink}
+                                </span>
+                            </Alert>
+                        </FormGroupItem>
+                    ) : (
+                        // Composite, so the hint under the select is not pushed down like a label-less control
+                        <FormGroupItem composite>
+                            <Select
+                                label={gettext('Provider')}
+                                required
+                                value={draft.provider ?? ''}
+                                error={errors.provider}
+                                onChange={(value) => update({provider: value === '' ? null : value, model: null})}
+                                disabled={saving}
+                                data-test-id="ai-action-provider"
+                            >
+                                {draft.provider == null && <Option value="">{gettext('Select a provider')}</Option>}
+                                {providerOptions.map(({id, label}) => (
+                                    <Option key={id} value={id}>{label}</Option>
+                                ))}
+                            </Select>
+                            <div className="sd-input__hint ai-studio-providers-hint">
+                                {gettext('Providers are managed in the settings.')}{' '}
                                 {providersLink}
-                            </span>
-                        </Alert>
-                    </div>
-                ) : (
-                    <div>
-                        <Select
-                            label={gettext('Provider')}
-                            required
-                            value={draft.provider ?? ''}
-                            error={errors.provider}
-                            onChange={(value) => update({provider: value === '' ? null : value, model: null})}
-                            disabled={saving}
-                            data-test-id="ai-action-provider"
-                        >
-                            {draft.provider == null && <Option value="">{gettext('Select a provider')}</Option>}
-                            {providerOptions.map(({id, label}) => (
-                                <Option key={id} value={id}>{label}</Option>
-                            ))}
-                        </Select>
-                        <div className="sd-input__hint ai-studio-providers-hint">
-                            {gettext('Providers are managed in the settings.')}{' '}
-                            {providersLink}
-                        </div>
-                    </div>
-                )}
+                            </div>
+                        </FormGroupItem>
+                    )}
+                </FormGroupV2>
 
                 {provider != null && (
-                    <Select
-                        label={gettext('Model')}
-                        value={draft.model ?? PROVIDER_DEFAULT_MODEL}
-                        error={errors.model}
-                        onChange={(value) => update({model: value === PROVIDER_DEFAULT_MODEL ? null : value})}
-                        disabled={saving}
-                        data-test-id="ai-action-model"
-                    >
-                        {getModelOptions(provider, draft.model).map(({id, label}) => (
-                            <Option key={id} value={id}>{label}</Option>
-                        ))}
-                    </Select>
+                    <FormGroupV2>
+                        <FormGroupItem>
+                            <Select
+                                label={gettext('Model')}
+                                value={draft.model ?? PROVIDER_DEFAULT_MODEL}
+                                error={errors.model}
+                                onChange={(value) => update({model: value === PROVIDER_DEFAULT_MODEL ? null : value})}
+                                disabled={saving}
+                                data-test-id="ai-action-model"
+                            >
+                                {getModelOptions(provider, draft.model).map(({id, label}) => (
+                                    <Option key={id} value={id}>{label}</Option>
+                                ))}
+                            </Select>
+                        </FormGroupItem>
+                    </FormGroupV2>
                 )}
 
                 {modelWarning != null && (
-                    <div data-test-id="ai-action-model-warning">
-                        <Alert type="warning" size="small" margin="none">{modelWarning}</Alert>
-                    </div>
+                    <FormGroupV2>
+                        <FormGroupItem composite data-test-id="ai-action-model-warning">
+                            <Alert type="warning" size="small" margin="none">{modelWarning}</Alert>
+                        </FormGroupItem>
+                    </FormGroupV2>
                 )}
 
-                <TextArea
-                    label={gettext('Extra instructions')}
-                    info={gettext(
-                        // eslint-disable-next-line max-len
-                        'Added to the built-in instructions. The number of answers, their length and the output field are set in Configuration.',
-                    )}
-                    value={draft.extra_instructions ?? ''}
-                    maxLength={EXTRA_INSTRUCTIONS_MAX_LENGTH}
-                    rows={6}
-                    autoHeight
-                    maxRows={20}
-                    error={errors.extra_instructions}
-                    onChange={(value) => update({extra_instructions: value})}
-                    disabled={saving}
-                    data-test-id="ai-action-extra-instructions"
-                />
-            </div>
+                <FormGroupV2>
+                    <FormGroupItem>
+                        <TextArea
+                            label={gettext('Extra instructions')}
+                            info={gettext(
+                                // eslint-disable-next-line max-len
+                                'Added to the built-in instructions. The number of answers, their length and the output field are set in Configuration.',
+                            )}
+                            value={draft.extra_instructions ?? ''}
+                            maxLength={EXTRA_INSTRUCTIONS_MAX_LENGTH}
+                            rows={6}
+                            autoHeight
+                            maxRows={20}
+                            error={errors.extra_instructions}
+                            onChange={(value) => update({extra_instructions: value})}
+                            disabled={saving}
+                            data-test-id="ai-action-extra-instructions"
+                        />
+                    </FormGroupItem>
+                </FormGroupV2>
+            </>
         );
     };
 
@@ -510,21 +544,23 @@ export function ActionEditor(props: IProps) {
 
             <Layout.PanelContent>
                 <Layout.PanelContentBlock>
-                    <div style={{display: 'flex', flexDirection: 'column', gap: 24}}>
-                        <div>
-                            <Tabs
-                                style="segmented"
-                                selectedIndex={TABS.indexOf(tab)}
-                                onClick={(index) => changeTab(TABS[index])}
-                                data-test-id="ai-action-tabs"
-                            >
-                                <TabLabel label={gettext('Configuration')} indexValue={0} />
-                                <TabLabel label={gettext('AI Settings')} indexValue={1} />
-                            </Tabs>
-                        </div>
+                    <FormLayout>
+                        <FormGroupV2>
+                            <FormGroupItem composite>
+                                <Tabs
+                                    style="segmented"
+                                    selectedIndex={TABS.indexOf(tab)}
+                                    onClick={(index) => changeTab(TABS[index])}
+                                    data-test-id="ai-action-tabs"
+                                >
+                                    <TabLabel label={gettext('Configuration')} indexValue={0} />
+                                    <TabLabel label={gettext('AI Settings')} indexValue={1} />
+                                </Tabs>
+                            </FormGroupItem>
+                        </FormGroupV2>
 
                         {tab === 'configuration' ? renderConfiguration() : renderAiSettings()}
-                    </div>
+                    </FormLayout>
                 </Layout.PanelContentBlock>
             </Layout.PanelContent>
         </Layout.Panel>

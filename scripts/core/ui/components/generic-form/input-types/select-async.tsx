@@ -212,7 +212,6 @@ function getSelectAsync(allowMultiple: boolean) {
                                     label={label}
                                     labelHidden={!label}
                                     required={required}
-                                    disabled={this.props.disabled}
                                     error={this.props.issues[0]}
                                     info={getParameters(this.props).info}
                                     getId={(option: ISelectAsyncOption) => option.id}
@@ -230,7 +229,7 @@ function getSelectAsync(allowMultiple: boolean) {
                                     label={label}
                                     labelHidden={!label}
                                     required={required}
-                                    disabled={this.props.disabled}
+                                    readonly={this.props.disabled}
                                     error={this.props.issues[0]}
                                     info={getParameters(this.props).info}
                                     data-test-id={`gform-input--${field}`}
@@ -262,7 +261,7 @@ function getSelectAsync(allowMultiple: boolean) {
                         label={label}
                         labelHidden={!label}
                         required={required}
-                        disabled={this.props.disabled}
+                        readOnly={this.props.disabled}
                         error={this.props.issues[0]}
                         info={getParameters(this.props).info}
                         getId={(option: ISelectAsyncOption) => option.id}

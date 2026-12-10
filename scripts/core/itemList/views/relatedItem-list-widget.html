@@ -11,18 +11,18 @@
         <div sd-shadow>
             <ul class="boxed-list sd-margin-all--2 sd-padding-b--4">
                 <li ng-repeat="item in processedItems track by $index" class="boxed-list__item boxed-list__item--clickable boxed-list__item--comfortable" ng-class="{'boxed-list__item--selected': item._id === options.item._id}" ng-if="canDisplayItem(item)" data-test-id="related-items-list-item" data-test-value="{{item.slugline}}">
-                    <div class="boxed-list__item-media" ng-click="view(item)">
-                        <i sd-filetype-icon data-item="item"></i>
-                    </div>
-                    <div class="boxed-list__item-content" ng-click="view(item)">
+                    <div class="boxed-list__item-content ps-0" ng-click="view(item)">
+                        <div class="boxed-list__item-content-row">
+                            <time class="sd-text__date-time sd-text__date-time--small" sd-datetime data-date="item.versioncreated">25.04.2019</time>
+                        </div>
                         <div class="boxed-list__item-content-row boxed-list__item-content-row--fixed">
-                            <span class="badge badge--square green--600 sd-margin-end--1" ng-if="options.searchEnabled && actions.update && actions.update.condition(item)" title="{{ :: 'Can be associated as an update' | translate }}">U</span>
-                            <span class="badge badge--square indigo--600 sd-margin-end--1" ng-if="options.searchEnabled && actions.addTake && actions.addTake.condition(item)" title="{{ :: 'Can be associated as a take' | translate }}">T</span>
+                            <span class="d-flex self-center me-1"><i sd-filetype-icon data-item="item"></i></span>
+                            <span class="badge badge--square green--600 me-1" ng-if="options.searchEnabled && actions.update && actions.update.condition(item)" title="{{ :: 'Can be associated as an update' | translate }}">U</span>
+                            <span class="badge badge--square indigo--600 me-1" ng-if="options.searchEnabled && actions.addTake && actions.addTake.condition(item)" title="{{ :: 'Can be associated as a take' | translate }}">T</span>
                             <span class="sd-text__slugline sd-overflow-ellipsis" title="{{ item.slugline }}">{{ item.slugline }}</span>
-                            <time class="sd-text__date-time sd-text__date-time--small ml-auto" sd-datetime data-date="item.versioncreated">25.04.2019</time>
                         </div>
                         <div class="boxed-list__item-content-row">
-                            <span class="sd-text__strong-s">{{item.headline || item.type}}</span>
+                            <span class="text-sm">{{item.headline || item.type}}</span>
                         </div>
                         <div class="boxed-list__item-content-row">
                             <span class="sd-text__strong-s">{{item.anpa_take_key}}</span>
@@ -34,12 +34,12 @@
                             <span ng-if="item.flags.marked_for_sms" class="state-label sms" translate>Sms</span>
                             <span ng-if="item.rewritten_by" class="state-label updated" translate>Updated</span>
                         </div>
-                        <div class="boxed-list__item-content-row">
-                            <span ng-if="item.task.desk"><span class="sd-text__italic" translate>desk:</span> {{deskName(item)}}</span>
-                            <span ng-if="item.task.stage" class="ml-auto"><span class="sd-text__italic" translate>stage:</span> {{deskStage(item)}}</span>
+                        <div class="boxed-list__item-content-row flex-col gap-0-5 mt-1" ng-if="item.task.desk || item.task.stage">
+                            <span ng-if="item.task.desk" class="compound-text"><span class="compound-text__label" translate>desk:</span> {{deskName(item)}}</span>
+                            <span ng-if="item.task.stage" class="compound-text"><span class="compound-text__label" translate>stage:</span> {{deskStage(item)}}</span>
                         </div>
-                        <div class="boxed-list__item-content-row">
-                            <span ng-show="item.genre  && item.genre.length > 0"><span class="sd-text__italic" translate>genre:</span> {{ item.genre | mergeWords:'name'}}</span>
+                        <div class="boxed-list__item-content-row mt-0-5" ng-if="item.genre && item.genre.length > 0">
+                            <span class="compound-text"><span class="compound-text__label" translate>genre:</span> {{ item.genre | mergeWords:'name'}}</span>
                         </div>
                     </div>
                     <div class="boxed-list__static-actions">
@@ -57,6 +57,16 @@
                     </div>
                 </li>
             </ul>
+            <!-- processedItems is null until a search has run -->
+            <div
+                ng-if="!loading && processedItems && (processedItems | filter:canDisplayItem).length === 0"
+                data-test-id="related-items-empty-state"
+            >
+                <sd-no-results
+                    text="'No items found' | translate"
+                    description="'Try other keywords or change the search settings.' | translate"
+                ></sd-no-results>
+            </div>
         </div>
     </div>
 </div>

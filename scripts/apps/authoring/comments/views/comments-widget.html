@@ -16,13 +16,7 @@
 
         <li class="boxed-list__item boxed-list__item--blank" ng-show="comments.length === 0">
             <div class="boxed-list__item-content boxed-list__item-content--centered">
-                <div class="panel-info">
-                    <div class="panel-info__icon">
-                        <sd-icon-v2 name="'messages-square'" size="'medium'"></sd-icon-v2>
-                    </div>
-                    <h3 class="panel-info__heading" translate>No comments so far.</h3>
-                    <p class="panel-info__description" translate>Be the first one...</p>
-                </div>
+                <sd-empty-state title="'No comments so far.' | translate" description="'Be the first one...' | translate" illustration="'3'"></sd-empty-state>
             </div>
         </li>
         <li class="boxed-list__item boxed-list__item--blank" ng-show="comments === null">

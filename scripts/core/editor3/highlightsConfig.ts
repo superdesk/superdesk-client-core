@@ -1,8 +1,8 @@
 import {gettext} from 'core/utils';
 
 const REMOVE_SUGGESTION_STYLE_MAP = {
-    backgroundColor: 'var(--sd-editor-colour__removing-bg)',
-    color: 'var(--sd-editor-colour__removing)',
+    backgroundColor: 'var(--sd-editor-color-removing-bg)',
+    color: 'var(--sd-editor-color-removing-text)',
 };
 
 export function getHighlightsConfig() {
@@ -11,22 +11,22 @@ export function getHighlightsConfig() {
             type: 'COMMENT',
             description: gettext('Comment'),
             draftStyleMap: {
-                backgroundColor: 'var(--sd-editor-colour__comment-bg)',
+                backgroundColor: 'var(--sd-editor-color-comment-bg)',
             },
         },
         ANNOTATION: {
             type: 'ANNOTATION',
             description: gettext('Annotation'),
             draftStyleMap: {
-                borderBottom: '4px solid var(--sd-editor-colour__adding)',
+                borderBottom: '4px solid var(--sd-editor-color-adding-text)',
             },
         },
         ADD_SUGGESTION: {
             type: 'CHANGE',
             description: gettext('Add'),
             draftStyleMap: {
-                color: 'var(--sd-editor-colour__adding)',
-                backgroundColor: 'var(--sd-editor-colour__adding-bg)',
+                color: 'var(--sd-editor-color-adding-text)',
+                backgroundColor: 'var(--sd-editor-color-adding-bg)',
             },
         },
         DELETE_SUGGESTION: {
@@ -111,7 +111,7 @@ export function getHighlightsConfig() {
             type: 'ENTITY',
             description: gettext('Add link'),
             draftStyleMap: {
-                backgroundColor: 'var(--sd-editor-colour__adding-bg)',
+                backgroundColor: 'var(--sd-editor-color-adding-bg)',
             },
         },
         REMOVE_LINK_SUGGESTION: {

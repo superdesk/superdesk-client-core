@@ -13,7 +13,7 @@ type IProps = IEditorComponentProps<IDateValueOperational, IDateFieldConfig, IDa
 export class Editor extends React.PureComponent<IProps> {
     render() {
         const Container = this.props.container;
-        const {readOnly} = this.props;
+        const readOnly = this.props.readOnly || this.props.config?.readOnly === true;
 
         return (
             <Container>
@@ -46,7 +46,7 @@ export class Editor extends React.PureComponent<IProps> {
                             ),
                         };
                     })}
-                    disabled={readOnly}
+                    readonly={readOnly}
                 />
             </Container>
         );

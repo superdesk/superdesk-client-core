@@ -79,7 +79,7 @@ function getCommentPopup(page: Page): Locator {
 
 /**
  * The colour a commented run is highlighted in. The COMMENT highlight is an inline
- * `background-color: var(--sd-editor-colour__comment-bg)` (highlightsConfig.ts); the
+ * `background-color: var(--sd-editor-color-comment-bg)` (highlightsConfig.ts); the
  * token lives on the authoring `.theme-container`, not `:root`, and holds an `hsl()`
  * value the browser reports back as `rgb()`, so it's read through a probe mounted
  * inside the field instead of being hardcoded. Fails when the token does not resolve: it
@@ -89,7 +89,7 @@ async function getCommentHighlightColor(body: Locator): Promise<string> {
     const color = await body.evaluate((element) => {
         const probe = document.createElement('span');
 
-        probe.style.backgroundColor = 'var(--sd-editor-colour__comment-bg)';
+        probe.style.backgroundColor = 'var(--sd-editor-color-comment-bg)';
         element.appendChild(probe);
 
         const probeColor = window.getComputedStyle(probe).backgroundColor;

@@ -7,8 +7,11 @@ interface IProps {
     wrapperTemplate: React.ComponentType<{children: Array<JSX.Element>}>;
     translationTemplate: React.ComponentType<{translation: IArticle, getTranslatedFromLanguage: () => string}>;
 
-    /** Rendered instead of `wrapperTemplate` when the item has no translations. */
-    emptyTemplate?: React.ComponentType;
+    /**
+     * Called once the translations are known, so a widget can show its layout's `empty` slot
+     * instead of this list when there are none.
+     */
+    onLoad?(translations: Array<IArticle>): void;
     initialState?: IState;
 }
 
@@ -29,6 +32,10 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
 
     componentDidMount() {
         if (this.props.initialState != null) {
+            if (this.state.translations != null) {
+                this.props.onLoad?.(this.state.translations);
+            }
+
             return;
         }
 
@@ -57,6 +64,12 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
             });
     }
 
+    componentDidUpdate(_prevProps: IProps, prevState: IState) {
+        if (prevState.translations == null && this.state.translations != null) {
+            this.props.onLoad?.(this.state.translations);
+        }
+    }
+
     render(): React.ReactNode {
         if (this.state?.translations == null || this.state?.translationsLookup == null) {
             return null;
@@ -66,11 +79,6 @@ export class TranslationsBody extends React.PureComponent<IProps, IState> {
             new Date(b.firstcreated) > new Date(a.firstcreated) ? -1 : 1;
         const WrapperTemplate = this.props.wrapperTemplate;
         const TranslationTemplate = this.props.translationTemplate;
-        const EmptyTemplate = this.props.emptyTemplate;
-
-        if (this.state.translations.length < 1 && EmptyTemplate != null) {
-            return <EmptyTemplate />;
-        }
 
         return (
             <WrapperTemplate>

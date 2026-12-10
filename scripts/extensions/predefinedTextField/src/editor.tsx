@@ -66,7 +66,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
                             }
                         }
                     }}
-                    disabled={fieldReadOnly}
+                    readonly={fieldReadOnly}
                 >
                     <Option value="" />
 

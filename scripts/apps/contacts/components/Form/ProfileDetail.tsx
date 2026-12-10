@@ -218,7 +218,7 @@ export class ProfileDetail extends React.PureComponent<IProps, IState> {
                                 label={{content: gettext('Public')}}
                                 value={get(contact, 'public', false)}
                                 onChange={(val) => onChange('public', val)}
-                                disabled={readOnly}
+                                readOnly={readOnly}
                             />
                         </FormGroupItem>
                         <FormGroupItem autoWidth>
@@ -226,7 +226,7 @@ export class ProfileDetail extends React.PureComponent<IProps, IState> {
                                 label={{content: gettext('Active')}}
                                 value={get(contact, 'is_active', false)}
                                 onChange={(val) => onChange('is_active', val)}
-                                disabled={readOnly}
+                                readOnly={readOnly}
                             />
                         </FormGroupItem>
                     </FormGroupV2>
@@ -572,7 +572,7 @@ export class ProfileDetail extends React.PureComponent<IProps, IState> {
                                     label={{text: gettext('other')}}
                                     checked={get(this.state, 'displayOtherStateField', false)}
                                     onChange={this.changeOtherStateField}
-                                    disabled={readOnly}
+                                    readOnly={readOnly}
                                 />
                             </FormGroupItem>
                         </FormGroupV2>
@@ -596,7 +596,7 @@ export class ProfileDetail extends React.PureComponent<IProps, IState> {
 
                         <FormGroupV2 data-test-id="form-row-notes">
                             <FormGroupItem>
-                                <InputWrapper label={gettext('notes')} htmlId="contact-notes" disabled={readOnly}>
+                                <InputWrapper label={gettext('notes')} htmlId="contact-notes" readonly={readOnly}>
                                     <textarea
                                         className="sd-input__input"
                                         id="contact-notes"
