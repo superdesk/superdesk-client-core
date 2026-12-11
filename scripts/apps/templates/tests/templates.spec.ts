@@ -98,6 +98,42 @@ describe('templates', () => {
         }));
     });
 
+    describe('template editor metadata', () => {
+        it('loads languages for the dropdown without changing the saved language', (done) =>
+            inject((sdTemplateEditorModalDirective, metadata, $q, $rootScope, $compile, $templateCache) => {
+                const loaded = $q.defer();
+                const scope = $rootScope.$new();
+                const languages = [{qcode: 'en', name: 'English'}, {qcode: 'fi', name: 'Finnish'}];
+
+                scope.item = {language: 'fi'};
+                scope._editable = true;
+                metadata.values = {languages: languages};
+                spyOn(metadata, 'initialize').and.returnValue(loaded.promise);
+                sdTemplateEditorModalDirective[0].link(scope);
+
+                const modal = angular.element(
+                    '<div>' + $templateCache.get('scripts/apps/templates/views/template-editor-modal.html') + '</div>',
+                );
+                const languageField = modal.find('[data-field="language"]').parent();
+                const element = $compile(languageField)(scope);
+
+                scope.$digest();
+                expect(element.find('input').length).toBe(1);
+
+                loaded.resolve();
+                scope.$digest();
+
+                expect(element.find('[sd-meta-dropdown]').length).toBe(1);
+                expect(element.find('input').length).toBe(0);
+                expect(scope.item.language).toBe('fi');
+                setTimeout(() => {
+                    expect(element.find('select').val()).toBe('fi');
+                    scope.$destroy();
+                    done();
+                }, 0);
+            }));
+    });
+
     describe('templates service', () => {
         beforeEach(inject(($q, api) => {
             spyOn(api, 'query').and.returnValue($q.when());
