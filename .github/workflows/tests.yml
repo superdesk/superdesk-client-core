@@ -6,6 +6,11 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the branch's older run, except on long-lived branches.
+concurrency:
+  group: ci-${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-')) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-')) }}
+
 jobs:
   test:
     strategy:

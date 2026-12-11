@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
 
+# A new push cancels the branch's older run, except on long-lived branches.
+# The repository check exempts runs called from another repository (`workflow_call`).
+concurrency:
+  group: client-core-e2e-${{ (github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-'))) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.repository == 'superdesk/superdesk-client-core' && !(github.ref_name == 'develop' || github.ref_name == 'master' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'new-ui-')) }}
+
 jobs:
   prepare-e2e-server:
     runs-on: ubuntu-latest
@@ -181,6 +187,36 @@ jobs:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
 
+    # The apt mirror is sometimes very slow (50 to 200 kB/s), so the .deb files are cached,
+    # keyed on the versions apt would install.
+    - name: Resolve Playwright system deps
+      id: playwright-deps
+      continue-on-error: true
+      run: |
+        sudo apt-get update
+        packages=$( (npx playwright install-deps --dry-run chromium || true) | sed -n 's/^  \([^ ]\{1,\}\)$/\1/p')
+        if [ -z "$packages" ]; then
+          echo "No system deps to install"
+          exit 0
+        fi
+        echo "packages=$(echo $packages)" >> "$GITHUB_OUTPUT"
+        # drop the installed version in brackets, it differs between runner images
+        key=$(apt-get install -s --no-install-recommends $packages | grep '^Inst ' | sed 's/ \[[^]]*\]//' | sort | sha256sum | cut -d' ' -f1)
+        echo "key=$key" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Playwright system deps packages
+      id: playwright-deps-cache
+      if: steps.playwright-deps.outputs.key
+      uses: actions/cache/restore@v5.0.5
+      with:
+        path: ${{ runner.temp }}/playwright-debs
+        key: playwright-debs-${{ runner.os }}-${{ steps.playwright-deps.outputs.key }}
+
+    - name: Seed apt with the cached packages
+      if: steps.playwright-deps-cache.outputs.cache-hit == 'true'
+      continue-on-error: true
+      run: sudo cp "$RUNNER_TEMP"/playwright-debs/*.deb /var/cache/apt/archives/
+
     - name: Install Playwright browsers and system deps
       if: steps.playwright-cache.outputs.cache-hit != 'true'
       timeout-minutes: 15
@@ -196,6 +232,26 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
         NEEDRESTART_MODE: a
       run: npx playwright install-deps chromium
+
+    - name: Collect Playwright system deps packages
+      id: playwright-debs-collect
+      if: steps.playwright-deps.outputs.key && steps.playwright-deps-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      env:
+        PACKAGES: ${{ steps.playwright-deps.outputs.packages }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/playwright-debs"
+        for package in $PACKAGES; do
+          cp /var/cache/apt/archives/"$package"_*.deb "$RUNNER_TEMP/playwright-debs/"
+        done
+
+    - name: Save Playwright system deps packages
+      if: steps.playwright-debs-collect.outcome == 'success'
+      continue-on-error: true
+      uses: actions/cache/save@v5.0.5
+      with:
+        path: ${{ runner.temp }}/playwright-debs
+        key: playwright-debs-${{ runner.os }}-${{ steps.playwright-deps.outputs.key }}
 
     - name: Run Playwright tests
       run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
