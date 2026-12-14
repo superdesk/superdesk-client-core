@@ -1,6 +1,6 @@
 import {
-    ICommonFieldConfig,
     ICustomFieldType,
+    IDatelineFieldConfig,
     IDatelineUserPreferences,
     IDatelineValueOperational,
     IDatelineValueStorage,
@@ -15,7 +15,7 @@ export const DATELINE_FIELD_ID = 'dateline';
 type DatelineFieldType = ICustomFieldType<
     IDatelineValueOperational,
     IDatelineValueStorage,
-    ICommonFieldConfig,
+    IDatelineFieldConfig,
     IDatelineUserPreferences
 >;
 

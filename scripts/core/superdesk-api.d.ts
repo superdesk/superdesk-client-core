@@ -397,7 +397,9 @@ declare module 'superdesk-api' {
     };
     export type IDatelineValueStorage = IDatelineValueOperational;
     export type IDatelineUserPreferences = never;
-    export interface IDatelineFieldConfig extends ICommonFieldConfig { }
+    export interface IDatelineFieldConfig extends ICommonFieldConfig {
+        hideDate?: boolean;
+    }
 
     // AUTHORING-REACT FIELD TYPES - time
 
