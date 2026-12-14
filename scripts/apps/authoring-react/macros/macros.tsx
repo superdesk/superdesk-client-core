@@ -251,7 +251,7 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
     }
 
     componentDidMount(): void {
-        if (this.props.initialState != null) {
+        if (this.props.initialState?.macros != null) {
             return;
         }
 
@@ -321,7 +321,11 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                     )}
                     body={
                         this.state.failedToLoad
-                            ? <NoResults text={gettext('Macros could not be loaded.')} />
+                            ? (
+                                <div data-test-id="macros-load-error">
+                                    <NoResults text={gettext('Macros could not be loaded.')} />
+                                </div>
+                            )
                             : <Loader overlay />
                     }
                 />

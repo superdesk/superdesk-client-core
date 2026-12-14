@@ -90,7 +90,11 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
         }
 
         if (packages === 'failed-to-load') {
-            return <NoResults text={gettext('Packages could not be loaded.')} />;
+            return (
+                <div data-test-id="packages-load-error">
+                    <NoResults text={gettext('Packages could not be loaded.')} />
+                </div>
+            );
         }
 
         if (packages === 'no-packages') {

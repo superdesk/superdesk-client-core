@@ -70,7 +70,7 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
     }
 
     componentDidMount() {
-        if (this.props.initialState != null) {
+        if (this.props.initialState?.comments != null) {
             return;
         }
 
@@ -163,7 +163,11 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
         // until the comments load, so the empty state does not flash first
         const widgetBody: JSX.Element = this.state.comments == null ? (
             this.state.failedToLoad
-                ? <NoResults text={gettext('Comments could not be loaded.')} />
+                ? (
+                    <div data-test-id="comments-load-error">
+                        <NoResults text={gettext('Comments could not be loaded.')} />
+                    </div>
+                )
                 : <Loader overlay />
         ) : (
             <BoxedList>
