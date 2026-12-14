@@ -253,7 +253,7 @@ test.describe('authoring-react field row widths', () => {
 
         const box = (await headline.boundingBox())!;
         const rowWidth = await headline.evaluate(
-            (el) => (el.parentElement!.parentElement as HTMLElement).getBoundingClientRect().width,
+            (el) => el.closest('.authoring-row')!.getBoundingClientRect().width,
         );
 
         expect(Math.round(box.width)).toBe(Math.round(rowWidth));

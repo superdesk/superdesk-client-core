@@ -31,11 +31,6 @@ import {formatDateTime} from 'core/get-superdesk-api-implementation';
 import {COMPANION_FIELD_IDS, FIELD_ID_TO_STORED_FIELD} from './data-layer-constants';
 
 /**
- * Field `section` ('header' | 'content') is an authoring-react concept. Profiles created before it
- * (e.g. the stock "Text" profile) have none, and treating that as an error stopped authoring-react
- * from opening or switching to them. Default to "content" (legacy just rendered such fields) and warn.
- */
-/**
  * The built-in fields angular's authoring header renders (authoring-header.html) whenever they are in the schema.
  * Media items have no content profile, so their editor config carries no `section`; angular still puts these
  * fields in the header, and so does authoring-react.
