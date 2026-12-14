@@ -7,9 +7,10 @@ import {gettext} from 'core/utils';
 import {AuthoringWorkspaceService} from 'apps/authoring/authoring/services/AuthoringWorkspaceService';
 import {appConfig} from 'appConfig';
 import {reactToAngular1} from 'superdesk-ui-framework';
-import {Spinner, IconPicker, EmptyState, NoResults} from 'superdesk-ui-framework/react';
+import {Spinner, IconPicker, NoResults} from 'superdesk-ui-framework/react';
 import {iconComponent, iconV2Component} from './icon-components';
 import {DatePickerWrapper} from './components/DatePickerWrapper';
+import {EmptyStateAngular} from './components/empty-state-angular';
 import {VideoComponent} from './components/video';
 import {TextAreaInput} from './components/Form';
 import {PlainTextEditor} from './components/PlainTextEditor/PlainTextEditor';
@@ -1440,8 +1441,8 @@ export default angular.module('superdesk.core.ui', [
     // EmptyState where nothing exists yet, NoResults where a search or list came back empty
     .component('sdEmptyState',
         reactToAngular1(
-            EmptyState,
-            ['title', 'description', 'illustration', 'size'],
+            EmptyStateAngular,
+            ['heading', 'description', 'illustration', 'size'],
         ),
     )
 
