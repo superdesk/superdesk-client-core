@@ -16,7 +16,9 @@ export function getDatelineDay(dateline: IDatelineValueOperational | null): stri
         return '';
     }
 
-    return inPlaceTimeZone(moment.utc(dateline.date), dateline).format('YYYY-MM-DD[T]12:00:00');
+    return inPlaceTimeZone(moment.utc(dateline.date), dateline)
+        .locale('en') // moment follows the UI language, and some (Arabic, Persian) use digits `Date` can't parse
+        .format('YYYY-MM-DD[T]12:00:00');
 }
 
 /**

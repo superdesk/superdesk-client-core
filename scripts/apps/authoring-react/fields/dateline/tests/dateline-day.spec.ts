@@ -39,6 +39,19 @@ describe('dateline day', () => {
         }
     });
 
+    it('can be read by the picker when the UI language has its own digits', () => {
+        const currentLocale = moment.locale();
+
+        moment.locale('ar');
+
+        try {
+            expect(moment.locale()).toBe('ar');
+            expect(getDatelineDay({...utc, date: '2026-12-14T21:00:00+0000'})).toBe('2026-12-14T12:00:00');
+        } finally {
+            moment.locale(currentLocale);
+        }
+    });
+
     it('is empty when there is no date', () => {
         expect(getDatelineDay(null)).toBe('');
         expect(getDatelineDay({...sydney, date: null})).toBe('');
