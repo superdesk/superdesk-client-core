@@ -18,7 +18,7 @@ import {
     getFieldMetadata,
     FIELD_KEY_SEPARATOR,
 } from '../helpers/fieldsMeta';
-import {getContentStateFromHtml} from '../html/from-html';
+import {getContentStateFromHtml, getMediaAssociations} from '../html/from-html';
 import {getAnnotationsFromContentState, getAnnotationsFromItem} from '../helpers/editor3CustomData';
 import {
     initializeHighlights,
@@ -428,7 +428,7 @@ export function getInitialContent(props): ContentState {
         }
 
         // we have only HTML (possibly legacy editor2 or ingested item)
-        return getContentStateFromHtml(value, props.item.associations);
+        return getContentStateFromHtml(value, getMediaAssociations(props.pathToValue, props.item.associations));
     }
 
     return ContentState.createFromText('');

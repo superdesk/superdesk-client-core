@@ -141,6 +141,38 @@ describe('editor3 stored value retrieval', () => {
 
             expect(value.rawContentState.blocks[0].text).toBe('Hello world');
         });
+
+        describe('media keyed `editor_<n>`', () => {
+            const image = `<p>Text</p>
+<!-- EMBED START Image {id: "editor_0"} -->
+<figure>
+    <img src="https://example.com/picture.jpg" alt="alt" />
+    <figcaption>caption</figcaption>
+</figure>
+<!-- EMBED END Image {id: "editor_0"} -->
+`;
+            const article = {
+                ...testArticle,
+                body_html: image,
+                extra: {[customTextFieldId]: image},
+                associations: {editor_0: {_id: 'body picture', type: 'picture', renditions: {}}},
+            } as unknown as IArticle;
+
+            function getEntityTypes(fieldId: string): Array<string> {
+                const {entityMap} = retrieveStoredValueEditor3Generic(fieldId, article, null, getConfig(false))
+                    .rawContentState;
+
+                return Object.values(entityMap).map(({type}) => type);
+            }
+
+            it('makes a media block of the body\'s image from `associations`', () => {
+                expect(getEntityTypes('body_html')).toEqual(['MEDIA']);
+            });
+
+            it('does not give another field the body\'s media for a key of its own', () => {
+                expect(getEntityTypes(customTextFieldId)).toEqual(['EMBED']);
+            });
+        });
     });
 
     // What is read here is written back on save and autosave, so a bad conversion loses the markup.

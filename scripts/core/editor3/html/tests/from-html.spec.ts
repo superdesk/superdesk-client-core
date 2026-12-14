@@ -288,6 +288,91 @@ describe('core.editor3.html.from-html', () => {
             },
         });
     });
+
+    describe('body media keyed in associations', () => {
+        function imageEmbed(key: string, caption: string): string {
+            return `
+<!-- EMBED START Image {id: "${key}"} -->
+<figure>
+    <img src="https://domain.com/${key}.jpg" alt="HTML alt" />
+    <figcaption>${caption}</figcaption>
+</figure>
+<!-- EMBED END Image {id: "${key}"} -->
+`;
+        }
+
+        function picture(caption: string) {
+            return {type: 'picture', description_text: caption, alt_text: `${caption} alt`, renditions: {}};
+        }
+
+        function getEntities(html: string, associations: object) {
+            const {entityMap} = convertToRaw(getContentStateFromHtml(html, associations));
+
+            return Object.values(entityMap).map(({type, data}) => ({type, data}));
+        }
+
+        it('makes a media block of an `editor_<n>` image from its association, not from the HTML', () => {
+            const html = `<p>Text</p>${imageEmbed('editor_0', 'HTML caption')}<p>After</p>`;
+
+            expect(getEntities(html, {editor_0: picture('Association caption')})).toEqual([
+                {type: 'MEDIA', data: {media: picture('Association caption')}},
+            ]);
+        });
+
+        it('gives each image the association of its own key', () => {
+            const html = `<p>Text</p>${imageEmbed('editor_1', 'Second')}<p>Between</p>${imageEmbed('editor_0', 'First')}`;
+
+            expect(getEntities(html, {editor_0: picture('First'), editor_1: picture('Second')})).toEqual([
+                {type: 'MEDIA', data: {media: picture('Second')}},
+                {type: 'MEDIA', data: {media: picture('First')}},
+            ]);
+        });
+
+        it('keeps an embed after an image with no association apart from that image', () => {
+            const audio = '\n<!-- EMBED START Audio {id: "editor_1"} -->\n<figure>\n    <audio controls src="https://domain.com/sound.mp3"></audio>\n</figure>\n<!-- EMBED END Audio {id: "editor_1"} -->\n';
+            const html = `<p>Text</p>${imageEmbed('editor_0', 'Caption')}${audio}`;
+            const entities = getEntities(html, {});
+
+            expect(entities.map(({type}) => type)).toEqual(['EMBED', 'EMBED']);
+            expect(entities[0].data.data.html).toContain('editor_0.jpg');
+            expect(entities[1].data.data.html).toContain('sound.mp3');
+        });
+
+        it('keeps an embed that comes before an image as an embed', () => {
+            const code = '\n<!-- EMBED START Raw {id: "embed0"} -->\n<figure>code</figure>\n<!-- EMBED END Raw {id: "embed0"} -->\n';
+            const html = `<p>Text</p>${code}${imageEmbed('editor_0', 'Caption')}`;
+
+            expect(getEntities(html, {editor_0: picture('Caption')})).toEqual([
+                {type: 'EMBED', data: {data: {html: 'code'}, description: ''}},
+                {type: 'MEDIA', data: {media: picture('Caption')}},
+            ]);
+        });
+
+        it('makes a media block of an image that starts the body', () => {
+            const html = `${imageEmbed('editor_0', 'First')}<p>Between</p>${imageEmbed('editor_1', 'Second')}`;
+
+            expect(getEntities(html, {editor_0: picture('First'), editor_1: picture('Second')})).toEqual([
+                {type: 'MEDIA', data: {media: picture('First')}},
+                {type: 'MEDIA', data: {media: picture('Second')}},
+            ]);
+        });
+
+        it('still makes a media block of an image after one whose association is missing', () => {
+            const html = `<p>Text</p>${imageEmbed('editor_0', 'Lost')}<p>Between</p>${imageEmbed('editor_1', 'Kept')}`;
+            const entities = getEntities(html, {editor_1: picture('Kept')});
+
+            expect(entities.map(({type}) => type)).toEqual(['EMBED', 'MEDIA']);
+            expect(entities[1].data).toEqual({media: picture('Kept')});
+        });
+
+        it('reads an image written on one line', () => {
+            const html = '<p>Text</p>' + imageEmbed('editor_0', 'Caption').replace(/\n\s*/g, '') + '<p>After</p>';
+
+            expect(getEntities(html, {editor_0: picture('Caption')})).toEqual([
+                {type: 'MEDIA', data: {media: picture('Caption')}},
+            ]);
+        });
+    });
 });
 
 describe('extractCustomTagRanges', () => {

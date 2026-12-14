@@ -43,7 +43,7 @@ import {
 import {defaultAllowedWorkflows} from 'apps/relations/services/RelationsService';
 import {attachments} from './attachments';
 import {ContentState, convertToRaw, RawDraftContentState} from 'draft-js';
-import {getContentStateFromHtml} from 'core/editor3/html/from-html';
+import {getContentStateFromHtml, getMediaAssociations} from 'core/editor3/html/from-html';
 import {computeEditor3Output} from './utilities/compute-editor3-output';
 import {package_items} from './package_items';
 import {LINKED_ITEMS_FIELD_TYPE} from '../fields/linked-items';
@@ -175,7 +175,7 @@ export function retrieveStoredValueEditor3Generic(
             getContentStateFromStoredStringEditor3(
                 storedValue,
                 config,
-                article.associations,
+                getMediaAssociations(fieldId, article.associations),
                 plainTextInMultiLineMode,
             ),
         );

@@ -11,6 +11,7 @@ import {
     Modifier,
     SelectionState,
 } from 'draft-js';
+import type {IArticle} from 'superdesk-api';
 import {CustomEditor3Entity} from 'core/editor3/constants';
 import {customEditorTagStyleMap, CUSTOM_EDITOR_TAG_ATTR} from '../../components/customStyleMap';
 
@@ -285,7 +286,8 @@ class HTMLParser {
      * the tree to be parsed by the DraftJS's convertor.
      */
     createTree(html: string) {
-        const _html = docsSoap.default(html); // Needed for Google docs
+        // A comment that comes first is parsed outside the body and dropped, as when an image starts the body
+        const _html = docsSoap.default(/^\s*<!--/.test(html) ? `<body>${html}` : html); // Needed for Google docs
 
         this.tree.html(_html);
         this.pruneNodes();
@@ -293,18 +295,30 @@ class HTMLParser {
 
     manageEmbeds(__html: string): string {
         let html = __html;
-        const embedCount = html.match(/<!-- EMBED START.*-->/g)?.length ?? 0;
 
-        for (let i = 0; i < embedCount; i++) {
-            const startTag = html.match(/<!-- EMBED START.*-->/);
-            const endTag = html.match(/<!-- EMBED END.*-->/);
+        // Embeds before the cursor are replaced, or left for pruneNodes
+        let cursor = 0;
 
-            if (startTag == null || endTag == null) {
-                continue;
+        for (;;) {
+            const startTag = html.slice(cursor).match(/<!-- EMBED START.*?-->/);
+
+            if (startTag == null) {
+                break;
             }
 
-            const matchedEmbedText = html.slice(startTag.index, endTag.index + endTag[0].length);
-            const associationId = html.match(/<!-- EMBED START (?:Image|Video) {id: "([a-z0-9]*?)"} -->/)?.[1];
+            const start = cursor + startTag.index;
+            const endTag = html.slice(start).match(/<!-- EMBED END.*?-->/);
+
+            if (endTag == null) {
+                break;
+            }
+
+            const end = start + endTag.index + endTag[0].length;
+            const matchedEmbedText = html.slice(start, end);
+
+            // Body media is keyed `editor_<n>` in associations
+            const associationId = startTag[0].match(/^<!-- EMBED START (?:Image|Video) {id: "([^"]+)"} -->$/)?.[1];
+            let replacement: string;
 
             if (associationId != null) {
                 if (this.associations[associationId] == null) {
@@ -312,15 +326,13 @@ class HTMLParser {
                      * Stop processing in case embed comment contains an ID that can't be found in associations.
                      * In such case, {@link pruneNodes} will run and add media as external embeds.
                      */
+                    cursor = end;
                     continue;
                 }
 
                 const nextIndex = Object.keys(this.media).length;
 
-                html = html.replace(
-                    matchedEmbedText,
-                    `<figure>BLOCK_MEDIA_${nextIndex}</figure>`,
-                );
+                replacement = `<figure>BLOCK_MEDIA_${nextIndex}</figure>`;
 
                 this.media[nextIndex] = {
                     media: this.associations[associationId],
@@ -328,10 +340,7 @@ class HTMLParser {
             } else {
                 const nextIndex = Object.keys(this.figures).length;
 
-                html = html.replace(
-                    matchedEmbedText,
-                    `<figure>BLOCK_FIGURE_${nextIndex}</figure>`,
-                );
+                replacement = `<figure>BLOCK_FIGURE_${nextIndex}</figure>`;
 
                 const wrapper = document.createElement('div');
 
@@ -339,10 +348,13 @@ class HTMLParser {
 
                 const el = wrapper.firstElementChild;
 
-                this.figures[nextIndex] = el.tagName === 'FIGURE' && wrapper.childElementCount === 1
+                this.figures[nextIndex] = el?.tagName === 'FIGURE' && wrapper.childElementCount === 1
                     ? el.innerHTML // drop <figure> wrapper
                     : wrapper.innerHTML;
             }
+
+            html = html.slice(0, start) + replacement + html.slice(end);
+            cursor = start + replacement.length;
         }
 
         return html;
@@ -370,15 +382,18 @@ class HTMLParser {
             $(node).replaceWith(`<figure>BLOCK_SCRIPT_${i}</figure>`);
         });
 
+        // Indexes go on from those manageEmbeds took
         this.tree.find('figure').each((i, node) => {
             if (node.innerText.startsWith('BLOCK_')) {
                 // already handled
                 return;
             }
 
+            const index = Object.keys(this.figures).length;
+
             // assume embed
-            this.figures[i] = $(node).html();
-            $(node).replaceWith(`<figure>BLOCK_FIGURE_${i}></figure>`);
+            this.figures[index] = $(node).html();
+            $(node).replaceWith(`<figure>BLOCK_FIGURE_${index}></figure>`);
         });
 
         this.tree.find('table').each((i, node) => {
@@ -387,14 +402,18 @@ class HTMLParser {
         });
 
         this.tree.find('.media-block').each((i, node) => {
-            this.media[i] = $(node)[0].outerHTML;
-            $(node).replaceWith(`<figure>BLOCK_MEDIA_${i}</figure>`);
+            const index = Object.keys(this.media).length;
+
+            this.media[index] = $(node)[0].outerHTML;
+            $(node).replaceWith(`<figure>BLOCK_MEDIA_${index}</figure>`);
         });
 
         // import external media as embeds
         this.tree.find('img, audio, video').each((i, node) => {
-            this.figures[i] = node.outerHTML;
-            $(node).replaceWith(`<figure>BLOCK_FIGURE_${i}</figure>`);
+            const index = Object.keys(this.figures).length;
+
+            this.figures[index] = node.outerHTML;
+            $(node).replaceWith(`<figure>BLOCK_FIGURE_${index}</figure>`);
         });
     }
 
@@ -609,6 +628,17 @@ class HTMLParser {
             $(table).closest('figure').replaceWith(table);
         });
     }
+}
+
+/**
+ * The associations the media of a field's HTML are found in. Only the body's media are kept there,
+ * and other fields number their own media keys from 0 as well, so they must not look them up.
+ */
+export function getMediaAssociations(
+    fieldId: string,
+    associations: IArticle['associations'] | null | undefined,
+): IArticle['associations'] {
+    return fieldId === 'body_html' ? associations ?? {} : {};
 }
 
 export function getContentStateFromHtml(

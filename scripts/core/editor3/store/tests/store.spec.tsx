@@ -1,4 +1,4 @@
-import createEditorStore from '..';
+import createEditorStore, {getInitialContent} from '..';
 import {convertToRaw, ContentState} from 'draft-js';
 
 describe('editor3.store', () => {
@@ -37,4 +37,34 @@ describe('editor3.store', () => {
         expect(state.limitConfig.ui).toBe('highlight');
         expect(state.limitConfig.chars).toBe(42);
     }));
+
+    describe('initial content of media keyed `editor_<n>`', () => {
+        const image = `<p>Text</p>
+<!-- EMBED START Image {id: "editor_0"} -->
+<figure>
+    <img src="https://example.com/picture.jpg" alt="alt" />
+    <figcaption>caption</figcaption>
+</figure>
+<!-- EMBED END Image {id: "editor_0"} -->
+`;
+        const item = {
+            body_html: image,
+            extra: {teaser: image},
+            associations: {editor_0: {_id: 'body picture', type: 'picture', renditions: {}}},
+        };
+
+        function getEntityTypes(pathToValue: string): Array<string> {
+            const {entityMap} = convertToRaw(getInitialContent({item, pathToValue}));
+
+            return Object.values(entityMap).map(({type}) => type);
+        }
+
+        it('makes a media block of the body\'s image from `associations`', () => {
+            expect(getEntityTypes('body_html')).toEqual(['MEDIA']);
+        });
+
+        it('does not give another field the body\'s media for a key of its own', () => {
+            expect(getEntityTypes('extra>teaser')).toEqual(['EMBED']);
+        });
+    });
 });
