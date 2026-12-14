@@ -10,6 +10,7 @@ import {
     Button,
     EmptyState,
     Loader,
+    NoResults,
     Checkbox,
     BoxedList,
     IconV2,
@@ -34,6 +35,7 @@ interface IProps<T> extends IGenericSidebarComponentProps<T> {
 
 interface IState {
     comments: Array<IComment> | null;
+    failedToLoad?: boolean;
     newCommentMessage: string;
     saveOnEnter: boolean;
     users: { [key: string]: IUser };
@@ -84,24 +86,24 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                     mentionInputDataUsers: userSuggestionsData.mentionInputDataUsers,
                     comments: comments,
                 });
+            })
+            .catch(() => {
+                this.setState({failedToLoad: true});
             });
     }
 
     loadDeskSuggestions = (): Promise<Array<IDeskSuggestion>> => {
-        return new Promise((resolve) => {
-            httpRequestJsonLocal<IRestApiResponse<IDesk>>({
-                method: 'GET',
-                path: '/desks',
-            }).then((response) => {
-                const deskSuggestions: Array<IDeskSuggestion> = response._items.map(
-                    (desk) => {
-                        return {id: desk.name.replace(/\s/gm, '_'), display: desk.name, type: 'desk'};
-                    },
-                );
+        return httpRequestJsonLocal<IRestApiResponse<IDesk>>({
+            method: 'GET',
+            path: '/desks',
+        }).then(
+            (response) => response._items.map(
+                (desk) => ({id: desk.name.replace(/\s/gm, '_'), display: desk.name, type: 'desk'}),
+            ),
 
-                resolve(deskSuggestions);
-            });
-        });
+            // comments stay usable without desk suggestions
+            () => [],
+        );
     };
 
     loadUsers = (): Promise<IUserSuggestionData> => {
@@ -159,10 +161,14 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
         const hasComments = this.state.comments?.length > 0;
 
         // until the comments load, so the empty state does not flash first
-        const widgetBody: JSX.Element = this.state.comments == null ? <Loader overlay /> : (
+        const widgetBody: JSX.Element = this.state.comments == null ? (
+            this.state.failedToLoad
+                ? <NoResults text={gettext('Comments could not be loaded.')} />
+                : <Loader overlay />
+        ) : (
             <BoxedList>
                 {
-                    (this.state.comments ?? []).map((comment, i) =>
+                    this.state.comments.map((comment, i) =>
                         (<Comment key={i} comment={comment} users={this.state.users} />),
                     )
                 }

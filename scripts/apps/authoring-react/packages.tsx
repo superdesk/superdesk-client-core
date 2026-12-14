@@ -10,12 +10,21 @@ import {httpRequestJsonLocal} from 'core/helpers/network';
 import {openArticle} from 'core/get-superdesk-api-implementation';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
-import {EmptyState, Loader, Text, BoxedList, BoxedListItem, IconButton, Icon} from 'superdesk-ui-framework/react';
+import {
+    BoxedList,
+    BoxedListItem,
+    EmptyState,
+    Icon,
+    IconButton,
+    Loader,
+    NoResults,
+    Text,
+} from 'superdesk-ui-framework/react';
 import {Spacer} from 'core/ui/components/Spacer';
 import {DateTime} from 'core/ui/components/DateTime';
 
 interface IState {
-    packages: Array<IArticle> | null |'no-packages';
+    packages: Array<IArticle> | null | 'no-packages' | 'failed-to-load';
 }
 
 const getLabel = () => gettext('Packages');
@@ -68,7 +77,51 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
             this.setState({
                 packages: res._items.length > 0 ? res._items : 'no-packages',
             });
+        }).catch(() => {
+            this.setState({packages: 'failed-to-load'});
         });
+    }
+
+    renderBody(): JSX.Element {
+        const {packages} = this.state;
+
+        if (packages == null) {
+            return <Loader overlay />;
+        }
+
+        if (packages === 'failed-to-load') {
+            return <NoResults text={gettext('Packages could not be loaded.')} />;
+        }
+
+        if (packages === 'no-packages') {
+            // the layout shows `empty` instead
+            return <React.Fragment />;
+        }
+
+        return (
+            <BoxedList>
+                {
+                    packages.map((packageItem) => (
+                        <BoxedListItem key={packageItem._id}>
+                            <Spacer h gap="16" noWrap data-test-id="packages-list-item">
+                                <Icon name="package" size="big" />
+                                <Spacer v gap="4">
+                                    <DateTime dateTime={packageItem.versioncreated} />
+                                    <Text>
+                                        {packageItem.headline || packageItem.slugline}
+                                    </Text>
+                                </Spacer>
+                                <IconButton
+                                    ariaValue={gettext('Open package')}
+                                    icon="pencil"
+                                    onClick={() => openPackage(packageItem)}
+                                />
+                            </Spacer>
+                        </BoxedListItem>
+                    ))
+                }
+            </BoxedList>
+        );
     }
 
     render(): JSX.Element {
@@ -84,35 +137,7 @@ class PackagesWidget extends React.Component<IArticleSideWidgetComponentType, IS
                         editMode={false}
                     />
                 )}
-                body={
-                    packages == null ? <Loader overlay /> : packages === 'no-packages'
-                        // the layout shows `empty` instead
-                        ? <React.Fragment />
-                        : (
-                            <BoxedList>
-                                {
-                                    packages.map((packageItem) => (
-                                        <BoxedListItem key={packageItem._id}>
-                                            <Spacer h gap="16" noWrap data-test-id="packages-list-item">
-                                                <Icon name="package" size="big" />
-                                                <Spacer v gap="4">
-                                                    <DateTime dateTime={packageItem.versioncreated} />
-                                                    <Text>
-                                                        {packageItem.headline || packageItem.slugline}
-                                                    </Text>
-                                                </Spacer>
-                                                <IconButton
-                                                    ariaValue={gettext('Open package')}
-                                                    icon="pencil"
-                                                    onClick={() => openPackage(packageItem)}
-                                                />
-                                            </Spacer>
-                                        </BoxedListItem>
-                                    ))
-                                }
-                            </BoxedList>
-                        )
-                }
+                body={this.renderBody()}
                 empty={packages === 'no-packages' ? (
                     <EmptyState
                         title={gettext('Article is not linked to any packages')}

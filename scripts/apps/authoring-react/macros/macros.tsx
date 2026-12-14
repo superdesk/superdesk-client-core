@@ -18,7 +18,7 @@ import {Button} from 'superdesk-ui-framework/react/components/Button';
 import {sdApi} from 'api';
 import {dispatchInternalEvent} from 'core/internal-events';
 import {generatePatch} from 'core/patch';
-import {EmptyState, Loader, ToggleBox} from 'superdesk-ui-framework/react';
+import {EmptyState, Loader, NoResults, ToggleBox} from 'superdesk-ui-framework/react';
 import {Switch} from 'superdesk-ui-framework/react/components/Switch';
 import {omitFields} from '../data-layer';
 import {assertNever, nameof} from 'core/helpers/typescript-helpers';
@@ -39,6 +39,7 @@ const getLabel = () => gettext('Macros');
 
 interface IState {
     macros: Array<IMacro> | null;
+    failedToLoad?: boolean;
 
     // not-supported when there are no groups
     displayGrouped: boolean | 'not-supported';
@@ -262,6 +263,8 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                 macros: frontendMacros,
                 displayGrouped: Object.keys(groupedMacros).length > 0,
             });
+        }).catch(() => {
+            this.setState({failedToLoad: true});
         });
     }
 
@@ -316,7 +319,11 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                             editMode={false}
                         />
                     )}
-                    body={<Loader overlay />}
+                    body={
+                        this.state.failedToLoad
+                            ? <NoResults text={gettext('Macros could not be loaded.')} />
+                            : <Loader overlay />
+                    }
                 />
             );
         }
