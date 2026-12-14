@@ -1,5 +1,4 @@
 import React from 'react';
-import moment from 'moment-timezone';
 import ng from 'core/services/ng';
 import {DatePickerISO, TreeSelect} from 'superdesk-ui-framework/react';
 import {
@@ -14,6 +13,7 @@ import {getLocaleForDatePicker} from 'core/helpers/ui-framework';
 import {Spacer} from 'core/ui/components/Spacer';
 import {appConfig} from 'appConfig';
 import {getDatelineText} from 'apps/authoring/authoring/helpers';
+import {getDatelineDay, setDatelineDay} from './dateline-day';
 
 type IProps = IEditorComponentProps<
     IDatelineValueOperational,
@@ -67,24 +67,13 @@ export class Editor extends React.PureComponent<IProps> {
         });
     }
 
-    /**
-     * The picker gives only a day. Keep the current time and set that day in the place's time zone,
-     * so the day doesn't shift when it's converted to UTC.
-     */
     private onDateChange(dateString: string) {
         if (dateString === '') {
             this.props.onChange({...this.props.value, date: null, text: ''});
             return;
         }
 
-        const [year, month, day] = dateString.split('-').map((part) => parseInt(part, 10));
-        const tz = this.props.value?.located?.tz;
-        const date = (tz == null || tz === 'UTC' ? moment.utc() : moment().tz(tz))
-            .year(year)
-            .month(month - 1)
-            .date(day);
-
-        this.update({...this.props.value, date: dateToServerString(date.toDate())});
+        this.update({...this.props.value, date: setDatelineDay(this.props.value, dateString)});
     }
 
     render() {
@@ -131,8 +120,7 @@ export class Editor extends React.PureComponent<IProps> {
                         labelHidden
                         inlineLabel
                         required
-                        // `new Date(null)` is 1970, so an empty date has to reach the picker as ''
-                        value={this.props.value?.date ?? ''}
+                        value={getDatelineDay(this.props.value)}
                         onChange={(dateString) => {
                             this.onDateChange(dateString);
                         }}
