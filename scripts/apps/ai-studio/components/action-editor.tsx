@@ -49,7 +49,12 @@ import {
 } from '../helpers/draft';
 import {getFieldOptions, getProfileOptions, withSelectedOptions} from '../helpers/field-options';
 import {getErrorMessage, mapIssues} from '../helpers/issues';
-import {getActionTypeIllustration, getActionTypeLabel, getUserActionLabel} from '../helpers/labels';
+import {
+    getActionTypeIllustration,
+    getActionTypeLabel,
+    getInPlaceHints,
+    getUserActionLabel,
+} from '../helpers/labels';
 import {PROVIDER_DEFAULT_MODEL, getModelOptions, getModelWarning, getProviderOptions} from '../helpers/model-options';
 import './style.scss';
 
@@ -89,6 +94,7 @@ function toNumberInputValue(value: number | null): number {
 export function ActionEditor(props: IProps) {
     const {action, actionType, options, providers, profiles, customFieldVocabularies} = props;
     const typeOption = options.action_types.find(({action_type}) => action_type === actionType);
+    const inPlaceHints = typeOption?.writes_input_fields === true ? getInPlaceHints(actionType) : null;
 
     // So an automatically picked provider does not count as a change
     const initialDraft = useRef(
@@ -142,6 +148,16 @@ export function ActionEditor(props: IProps) {
             (cleared, field) => ({...cleared, [field]: undefined}),
             current,
         ));
+    };
+
+    // Without an output field of its own, the type's output field follows the first input field and its errors
+    // are shown on the input fields
+    const updateInputFields = (inputFields: Array<string>) => {
+        update(
+            inPlaceHints == null
+                ? {input_fields: inputFields}
+                : {input_fields: inputFields, output_field: inputFields[0] ?? null},
+        );
     };
 
     const changeTab = (next: IActionEditorTab) => {
@@ -204,8 +220,8 @@ export function ActionEditor(props: IProps) {
         }
 
         const request = action == null
-            ? createAction(buildCreatePayload(actionType, draft))
-            : patchAction(action, buildPatch(action, draft));
+            ? createAction(buildCreatePayload(actionType, draft, typeOption))
+            : patchAction(action, buildPatch(action, draft, typeOption));
 
         setSaving(true);
 
@@ -291,38 +307,48 @@ export function ActionEditor(props: IProps) {
                     key={draft.content_profiles.join(',')}
                     kind="synchronous"
                     label={gettext('Input fields')}
-                    info={gettext('Text fields enabled in at least one of the content profiles.')}
+                    info={
+                        inPlaceHints?.inputFields
+                        ?? gettext('Text fields enabled in at least one of the content profiles.')
+                    }
                     required
                     allowMultiple
                     value={pick(inputOptions, draft.input_fields)}
                     getOptions={() => toNodes(inputOptions)}
                     getId={({id}) => id}
                     getLabel={({label}) => label}
-                    error={errors.input_fields}
-                    onChange={(selected) => update({input_fields: selected.map(({id}) => id)})}
+                    error={errors.input_fields ?? (inPlaceHints == null ? undefined : errors.output_field)}
+                    onChange={(selected) => updateInputFields(selected.map(({id}) => id))}
                     disabled={saving}
                     data-test-id="ai-action-input-fields"
                 />
 
-                <Select
-                    label={gettext('Output field')}
-                    info={
-                        fieldOptions.output.length < 1
-                            ? gettext('No text field is enabled in every one of the content profiles.')
-                            : gettext('Text fields enabled in every one of the content profiles.')
-                    }
-                    required
-                    value={draft.output_field ?? ''}
-                    error={errors.output_field}
-                    onChange={(value) => update({output_field: value === '' ? null : value})}
-                    disabled={saving}
-                    data-test-id="ai-action-output-field"
-                >
-                    {draft.output_field == null && <Option value="">{gettext('Select a field')}</Option>}
-                    {outputOptions.map(({id, label}) => (
-                        <Option key={id} value={id}>{label}</Option>
-                    ))}
-                </Select>
+                {inPlaceHints != null ? (
+                    <div data-test-id="ai-action-output-note">
+                        <FormLabel text={gettext('Output')} />
+                        <Text>{inPlaceHints.output}</Text>
+                    </div>
+                ) : (
+                    <Select
+                        label={gettext('Output field')}
+                        info={
+                            fieldOptions.output.length < 1
+                                ? gettext('No text field is enabled in every one of the content profiles.')
+                                : gettext('Text fields enabled in every one of the content profiles.')
+                        }
+                        required
+                        value={draft.output_field ?? ''}
+                        error={errors.output_field}
+                        onChange={(value) => update({output_field: value === '' ? null : value})}
+                        disabled={saving}
+                        data-test-id="ai-action-output-field"
+                    >
+                        {draft.output_field == null && <Option value="">{gettext('Select a field')}</Option>}
+                        {outputOptions.map(({id, label}) => (
+                            <Option key={id} value={id}>{label}</Option>
+                        ))}
+                    </Select>
+                )}
 
                 <Spacer h gap="16" alignItems="start">
                     {[
@@ -330,8 +356,11 @@ export function ActionEditor(props: IProps) {
                             key="max-characters"
                             type="number"
                             label={gettext('Max. characters')}
-                            // eslint-disable-next-line max-len
-                            info={gettext('Leave empty to use the maximum length of the output field in the content profile.')}
+                            info={
+                                inPlaceHints?.maxCharacters
+                                // eslint-disable-next-line max-len
+                                ?? gettext('Leave empty to use the maximum length of the output field in the content profile.')
+                            }
                             value={toNumberInputValue(draft.max_characters)}
                             error={errors.max_characters}
                             onChange={(value) => update({max_characters: numberInputToValue(value)})}
@@ -455,10 +484,13 @@ export function ActionEditor(props: IProps) {
 
                 <TextArea
                     label={gettext('Extra instructions')}
-                    info={gettext(
-                        // eslint-disable-next-line max-len
-                        'Added to the built-in instructions. The number of answers, their length and the output field are set in Configuration.',
-                    )}
+                    info={
+                        inPlaceHints?.extraInstructions
+                        ?? gettext(
+                            // eslint-disable-next-line max-len
+                            'Added to the built-in instructions. The number of answers, their length and the output field are set in Configuration.',
+                        )
+                    }
                     value={draft.extra_instructions ?? ''}
                     maxLength={EXTRA_INSTRUCTIONS_MAX_LENGTH}
                     rows={6}
