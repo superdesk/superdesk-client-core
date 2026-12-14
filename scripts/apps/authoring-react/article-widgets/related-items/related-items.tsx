@@ -127,6 +127,7 @@ class RelatedItemActions extends React.PureComponent<IItemActionsProps> {
 export class RelatedItemsWidget
     extends React.Component<IArticleSideWidgetComponentType<IRelatedItemsConfiguration>, IState> {
     private mounted: boolean;
+    private latestSearch = 0;
 
     constructor(props: IArticleSideWidgetComponentType<IRelatedItemsConfiguration>) {
         super(props);
@@ -209,7 +210,11 @@ export class RelatedItemsWidget
         const {keyword} = this.state;
         const {sluglineMatch, modificationDateAfter} = this.getConfiguration();
 
+        // answers to searches made before this one are ignored
+        const searchId = ++this.latestSearch;
+
         if (!hasEnoughKeywords(keyword)) {
+            this.setState({items: [], searching: false, searched: false});
             return;
         }
 
@@ -221,9 +226,13 @@ export class RelatedItemsWidget
             this.props.article,
             getModificationDateAfterQueryValue(modificationDateAfter),
         ).then((response: IRestApiResponse<IArticle>) => {
-            this.setStateIfMounted({items: response?._items ?? [], searching: false, searched: true});
+            if (searchId === this.latestSearch) {
+                this.setStateIfMounted({items: response?._items ?? [], searching: false, searched: true});
+            }
         }, () => {
-            this.setStateIfMounted({searching: false, searched: true});
+            if (searchId === this.latestSearch) {
+                this.setStateIfMounted({searching: false, searched: true});
+            }
         });
     }
 
@@ -381,9 +390,7 @@ export class RelatedItemsWidget
                                         boxed
                                         value={this.state.keyword}
                                         onSubmit={(keyword) => {
-                                            if (!searching) {
-                                                this.setState({keyword}, this.search);
-                                            }
+                                            this.setState({keyword}, this.search);
                                         }}
                                     />
                                 </div>
@@ -391,7 +398,11 @@ export class RelatedItemsWidget
                         }
 
                         {
-                            itemsToDisplay.length < 1 ? (
+                            searchMode && !hasEnoughKeywords(this.state.keyword) ? (
+                                <div data-test-id="related-items-search-hint">
+                                    <NoResults text={gettext('Type at least 2 characters to search.')} />
+                                </div>
+                            ) : itemsToDisplay.length < 1 ? (
                                 // nothing to say before a search has run, or while one is running
                                 searchMode && this.state.searched && !searching ? (
                                     <div data-test-id="related-items-empty-state">

@@ -117,4 +117,36 @@ describe('related items widget: searching', () => {
             'now-24h',
         );
     });
+
+    it('clears the results and ignores a running search when the keyword gets too short', async () => {
+        spyOn(RelatedItemsWidget.prototype, 'canAssociateAsUpdate').and.returnValue(true);
+
+        let answer: (response: {_items: Array<IArticle>}) => void;
+
+        spyOn(ng, 'get').and.returnValue({
+            fetchRelatableItems: () => new Promise((resolve) => {
+                answer = resolve;
+            }),
+        });
+
+        const props = {article: article({}), readOnly: false} as IArticleSideWidgetComponentType;
+        const widget = shallow<RelatedItemsWidget>(
+            <RelatedItemsWidget {...props} />,
+            {disableLifecycleMethods: true},
+        );
+
+        spyOn(widget.instance(), 'setStateIfMounted').and.callFake((state) => widget.setState(state as any));
+
+        widget.setState({mode: 'search', keyword: 'sports', items: [source], searched: true});
+        widget.instance().search();
+        widget.setState({keyword: ''}, () => widget.instance().search());
+
+        expect(widget.state('items')).toEqual([]);
+        expect(widget.state('searching')).toBe(false);
+
+        answer({_items: [source]});
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(widget.state('items')).toEqual([]);
+    });
 });
