@@ -57,6 +57,8 @@ export function getAttachmentsField(): IAttachmentsField {
                     order: 8,
                     icon: 'attachment',
 
+                    refreshBadgeWhileEditing: true,
+
                     // as in angular authoring: the count, or no badge when there are none
                     getBadge: (item, fieldsData) => {
                         const attachments = fieldsData?.has(ATTACHMENTS_FIELD_ID) === true

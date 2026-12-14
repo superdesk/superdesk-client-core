@@ -936,12 +936,18 @@ declare module 'superdesk-api' {
         /**
          * Up to 2 symbols.
          *
-         * authoring-react asks again whenever the item or its fields data change, so a count
-         * stays current while editing; `fieldsData` holds the values of fields in the content
-         * profile, which reach `item` only on save. Angular authoring asks once and passes no
-         * `fieldsData`.
+         * authoring-react asks when the item is opened and after each save. `fieldsData` holds
+         * the values of fields in the content profile, which reach `item` only on save. Angular
+         * authoring asks once and passes no `fieldsData`.
          */
         getBadge?: (item: IArticle, fieldsData?: IFieldsData) => Promise<string | null>;
+
+        /**
+         * Also asks `getBadge` again while the user is editing, after each pause in typing. Only
+         * set it when the badge depends on unsaved changes and needs no server request.
+         * Only works in authoring-react.
+         */
+        refreshBadgeWhileEditing?: boolean;
     }
 
     export type IComment = {

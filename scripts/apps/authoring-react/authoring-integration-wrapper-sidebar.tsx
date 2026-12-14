@@ -19,11 +19,14 @@ interface IState {
 }
 
 export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IProps, IState> {
-    private badgesRequest = 0;
+    private latestRequests: {[widgetId: string]: number} = {};
     private unmounted = false;
 
-    // fields data changes on every keystroke; badges may come from the server
-    private updateBadgesDebounced = debounce(() => this.updateBadges(), 300);
+    // the item and its fields data change on every keystroke
+    private updateLiveBadgesDebounced = debounce(
+        () => this.updateBadges((widget) => widget.refreshBadgeWhileEditing === true),
+        300,
+    );
 
     constructor(props: IProps) {
         super(props);
@@ -33,35 +36,37 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
         };
     }
 
-    /**
-     * Asked again whenever the item or its fields data change, so a count (attachments, say)
-     * follows edits as it does in angular authoring.
-     */
-    updateBadges(): void {
+    updateBadges(shouldUpdate: (widget: IArticleSideWidget) => boolean = () => true): void {
         const {item, fieldsData} = this.props.options;
-        const request = ++this.badgesRequest;
 
         Promise.all(
-            getWidgetsFromExtensions(item).map((widget) => {
-                if (widget.getBadge == null) {
-                    return Promise.resolve({badge: null, widget});
-                } else {
-                    return widget.getBadge(item, fieldsData).then((badge) => ({badge, widget}));
-                }
+            getWidgetsFromExtensions(item).filter(shouldUpdate).map((widget) => {
+                const request = (this.latestRequests[widget._id] ?? 0) + 1;
+
+                this.latestRequests[widget._id] = request;
+
+                return (widget.getBadge?.(item, fieldsData) ?? Promise.resolve(null))
+                    // one widget failing must not take the badges of the others with it
+                    .catch((): null => null)
+                    .then((badge) => ({badge, widgetId: widget._id, request}));
             }),
-        ).then((result) => {
-            // a slower, older request must not overwrite a newer answer
-            if (this.unmounted || request !== this.badgesRequest) {
+        ).then((results) => {
+            if (this.unmounted) {
                 return;
             }
 
-            const badges: IState['badges'] = {};
+            this.setState((state) => {
+                const badges = {...state.badges};
 
-            for (const {widget, badge} of result) {
-                badges[widget._id] = badge;
-            }
+                for (const {badge, widgetId, request} of results) {
+                    // a slower, older request must not overwrite a newer answer
+                    if (request === this.latestRequests[widgetId]) {
+                        badges[widgetId] = badge;
+                    }
+                }
 
-            this.setState({badges});
+                return {badges};
+            });
         });
     }
 
@@ -70,17 +75,19 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
     }
 
     componentDidUpdate(prevProps: IProps): void {
-        if (
-            prevProps.options.item !== this.props.options.item
-            || prevProps.options.fieldsData !== this.props.options.fieldsData
-        ) {
-            this.updateBadgesDebounced();
+        const prev = prevProps.options;
+        const next = this.props.options;
+
+        if (prev.item._etag !== next.item._etag) {
+            this.updateBadges();
+        } else if (prev.item !== next.item || prev.fieldsData !== next.fieldsData) {
+            this.updateLiveBadgesDebounced();
         }
     }
 
     componentWillUnmount(): void {
         this.unmounted = true;
-        this.updateBadgesDebounced.cancel();
+        this.updateLiveBadgesDebounced.cancel();
     }
 
     /**
