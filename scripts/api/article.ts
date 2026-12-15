@@ -554,6 +554,10 @@ function rewrite(item: IArticle): void {
     return ng.get('authoring').rewrite(item);
 }
 
+function createUpdate(item: IArticle): Promise<IArticle> {
+    return ng.get('authoring').createUpdate(item);
+}
+
 function getPublishQueueEntriesForItem(
     itemId: IArticle['_id'],
     version: IArticle['version'],
@@ -658,6 +662,9 @@ interface IArticleApi {
     createNewWithData(data: Partial<IArticle>, contentProfileId: string): void;
     getWorkQueueItems(): Array<IArticle>;
     rewrite(item: IArticle): void;
+
+    /** Like `rewrite`, without opening the update. Rejects after telling the user why it failed. */
+    createUpdate(item: IArticle): Promise<IArticle>;
     canPublishOnDesk(deskType: string): boolean;
     showCloseAndContinue(item: IArticle, dirty: boolean): boolean;
     showPublishAndContinue(item: IArticle, dirty: boolean): boolean;
@@ -710,6 +717,7 @@ interface IArticleApi {
 export const article: IArticleApi = {
     translate,
     rewrite,
+    createUpdate,
     isLocked,
     isEditable,
     itemAction,

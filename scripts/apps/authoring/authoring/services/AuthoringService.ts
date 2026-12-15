@@ -207,9 +207,7 @@ export function AuthoringService(
             .then((item) => autosave.open(item).then(null, (err) => item));
     };
 
-    this.rewrite = function(item): void {
-        var authoringWorkspace: AuthoringWorkspaceService = $injector.get('authoringWorkspace');
-
+    const createUpdate = (item: IArticle): Promise<IArticle> => {
         function getOnRewriteAfterMiddlewares()
         : Array<IExtensionActivationResult['contributions']['entities']['article']['onRewriteAfter']> {
             return flatMap(
@@ -229,7 +227,7 @@ export function AuthoringService(
         if (Array.isArray(errors)) {
             showErrorsModal(gettext('An update can not be created'), errors);
 
-            return;
+            return Promise.reject(errors);
         }
 
         var updates = {
@@ -252,15 +250,28 @@ export function AuthoringService(
                     // Freezing is only meant to affect middlewares.
                     .then((_item) => cloneDeep(_item));
             })
-            .then((newItem) => {
-                notify.success(gettext('Update Created.'));
-                authoringWorkspace.edit(newItem);
-            }, (response) => {
+            .then(null, (response) => {
                 if (angular.isDefined(response.data._message)) {
                     notify.error(gettext('Failed to generate update: {{message}}', {message: response.data._message}));
                 } else {
                     notify.error(gettext('There was an error. Failed to generate update.'));
                 }
+
+                return Promise.reject(response);
+            });
+    };
+
+    this.createUpdate = createUpdate;
+
+    this.rewrite = function(item): void {
+        var authoringWorkspace: AuthoringWorkspaceService = $injector.get('authoringWorkspace');
+
+        createUpdate(item)
+            .then((newItem) => {
+                notify.success(gettext('Update Created.'));
+                authoringWorkspace.edit(newItem);
+            }, () => {
+                // the user was already told why
             });
     };
 

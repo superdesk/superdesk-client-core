@@ -252,6 +252,23 @@ export const getUiThemeFontSizeHeading = (value: IFontSizeOption) => {
     }
 };
 
+export function getAuthoringSectionTheme(theme: IEditorTheme): IAuthoringSectionTheme {
+    return {
+        ...getEditorThemeStyle(theme),
+        fieldTheme: {
+            headline: {
+                fontSize: getUiThemeFontSizeHeading(theme.headline),
+            },
+            abstract: {
+                fontSize: getUiThemeFontSize(theme.abstract),
+            },
+            body_html: {
+                fontSize: getUiThemeFontSize(theme.body),
+            },
+        },
+    };
+}
+
 /**
  * Default compact mode to true for editor3 fields in header.
  */
@@ -1571,20 +1588,7 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
 
         const activeTheme = state.proofreadingEnabled ? state.allThemes.proofreading : state.allThemes.default;
 
-        const uiTheme: IAuthoringSectionTheme = {
-            ...getEditorThemeStyle(activeTheme),
-            fieldTheme: {
-                headline: {
-                    fontSize: getUiThemeFontSizeHeading(activeTheme.headline),
-                },
-                abstract: {
-                    fontSize: getUiThemeFontSize(activeTheme.abstract),
-                },
-                body_html: {
-                    fontSize: getUiThemeFontSize(activeTheme.body),
-                },
-            },
-        };
+        const uiTheme = getAuthoringSectionTheme(activeTheme);
 
         const isPinned = this.props.sideWidget?.pinnedId != null;
         const allWidgets = primaryToolbarWidgets.concat(extraPrimaryToolbarWidgets);

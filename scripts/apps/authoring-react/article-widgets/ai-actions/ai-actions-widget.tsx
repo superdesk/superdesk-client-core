@@ -9,33 +9,44 @@ import {
     Loader,
     Spacer,
 } from 'superdesk-ui-framework/react';
+import {showModal} from '@sourcefabric/common';
 import {sdApi} from 'api';
 import ng from 'core/services/ng';
-import {gettext} from 'core/utils';
+import {gettext, stripHtmlTags} from 'core/utils';
 import {notify} from 'core/notify/notify';
 import {dispatchInternalEvent} from 'core/internal-events';
+import {dataApi} from 'core/helpers/CrudManager';
+import {sanitizeHtmlContent} from 'core/helpers/sanitize-html-input';
+import {openArticle} from 'core/get-superdesk-api-implementation';
 import {authoringReactViewEnabled} from 'appConfig';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
 import {getLabelForFieldId} from 'apps/workspace/helpers/getLabelForFieldId';
-import {AIStudioRequestError} from 'apps/ai-studio/api';
-import {getErrorMessage} from 'apps/ai-studio/helpers/issues';
 import {getFieldsData} from '../../authoring-react';
+import {authoringStorageIArticle} from '../../data-layer';
+import {getFieldsAdapter} from '../../field-adapters';
 import {getAvailableActions, reportOutcome, runAction} from './api';
 import {
-    getFieldPatch,
+    getAngularFieldWrites,
+    getArticleWithValues,
+    getCopyPatch,
     getInitialWidgetState,
     getInputFields,
-    getStoredFieldsMetaKey,
+    getNewItemData,
+    getUnreadableAnswerMessage,
     groupActions,
-    isBuiltInField,
+    isFieldsActionType,
+    isFieldsResult,
     isOutputFieldAvailable,
+    isPlainTextField,
+    toErrorMessage,
     toStoredValue,
-    withoutFieldsMeta,
 } from './helpers';
-import type {IAIActionsWidgetState, IAvailableAIAction, IRunState} from './interfaces';
+import {getFieldView} from './field-view';
+import type {IAIActionsWidgetState, IAIFieldView, IAvailableAIAction, IRunState} from './interfaces';
 import {AIActionList} from './components/action-list';
 import {AIActionResult} from './components/action-result';
+import {AIFieldsModal} from './components/fields-modal';
 
 export const AI_ACTIONS_WIDGET_ID = 'ai-actions';
 
@@ -46,27 +57,16 @@ const AI_STUDIO_PATH = '/ai-studio/editorial-actions';
 
 type IState = IAIActionsWidgetState;
 
-function toErrorMessage(error: unknown): string {
-    return error instanceof AIStudioRequestError
-        ? getErrorMessage(error.body)
-        : gettext('The server could not be reached.');
-}
+type IFieldValues = {[fieldId: string]: string};
 
 export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetComponentType, IState> {
-    private unmounted: boolean;
+    private unmounted = false;
 
     constructor(props: IArticleSideWidgetComponentType) {
         super(props);
 
         // Authoring passes back the state the widget had when it was mounted again
         this.state = getInitialWidgetState(props.initialState);
-
-        this.unmounted = false;
-        this.loadActions = this.loadActions.bind(this);
-        this.openAction = this.openAction.bind(this);
-        this.run = this.run.bind(this);
-        this.apply = this.apply.bind(this);
-        this.copy = this.copy.bind(this);
     }
 
     componentDidMount() {
@@ -92,7 +92,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         }
     }
 
-    private loadActions() {
+    private loadActions = () => {
         this.setState({available: {status: 'loading'}});
 
         getAvailableActions(this.props.article._id).then(
@@ -107,7 +107,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 }
             },
         );
-    }
+    };
 
     /** Authoring-angular stubs `getLatestArticle` with an empty object, hence the fallback */
     private getLatestArticle(): IArticle {
@@ -134,9 +134,9 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         return article._editable !== true || (stage != null && ng.get('desks').isReadOnlyStage(stage));
     }
 
-    private getFieldLabel(fieldId: string): string {
+    private getFieldLabel = (fieldId: string): string => {
         return getLabelForFieldId(fieldId, sdApi.vocabularies.getCustomFieldVocabularies());
-    }
+    };
 
     private setRun(actionId: string, run: IRunState) {
         if (!this.unmounted) {
@@ -152,38 +152,52 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         }
     }
 
-    private openAction(action: IAvailableAIAction) {
+    private openAction = (action: IAvailableAIAction) => {
+        if (isFieldsActionType(action.action_type)) {
+            this.openFieldsModal(action);
+
+            return;
+        }
+
         this.setState({activeActionId: action._id});
 
         if (this.state.runs[action._id] == null) {
             this.run(action);
         }
-    }
+    };
 
-    private run(action: IAvailableAIAction) {
+    private run = (action: IAvailableAIAction) => {
         this.reportDiscarded(this.state.runs[action._id]);
         this.setRun(action._id, {status: 'loading'});
 
         const article = this.getLatestArticle();
 
         runAction(action._id, article._id, getInputFields(article, action.input_fields)).then(
-            (result) => this.setRun(action._id, {status: 'done', result, appliedIndex: null}),
+            (result) => {
+                if (isFieldsResult(result)) {
+                    this.setRun(action._id, {status: 'error', message: getUnreadableAnswerMessage()});
+                } else {
+                    this.setRun(action._id, {status: 'done', result, appliedIndex: null});
+                }
+            },
             (error) => this.setRun(action._id, {status: 'error', message: toErrorMessage(error)}),
         );
-    }
+    };
 
-    private applyToEditor(fieldId: string, value: string) {
+    // One change for all values: each change starts from the same props, so a second would undo the first
+    private applyToEditor = (values: IFieldValues) => {
         const article = this.getLatestArticle();
-        const patch = getFieldPatch(article, fieldId, value);
         const {contentProfile, fieldsData, onFieldsDataChange} = this.props;
 
         if (authoringReactViewEnabled && contentProfile != null && fieldsData != null && onFieldsDataChange != null) {
+            const fieldIds = Object.keys(values);
+
             // Converted the same way authoring loads a field, so the editor gets its own format
             const fields = contentProfile.header.merge(contentProfile.content)
-                .filter(({id}) => id === fieldId)
+                .filter(({id}) => fieldIds.includes(id))
                 .toMap();
             const converted = getFieldsData(
-                {...withoutFieldsMeta(article, fieldId), ...patch},
+                getArticleWithValues(article, values),
                 fields,
                 this.props.fieldsAdapter,
                 this.props.authoringStorage,
@@ -191,36 +205,24 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 article.language,
             );
 
-            onFieldsDataChange(fieldsData.set(fieldId, converted.get(fieldId)));
+            onFieldsDataChange(fieldsData.merge(converted));
         } else {
-            const [key] = Object.keys(patch);
-
-            // The handler drops `fields_meta[key]`, which for a custom field is not its own entry
-            if (!isBuiltInField(fieldId) && article.fields_meta != null) {
-                dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {
-                    itemId: article._id,
-                    field: {
-                        key: 'fields_meta',
-                        value: withoutFieldsMeta(article, getStoredFieldsMetaKey(fieldId)).fields_meta,
-                    },
-                });
-            }
-
-            dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {
-                itemId: article._id,
-                field: {key, value: patch[key]},
+            getAngularFieldWrites(article, values).forEach((field) => {
+                dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {itemId: article._id, field});
             });
         }
-    }
+    };
 
-    private apply(action: IAvailableAIAction, index: number) {
+    private apply = (action: IAvailableAIAction, index: number) => {
         const run = this.state.runs[action._id];
 
         if (run?.status !== 'done') {
             return;
         }
 
-        this.applyToEditor(action.output_field, toStoredValue(action.output_field, run.result.suggestions[index].text));
+        this.applyToEditor({
+            [action.output_field]: toStoredValue(action.output_field, run.result.suggestions[index].text),
+        });
         this.setRun(action._id, {...run, appliedIndex: index});
 
         reportOutcome(run.result.event_id, 'accepted', index).catch(() => {
@@ -228,13 +230,105 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         });
 
         notify.success(gettext('Applied to {{field}}.', {field: this.getFieldLabel(action.output_field)}));
-    }
+    };
 
-    private copy(text: string) {
-        navigator.clipboard.writeText(text).then(
+    private copy = (text: string) => {
+        this.notifyCopied(navigator.clipboard.writeText(text));
+    };
+
+    private copyField = (fieldId: string, text: string) => {
+        if (isPlainTextField(fieldId)) {
+            this.copy(text);
+        } else {
+            this.notifyCopied(navigator.clipboard.write([
+                new ClipboardItem({
+                    'text/html': new Blob([text], {type: 'text/html'}),
+                    'text/plain': new Blob([stripHtmlTags(sanitizeHtmlContent(text))], {type: 'text/plain'}),
+                }),
+            ]));
+        }
+    };
+
+    private notifyCopied(copied: Promise<void>) {
+        copied.then(
             () => notify.success(gettext('Copied to the clipboard.')),
             () => notify.error(gettext('Could not copy to the clipboard.')),
         );
+    }
+
+    private createArticle = (values: IFieldValues): Promise<void> => {
+        const article = this.getLatestArticle();
+        const deskId = sdApi.desks.getActiveDeskId();
+        const desk = deskId == null ? null : sdApi.desks.getDeskById(deskId);
+        const task: IArticle['task'] = desk == null
+            ? {user: article.task?.user}
+            : {user: article.task?.user, desk: desk._id, stage: desk.working_stage};
+
+        return dataApi.create<IArticle>('archive', {...getNewItemData(article, this.getContentProfile(), values), task})
+            .then(
+                (item) => {
+                    openArticle(item._id, 'edit');
+                },
+                (error) => {
+                    notify.error(gettext('The article could not be created.'));
+
+                    return Promise.reject(error);
+                },
+            );
+    };
+
+    // Made from the saved article, as the "Update" action makes it
+    private createUpdate = (values: IFieldValues): Promise<void> => {
+        const latest = this.getLatestArticle();
+
+        return sdApi.article.createUpdate(this.props.article).then((update) =>
+            // The create answer lacks the update's `_etag` and saved editor state
+            sdApi.article.get(update._id)
+                .then((item) => sdApi.article.patchThrowing(item, getCopyPatch(item, latest, values)))
+                .catch(() => {
+                    notify.error(gettext('The update was created, but the AI version could not be added to it.'));
+                })
+                .then(() => {
+                    openArticle(update._id, 'edit');
+                }),
+        );
+    };
+
+    private openFieldsModal(action: IAvailableAIAction) {
+        const article = this.getLatestArticle();
+        const profile = this.getContentProfile();
+
+        // Authoring-angular passes no storage nor adapters
+        const authoringStorage = this.props.authoringStorage ?? authoringStorageIArticle;
+        const fieldsAdapter = this.props.fieldsAdapter ?? getFieldsAdapter(authoringStorage);
+        const getView = (fieldId: string, text: string): IAIFieldView => getFieldView(fieldId, text, {
+            article,
+            profile,
+            fieldsAdapter,
+            authoringStorage,
+            label: this.getFieldLabel(fieldId),
+        });
+        const original = getInputFields(article, action.input_fields);
+        const applicableFields = Object.keys(original).filter((fieldId) => isOutputFieldAvailable(profile, fieldId));
+        const canCreateUpdate = action.user_actions.includes('create_update')
+            && sdApi.article.itemAction(this.props.article).re_write === true;
+
+        showModal(({closeModal}) => (
+            <AIFieldsModal
+                action={action}
+                itemId={article._id}
+                original={original}
+                applicableFields={applicableFields}
+                readOnly={this.isReadOnly()}
+                canCreateUpdate={canCreateUpdate}
+                getFieldView={getView}
+                onApply={this.applyToEditor}
+                onCreateArticle={this.createArticle}
+                onCreateUpdate={this.createUpdate}
+                onCopy={this.copyField}
+                closeModal={closeModal}
+            />
+        ));
     }
 
     private renderHeading() {
