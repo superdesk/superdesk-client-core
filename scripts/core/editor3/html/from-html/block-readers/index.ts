@@ -16,9 +16,6 @@ const blockReaders: Array<IBlockReader> = [
     customBlockReader,
 ];
 
-/**
- * Matches every element a block reader reads.
- */
 export const BLOCK_MARKUP_SELECTOR = blockReaders.map(({selector}) => selector).join(',');
 
 const MEDIA_EMBED_START = /^ EMBED START (Image|Video|Audio) {id: "[^"]+"} $/;

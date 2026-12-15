@@ -57,9 +57,6 @@ function stateWith(type: CustomEditor3Entity, data: object): ContentState {
     return createBlockAndContent(type, data).contentState;
 }
 
-/**
- * Writes the state to HTML, reads it back, and writes it again.
- */
 function roundTrip(contentState: ContentState, associations: object = {}) {
     const html = editor3StateToHtml(contentState);
     const read = getContentStateFromHtml(html, associations);
@@ -72,6 +69,17 @@ function atomicEntities(contentState: ContentState) {
         .filter((block) => block.getType() === 'atomic')
         .map((block) => contentState.getEntity(block.getEntityAt(0)))
         .map((entity) => ({type: entity.getType(), data: entity.getData()}));
+}
+
+/**
+ * Each block's type and, for atomic blocks, its entity type.
+ */
+function blockTypes(contentState: ContentState): Array<[string, string | null]> {
+    return contentState.getBlocksAsArray().map((block) => {
+        const entityKey = block.getEntityAt(0);
+
+        return [block.getType(), entityKey == null ? null : contentState.getEntity(entityKey).getType()];
+    });
 }
 
 /**
@@ -108,8 +116,10 @@ describe('core.editor3.html.from-html block readers', () => {
         it('leaves a multi-line quote holding a table to the existing conversion', () => {
             const html = '<div class="multi-line-quote"><p>Quoted</p>'
                 + '<table><tbody><tr><td>Cell</td></tr></tbody></table></div>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['unstyled', null], ['atomic', CustomEditor3Entity.TABLE]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
 
         it('does not give a picture in a quote the host picture of the same key', () => {
@@ -184,8 +194,10 @@ describe('core.editor3.html.from-html block readers', () => {
 
             const html = '<div data-custom-block-type="fact-box"><p>Fact</p>'
                 + '<table><tbody><tr><td>Cell</td></tr></tbody></table></div>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['unstyled', null], ['atomic', CustomEditor3Entity.TABLE]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
 
         it('keeps the content of a custom block whose vocabulary is gone as it reads plain HTML', () => {
@@ -428,28 +440,36 @@ describe('core.editor3.html.from-html block readers', () => {
             const html = '<figure data-block="true" data-editor="ed1" data-offset-key="k1-0-0" contenteditable="false">'
                 + '<div class="embed-block"><div class="embed-block__wrapper"><iframe srcdoc="<p>x</p>"></iframe></div>'
                 + '<textarea class="image-block__description">desc</textarea></div></figure>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['atomic', null]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
 
         it('leaves a multi-line quote copied from inside the editor to the existing conversion', () => {
             const html = '<div class="multi-line-quote"><table><tbody><tr><td><div data-contents="true">'
                 + '<div data-block="true" data-offset-key="q-0-0"><span data-offset-key="q-0-0">'
                 + '<span data-text="true">quoted</span></span></div></div></td></tr></tbody></table></div>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['atomic', CustomEditor3Entity.TABLE]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
 
         it('leaves block markup inside a table cell to the table', () => {
             const html = '<table><tbody><tr><td><div class="embed-block"><p>Cell</p></div></td></tr></tbody></table>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['atomic', CustomEditor3Entity.TABLE]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
 
         it('leaves block markup inside a figure to the figure', () => {
             const html = '<figure><div class="multi-line-quote"><p>Figure</p></div></figure>';
+            const read = getContentStateFromHtml(html);
 
-            expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+            expect(blockTypes(read)).toEqual([['atomic', CustomEditor3Entity.EMBED]]);
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
         });
     });
 
