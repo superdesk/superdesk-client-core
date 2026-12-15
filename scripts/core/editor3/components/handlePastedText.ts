@@ -2,6 +2,7 @@
 
 import {EditorState, ContentState, Modifier, genKey, CharacterMetadata, ContentBlock, DraftHandleValue} from 'draft-js';
 import {List, OrderedMap} from 'immutable';
+import {RICH_FORMATTING_OPTION} from 'superdesk-api';
 import {getContentStateFromHtml} from '../html/from-html';
 import * as Suggestions from '../helpers/suggestions';
 import {sanitizeContent, inlineStyles} from '../helpers/inlineStyles';
@@ -22,6 +23,10 @@ function removeMediaFromHtml(htmlString): string {
     });
 
     return element.innerHTML;
+}
+
+function getContentStateFromPastedHtml(html: string, editorFormat: Array<RICH_FORMATTING_OPTION>): ContentState {
+    return getContentStateFromHtml(html, {}, undefined, {allowedFormattingOptions: editorFormat});
 }
 
 /**
@@ -135,9 +140,7 @@ export function handlePastedText(text: string, _html: string): DraftHandleValue 
             return 'handled';
         }
 
-        const content = html
-            ? getContentStateFromHtml(html, {}, undefined, {formattingOptions: editorFormat})
-            : ContentState.createFromText(text);
+        const content = html ? getContentStateFromPastedHtml(html, editorFormat) : ContentState.createFromText(text);
 
         onPasteFromSuggestingMode(content);
         return 'handled';
@@ -229,8 +232,8 @@ function processPastedHtml(
     html: string,
     editorState: EditorState,
     onChange: (e: EditorState) => void,
-    editorFormat: Array<string>): DraftHandleValue {
-    const pastedContent = getContentStateFromHtml(html, {}, undefined, {formattingOptions: editorFormat});
+    editorFormat: Array<RICH_FORMATTING_OPTION>): DraftHandleValue {
+    const pastedContent = getContentStateFromPastedHtml(html, editorFormat);
 
     const editorWithPastedText = insertContentInState(
         editorState,

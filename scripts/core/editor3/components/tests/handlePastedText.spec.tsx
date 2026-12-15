@@ -16,6 +16,8 @@ import {htmlComesFromDraftjsEditor} from 'core/editor3/helpers/htmlComesFromDraf
 import HTML_WITH_TABLE from './pastedHtmlWithTable.html';
 import ng from 'core/services/ng';
 import {CustomEditor3Entity} from 'core/editor3/constants';
+import {editor3StateToHtml} from 'core/editor3/html/to-html/editor3StateToHtml';
+import {createBlockAndContent} from './utils';
 
 describe('editor3.handlePastedText', () => {
     it('should insert text without selection', () => {
@@ -246,7 +248,7 @@ describe('handlePastedText with editor3 block markup', () => {
             .map((block) => contentState.getEntity(block.getEntityAt(0)).getType());
     }
 
-    function paste(editorFormat: Array<string>, suggestingMode = false): ContentState {
+    function paste(editorFormat: Array<string>, suggestingMode = false, pastedHtml = html): ContentState {
         let pasted: ContentState | null = null;
 
         spyOn(ng, 'get').and.returnValue({identity: {_id: 'user-1'}});
@@ -267,7 +269,7 @@ describe('handlePastedText with editor3 block markup', () => {
                 },
             },
             'Before\nQuoted',
-            html,
+            pastedHtml,
         );
 
         return pasted;
@@ -282,6 +284,18 @@ describe('handlePastedText with editor3 block markup', () => {
 
         expect(getAtomicEntityTypes(contentState)).toEqual([]);
         expect(contentState.getPlainText('|')).toContain('Quoted');
+    });
+
+    it('keeps the description of an embed that only holds media, which pasting removes', () => {
+        const embedHtml = editor3StateToHtml(createBlockAndContent(CustomEditor3Entity.EMBED, {
+            data: {html: '<img src="https://example.com/picture.jpg" alt="">'},
+            description: 'Caption',
+        }).contentState);
+        const contentState = paste(['embed'], false, embedHtml);
+
+        expect(embedHtml).toContain('<div class="embed-block"><img');
+        expect(getAtomicEntityTypes(contentState)).toEqual([]);
+        expect(contentState.getPlainText('|')).toContain('Caption');
     });
 
     it('keeps the quote as text in a field that does not allow it in suggesting mode', () => {

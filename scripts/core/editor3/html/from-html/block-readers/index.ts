@@ -1,3 +1,4 @@
+import {RICH_FORMATTING_OPTION} from 'superdesk-api';
 import {IBlockReader, IBlockReaderContext, IReadBlock} from './types';
 import {articleEmbedReader} from './article-embed';
 import {embedBlockReader} from './embed-block';
@@ -16,19 +17,45 @@ const blockReaders: Array<IBlockReader> = [
 ];
 
 /**
+ * Matches every element a block reader reads.
+ */
+export const BLOCK_MARKUP_SELECTOR = blockReaders.map(({selector}) => selector).join(',');
+
+const MEDIA_EMBED_START = /^ EMBED START (Image|Video|Audio) {id: "[^"]+"} $/;
+
+/**
+ * Media in a block that holds its own content is keyed apart from the host's, so its keys must not be
+ * looked up in the host's associations. Without the key that media is read as an embed.
+ */
+function removeMediaKeys(element: HTMLElement): void {
+    const comments = document.createTreeWalker(element, NodeFilter.SHOW_COMMENT);
+
+    while (comments.nextNode()) {
+        const comment = comments.currentNode as Comment;
+        const mediaType = comment.data.match(MEDIA_EMBED_START)?.[1];
+
+        if (mediaType != null) {
+            comment.data = ` EMBED START ${mediaType} `;
+        }
+    }
+}
+
+/**
  * Replaces each element editor3's HTML writer wraps an atomic block in with a
  * `<figure>BLOCK_READ_<n></figure>` placeholder, and returns the blocks read, n being the index.
  * Outer elements are read first, so whatever an embedded article's body holds stays in that article.
- * When `formattingOptions` is set, only the blocks they allow are read.
+ * Unclosed elements and those a reader can't rebuild are left in place, to be read as plain HTML.
+ * When `allowedFormattingOptions` is set, only the blocks they allow are read.
  */
 export function readBlocks(
     root: HTMLElement,
     context: IBlockReaderContext,
-    formattingOptions?: Array<string>,
+    unclosedElements: Array<Element>,
+    allowedFormattingOptions?: Array<RICH_FORMATTING_OPTION>,
 ): Array<IReadBlock> {
-    const readers = formattingOptions == null
+    const readers = allowedFormattingOptions == null
         ? blockReaders
-        : blockReaders.filter(({formattingOption}) => formattingOptions.includes(formattingOption));
+        : blockReaders.filter(({formattingOption}) => allowedFormattingOptions.includes(formattingOption));
     const blocks: Array<IReadBlock> = [];
 
     if (readers.length === 0) {
@@ -47,10 +74,15 @@ export function readBlocks(
         }
 
         const reader = readers.find(({selector}) => element.matches(selector));
-        const block = reader.read(element, context);
+        const block = unclosedElements.includes(element) ? null : reader.read(element, context);
 
         if (block == null) {
-            reader.onUnresolved?.(element);
+            // An unclosed block also holds the host content after it, whose media can't be told apart from its
+            // own. A host picture read as an embed is a lesser loss than the host's picture shown in its place.
+            if (reader.holdsOwnContent) {
+                removeMediaKeys(element);
+            }
+
             return;
         }
 

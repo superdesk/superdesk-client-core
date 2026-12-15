@@ -365,6 +365,37 @@ describe('core.editor3.html.from-html', () => {
             expect(entities[1].data).toEqual({media: picture('Kept')});
         });
 
+        describe('blocks found by different passes', () => {
+            const code = '\n<!-- EMBED START Raw {id: "embed0"} -->\n<figure>code</figure>\n<!-- EMBED END Raw {id: "embed0"} -->\n';
+
+            it('keeps a bare figure apart from an embed after it', () => {
+                const html = `<figure><blockquote>bare</blockquote></figure><p>Text</p>${code}`;
+
+                expect(getEntities(html, {}).map(({data}) => data.data.html)).toEqual([
+                    '<blockquote>bare</blockquote>',
+                    'code',
+                ]);
+            });
+
+            it('keeps an embed apart from an external image after it', () => {
+                const html = `<p>Text</p>${code}<p>Mid</p><img src="https://domain.com/external.jpg">`;
+
+                expect(getEntities(html, {}).map(({data}) => data.data.html)).toEqual([
+                    'code',
+                    '<img src="https://domain.com/external.jpg">',
+                ]);
+            });
+
+            it('keeps an image from associations apart from an editor2 media block after it', () => {
+                const html = `${imageEmbed('editor_0', 'Caption')}<p>Text</p><div class="media-block">legacy</div>`;
+
+                const [image, mediaBlock] = getEntities(html, {editor_0: picture('Caption')});
+
+                expect(image).toEqual({type: 'MEDIA', data: {media: picture('Caption')}});
+                expect<unknown>(mediaBlock.data).toBe('<div class="media-block">legacy</div>');
+            });
+        });
+
         it('reads an image written on one line', () => {
             const html = '<p>Text</p>' + imageEmbed('editor_0', 'Caption').replace(/\n\s*/g, '') + '<p>After</p>';
 

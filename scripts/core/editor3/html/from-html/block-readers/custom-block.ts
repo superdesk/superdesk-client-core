@@ -6,6 +6,7 @@ import {IBlockReader} from './types';
 export const customBlockReader: IBlockReader = {
     selector: 'div[data-custom-block-type]',
     formattingOption: 'custom blocks',
+    holdsOwnContent: true,
     read: (element, {readCell}) => {
         const vocabulary = sdApi.vocabularies.getAll().get(element.getAttribute('data-custom-block-type'));
         const cell = vocabulary == null ? null : readCell(element.innerHTML.trim());

@@ -4,19 +4,28 @@ import {IBlockReader} from './types';
 export const embedBlockReader: IBlockReader = {
     selector: 'div.embed-block',
     formattingOption: 'embed',
+    holdsOwnContent: false,
     read: (element) => {
         const content = element.cloneNode(true) as HTMLElement;
         const descriptionElement = content.lastElementChild;
+        const description = descriptionElement?.matches('p.embed-block__description')
+            ? descriptionElement.textContent
+            : null;
 
-        if (descriptionElement?.matches('p.embed-block__description')) {
+        if (description != null) {
             descriptionElement.remove();
-
-            return {
-                entityType: CustomEditor3Entity.EMBED,
-                entityData: {data: {html: content.innerHTML}, description: descriptionElement.textContent},
-            };
         }
 
-        return {entityType: CustomEditor3Entity.EMBED, entityData: {data: {html: content.innerHTML}}};
+        // Pasting removes media, which can leave nothing to embed
+        if (content.innerHTML.trim() === '') {
+            return null;
+        }
+
+        return {
+            entityType: CustomEditor3Entity.EMBED,
+            entityData: description == null
+                ? {data: {html: content.innerHTML}}
+                : {data: {html: content.innerHTML}, description},
+        };
     },
 };

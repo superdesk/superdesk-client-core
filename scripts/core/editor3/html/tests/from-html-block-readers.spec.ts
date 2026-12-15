@@ -1,7 +1,7 @@
 import {ContentState, convertFromRaw, convertToRaw, RawDraftContentState} from 'draft-js';
 import {OrderedMap} from 'immutable';
 import {sdApi} from 'api';
-import {IVocabulary} from 'superdesk-api';
+import {IVocabulary, RICH_FORMATTING_OPTION} from 'superdesk-api';
 import {CustomEditor3Entity} from 'core/editor3/constants';
 import {createBlockAndContent} from '../../components/tests/utils';
 import {editor3StateToHtml} from '../to-html/editor3StateToHtml';
@@ -26,6 +26,32 @@ const quotedCell: RawDraftContentState = {
     ],
     entityMap: {},
 };
+
+function textBlock(key: string, text: string): RawDraftContentState['blocks'][0] {
+    return {key, text, type: 'unstyled', depth: 0, inlineStyleRanges: [], entityRanges: [], data: {}};
+}
+
+function atomicBlock(key: string, entityKey: number): RawDraftContentState['blocks'][0] {
+    return {
+        key,
+        text: ' ',
+        type: 'atomic',
+        depth: 0,
+        inlineStyleRanges: [],
+        entityRanges: [{offset: 0, length: 1, key: entityKey}],
+        data: {},
+    };
+}
+
+function picture(id: string) {
+    return {
+        _id: id,
+        type: 'picture',
+        description_text: `Caption ${id}`,
+        alt_text: '',
+        renditions: {original: {href: `https://domain.com/${id}.jpg`}},
+    };
+}
 
 function stateWith(type: CustomEditor3Entity, data: object): ContentState {
     return createBlockAndContent(type, data).contentState;
@@ -59,7 +85,7 @@ function rawWithoutKeys(contentState: ContentState) {
  * The output the converter gives when none of the block readers may run.
  */
 function withoutReaders(html: string, associations: object = {}) {
-    return rawWithoutKeys(getContentStateFromHtml(html, associations, undefined, {formattingOptions: []}));
+    return rawWithoutKeys(getContentStateFromHtml(html, associations, undefined, {allowedFormattingOptions: []}));
 }
 
 describe('core.editor3.html.from-html block readers', () => {
@@ -84,6 +110,34 @@ describe('core.editor3.html.from-html block readers', () => {
                 + '<table><tbody><tr><td>Cell</td></tr></tbody></table></div>';
 
             expect(rawWithoutKeys(getContentStateFromHtml(html))).toEqual(withoutReaders(html));
+        });
+
+        it('does not give a picture in a quote the host picture of the same key', () => {
+            // The writer keys a cell's media from `editor_0` again, so this quote holds an `editor_0` as well
+            const cell: RawDraftContentState = {
+                blocks: [textBlock('c1', 'Quoted start'), atomicBlock('c2', 0), textBlock('c3', 'Quoted end')],
+                entityMap: {0: {type: CustomEditor3Entity.MEDIA, mutability: 'MUTABLE', data: {media: picture('B')}}},
+            };
+            const html = editor3StateToHtml(convertFromRaw({
+                blocks: [textBlock('h1', 'Host'), atomicBlock('h2', 0), atomicBlock('h3', 1), textBlock('h4', 'End')],
+                entityMap: {
+                    0: {type: CustomEditor3Entity.MEDIA, mutability: 'MUTABLE', data: {media: picture('A')}},
+                    1: {
+                        type: CustomEditor3Entity.MULTI_LINE_QUOTE,
+                        mutability: 'MUTABLE',
+                        data: {data: {cells: [[cell]], numRows: 1, numCols: 1, withHeader: false}},
+                    },
+                },
+            }));
+            const read = getContentStateFromHtml(html, {editor_0: picture('A')});
+            const [hostPicture, quotePicture] = atomicEntities(read);
+
+            expect(html.match(/EMBED START Image {id: "editor_0"}/g).length).toBe(2);
+            expect(hostPicture).toEqual({type: CustomEditor3Entity.MEDIA, data: {media: picture('A')}});
+            expect(quotePicture.type).toBe(CustomEditor3Entity.EMBED);
+            expect(quotePicture.data.data.html).toContain('B.jpg');
+            expect(quotePicture.data.description).toBe('Caption B');
+            expect(read.getPlainText('|')).toBe('Host| |Quoted start| |Quoted end|End');
         });
 
         it('reads back an empty multi-line quote', () => {
@@ -231,6 +285,19 @@ describe('core.editor3.html.from-html block readers', () => {
         });
     });
 
+    describe('table with an empty header', () => {
+        it('leaves the header flag out', () => {
+            const read = getContentStateFromHtml(
+                '<table><thead></thead><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table>',
+            );
+            const [entity] = atomicEntities(read);
+
+            expect(entity.type).toBe(CustomEditor3Entity.TABLE);
+            expect(entity.data.data.withHeader).toBeUndefined();
+            expect(entity.data.data.numRows).toBe(2);
+        });
+    });
+
     describe('embed', () => {
         const embedHtml = '<blockquote class="twitter-tweet"><p>Tweet</p></blockquote>'
             + '<iframe src="https://example.com/embed" allowfullscreen=""></iframe>';
@@ -254,6 +321,86 @@ describe('core.editor3.html.from-html block readers', () => {
 
             expect(htmlAgain).toBe(html);
             expect(atomicEntities(read)).toEqual([{type: CustomEditor3Entity.EMBED, data: {data: {html: embedHtml}}}]);
+        });
+    });
+
+    describe('markup that leaves a `<div>` open', () => {
+        const unclosedCode = '<div class="wrap"><iframe src="https://example.com/embed"></iframe>';
+
+        function hostWith(entityType: CustomEditor3Entity, data: object): string {
+            return editor3StateToHtml(convertFromRaw({
+                blocks: [
+                    textBlock('b1', 'Before'),
+                    atomicBlock('b2', 0),
+                    textBlock('b3', 'After one'),
+                    textBlock('b4', 'After two'),
+                ],
+                entityMap: {0: {type: entityType, mutability: 'MUTABLE', data}},
+            }));
+        }
+
+        it('keeps what follows an embed with a description as the existing conversion reads it', () => {
+            const html = hostWith(CustomEditor3Entity.EMBED, {data: {html: unclosedCode}, description: 'Desc'});
+            const read = getContentStateFromHtml(html);
+
+            expect(read.getPlainText('|')).toBe('Before| |Desc|After one|After two');
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
+        });
+
+        it('keeps what follows an embed without a description as the existing conversion reads it', () => {
+            const html = hostWith(CustomEditor3Entity.EMBED, {data: {html: unclosedCode}});
+            const read = getContentStateFromHtml(html);
+
+            expect(read.getPlainText('|')).toBe('Before| |After one|After two');
+            expect(rawWithoutKeys(read)).toEqual(withoutReaders(html));
+        });
+
+        it('keeps what follows an embedded article whose body holds such an embed', () => {
+            const article = {
+                _id: 'urn:article-1',
+                body_html: `<p>Inner</p><div class="embed-block">${unclosedCode}</div>`,
+            };
+            const html = hostWith(CustomEditor3Entity.ARTICLE_EMBED, {item: article});
+            const read = getContentStateFromHtml(html, {[article._id]: article});
+
+            expect(read.getPlainText('|')).toBe('Before|Inner| |After one|After two');
+            expect(atomicEntities(read).map(({type}) => type)).toEqual([CustomEditor3Entity.EMBED]);
+        });
+
+        it('keeps the host picture after an embed as a media block', () => {
+            const html = editor3StateToHtml(convertFromRaw({
+                blocks: [
+                    textBlock('b1', 'Before'),
+                    atomicBlock('b2', 0),
+                    textBlock('b3', 'After'),
+                    atomicBlock('b4', 1),
+                ],
+                entityMap: {
+                    0: {type: CustomEditor3Entity.EMBED, mutability: 'MUTABLE', data: {data: {html: unclosedCode}}},
+                    1: {type: CustomEditor3Entity.MEDIA, mutability: 'MUTABLE', data: {media: picture('A')}},
+                },
+            }));
+            const read = getContentStateFromHtml(html, {editor_1: picture('A')});
+
+            expect(html).toContain('EMBED START Image {id: "editor_1"}');
+            expect(read.getPlainText('|')).toBe('Before| |After| ');
+            expect(atomicEntities(read).map(({type}) => type))
+                .toEqual([CustomEditor3Entity.EMBED, CustomEditor3Entity.MEDIA]);
+        });
+
+        it('does not leave the comment it finds unclosed markup with in the content', () => {
+            const read = getContentStateFromHtml('<p>a</p><div class="embed-block"><figure><p>code</p>');
+
+            expect(atomicEntities(read).map(({data}) => data.data.html)).toEqual(['<p>code</p>']);
+        });
+
+        it('reads blocks before HTML that ends inside an unclosed `<script>`', () => {
+            const read = getContentStateFromHtml('<div class="multi-line-quote"><p>Quoted</p></div><script>run()');
+
+            expect(atomicEntities(read).map(({type, data}) => [type, data.data.html])).toEqual([
+                [CustomEditor3Entity.MULTI_LINE_QUOTE, undefined],
+                [CustomEditor3Entity.EMBED, '<script>run()</script>'],
+            ]);
         });
     });
 
@@ -306,9 +453,69 @@ describe('core.editor3.html.from-html block readers', () => {
         });
     });
 
+    it('keeps text in the HTML that looks like a block placeholder', () => {
+        const read = getContentStateFromHtml('<p>a</p><figure>BLOCK_READ_9</figure>');
+
+        expect(read.getBlocksAsArray().map((block) => [block.getType(), block.getText()])).toEqual([
+            ['unstyled', 'a'],
+            ['atomic', 'BLOCK_READ_9'],
+        ]);
+    });
+
+    it('reads back a body that mixes text, several blocks and media', () => {
+        const quote = (text: string) => ({
+            type: CustomEditor3Entity.MULTI_LINE_QUOTE,
+            mutability: 'MUTABLE' as const,
+            data: {data: {cells: [[rawText(text)]], numRows: 1, numCols: 1, withHeader: false}},
+        });
+        const embed = {data: {html: '<iframe src="https://example.com/embed"></iframe>'}, description: 'Embed'};
+        const table = {
+            numRows: 2,
+            numCols: 1,
+            withHeader: true,
+            cells: [[rawText('Head')], [rawText('Cell')]],
+        };
+        const contentState = convertFromRaw({
+            blocks: [
+                textBlock('m1', 'Intro'),
+                atomicBlock('m2', 0),
+                atomicBlock('m3', 1),
+                textBlock('m4', 'Middle'),
+                atomicBlock('m5', 2),
+                atomicBlock('m6', 3),
+                atomicBlock('m7', 4),
+                textBlock('m8', 'End'),
+            ],
+            entityMap: {
+                0: quote('First quote'),
+                1: {type: CustomEditor3Entity.EMBED, mutability: 'MUTABLE', data: embed},
+                2: {type: CustomEditor3Entity.TABLE, mutability: 'MUTABLE', data: {data: table}},
+                3: {type: CustomEditor3Entity.MEDIA, mutability: 'MUTABLE', data: {media: picture('P')}},
+                4: quote('Second quote'),
+            },
+        });
+        const {html, read, htmlAgain} = roundTrip(contentState, {editor_3: picture('P')});
+        const entities = atomicEntities(read);
+        const quoteText = ({data}) => editor3StateToHtml(convertFromRaw(data.data.cells[0][0]));
+
+        expect(htmlAgain).toBe(html);
+        expect(read.getPlainText('|')).toBe('Intro| | |Middle| | | |End');
+        expect(entities.map(({type}) => type)).toEqual([
+            CustomEditor3Entity.MULTI_LINE_QUOTE,
+            CustomEditor3Entity.EMBED,
+            CustomEditor3Entity.TABLE,
+            CustomEditor3Entity.MEDIA,
+            CustomEditor3Entity.MULTI_LINE_QUOTE,
+        ]);
+        expect(quoteText(entities[0])).toBe('<p>First quote</p>');
+        expect(entities[1].data).toEqual(embed);
+        expect(entities[3].data).toEqual({media: picture('P')});
+        expect(quoteText(entities[4])).toBe('<p>Second quote</p>');
+    });
+
     describe('allowed formatting options', () => {
         const article = {_id: 'urn:article-1', body_html: '<p>Body</p>'};
-        const cases: Array<[string, string, CustomEditor3Entity]> = [
+        const cases: Array<[RICH_FORMATTING_OPTION, string, CustomEditor3Entity]> = [
             [
                 'multi-line quote',
                 '<div class="multi-line-quote"><p>Quoted</p></div>',
@@ -336,11 +543,11 @@ describe('core.editor3.html.from-html block readers', () => {
 
         it('reads each block only when its own formatting option is allowed', () => {
             for (const [option, html, entityType] of cases) {
-                const read = (formattingOptions: Array<string>) => atomicEntities(getContentStateFromHtml(
+                const read = (allowed: Array<RICH_FORMATTING_OPTION>) => atomicEntities(getContentStateFromHtml(
                     `<p>Before</p>${html}`,
                     {[article._id]: article},
                     undefined,
-                    {formattingOptions},
+                    {allowedFormattingOptions: allowed},
                 )).map(({type}) => type);
 
                 expect(read([option])).withContext(option).toEqual([entityType]);

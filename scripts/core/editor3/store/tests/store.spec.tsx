@@ -66,5 +66,18 @@ describe('editor3.store', () => {
         it('does not give another field the body\'s media for a key of its own', () => {
             expect(getEntityTypes('extra>teaser')).toEqual(['EMBED']);
         });
+
+        it('makes an embedded article in another field from `associations`', () => {
+            const article = {_id: 'urn:article-1', body_html: '<p>Embedded body</p>'};
+            const html = `<p>Before</p><div data-association-key="${article._id}">${article.body_html}</div>`;
+            const {entityMap} = convertToRaw(getInitialContent({
+                item: {...item, extra: {teaser: html}, associations: {...item.associations, [article._id]: article}},
+                pathToValue: 'extra>teaser',
+            }));
+
+            expect(Object.values(entityMap)).toEqual([
+                jasmine.objectContaining({type: 'ARTICLE_EMBED', data: {item: article}}),
+            ]);
+        });
     });
 });

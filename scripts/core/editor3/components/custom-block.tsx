@@ -6,8 +6,6 @@ import {DraggableEditor3BlockWithInlineHandle} from './media/dragable-editor3-bl
 import {DragHandleDots} from 'superdesk-ui-framework/react';
 import {IEditor3CustomBlockData} from '../helpers/table';
 
-export const MULTI_LINE_QUOTE_CLASS = 'multi-line-quote';
-
 interface IProps {
     block: ContentBlock;
     contentState: ContentState;

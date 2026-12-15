@@ -172,6 +172,25 @@ describe('editor3 stored value retrieval', () => {
             it('does not give another field the body\'s media for a key of its own', () => {
                 expect(getEntityTypes(customTextFieldId)).toEqual(['EMBED']);
             });
+
+            it('makes an embedded article in another field from `associations`', () => {
+                const embedded = {_id: 'urn:article-1', body_html: '<p>Embedded body</p>'};
+                const html = `<p>Before</p><div data-association-key="${embedded._id}">${embedded.body_html}</div>`;
+                const {entityMap} = retrieveStoredValueEditor3Generic(
+                    customTextFieldId,
+                    {
+                        ...article,
+                        extra: {[customTextFieldId]: html},
+                        associations: {...article.associations, [embedded._id]: embedded},
+                    } as unknown as IArticle,
+                    null,
+                    getConfig(false),
+                ).rawContentState;
+
+                expect(Object.values(entityMap)).toEqual([
+                    jasmine.objectContaining({type: 'ARTICLE_EMBED', data: {item: embedded}}),
+                ]);
+            });
         });
     });
 
@@ -280,6 +299,51 @@ describe('editor3 stored value retrieval', () => {
             expect((autosaved.associations.editor_0 as IArticle).description_text).toBe('edited caption');
             expect(autosaved.associations.editor_1).toBe(null);
             expect(autosaved.associations.featuremedia).toBe(article.associations.featuremedia);
+        });
+
+        it('keep the pictures of a body that only has HTML, under the keys the save gives them', () => {
+            const picture = (id: string) => ({
+                ...testArticle,
+                _id: id,
+                type: 'picture',
+                description_text: `Caption ${id}`,
+                alt_text: '',
+                renditions: {original: {href: `https://domain.com/${id}.jpg`}},
+            }) as IArticle;
+            const imageEmbed = (key: string, id: string) => `
+<!-- EMBED START Image {id: "${key}"} -->
+<figure>
+    <img src="https://domain.com/${id}.jpg" alt="" />
+    <figcaption>Caption ${id}</figcaption>
+</figure>
+<!-- EMBED END Image {id: "${key}"} -->
+`;
+            const htmlOnly: IArticle = {
+                ...testArticle,
+                body_html: '<p>See <a href="https://example.com">link</a></p>'
+                    + `${imageEmbed('editor_3', 'first')}<p>Middle</p>${imageEmbed('editor_7', 'second')}<p>End</p>`,
+                associations: {
+                    editor_3: picture('first'),
+                    editor_7: picture('second'),
+                    featuremedia: picture('feature'),
+                },
+            };
+            const config: IEditor3Config = {...getConfig(false), editorFormat: ['media', 'link']};
+            const opened = body_html.retrieveStoredValue(htmlOnly, null, config) as IEditor3ValueStorage;
+            const saved = body_html.storeValue(opened, htmlOnly, config, false);
+
+            // Entity 0 is the link
+            expect(saved.body_html).toContain('EMBED START Image {id: "editor_1"}');
+            expect(saved.body_html).toContain('EMBED START Image {id: "editor_2"}');
+            expect(saved.body_html).toContain('<img src="https://domain.com/first.jpg"');
+            expect(saved.body_html).toContain('<img src="https://domain.com/second.jpg"');
+            expect(saved.associations).toEqual({
+                editor_1: htmlOnly.associations.editor_3,
+                editor_2: htmlOnly.associations.editor_7,
+                editor_3: null,
+                editor_7: null,
+                featuremedia: htmlOnly.associations.featuremedia,
+            });
         });
 
         it('are left as they are in an autosave of an unchanged body', () => {

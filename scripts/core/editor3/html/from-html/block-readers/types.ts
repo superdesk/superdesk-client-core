@@ -32,12 +32,13 @@ export interface IBlockReader {
     formattingOption: RICH_FORMATTING_OPTION;
 
     /**
+     * Whether the block holds editor3 content of its own, whose media keys start from `editor_0`
+     * apart from the host's.
+     */
+    holdsOwnContent: boolean;
+
+    /**
      * Returns null when the block can't be rebuilt. The element is then read as plain HTML.
      */
     read(element: HTMLElement, context: IBlockReaderContext): IReadBlock | null;
-
-    /**
-     * Runs on an element `read` returned null for, before it is read as plain HTML.
-     */
-    onUnresolved?(element: HTMLElement): void;
 }
