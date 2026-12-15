@@ -229,7 +229,7 @@ function getSelectAsync(allowMultiple: boolean) {
                                     label={label}
                                     labelHidden={!label}
                                     required={required}
-                                    readonly={this.props.disabled}
+                                    readOnly={this.props.disabled}
                                     error={this.props.issues[0]}
                                     info={getParameters(this.props).info}
                                     data-test-id={`gform-input--${field}`}

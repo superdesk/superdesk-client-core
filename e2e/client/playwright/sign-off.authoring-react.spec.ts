@@ -66,6 +66,8 @@ test.describe('sign off (authoring-react)', () => {
 
             // Reopened rather than edited in place: an edit typed within about a second of a save is not
             // tracked (a separate bug). Reopening also shows the server's value is what loads.
+            // Closed first, so that the wait in `openItem` cannot pass on the editor still on screen.
+            await authoring.close();
             await openItem(page);
             await expect(signOffValue).toHaveText('ADM/SG');
 

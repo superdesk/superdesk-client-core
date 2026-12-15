@@ -81,7 +81,7 @@ export class PlainText extends React.Component<IInputType<string>> {
         }
 
         const inputProps = {
-            readonly: this.props.disabled,
+            readOnly: this.props.disabled,
             onChange: this.props.onChange,
             value: valueWithDefaultValue,
             label: this.props.formField.label,

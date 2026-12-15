@@ -57,6 +57,9 @@ interface IState {
      */
     ready: boolean;
 
+    // true once editor changes reach `onChange`; text typed earlier is lost
+    subscribed: boolean;
+
     autocompleteSuggestions: Array<string>;
 }
 
@@ -69,6 +72,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
 
         this.state = {
             ready: false,
+            subscribed: false,
             autocompleteSuggestions: [],
         };
 
@@ -126,8 +130,8 @@ export class Editor extends React.PureComponent<IProps, IState> {
      * Can be called multiple times.
      */
     initializeEditor() {
-        if (this.state.ready === true) {
-            this.setState({ready: false});
+        if (this.state.ready === true || this.state.subscribed === true) {
+            this.setState({ready: false, subscribed: false});
         }
 
         const store = this.props.value.store;
@@ -161,6 +165,11 @@ export class Editor extends React.PureComponent<IProps, IState> {
                         this.props.onChange({store, contentState});
                     }
                 });
+
+                // ignore a timer left over from an earlier initialization
+                if (!this.unmountAbortController.signal.aborted && store === this.props.value.store) {
+                    this.setState({subscribed: true});
+                }
             }, 1000);
         });
     }
@@ -426,7 +435,6 @@ export class Editor extends React.PureComponent<IProps, IState> {
             />
         );
 
-        // wrap the editor only when there is a class to put on the wrapper
         const editorWrapperClassName = classNames({
             'sd-input-style': this.props.config.compact ?? false,
             'mt-2': options != null, // clear of the vocabulary select above
@@ -478,11 +486,14 @@ export class Editor extends React.PureComponent<IProps, IState> {
                             )
                         }
 
-                        {
-                            editorWrapperClassName === ''
-                                ? editor
-                                : <div className={editorWrapperClassName}>{editor}</div>
-                        }
+                        <div
+                            className={editorWrapperClassName === '' ? undefined : editorWrapperClassName}
+                            // no box of its own when there is no class, so it does not affect the layout
+                            style={editorWrapperClassName === '' ? {display: 'contents'} : undefined}
+                            data-editor3-subscribed={this.state.subscribed}
+                        >
+                            {editor}
+                        </div>
                     </ReactContextForEditor3.Provider>
                 </Provider>
             </Container>

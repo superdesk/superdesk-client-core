@@ -9,7 +9,7 @@ test.use({
 
 const ARTICLE = 'test sports story';
 
-test('unlocking an item locked in another session hides the Edit button', async ({page, browser}) => {
+test('an item locked in another session offers Unlock and no Edit button', async ({page, browser}) => {
     await restoreDatabaseSnapshot();
 
     // A second admin session takes the lock, so this page sees the item locked in another session.
@@ -35,7 +35,7 @@ test('unlocking an item locked in another session hides the Edit button', async 
     await monitoring.getArticleLocator(ARTICLE).dblclick();
 
     await expect(authoring.getByTestId('locked-info')).toBeVisible();
-    await expect(authoring.getByTestId('edit')).toBeVisible();
+    await expect(authoring.getByTestId('edit')).toHaveCount(0);
 
     await authoring.getByTestId('unlock').click();
 

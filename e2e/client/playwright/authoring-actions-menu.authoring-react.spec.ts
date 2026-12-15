@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {Monitoring} from './page-object-models/monitoring';
+import {Authoring} from './page-object-models/authoring';
 import {restoreDatabaseSnapshot} from './utils';
 import {getStorageState} from './utils/storage-state';
 
@@ -17,7 +18,7 @@ test.describe('authoring actions menu groups', () => {
 
         // Open an article in React authoring
         await monitoring.getArticleLocator('test sports story').dblclick();
-        await page.waitForTimeout(2000); // wait for authoring-react to initialize
+        await new Authoring(page).waitForAuthoringReactToInitialize();
 
         // Open the actions menu
         await page.getByRole('button', {name: 'Actions menu'}).click();

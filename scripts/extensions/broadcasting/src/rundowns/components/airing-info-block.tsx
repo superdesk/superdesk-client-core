@@ -34,7 +34,7 @@ export class AiringInfoBlock<T extends Partial<IRundownTemplateBase> | IRundown>
                                 planned_duration: val,
                             });
                         }}
-                        readonly={readOnly}
+                        readOnly={readOnly}
                         error={validationErrors.planned_duration ?? undefined}
                         invalid={validationErrors.planned_duration != null}
                     />
@@ -51,7 +51,7 @@ export class AiringInfoBlock<T extends Partial<IRundownTemplateBase> | IRundown>
                             });
                         }}
                         allowSeconds
-                        readonly={readOnly}
+                        readOnly={readOnly}
                         error={validationErrors.airtime_time ?? undefined}
                         invalid={validationErrors.airtime_time != null}
                     />
@@ -69,7 +69,7 @@ export class AiringInfoBlock<T extends Partial<IRundownTemplateBase> | IRundown>
                                 airtime_date: val,
                             });
                         }}
-                        readonly={readOnly}
+                        readOnly={readOnly}
                     />
                 </Form.FormItem>
             </Form.FormGroup>

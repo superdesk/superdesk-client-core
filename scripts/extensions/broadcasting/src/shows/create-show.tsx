@@ -100,7 +100,7 @@ export class WithShow<T extends IShow | Partial<IShowBase>> extends React.PureCo
                                 onChange={(val) => {
                                     this.updateShowProperty({title: val});
                                 }}
-                                readonly={this.props.readOnly}
+                                readOnly={this.props.readOnly}
                             />
 
                             <Input
@@ -112,7 +112,7 @@ export class WithShow<T extends IShow | Partial<IShowBase>> extends React.PureCo
                                 onChange={(val) => {
                                     this.updateShowProperty({description: val});
                                 }}
-                                readonly={this.props.readOnly}
+                                readOnly={this.props.readOnly}
                             />
 
                             <DurationInput
@@ -123,7 +123,7 @@ export class WithShow<T extends IShow | Partial<IShowBase>> extends React.PureCo
                                 }}
                                 error={validationResults.planned_duration ?? undefined}
                                 invalid={validationResults.planned_duration != null}
-                                readonly={this.props.readOnly}
+                                readOnly={this.props.readOnly}
                             />
                         </Spacer>
                     );

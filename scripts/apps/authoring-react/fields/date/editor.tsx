@@ -46,7 +46,7 @@ export class Editor extends React.PureComponent<IProps> {
                             ),
                         };
                     })}
-                    readonly={readOnly}
+                    readOnly={readOnly}
                 />
             </Container>
         );

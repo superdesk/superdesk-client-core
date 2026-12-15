@@ -37,17 +37,10 @@ import {dismissSessionExpiry, getCellValueByColumTitle, login, restoreDatabaseSn
  *
  * Coverage notes
  * --------------
- * - "Add attachment" (1326285057, 1326285113) is `partial`. The *Remove file* icon in
- *   the Attach files dialog is asserted to be present, but not that it "removes the
- *   file from the dialog": it cannot, because `UploadAttachmentsModal.cancelItem`
- *   spreads the items array into an object literal (`{...prevState.items}`) and then
- *   calls `splice` on it, which throws `TypeError` and unmounts the dialog. Fixing
- *   that is a product change and out of scope for a test-only branch.
  * - "All file types can be added as attachments" is unbounded; it is covered by
  *   sampling two unrelated types (a plain-text file and a JPEG).
- * - The dialog's Upload button is documented as gated on required Title and
- *   Description. The product gates it on the *first* file's Title and Description
- *   only (`disableUploadButton` reads `items[0]`), so that is what is asserted.
+ * - The dialog's Upload button stays disabled until every file has a Title and a
+ *   Description.
  * - The edit dialog's confirm button is labelled "Update", not "Save" as the case
  *   says; the product's label is asserted.
  * - The internal marker's text is "internal", uppercased by the label style rather
@@ -179,7 +172,13 @@ test.describe('article attachments', () => {
         await textCard.getByTestId('title').fill(PUBLIC_ATTACHMENT.title);
         await expect(uploadButton).toBeDisabled();
         await textCard.getByTestId('description').fill(PUBLIC_ATTACHMENT.description);
+        await expect(uploadButton).toBeDisabled();
+        await widget.fillUploadCard(INTERNAL_ATTACHMENT);
         await expect(uploadButton).toBeEnabled();
+
+        await textCard.getByTestId('remove-file').getByRole('button').click();
+        await expect(textCard).toHaveCount(0);
+        await expect(widget.uploadCard(IMAGE_FILE)).toBeVisible();
 
         await widget.uploadDialog.getByTestId('cancel').click();
         await expect(widget.uploadDialog).toBeHidden();
@@ -248,7 +247,8 @@ test.describe('article attachments', () => {
         async function downloadEach(pane: AttachmentsPane): Promise<void> {
             for (const attachment of [PUBLIC_ATTACHMENT, INTERNAL_ATTACHMENT]) {
                 await pane.hoverAndExpectAction(attachment.title, pane.downloadButton(attachment.title));
-                await expect(pane.downloadButton(attachment.title)).toHaveAttribute('title', 'Download');
+                await expect(pane.downloadButton(attachment.title).getByRole('button', {name: 'Download'}))
+                    .toBeVisible();
 
                 const popup = await pane.download(attachment.title);
 
@@ -298,7 +298,8 @@ test.describe('article attachments', () => {
             PUBLIC_ATTACHMENT.title,
             opened.widget.editButton(PUBLIC_ATTACHMENT.title),
         );
-        await expect(opened.widget.editButton(PUBLIC_ATTACHMENT.title)).toHaveAttribute('title', 'Edit');
+        await expect(opened.widget.editButton(PUBLIC_ATTACHMENT.title).getByRole('button', {name: 'Edit'}))
+            .toBeVisible();
         await opened.widget.openEditDialog(PUBLIC_ATTACHMENT.title);
 
         await expect(editDialog.getByTestId('title')).toHaveValue(PUBLIC_ATTACHMENT.title);
@@ -333,7 +334,8 @@ test.describe('article attachments', () => {
             INTERNAL_ATTACHMENT.title,
             opened.field.editButton(INTERNAL_ATTACHMENT.title),
         );
-        await expect(opened.field.editButton(INTERNAL_ATTACHMENT.title)).toHaveAttribute('title', 'Edit');
+        await expect(opened.field.editButton(INTERNAL_ATTACHMENT.title).getByRole('button', {name: 'Edit'}))
+            .toBeVisible();
         await opened.field.openEditDialog(INTERNAL_ATTACHMENT.title);
 
         await expect(editDialog.getByTestId('title')).toHaveValue(INTERNAL_ATTACHMENT.title);
@@ -397,8 +399,8 @@ test.describe('article attachments', () => {
             PUBLIC_ATTACHMENT.title,
             opened.widget.removeButton(PUBLIC_ATTACHMENT.title),
         );
-        await expect(opened.widget.removeButton(PUBLIC_ATTACHMENT.title))
-            .toHaveAttribute('title', 'Remove');
+        await expect(opened.widget.removeButton(PUBLIC_ATTACHMENT.title).getByRole('button', {name: 'Remove'}))
+            .toBeVisible();
 
         await opened.widget.remove(PUBLIC_ATTACHMENT.title);
 
@@ -415,7 +417,8 @@ test.describe('article attachments', () => {
             INTERNAL_ATTACHMENT.title,
             opened.field.removeButton(INTERNAL_ATTACHMENT.title),
         );
-        await expect(opened.field.removeButton(INTERNAL_ATTACHMENT.title)).toHaveAttribute('title', 'Remove');
+        await expect(opened.field.removeButton(INTERNAL_ATTACHMENT.title).getByRole('button', {name: 'Remove'}))
+            .toBeVisible();
         await opened.field.remove(INTERNAL_ATTACHMENT.title);
 
         await expect(opened.field.title(keptAttachment.title)).toBeVisible();
