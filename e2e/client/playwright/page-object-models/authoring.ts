@@ -236,9 +236,18 @@ export class Authoring {
     /**
      * editor3 field takes quite some time to initialize in authoring-react.
      * Until it initializes - typing inside it doesn't update `fieldsData` in authoring-react state.
+     * Returns at once if an item is already open: close it before opening the next one.
      */
     public async waitForAuthoringReactToInitialize() {
-        await this.page.waitForTimeout(2000);
+        const fields = this.page.getByTestId('authoring-field');
+
+        // without this the count below is 0 before any field renders
+        await expect(fields.first()).toBeAttached();
+        await expect(
+            fields
+                .and(this.page.locator('[data-editor-type="editor3"]'))
+                .filter({hasNot: this.page.locator('[data-editor3-subscribed="true"]')}),
+        ).toHaveCount(0);
     }
 
     /**
