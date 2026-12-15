@@ -260,7 +260,7 @@ Other datasets are separate and loaded with
 `media-items`, `editor3-formats`, `editor3-suggestions`, `authoring-extras`,
 `saved-search-private`, `publishing`, `required-headline`,
 `association-fields`, `editor3-comments`, `desk-routing`,
-`packages`.
+`packages`, `html-body-blocks`.
 
 ### Publishing config in the `main` snapshot
 
@@ -303,6 +303,12 @@ Sports groups relative to `main`.
 `restoreDatabaseSnapshot({snapshotName: 'packages'})` gives you `main` plus "Fellowship package", a plain package on the `composite` profile with two groups: `main` holds "Hobbiton notice" and "Buckland notice", `story` holds "Bywater notice". All four items are in Sports / Working Stage, so the Sports item counts differ from `main`.
 
 Reach for it for anything that edits a package's items: a change to one group can only be told apart from a rewrite of all of them on a package that has more than one. In authoring-react the groups render under the `groups` field as `package-group` (group id in `data-test-value`) and each item as `package-items` (slugline in `data-test-value`); `PackageAuthoring` in `page-object-models/authoring.ts` wraps them, including dragging an item.
+
+### The `html-body-blocks` snapshot
+
+`restoreDatabaseSnapshot({snapshotName: 'html-body-blocks'})` gives you `main` plus "HTML body blocks story" in Sports / Working Stage. Its `body_html` is the markup editor3 writes for a multi-line quote, a table with a header row, an embed with a description, a picture (`associations.editor_3`) and a custom block ("Custom Block 1", whose vocabulary comes along), and it has no `fields_meta`, so both editors build the body from the HTML. Reach for it to check that those blocks are read back as blocks.
+
+The Story profile allows `embed`, which makes the angular editor prefer the saved draft state over the HTML, so there only the first open, before any save, reads the HTML. Authoring-react reads the HTML whenever there is no draft state.
 
 ### The `editor3-formats` snapshot
 
@@ -568,9 +574,10 @@ and the send/publish pane releases the publishing item's lock first
 Correction is a topbar button that publishes without releasing anything, so a
 correction is the only route to the "locked by you" wording.
 
-No item in any committed snapshot carries `associations`, so a spec that needs
-one has to build it (attach feature media, a related item or a gallery item
-through authoring) before publishing. The `association-fields` snapshot carries
+Apart from the body picture of `html-body-blocks`, no item in any committed
+snapshot carries `associations`, so a spec that needs one has to build it
+(attach feature media, a related item or a gallery item through authoring)
+before publishing. The `association-fields` snapshot carries
 the related-content and gallery fields to build it in.
 
 ### Adding fixture data
