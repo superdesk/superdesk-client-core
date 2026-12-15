@@ -596,7 +596,7 @@ export class ProfileDetail extends React.PureComponent<IProps, IState> {
 
                         <FormGroupV2 data-test-id="form-row-notes">
                             <FormGroupItem>
-                                <InputWrapper label={gettext('notes')} htmlId="contact-notes" readonly={readOnly}>
+                                <InputWrapper label={gettext('notes')} htmlId="contact-notes" readOnly={readOnly}>
                                     <textarea
                                         className="sd-input__input"
                                         id="contact-notes"

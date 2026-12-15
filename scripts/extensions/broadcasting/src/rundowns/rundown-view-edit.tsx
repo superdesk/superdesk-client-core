@@ -499,7 +499,7 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                                             this.setRundownField({title: val});
                                         }}
                                         label={gettext('Headline')}
-                                        readonly={editingDisallowed}
+                                        readOnly={editingDisallowed}
                                         labelHidden
                                         inlineLabel
                                         size="large"

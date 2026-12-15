@@ -24,7 +24,7 @@ export class Editor extends React.PureComponent<IProps> {
                     onChange={(val) => {
                         this.props.onChange(val === '' ? null : val);
                     }}
-                    readonly={this.props.readOnly || this.props.config?.readOnly === true}
+                    readOnly={this.props.readOnly || this.props.config?.readOnly === true}
                     allowSeconds={this.props.config.allowSeconds}
                 />
             </Container>

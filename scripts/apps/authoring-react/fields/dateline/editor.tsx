@@ -138,7 +138,7 @@ export class Editor extends React.PureComponent<IProps> {
                         }}
                         dateFormat={appConfig.view.dateformat}
                         locale={{type: 'full', payload: getLocaleForDatePicker(this.props.language)}}
-                        readonly={readOnly}
+                        readOnly={readOnly}
                         // In read-only the dashed outline already says it can't be changed
                         disabled={!readOnly && this.props.value?.located?.city == null}
                     />

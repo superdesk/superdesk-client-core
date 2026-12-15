@@ -106,7 +106,7 @@ export class ContactNumberInput extends React.PureComponent<IProps> {
                     label={usageLabel}
                     labelHidden
                     value={value.usage ?? ''}
-                    readonly={readOnly}
+                    readOnly={readOnly}
                     onChange={this.onUsageChange}
                 >
                     <Option value="" />
