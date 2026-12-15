@@ -1,5 +1,4 @@
 import {ContentState, convertFromRaw, convertToRaw, ContentBlock} from 'draft-js';
-import {isQumuWidget, postProccessQumuEmbed} from '../../components/embeds/QumuWidget';
 import {logger} from 'core/services/logger';
 import {editor3StateToHtml} from './editor3StateToHtml';
 import {getData, IEditor3CustomBlockData, IEditor3TableData} from 'core/editor3/helpers/table';
@@ -90,13 +89,11 @@ export class AtomicBlockParser {
      * the passed entity data.
      */
     parseEmbed({data, description}) {
-        let {html} = data;
         const descriptionHtml = typeof description === 'string' && description.length > 0
             ? `<p class="embed-block__description">${description}</p>`
             : '';
-        const finalHtml = isQumuWidget(html) ? postProccessQumuEmbed(html) : data.html;
 
-        return `<div class="embed-block">${finalHtml}${descriptionHtml}</div>`;
+        return `<div class="embed-block">${data.html}${descriptionHtml}</div>`;
     }
 
     /**
