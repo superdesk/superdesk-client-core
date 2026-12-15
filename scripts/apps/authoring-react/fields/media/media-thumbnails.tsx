@@ -69,7 +69,7 @@ const SortableList = SortableContainer(
             const {mediaItems, onSelect} = this.props;
 
             return (
-                <div className="sd-media-carousel__thumb-strip" style={{margin: 0}}>
+                <div className="sd-media-carousel__thumb-strip m-0">
                     {
                         mediaItems.map((item, i) => (
                             <SortableItem key={item._id} index={i} item={item} onSelect={onSelect} />

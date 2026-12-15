@@ -1,8 +1,10 @@
 import _ from 'lodash';
+import moment from 'moment-timezone';
 import {stripHtmlTags} from 'core/utils';
 import {META_FIELD_NAME, fieldsMetaKeys, getFieldMetadata} from 'core/editor3/helpers/fieldsMeta';
 import {isSuggestion, isComment} from 'core/editor3/highlightsConfig';
-import {IArticle} from 'superdesk-api';
+import {IArticle, IDatelineValueOperational} from 'superdesk-api';
+import {getMonthNamesShort} from 'core/helpers/locale';
 
 export const CONTENT_FIELDS_DEFAULTS = Object.freeze({
     headline: '',
@@ -270,22 +272,49 @@ export function cutoffPreviousRenditions(update, origItem) {
     });
 }
 
-export function formatDatelineText(located: IArticle['dateline']['located'], month, date, source = '') {
-    var dateline = located?.city_code;
-
-    if (typeof dateline !== 'string') {
+export function formatDatelineText(
+    located: IArticle['dateline']['located'],
+    month: string,
+    date: string,
+    source: string = '',
+): string {
+    if (typeof located?.city_code !== 'string') {
         return '';
     }
 
-    var datelineFields = located.dateline.split(',');
+    // `located.dateline` says which parts of the place to show, e.g. 'city,country'
+    const datelineFields = (located.dateline ?? 'city').split(',');
+    const place = [located.city_code];
 
-    if (_.indexOf(datelineFields, 'state')) {
-        dateline.concat(', ', located.state_code);
+    if (datelineFields.includes('state') && located.state_code) {
+        place.push(located.state_code);
     }
 
-    if (_.indexOf(datelineFields, 'country')) {
-        dateline.concat(', ', located.country_code);
+    if (datelineFields.includes('country') && located.country_code) {
+        place.push(located.country_code);
     }
 
-    return dateline.toUpperCase().concat(', ', month, ' ', date, ' ', source, ' -');
+    return place.join(', ').toUpperCase().concat(', ', month, ' ', date, ' ', source ?? '', ' -');
+}
+
+/**
+ * Builds `dateline.text` from the place and date, as Angular authoring does.
+ * The month and day are read in the place's time zone.
+ */
+export function getDatelineText(dateline: IDatelineValueOperational, language: string): string {
+    const {located} = dateline;
+
+    if (located == null) {
+        return '';
+    }
+
+    const date = dateline.date == null ? moment.utc() : moment.utc(dateline.date);
+    const local = located.tz != null && located.tz !== 'UTC' ? date.tz(located.tz) : date;
+
+    return formatDatelineText(
+        located,
+        getMonthNamesShort(language)[local.month()],
+        local.format('D'),
+        dateline.source,
+    );
 }

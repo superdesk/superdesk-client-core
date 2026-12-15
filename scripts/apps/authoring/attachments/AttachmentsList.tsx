@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import {IAttachment} from 'superdesk-api';
+import {BoxedList} from 'superdesk-ui-framework/react';
 import {AttachmentsListItem} from './AttachmentsListItem';
 
 interface IProps {
@@ -19,7 +20,7 @@ export class AttachmentsList extends React.PureComponent<IProps> {
         return (
             <div className="attachments-list" data-test-id="attachments-list">
                 {!!attachments.length && (
-                    <ul>
+                    <BoxedList density="comfortable">
                         {attachments.map((attachment) => (
                             <AttachmentsListItem
                                 key={attachment._id}
@@ -29,7 +30,7 @@ export class AttachmentsList extends React.PureComponent<IProps> {
                                 removeAttachment={this.props.removeAttachment}
                             />
                         ))}
-                    </ul>
+                    </BoxedList>
                 )}
             </div>
         );

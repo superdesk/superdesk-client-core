@@ -157,8 +157,15 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
 
         return (
             <div className="d-flex flex-col gap-1">
-                <ToggleBox variant="simple" title={gettext('Compare versions')} initiallyOpen margin="none">
-                    <div className="d-flex items-center gap-2">
+                <ToggleBox
+                    variant="simple"
+                    title={gettext('Compare versions')}
+                    className="mb-1"
+                    circledChevron
+                    initiallyOpen
+                    margin="none"
+                >
+                    <div className="d-flex items-center gap-1">
                         <div className="flex-1">
                             <SelectFilterable
                                 items={versions}
@@ -194,7 +201,7 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                         </div>
                     </div>
 
-                    <div className="d-flex justify-center my-1">
+                    <div className="d-flex justify-end my-1">
                         <Button
                             text={gettext('Compare')}
                             disabled={selectedForComparison?.from == null
@@ -204,8 +211,7 @@ export class VersionsTab extends React.PureComponent<IArticleSideWidgetComponent
                             onClick={() => {
                                 this.compareVersions();
                             }}
-                            type="primary"
-                            size="small"
+                            type="secondary"
                         />
                     </div>
                 </ToggleBox>

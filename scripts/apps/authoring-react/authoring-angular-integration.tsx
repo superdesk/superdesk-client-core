@@ -422,7 +422,9 @@ export function getInlineToolbarActions(
                 actions.push(publishAndContinueWidget);
             }
 
-            if (action === 'view' && sdApi.article.isLockedInCurrentSession(item) !== true) {
+            // Hidden while any session holds the lock, as in Angular's itemActions.edit:
+            // a foreign lock is released through the lock bar's Unlock, not Edit.
+            if (action === 'view' && sdApi.article.isLocked(item) !== true) {
                 actions.push(editButtonWidget);
             }
 

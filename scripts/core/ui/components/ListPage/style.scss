@@ -1,0 +1,35 @@
+// Generic list page: a full-size flex column. The toolbar sits on top and the
+// column box below it takes the rest. The filter bar (.search-tags) sits above
+// the content block, keeping its own floating insets so it lines up with the
+// side panels, as on the Search page.
+.generic-list-page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.generic-list-page__toolbar {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+// The side panels keep the floating inset on the page edges only. On the inner
+// edge the main column's own spacing separates them, as on the Search page.
+.generic-list-page {
+    .side-panel--shadow-left {
+        margin-inline-end: 0;
+    }
+
+    .side-panel--shadow-right {
+        margin-inline-start: 0;
+    }
+}
+
+.generic-list-page__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-1);
+    margin: var(--space-2);
+}

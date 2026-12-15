@@ -12,7 +12,7 @@
                 <a href="" ng-click="viewSingleGroup(group, 'single-stage')">{{ :: group.header }} {{ :: labelForStage(group) }}</a>
             </span>
         </h3>
-        <span class="stage-header__number label-total">{{ total || '0' }}</span>
+        <span class="stage-header__number badge">{{ total || '0' }}</span>
         <div class="stage-header__stretch-bar"></div>
         <!-- desk notification section -->
         <div class="stage-header__notification" ng-if="!viewColumn">
@@ -66,7 +66,7 @@
             <span class="stage-header__separator">/</span>
             <a href="" ng-click="viewSingleGroup(group, 'stage')">{{ :: group.subheader }}</a>
         </h3>
-        <span class="stage-header__number label-total">{{ total || '0' }}</span>
+        <span class="stage-header__number badge">{{ total || '0' }}</span>
         <div class="stage-header__notification">
             <div ng-if="group.type === 'stage'" class=""
                 sd-desk-notifications data-stage="group._id">
@@ -78,7 +78,7 @@
         <h3 class="stage-header__name">
             <a href="" ng-click="viewSingleGroup(group, 'single-stage')">{{ :: group.header }} {{ :: group.type|splitText | translate }}</a>
         </h3>
-        <span class="stage-header__number label-total">{{ total || '0' }}</span>
+        <span class="stage-header__number badge">{{ total || '0' }}</span>
         <div class="stage-header__notification">
             <div ng-if="group.type === 'stage'" class=""
                 sd-desk-notifications data-stage="group._id">

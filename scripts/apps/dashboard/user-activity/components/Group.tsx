@@ -5,7 +5,7 @@ import {gettext} from 'core/utils';
 import {IGroup, IGroupData} from './UserActivityWidget';
 import {IArticle} from 'superdesk-api';
 import {WidgetItemList} from 'apps/search/components';
-import {IconV2} from 'superdesk-ui-framework/react';
+import {Badge, IconV2} from 'superdesk-ui-framework/react';
 
 interface IProps {
     group: IGroup;
@@ -45,9 +45,13 @@ export class GroupComponent extends React.Component<IProps> {
                         {group.label}
                     </span>
                     <div className="stage-header__line" />
-                    <span className="label-total stage-header__number">
-                        {loadedItemsCount < data.total ? `${data.itemIds.length} / ${data.total}` : data.total}
-                    </span>
+                    <Badge
+                        text={
+                            loadedItemsCount < data.total
+                                ? `${data.itemIds.length} / ${data.total}`
+                                : String(data.total)
+                        }
+                    />
                 </div>
                 {group.collapsed === true ? null : (
                     <div className="stage-content">

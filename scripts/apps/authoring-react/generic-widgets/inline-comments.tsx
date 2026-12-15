@@ -6,7 +6,7 @@ import {gettext} from 'core/utils';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
 import {
-    Button,
+    RadioButtonGroup,
     EmptyState,
     BoxedList,
     BoxedListItem,
@@ -233,21 +233,23 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
         const widgetBody: JSX.Element = hasComments
             ? (
                 <div>
-                    <div className="d-flex justify-center gap-1 mb-2">
-                        <Button
-                            text={`${gettext('Unresolved')} (${unresolvedComments.length})`}
-                            onClick={() => {
-                                this.setState({selectedTab: 'unresolved'});
+                    <div className="d-flex justify-center mb-2">
+                        <RadioButtonGroup
+                            variant="segmented"
+                            value={this.state.selectedTab}
+                            onChange={(selectedTab: IInlineCommentsTab) => {
+                                this.setState({selectedTab});
                             }}
-                            type={this.state.selectedTab === 'unresolved' ? 'primary' : undefined}
-                        />
-
-                        <Button
-                            text={`${gettext('Resolved')} (${resolvedComments.length})`}
-                            onClick={() => {
-                                this.setState({selectedTab: 'resolved'});
-                            }}
-                            type={this.state.selectedTab === 'resolved' ? 'primary' : undefined}
+                            options={[
+                                {
+                                    value: 'unresolved',
+                                    label: `${gettext('Unresolved')} (${unresolvedComments.length})`,
+                                },
+                                {
+                                    value: 'resolved',
+                                    label: `${gettext('Resolved')} (${resolvedComments.length})`,
+                                },
+                            ]}
                         />
                     </div>
 
@@ -279,12 +281,8 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                     }
                 </div>
             )
-            : (
-                <EmptyState
-                    title={gettext('No comments have been posted')}
-                    illustration="3"
-                />
-            );
+            // the layout shows `empty` instead
+            : <React.Fragment />;
 
         return (
             <AuthoringWidgetLayout
@@ -297,6 +295,12 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                     />
                 )}
                 body={widgetBody}
+                empty={hasComments ? undefined : (
+                    <EmptyState
+                        title={gettext('No comments have been posted')}
+                        illustration="3"
+                    />
+                )}
             />
         );
     }

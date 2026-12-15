@@ -22,7 +22,8 @@
 
     .header {
         height: var(--nav-height);
-        box-shadow: 0 1px 0 var(--color-line-light), 0 1px 2px rgba(0, 0, 0, 0.1);
+        display: flex;
+        box-shadow: 0 1px 0 var(--color-line-x-light);
         background-color: inherit;
         position: relative;
         z-index: 4;
@@ -35,7 +36,18 @@
             cursor: pointer;
             opacity: 0.8;
         }
-        ul {
+        // The header draws the line; tabs fill it, like .side-panel__header .nav-tabs
+        .nav-tabs {
+            --tabs-gap: var(--gap-0-5);
+            box-shadow: none;
+            flex-grow: 1;
+            // Let tabs shrink and truncate instead of running under .doopen
+            flex-shrink: 1;
+            min-width: 0;
+            margin-inline-end: 3.6rem;
+        }
+        // Single-label header (legal archive), not tabs
+        ul:not(.nav-tabs) {
             float: inline-start;
             padding-inline-start: 5px;
             li {
@@ -65,6 +77,10 @@
             &:hover {
                 cursor: pointer;
                 opacity: 1;
+            }
+            &.icn-btn--small {
+                inset-block-start: calc((var(--nav-height) - var(--icon-button-height-small)) / 2);
+                padding-inline: 0;
             }
         }
     }
@@ -97,7 +113,8 @@
         margin: 0 -20px 0 -20px;
         position: sticky;
         inset-block-start: -20px;
-        background-color: transparent;
+        // Opaque, so items scrolling under the sticky tabs don't show through
+        background-color: var(--color-surface-base);
         padding-block-end: 0.4rem;
         z-index: 3;
     }
@@ -448,10 +465,10 @@
     inset-inline-start: 0;
     inset-inline-end: 0;
     z-index: 3;
-    background-color: var(--color-surface-subdued);
+    background-color: var(--color-surface-base); // same as the sidebar content
     padding: 16px 24px;
     text-align: end;
-    box-shadow:0 -1px 0 0 var(--color-line-medium), 0 -1px 2px 0 rgba(0, 0, 0, 0.12);
+    box-shadow: 0 -1px 0 0 var(--color-line-x-light);
     .search {
         margin-block-end: 5px;
     }
@@ -481,17 +498,12 @@
     margin-block-end: 20px;
 }
 
-.save-search__link {
-    display: inline-block;
-    margin-inline-end: 32px;
-    cursor: pointer;
-    font-size: 14px;
-    &:hover {
-        text-decoration: underline;
-    }
+.save-search--actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--gap-1);
 }
 .float-search-btn {
-    background-color: var(--color-surface-muted);
     .search { margin-block-end: 0; }
 }
 .float-search-btn--shift {

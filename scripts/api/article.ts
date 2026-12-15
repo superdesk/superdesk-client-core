@@ -90,10 +90,14 @@ function canPublish(item: IArticle): boolean {
         return false;
     }
 
-    const desk = sdApi.desks.getAllDesks().get(deskId);
+    if (appConfig?.features?.noPublishOnAuthoringDesk === true) {
+        // The desk is missing when desks haven't loaded yet or the user can't see it.
+        // Its type is unknown then, so treat it like an authoring desk.
+        const desk = sdApi.desks.getAllDesks().get(deskId);
 
-    if (desk.desk_type === 'authoring' && appConfig?.features?.noPublishOnAuthoringDesk === true) {
-        return false;
+        if (desk == null || desk.desk_type === 'authoring') {
+            return false;
+        }
     }
 
     return true;

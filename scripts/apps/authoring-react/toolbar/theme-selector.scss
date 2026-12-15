@@ -27,8 +27,8 @@
     line-height: 6rem;
     text-transform: uppercase;
     border-radius: var(--radius-full);
-    background-color: var(--sd-editor-colour__main-bg);
-    color: var(--sd-editor-colour__txt);
+    background-color: var(--sd-editor-color-surface-main);
+    color: var(--sd-editor-color-text-default);
     box-shadow: var(--shadow-z1);
     cursor: pointer;
 }

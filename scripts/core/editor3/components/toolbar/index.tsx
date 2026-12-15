@@ -178,7 +178,6 @@ class ToolbarComponent extends React.Component<IProps, IState> {
 
     /* eslint-disable complexity */
     render() {
-        const {floating} = this.state;
         const {
             suggestingMode,
             editorFormat,
@@ -199,13 +198,17 @@ class ToolbarComponent extends React.Component<IProps, IState> {
             draggingInProgress,
         } = this.props;
 
+        const isDisabled = disabled && activeCell === null;
+
+        // A read-only or locked toolbar stays in place instead of sticking to the top while scrolling.
+        const floating = this.state.floating && !isDisabled;
         const has = (opt: RICH_FORMATTING_OPTION) => editorFormat.indexOf(opt) > -1;
         const showPopup = (type) => (data) => this.props.showPopup(type, data);
         const cx = classNames({
             'Editor3-controls': true,
             'floating-toolbar': floating,
             'floating-toolbar-invisible': floating && draggingInProgress,
-            disabled: disabled && activeCell === null,
+            disabled: isDisabled,
         });
 
         if (activeCell != null) {
@@ -247,7 +250,7 @@ class ToolbarComponent extends React.Component<IProps, IState> {
         return (
             <div
                 className={cx}
-                style={{width: this.state.width}}
+                style={{width: floating ? this.state.width : 'auto'}}
                 ref={this.toolbarNode}
                 data-test-id="toolbar"
             >

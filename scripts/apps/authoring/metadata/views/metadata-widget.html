@@ -1,11 +1,11 @@
-<ul class="widget-content__header nav nav-tabs">
-    <li ng-class="{active: tab === 'metadata' || !tab}">
-        <button ng-click="tab = 'metadata'" translate>Metadata</button>
+<ul class="widget-content__header nav-tabs">
+    <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': tab === 'metadata' || !tab}">
+        <button class="nav-tabs__link" ng-click="tab = 'metadata'"><span translate>Metadata</span></button>
     </li>
 
     <!-- can't use ng-if due to https://stackoverflow.com/q/36357640/1175593 -->
-    <li ng-show="isAssigned(item)" ng-class="{active: tab === 'assignment'}">
-        <button ng-click="tab = 'assignment'" translate>Assignment</button>
+    <li class="nav-tabs__tab" ng-show="isAssigned(item)" ng-class="{'nav-tabs__tab--active': tab === 'assignment'}">
+        <button class="nav-tabs__link" ng-click="tab = 'assignment'"><span translate>Assignment</span></button>
     </li>
 </ul>
 <div ng-controller="MetadataWidgetCtrl" class="widget-content__main">

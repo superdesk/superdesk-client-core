@@ -70,12 +70,12 @@
         <div class="nav">
             <button class="backlink" href="" ng-if="!$root.config.features.customMonitoringWidget" ng-click="agg.preview()"><span class="ng-scope" translate>Back</span></button>
         </div>
-        <ul class="nav nav-tabs">
-            <li ng-class="{active: contenttab}">
-                <button ng-click="contenttab = true" translate>Content</button>
+        <ul class="nav-tabs">
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': contenttab}">
+                <button class="nav-tabs__link" ng-click="contenttab = true"><span translate>Content</span></button>
             </li>
-            <li ng-class="{active: !contenttab}">
-                <button ng-click="contenttab = false" translate>Metadata</button>
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': !contenttab}">
+                <button class="nav-tabs__link" ng-click="contenttab = false"><span translate>Metadata</span></button>
             </li>
         </ul>
         <div class="content-item-preview" ng-if="agg.selected">

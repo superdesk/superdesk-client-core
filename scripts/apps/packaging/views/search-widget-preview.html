@@ -1,14 +1,14 @@
 <div class="preview-container" ng-init="contenttab = true">
     <header>
-        <ul class="nav nav-tabs">
-            <li ng-class="{active: contenttab}">
-                <button ng-click="contenttab = true" translate>Content</button>
+        <ul role="tablist" class="nav-tabs">
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': contenttab}" role="tab">
+                <button class="nav-tabs__link" ng-click="contenttab = true"><span translate>Content</span></button>
             </li>
-            <li ng-class="{active: !contenttab}">
-                <button ng-click="contenttab = false" translate>Metadata</button>
+            <li class="nav-tabs__tab" ng-class="{'nav-tabs__tab--active': !contenttab}" role="tab">
+                <button class="nav-tabs__link" ng-click="contenttab = false"><span translate>Metadata</span></button>
             </li>
         </ul>
-        <button ng-click="preview()" class="icn-btn close-preview">
+        <button ng-click="preview()" class="icn-btn icn-btn--small close-preview">
             <sd-icon-v2 name="'x'"></sd-icon-v2>
         </button>
     </header>

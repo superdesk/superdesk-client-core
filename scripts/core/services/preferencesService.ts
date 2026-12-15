@@ -254,20 +254,21 @@ export default angular.module('superdesk.core.preferences', ['superdesk.core.not
              */
             function commitUpdates() {
                 var api = $injector.get('api'),
-                    serverUpdates = updates;
+                    serverUpdates = updates,
+                    // An update scheduled while this save is in flight gets its own deferred,
+                    // so settle the one this commit was scheduled with.
+                    deferred = deferUpdate;
 
                 updates = null;
+                deferUpdate = null;
                 return api.save('preferences', preferences, serverUpdates)
                     .then((result) => {
                         preferences._etag = result._etag;
-                        deferUpdate.resolve(result);
+                        deferred.resolve(result);
                         return result;
                     }, (response) => {
                         console.error(response);
-                        deferUpdate.reject(response);
-                    })
-                    .finally(() => {
-                        deferUpdate = null;
+                        deferred.reject(response);
                     });
             }
 

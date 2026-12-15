@@ -1,6 +1,7 @@
 import React from 'react';
 
 import {IDataProvider, IDataRequestParams, IDesk, IStage} from 'superdesk-api';
+import {Badge} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {dataApi} from 'core/helpers/CrudManager';
 import {IMasterDeskViews} from '../MasterDesk';
@@ -168,7 +169,7 @@ export class OverviewComponent extends React.Component<IProps, IState> {
                         <div className="sd-board" key={index}>
                             <div className="sd-board__header">
                                 <h3 className="sd-board__header-title">{stage.name}</h3>
-                                <span className="stage-header__number label-total">{this.getStageTotal(stage)}</span>
+                                <Badge text={String(this.getStageTotal(stage))} />
                             </div>
                             <div className="sd-board__content sd-padding-t--1">
                                 <ul className="sd-list-item-group shadow--z1 inline-content-items">

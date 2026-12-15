@@ -149,19 +149,32 @@ export function getContentProfileFormConfig(
     schema: any,
     customFields: Array<any>,
     field?: Partial<IContentProfileFieldWithSystemId> | undefined,
+    widthOptions?: {
+        section: 'header' | 'content';
+
+        // the width the profile has saved for this field, before any unsaved edits
+        savedWidth: IContentProfileFieldWithSystemId['sdWidth'] | undefined;
+    },
 ): IFormGroup<IContentProfileFieldWithSystemId> {
     const customField = field?.id != null ? customFields.find(({_id}) => field.id === _id) : null;
+
+    // Content fields only offer full and half. A third or quarter a profile already has stays on
+    // the list, so the field keeps its value and still saves; authoring-react shows it as half.
+    const widths: Array<{id: IContentProfileFieldWithSystemId['sdWidth'], label: string}> = [
+        {id: 'full', label: gettext('Full')},
+        {id: 'half', label: gettext('Half')},
+        {id: 'third', label: gettext('Third')},
+        {id: 'quarter', label: gettext('Quarter')},
+    ];
+    const widthsOffered = widthOptions?.section === 'content'
+        ? widths.filter(({id}) => id === 'full' || id === 'half' || id === widthOptions.savedWidth)
+        : widths;
 
     const sdWidthField: IContentProfileFormField = {
         label: gettext('Width'),
         type: GenericFormFieldType.select,
         component_parameters: {
-            options: [
-                {id: 'full', label: gettext('Full')},
-                {id: 'half', label: gettext('Half')},
-                {id: 'third', label: gettext('Third')},
-                {id: 'quarter', label: gettext('Quarter')},
-            ],
+            options: widthsOffered,
             style: {boxed: true},
         },
         field: 'sdWidth',

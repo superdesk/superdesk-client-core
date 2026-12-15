@@ -1,7 +1,5 @@
 import React from 'react';
-import {Spacer} from 'core/ui/components/Spacer';
 import {IArticle} from 'superdesk-api';
-import {mediaDetailsPadding} from '../constants';
 import {Button} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 import {editMetadata} from '../edit-metadata';
@@ -36,65 +34,50 @@ export class MediaCarouselAudio extends React.PureComponent<IProps> {
         return (
             <div>
                 <div className="field--media--carousel">
-                    <div style={{color: '#fff', padding: 10}}>
-                        <Spacer v gap="32" justifyContent="space-between" noWrap style={{height: '100%'}}>
-                            <Spacer h gap="16" justifyContent="space-between" noWrap>
-                                {title}
-                                {canRemoveItems ? removeButton : null}
-                            </Spacer>
+                    <div className="field--media--carousel-body gap-4">
+                        <div className="d-flex items-center justify-between gap-2">
+                            {title}
+                            {canRemoveItems ? removeButton : null}
+                        </div>
 
-                            <div style={{display: 'flex', width: '100%', justifyContent: 'center'}}>
-                                <audio controls>
-                                    {
-                                        Object.values(
-                                            filterObject(this.props.item.renditions, (value) => value != null),
-                                        )
-                                            .map(({href}) => (
-                                                <source key={href} src={href} />
-                                            ))
-                                    }
-                                </audio>
-                            </div>
+                        <div className="d-flex justify-center">
+                            <audio controls>
+                                {
+                                    Object.values(
+                                        filterObject(this.props.item.renditions, (value) => value != null),
+                                    )
+                                        .map(({href}) => (
+                                            <source key={href} src={href} />
+                                        ))
+                                }
+                            </audio>
+                        </div>
 
-                            <Spacer v gap="16" noWrap>
-                                {metadata}
-                                {paginationBar}
-                            </Spacer>
-                        </Spacer>
+                        <div className="d-flex flex-col gap-2">
+                            {metadata}
+                            {paginationBar}
+                        </div>
                     </div>
                 </div>
 
-                <div style={{padding: mediaDetailsPadding}}>
-                    <Spacer v gap="16" noWrap>
-                        {
-                            titleInput != null && (
-                                <div style={{width: '100%'}}>{titleInput}</div>
-                            )
-                        }
+                <div className="field--media--details">
+                    {titleInput}
+                    {descriptionInput}
 
-                        {
-                            descriptionInput != null && (
-                                <div style={{width: '100%'}}>{descriptionInput}</div>
-                            )
-                        }
-
-                        <Spacer h gap="16" justifyContent="space-between" noWrap>
-                            <span />
-
-                            <Button
-                                text={gettext('Edit metadata')}
-                                style="hollow"
-                                size="small"
-                                disabled={this.props.readOnly}
-                                onClick={() => {
-                                    editMetadata(this.props.prepareForExternalEditing(this.props.item), 'view')
-                                        .then((item) => {
-                                            this.props.onChange(item);
-                                        });
-                                }}
-                            />
-                        </Spacer>
-                    </Spacer>
+                    <div className="d-flex justify-end">
+                        <Button
+                            text={gettext('Edit metadata')}
+                            style="hollow"
+                            size="small"
+                            disabled={this.props.readOnly}
+                            onClick={() => {
+                                editMetadata(this.props.prepareForExternalEditing(this.props.item), 'view')
+                                    .then((item) => {
+                                        this.props.onChange(item);
+                                    });
+                            }}
+                        />
+                    </div>
                 </div>
             </div>
         );

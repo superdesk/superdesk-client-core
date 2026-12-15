@@ -536,6 +536,10 @@ export class ContentProfileFieldsConfig extends React.Component<IProps, IState> 
                                 this.state.schema,
                                 this.state.customFields,
                                 item,
+                                {
+                                    section: selectedSection,
+                                    savedWidth: fields.find(({id}) => id === item?.id)?.sdWidth,
+                                },
                             );
                         }}
                         defaultSortOption={{field: nameof<IContentProfileField>('field_name'), direction: 'ascending'}}

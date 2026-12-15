@@ -60,7 +60,7 @@ export class SelectMultipleValues extends React.Component<IProps> {
                         this.props.onChange(item.map(({id}) => id));
                     }}
                     value={(this.props.value ?? []).map((id) => optionsLookup.get(id))}
-                    disabled={this.props.disabled}
+                    readOnly={this.props.disabled}
                     label={this.props.formField.label}
                     data-test-id={this.props.formField.component_parameters?.dataTestId}
                 />

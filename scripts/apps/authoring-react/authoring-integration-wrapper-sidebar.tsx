@@ -1,4 +1,5 @@
 import React from 'react';
+import {debounce} from 'lodash';
 import * as Nav from 'superdesk-ui-framework/react/components/Navigation';
 import {IArticle, IArticleSideWidget, IExposedFromAuthoring} from 'superdesk-api';
 import {ISideBarTab} from 'superdesk-ui-framework/react/components/Navigation/SideBarTabs';
@@ -18,6 +19,15 @@ interface IState {
 }
 
 export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IProps, IState> {
+    private latestRequests: {[widgetId: string]: number} = {};
+    private unmounted = false;
+
+    // the item and its fields data change on every keystroke
+    private updateLiveBadgesDebounced = debounce(
+        () => this.updateBadges((widget) => widget.refreshBadgeWhileEditing === true),
+        300,
+    );
+
     constructor(props: IProps) {
         super(props);
 
@@ -26,24 +36,58 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
         };
     }
 
-    componentDidMount(): void {
-        Promise.all(
-            getWidgetsFromExtensions(this.props.options.item).map((widget) => {
-                if (widget.getBadge == null) {
-                    return Promise.resolve({badge: null, widget});
-                } else {
-                    return widget.getBadge(this.props.options.item).then((badge) => ({badge, widget}));
-                }
-            }),
-        ).then((result) => {
-            const badges: IState['badges'] = {};
+    updateBadges(shouldUpdate: (widget: IArticleSideWidget) => boolean = () => true): void {
+        const {item, fieldsData} = this.props.options;
 
-            for (const {widget, badge} of result) {
-                badges[widget._id] = badge;
+        Promise.all(
+            getWidgetsFromExtensions(item).filter(shouldUpdate).map((widget) => {
+                const request = (this.latestRequests[widget._id] ?? 0) + 1;
+
+                this.latestRequests[widget._id] = request;
+
+                return (widget.getBadge?.(item, fieldsData) ?? Promise.resolve(null))
+                    // one widget failing must not take the badges of the others with it
+                    .catch((): null => null)
+                    .then((badge) => ({badge, widgetId: widget._id, request}));
+            }),
+        ).then((results) => {
+            if (this.unmounted) {
+                return;
             }
 
-            this.setState({badges});
+            this.setState((state) => {
+                const badges = {...state.badges};
+
+                for (const {badge, widgetId, request} of results) {
+                    // a slower, older request must not overwrite a newer answer
+                    if (request === this.latestRequests[widgetId]) {
+                        badges[widgetId] = badge;
+                    }
+                }
+
+                return {badges};
+            });
         });
+    }
+
+    componentDidMount(): void {
+        this.updateBadges();
+    }
+
+    componentDidUpdate(prevProps: IProps): void {
+        const prev = prevProps.options;
+        const next = this.props.options;
+
+        if (prev.item._etag !== next.item._etag) {
+            this.updateBadges();
+        } else if (prev.item !== next.item || prev.fieldsData !== next.fieldsData) {
+            this.updateLiveBadgesDebounced();
+        }
+    }
+
+    componentWillUnmount(): void {
+        this.unmounted = true;
+        this.updateLiveBadgesDebounced.cancel();
     }
 
     /**

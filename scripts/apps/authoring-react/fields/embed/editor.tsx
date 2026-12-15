@@ -27,7 +27,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
 
     render() {
         const Container = this.props.container;
-        const {readOnly} = this.props;
+        const readOnly = this.props.readOnly || this.props.config?.readOnly === true;
 
         const embedObj = this.props.value ?? {embed: '', description: ''};
 
@@ -105,7 +105,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
                     }}
                     className="authoring-field-box"
                     data-test-id="embed-code"
-                    placeholder={gettext('Embed code')}
+                    placeholder={readOnly ? undefined : gettext('Embed code')}
                     readOnly={readOnly}
                 />
 
@@ -122,7 +122,7 @@ export class Editor extends React.PureComponent<IProps, IState> {
                     className="authoring-field-box"
                     data-test-id="embed-description"
                     rows={1}
-                    placeholder={gettext('Description')}
+                    placeholder={readOnly ? undefined : gettext('Description')}
                     readOnly={readOnly}
                 />
 

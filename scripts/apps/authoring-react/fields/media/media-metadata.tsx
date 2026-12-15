@@ -1,4 +1,3 @@
-import {SpacerBlock} from 'core/ui/components/Spacer';
 import {gettext} from 'core/utils';
 import React from 'react';
 import {IArticle} from 'superdesk-api';
@@ -63,8 +62,7 @@ export class MediaMetadata extends React.PureComponent<IProps> {
                 {
                     metadataValues.map(({label, value}, i) => (
                         <div key={i}>
-                            <span className="field--media--metadata-label">{label}</span>
-                            <SpacerBlock h gap="8" />
+                            <span className="field--media--metadata-label me-1">{label}</span>
                             {value}
                         </div>
                     ))

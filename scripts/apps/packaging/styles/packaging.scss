@@ -170,8 +170,8 @@
         }
 
         .toggle-box h6 {
-            background: var(--sd-editor-colour__main-bg);
-            color: var(--sd-editor-colour__txt)
+            background: var(--sd-editor-color-surface-main);
+            color: var(--sd-editor-color-text-default)
         }
 
         .package-header {
@@ -186,11 +186,11 @@
             }
 
             input, textarea {
-                border: 1px solid var(--sd-editor-colour__controls-border);
+                border: 1px solid var(--sd-editor-color-line-light);
                 transition: all ease 0.2s;
                 border-radius: var(--radius-sm);
                 background-color: transparent;
-                color: var(--sd-editor-colour__txt);
+                color: var(--sd-editor-color-text-default);
                 &:focus {
                     border-color: var(--color-interactive-default) !important;
                     box-shadow: 0 0 0 3px var(--color-interactive-translucent-strong);

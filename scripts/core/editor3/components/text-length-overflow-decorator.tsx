@@ -100,14 +100,14 @@ export function getTextLimitHighlightDecorator(hardLimit: number, softLimit?: nu
     const decorators = [
         {
             strategy: strategyForHardLimit,
-            component: (props) => <Component {...props} color="var(--sd-editor-colour__hard-limit)" />,
+            component: (props) => <Component {...props} color="var(--sd-editor-color-text-limit-hard)" />,
         },
     ];
 
     if (typeof softLimit === 'number') {
         decorators.push({
             strategy: strategyForSoftLimit,
-            component: (props) => <Component {...props} color="var(--sd-editor-colour__soft-limit)" />,
+            component: (props) => <Component {...props} color="var(--sd-editor-color-text-limit-soft)" />,
         });
     }
 

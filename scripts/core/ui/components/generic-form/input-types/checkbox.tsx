@@ -1,7 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import {IInputType} from '../interfaces/input-types';
-import {Checkbox} from '../../Form';
+import {Checkbox} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 
 export class CheckboxInput extends React.Component<IInputType<boolean>> {
@@ -26,10 +26,10 @@ export class CheckboxInput extends React.Component<IInputType<boolean>> {
                 }
             >
                 <Checkbox
-                    value={this.props.value}
-                    label={this.props.formField.label}
-                    onChange={(field, value) => {
-                        this.props.onChange(value === true);
+                    checked={this.props.value === true}
+                    label={{text: this.props.formField.label}}
+                    onChange={(value) => {
+                        this.props.onChange(value);
                     }}
                     readOnly={this.props.disabled}
                 />

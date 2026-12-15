@@ -2,7 +2,6 @@ import React from 'react';
 import {IconButton, Input} from 'superdesk-ui-framework/react';
 import {IArticle} from 'superdesk-api';
 import {gettext} from 'core/utils';
-import {Spacer, SpacerBlock} from 'core/ui/components/Spacer';
 import {getNoValueLabel} from '../constants';
 import {MediaMetadata} from '../media-metadata';
 import {noop} from 'lodash';
@@ -119,27 +118,25 @@ export class MediaCarousel extends React.PureComponent<IProps, IState> {
         const noValueLabel = getNoValueLabel();
 
         const title = (
-            <Spacer v gap="8" noWrap>
+            <div className="d-flex flex-col items-start gap-1 text-start">
                 <div>
-                    <span className="field--media--metadata-label">
+                    <span className="field--media--metadata-label me-1">
                         {gettext('Title:')}
                     </span>
-                    <SpacerBlock h gap="8" />
                     <span>{item.headline ?? noValueLabel}</span>
                 </div>
 
                 {
                     readOnly && ( // when read-only, description input won't be visible
                         <div>
-                            <span className="field--media--metadata-label">
+                            <span className="field--media--metadata-label me-1">
                                 {gettext('Description:')}
                             </span>
-                            <SpacerBlock h gap="8" />
                             <span>{item.description_text ?? noValueLabel}</span>
                         </div>
                     )
                 }
-            </Spacer>
+            </div>
         );
 
         const removeButton = (
@@ -165,7 +162,7 @@ export class MediaCarousel extends React.PureComponent<IProps, IState> {
         );
 
         const paginationBar = maxItemsAllowed < 2 ? null : (
-            <Spacer h gap="16" justifyContent="space-between" noWrap>
+            <div className="d-flex items-center justify-between gap-2">
                 <div>
                     <IconButton
                         ariaValue={gettext('Previous')}
@@ -175,7 +172,7 @@ export class MediaCarousel extends React.PureComponent<IProps, IState> {
                 </div>
 
                 <div>
-                    <span style={{opacity: 0.5}}>
+                    <span className="opacity-50">
                         {(currentPage + 1)} / {pagesTotal}
                     </span>
                 </div>
@@ -187,7 +184,7 @@ export class MediaCarousel extends React.PureComponent<IProps, IState> {
                         onClick={this.next}
                     />
                 </div>
-            </Spacer>
+            </div>
         );
 
         const titleInput = !readOnly && showTitleInput

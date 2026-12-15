@@ -38,19 +38,19 @@ export class AssignmentsComponent extends React.Component<IProps, IState> {
     private assignmentStages: Array<IAssignmentStage> = [
         {
             name: gettext('To Do'),
-            color: '#c4170b',
+            color: 'var(--color-alert-default)',
             code: 'assigned',
             states: ['assigned', 'submitted'],
         },
         {
             name: gettext('In Progress'),
-            color: '#d17d00',
+            color: 'var(--color-warning-default)',
             code: 'in_progress',
             states: ['in_progress'],
         },
         {
             name: gettext('Completed'),
-            color: '#74a838',
+            color: 'var(--color-success-default)',
             code: 'completed',
             states: ['completed', 'cancelled'],
         },
@@ -140,6 +140,7 @@ export class AssignmentsComponent extends React.Component<IProps, IState> {
         let dataSet = {
             data: [],
             backgroundColor: [],
+            borderColor: 'transparent',
         };
 
         this.assignmentStages.map((item: IAssignmentStage) => {

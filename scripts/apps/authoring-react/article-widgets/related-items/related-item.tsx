@@ -44,16 +44,8 @@ export class RelatedItem extends React.PureComponent<IProps> {
                 data-test-id="related-item"
                 data-test-value={item.slugline ?? item.headline}
             >
-                <div className="boxed-list__item-media" onClick={onClick}>
-                    <TypeIcon
-                        type={item.type}
-                        highlight={item.highlight}
-                        contentProfileId={item.profile}
-                    />
-                </div>
-
                 <div
-                    className="boxed-list__item-content"
+                    className="boxed-list__item-content ps-0"
                     data-test-id="related-item-content"
                     role="button"
                     tabIndex={0}
@@ -67,7 +59,22 @@ export class RelatedItem extends React.PureComponent<IProps> {
                         }
                     }}
                 >
+                    <div className="boxed-list__item-content-row">
+                        <span className="sd-text__date-time sd-text__date-time--small">
+                            <TimeElem date={item.versioncreated} />
+                        </span>
+                    </div>
+
                     <div className="boxed-list__item-content-row boxed-list__item-content-row--fixed">
+                        {/* the row aligns on baselines, and an svg has none: centre it on the slugline */}
+                        <span className="d-flex self-center me-1">
+                            <TypeIcon
+                                type={item.type}
+                                highlight={item.highlight}
+                                contentProfileId={item.profile}
+                            />
+                        </span>
+
                         {badge}
 
                         <span
@@ -77,14 +84,10 @@ export class RelatedItem extends React.PureComponent<IProps> {
                         >
                             {item.slugline}
                         </span>
-
-                        <span className="sd-text__date-time sd-text__date-time--small ml-auto">
-                            <TimeElem date={item.versioncreated} />
-                        </span>
                     </div>
 
                     <div className="boxed-list__item-content-row">
-                        <span>{item.headline || item.type}</span>
+                        <span className="text-sm">{item.headline || item.type}</span>
                     </div>
 
                     {
@@ -119,11 +122,11 @@ export class RelatedItem extends React.PureComponent<IProps> {
 
                     {
                         deskName == null && stageName == null ? null : (
-                            <div className="boxed-list__item-content-row">
+                            <div className="boxed-list__item-content-row flex-col gap-0-5 mt-2">
                                 {
                                     deskName == null ? null : (
-                                        <span data-test-id="related-item-desk">
-                                            <span className="sd-text__italic">{gettext('desk:')} </span>
+                                        <span className="compound-text" data-test-id="related-item-desk">
+                                            <span className="compound-text__label">{gettext('desk:')} </span>
                                             {deskName}
                                         </span>
                                     )
@@ -131,8 +134,8 @@ export class RelatedItem extends React.PureComponent<IProps> {
 
                                 {
                                     stageName == null ? null : (
-                                        <span className="ml-auto" data-test-id="related-item-stage">
-                                            <span className="sd-text__italic">{gettext('stage:')} </span>
+                                        <span className="compound-text" data-test-id="related-item-stage">
+                                            <span className="compound-text__label">{gettext('stage:')} </span>
                                             {stageName}
                                         </span>
                                     )
@@ -143,9 +146,9 @@ export class RelatedItem extends React.PureComponent<IProps> {
 
                     {
                         genres.length < 1 ? null : (
-                            <div className="boxed-list__item-content-row">
-                                <span>
-                                    <span className="sd-text__italic">{gettext('genre:')} </span>
+                            <div className="boxed-list__item-content-row mt-0-5">
+                                <span className="compound-text">
+                                    <span className="compound-text__label">{gettext('genre:')} </span>
                                     {genres}
                                 </span>
                             </div>

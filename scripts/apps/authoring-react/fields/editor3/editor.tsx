@@ -1,4 +1,5 @@
 import * as React from 'react';
+import classNames from 'classnames';
 import {
     IArticle,
     IAttachmentsValueOperational,
@@ -39,7 +40,6 @@ import {getAutocompleteSuggestions} from 'core/helpers/editor';
 import {EditorState} from 'draft-js';
 import {Select, Option, IconV2} from 'superdesk-ui-framework/react';
 import {appendText} from 'core/editor3/helpers/draftInsertEntity';
-import {SpacerBlock} from 'core/ui/components/Spacer';
 import {canAddArticleEmbed} from 'core/editor3/components/article-embed/can-add-article-embed';
 import {TextStatistics} from '../../../authoring/authoring/components/text-statistics';
 import {ATTACHMENTS_FIELD_ID} from '../attachments';
@@ -423,6 +423,23 @@ export class Editor extends React.PureComponent<IProps, IState> {
 
         const HelperComponent = this.props.config.helperComponent;
 
+        const editor = (
+            <Editor3
+                expandable={this.props.config.expandable}
+                uiTheme={this.props.uiTheme}
+                scrollContainer=".sd-editor-content__main-container"
+                singleLine={config.singleLine ?? false}
+                cleanPastedHtml={config.cleanPastedHtml ?? false}
+                autocompleteSuggestions={this.state.autocompleteSuggestions}
+                canAddArticleEmbed={(srcId: string) => canAddArticleEmbed(srcId, this.props.item._id)}
+            />
+        );
+
+        const editorWrapperClassName = classNames({
+            'sd-input-style': this.props.config.compact ?? false,
+            'mt-2': options != null, // clear of the vocabulary select above
+        });
+
         return (
             <Container
                 // undefined when empty, so consumers can lay out around its absence
@@ -444,47 +461,38 @@ export class Editor extends React.PureComponent<IProps, IState> {
                     <ReactContextForEditor3.Provider value={store}>
                         {
                             options != null && (
-                                <>
-                                    <Select
-                                        value=""
-                                        onChange={(value) => {
-                                            const editorState: EditorState = this.props.value.store
-                                                .getState().editorState;
+                                <Select
+                                    value=""
+                                    onChange={(value) => {
+                                        const editorState: EditorState = this.props.value.store
+                                            .getState().editorState;
 
-                                            this.props.value.store.dispatch(
-                                                changeEditorState(appendText(value as string, editorState)),
-                                            );
-                                        }}
-                                        label=""
-                                        labelHidden
-                                    >
-                                        <Option value="" />
-                                        {
-                                            options.map((vocabularyItem, i) => (
-                                                <Option key={i} value={vocabularyItem.value}>
-                                                    {vocabularyItem.value}
-                                                </Option>
-                                            ))
-                                        }
-                                    </Select>
-                                    <SpacerBlock v gap="16" />
-                                </>
+                                        this.props.value.store.dispatch(
+                                            changeEditorState(appendText(value as string, editorState)),
+                                        );
+                                    }}
+                                    label=""
+                                    labelHidden
+                                >
+                                    <Option value="" />
+                                    {
+                                        options.map((vocabularyItem, i) => (
+                                            <Option key={i} value={vocabularyItem.value}>
+                                                {vocabularyItem.value}
+                                            </Option>
+                                        ))
+                                    }
+                                </Select>
                             )
                         }
 
                         <div
-                            className={this.props.config.compact ?? false ? 'sd-input-style' : undefined}
+                            className={editorWrapperClassName === '' ? undefined : editorWrapperClassName}
+                            // no box of its own when there is no class, so it does not affect the layout
+                            style={editorWrapperClassName === '' ? {display: 'contents'} : undefined}
                             data-editor3-subscribed={this.state.subscribed}
                         >
-                            <Editor3
-                                expandable={this.props.config.expandable}
-                                uiTheme={this.props.uiTheme}
-                                scrollContainer=".sd-editor-content__main-container"
-                                singleLine={config.singleLine ?? false}
-                                cleanPastedHtml={config.cleanPastedHtml ?? false}
-                                autocompleteSuggestions={this.state.autocompleteSuggestions}
-                                canAddArticleEmbed={(srcId: string) => canAddArticleEmbed(srcId, this.props.item._id)}
-                            />
+                            {editor}
                         </div>
                     </ReactContextForEditor3.Provider>
                 </Provider>

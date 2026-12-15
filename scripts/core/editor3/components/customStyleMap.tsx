@@ -37,15 +37,15 @@ export const customStyleMap = {
     },
 
     COMMENT: {
-        backgroundColor: 'var(--sd-editor-colour__comment-bg)',
+        backgroundColor: 'var(--sd-editor-color-comment-bg)',
     },
 
     COMMENT_SELECTED: {
-        backgroundColor: 'var(--sd-editor-colour__comment-bg)',
+        backgroundColor: 'var(--sd-editor-color-comment-bg)',
     },
 
     ANNOTATION: {
-        borderBlockEnd: '4px solid var(--sd-editor-colour__annotation)',
+        borderBlockEnd: '4px solid var(--sd-editor-color-annotation-underline)',
     },
 
     ANNOTATION_SELECTED: {

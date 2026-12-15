@@ -7,9 +7,10 @@ import {gettext} from 'core/utils';
 import {AuthoringWorkspaceService} from 'apps/authoring/authoring/services/AuthoringWorkspaceService';
 import {appConfig} from 'appConfig';
 import {reactToAngular1} from 'superdesk-ui-framework';
-import {Spinner, IconPicker} from 'superdesk-ui-framework/react';
+import {Spinner, IconPicker, NoResults} from 'superdesk-ui-framework/react';
 import {iconComponent, iconV2Component} from './icon-components';
 import {DatePickerWrapper} from './components/DatePickerWrapper';
+import {EmptyStateAngular} from './components/empty-state-angular';
 import {VideoComponent} from './components/video';
 import {TextAreaInput} from './components/Form';
 import {PlainTextEditor} from './components/PlainTextEditor/PlainTextEditor';
@@ -787,6 +788,34 @@ export function FileiconFilter() {
     };
 }
 
+/**
+ * Sprite icon for an attachment's mimetype. `FileiconFilter` returns icon font names that have no
+ * sprite equivalent, so every file showed the generic icon. The sprite has no per-format icons
+ * (PDF, Word), so formats are grouped by kind; the filename still shows the extension.
+ */
+export function attachmentIcon(mimetype: string | null | undefined): string {
+    const type = (mimetype ?? '').toLowerCase();
+
+    if (type.startsWith('image/')) {
+        return 'image';
+    } else if (type.startsWith('video/')) {
+        return 'video';
+    } else if (type.startsWith('audio/')) {
+        return 'audio-lines';
+    } else if (['spreadsheet', 'excel', 'csv'].some((key) => type.includes(key))) {
+        return 'sheet';
+    } else if (['zip', 'compressed', 'x-tar', 'gzip', 'x-rar', 'x-7z'].some((key) => type.includes(key))) {
+        return 'archive';
+    } else if (
+        type.startsWith('text/')
+        || ['pdf', 'msword', 'wordprocessing', 'opendocument.text', 'rtf'].some((key) => type.includes(key))
+    ) {
+        return 'file-text';
+    }
+
+    return 'file';
+}
+
 export function FilesizeFilter() {
     const KB = Math.pow(2, 10);
     const MB = KB * KB;
@@ -1405,6 +1434,22 @@ export default angular.module('superdesk.core.ui', [
         reactToAngular1(
             IconPicker,
             ['value', 'onChange'],
+        ),
+    )
+
+    // the same empty states authoring-react renders, so a widget looks alike in both authoring versions:
+    // EmptyState where nothing exists yet, NoResults where a search or list came back empty
+    .component('sdEmptyState',
+        reactToAngular1(
+            EmptyStateAngular,
+            ['heading', 'description', 'illustration', 'size'],
+        ),
+    )
+
+    .component('sdNoResults',
+        reactToAngular1(
+            NoResults,
+            ['text', 'description', 'size', 'align'],
         ),
     )
 

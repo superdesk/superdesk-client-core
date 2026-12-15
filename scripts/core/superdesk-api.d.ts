@@ -397,7 +397,9 @@ declare module 'superdesk-api' {
     };
     export type IDatelineValueStorage = IDatelineValueOperational;
     export type IDatelineUserPreferences = never;
-    export interface IDatelineFieldConfig extends ICommonFieldConfig { }
+    export interface IDatelineFieldConfig extends ICommonFieldConfig {
+        hideDate?: boolean;
+    }
 
     // AUTHORING-REACT FIELD TYPES - time
 
@@ -794,6 +796,19 @@ declare module 'superdesk-api' {
         body: JSX.Element;
         footer?: JSX.Element;
 
+        /**
+         * Shown instead of `body` when set, filling the widget's content area and centred in it.
+         * For an `EmptyState` where nothing exists yet; a search with no results keeps its
+         * `NoResults` in the body, under the search field.
+         */
+        empty?: JSX.Element;
+
+        /**
+         * Stretches the body to the full height of the content area, so a body-wide target (a
+         * drop zone, say) covers the space below short content too.
+         */
+        bodyFill?: boolean;
+
         // only works react based authoring
         background?: 'base' | 'muted' | 'subdued'; // default is 'muted'
         bodyPadding?: 'none' | 'small' | 'medium'; // default is 'medium'
@@ -921,9 +936,20 @@ declare module 'superdesk-api' {
         buttonType?: 'default' | 'primary' | 'highlight' | 'success' | 'warning' | 'alert';
 
         /**
-         * Up to 2 symbols
+         * Up to 2 symbols.
+         *
+         * authoring-react asks when the item is opened and after each save. `fieldsData` holds
+         * the values of fields in the content profile, which reach `item` only on save. Angular
+         * authoring asks once and passes no `fieldsData`.
          */
-        getBadge?: (item: IArticle) => Promise<string | null>;
+        getBadge?: (item: IArticle, fieldsData?: IFieldsData) => Promise<string | null>;
+
+        /**
+         * Also asks `getBadge` again while the user is editing, after each pause in typing. Only
+         * set it when the badge depends on unsaved changes and needs no server request.
+         * Only works in authoring-react.
+         */
+        refreshBadgeWhileEditing?: boolean;
     }
 
     export type IComment = {
@@ -4238,13 +4264,13 @@ declare module 'superdesk-api' {
         getVocabularyItems(vocabularyId: string): Array<IVocabularyItem>;
 
         uiTheme?: {
-            /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
+            /** @deprecated Holds `var(--sd-editor-color-text-default)`; use the CSS variable directly. */
             textColor: string;
 
-            /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
+            /** @deprecated Holds `var(--sd-editor-color-surface-main)`; use the CSS variable directly. */
             backgroundColor: string;
 
-            /** @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly. */
+            /** @deprecated Holds `var(--sd-editor-color-surface-subdued)`; use the CSS variable directly. */
             backgroundColorSecondary: string;
 
             fontSize: string;
@@ -4274,16 +4300,16 @@ declare module 'superdesk-api' {
     }
 
     export interface IAuthoringSectionTheme {
-        /** @deprecated Holds `var(--sd-editor-colour__main-bg)`; use the CSS variable directly. */
+        /** @deprecated Holds `var(--sd-editor-color-surface-main)`; use the CSS variable directly. */
         backgroundColor: string;
 
         /**
          * Used where some UI components, for example toolbars, need to stand out from the background.
-         * @deprecated Holds `var(--sd-editor-colour__controls-bg)`; use the CSS variable directly.
+         * @deprecated Holds `var(--sd-editor-color-surface-subdued)`; use the CSS variable directly.
          */
         backgroundColorSecondary: string;
 
-        /** @deprecated Holds `var(--sd-editor-colour__txt)`; use the CSS variable directly. */
+        /** @deprecated Holds `var(--sd-editor-color-text-default)`; use the CSS variable directly. */
         textColor: string;
         fontFamily: string;
 

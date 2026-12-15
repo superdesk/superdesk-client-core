@@ -3,7 +3,20 @@ import {showModal} from '@sourcefabric/common';
 import {IAttachment} from 'superdesk-api';
 import {attachmentsApi} from './attachmentsService';
 import {gettext} from 'core/utils';
-import {Button, ButtonGroup, Input, Modal, Spacer, Switch, IconV2} from 'superdesk-ui-framework/react';
+import {attachmentIcon, filesize} from 'core/ui/ui';
+import {notify} from 'core/notify/notify';
+import {
+    Button,
+    ButtonGroup,
+    FormGroupItem,
+    FormGroupV2,
+    FormLayout,
+    IconButton,
+    IconV2,
+    Input,
+    Modal,
+    Switch,
+} from 'superdesk-ui-framework/react';
 import {noop} from 'lodash';
 
 interface IProps {
@@ -13,6 +26,8 @@ interface IProps {
 }
 
 interface IUploadItem {
+    // stable across removals; two picked files can share a name
+    id: number;
     file: File;
     meta: {
         title: string;
@@ -27,13 +42,18 @@ interface IState {
     items: Array<IUploadItem>;
 }
 
+function isComplete(item: IUploadItem): boolean {
+    return item.meta.title.trim().length > 0 && item.meta.description.trim().length > 0;
+}
+
 export class UploadAttachmentsModal extends React.PureComponent<IProps, IState> {
     constructor(props: IProps) {
         super(props);
 
         this.state = {
             saving: false,
-            items: this.props.files.map((file) => ({
+            items: this.props.files.map((file, index) => ({
+                id: index,
                 file: file,
                 meta: {
                     title: '',
@@ -45,199 +65,190 @@ export class UploadAttachmentsModal extends React.PureComponent<IProps, IState> 
         };
 
         this.save = this.save.bind(this);
-        this.uploadFile = this.uploadFile.bind(this);
     }
 
-    uploadFile(item: IUploadItem, index: number) {
+    updateItem(id: number, update: (item: IUploadItem) => IUploadItem) {
+        this.setState((prevState) => ({
+            items: prevState.items.map((item) => item.id === id ? update(item) : item),
+        }));
+    }
+
+    updateItemMeta<K extends keyof IUploadItem['meta']>(id: number, field: K, value: IUploadItem['meta'][K]) {
+        this.updateItem(id, (item) => ({...item, meta: {...item.meta, [field]: value}}));
+    }
+
+    uploadFile(item: IUploadItem): Promise<IAttachment> {
         return attachmentsApi.upload(
             {
                 title: item.meta.title,
                 description: item.meta.description,
                 internal: item.meta.internal,
-            },
+            } as IAttachment,
             item.file,
             (progress) => {
-                this.updateItemProgress(
-                    index,
-                    (progress.loaded / progress.total) * 100.0,
-                );
+                if (progress.lengthComputable) {
+                    const percent = (progress.loaded / progress.total) * 100;
+
+                    this.updateItem(item.id, (_item) => ({..._item, progress: percent}));
+                }
             },
         );
     }
 
-    updateItemProgress(index, progress) {
-        this.setState((prevState: IState) => {
-            const items = [...prevState.items];
-
-            items[index].progress = progress;
-
-            return {items: items};
-        });
-    }
-
-    updateItemMeta<K extends keyof IUploadItem['meta']>(index: number, field: K, value: IUploadItem['meta'][K]) {
-        this.setState((prevState: IState) => {
-            const items: Array<IUploadItem> = [...prevState.items];
-
-            items[index].meta[field] = value;
-
-            return {items: items};
-        });
-    }
-
     save() {
         this.setState({saving: true});
-        return Promise.all(this.state.items.map(this.uploadFile))
-            .then((items) => {
-                this.props.onUploaded(items);
+
+        Promise.all(this.state.items.map((item) => this.uploadFile(item)))
+            .then((attachments) => {
+                this.props.onUploaded(attachments);
                 this.props.closeModal();
+            })
+            .catch(() => {
+                notify.error(gettext('The files could not be uploaded. Please try again.'));
+                this.setState((prevState) => ({
+                    saving: false,
+                    items: prevState.items.map((item) => ({...item, progress: 0})),
+                }));
             });
     }
 
-    cancelItem(index) {
-        this.setState((prevState: IState) => {
-            const items = {...prevState.items};
+    removeItem(id: number) {
+        const items = this.state.items.filter((item) => item.id !== id);
 
-            items.splice(index, 1);
-
-            return {items: items};
-        });
-    }
-
-    disableUploadButton() {
-        if (this.state.items[0] != null && this.state.items[0].meta.title && this.state.items[0].meta.description) {
-            return false;
+        if (items.length === 0) {
+            this.props.closeModal();
+        } else {
+            this.setState({items});
         }
-        return true;
     }
 
     render() {
-        const ulClass = 'upload-thumbs flex-grid flex-grid--boxed flex-grid--wrap-items flex-grid--small-4';
+        const {saving, items} = this.state;
+        const canUpload = !saving && items.length > 0 && items.every(isComplete);
 
         return (
             <Modal
                 visible
                 size="x-large"
                 position="center"
-                onHide={this.state.saving ? noop : this.props.closeModal}
+                onHide={saving ? noop : this.props.closeModal}
                 headerTemplate={gettext('Attach files')}
                 data-test-id="attach-files-modal"
-                footerTemplate={
-                    (
-                        <Spacer h gap="8" alignItems="center" justifyContent="end" noGrow>
-                            <span className="pull-left">{gettext('* fields are required')}</span>
-                            <ButtonGroup>
-                                <Button
-                                    text={gettext('Cancel')}
-                                    type="default"
-                                    onClick={this.props.closeModal}
-                                    disabled={this.state.saving}
-                                    data-test-id="cancel"
-                                />
-                                <Button
-                                    text={gettext('Upload')}
-                                    type="primary"
-                                    onClick={this.save}
-                                    disabled={this.disableUploadButton()}
-                                    data-test-id="upload"
-                                />
-                            </ButtonGroup>
-                        </Spacer>
-                    )
-                }
-            >
-                <form className="attachmentsForm upload-media">
-                    <div className="upload-edit">
-                        <ul className={ulClass}>
-                            {this.state.items.map((item, index) => (
-                                <li
-                                    className="flex-grid__item shadow--z3 sd-card"
-                                    key={item.file.name}
-                                    data-test-id="upload-attachment"
-                                    data-test-value={item.file.name}
-                                >
-                                    <div className="thumb sd-card__thumbnail" data-test-id="file-preview">
-                                        <div className="holder"><IconV2 name="file-text" size="medium" /></div>
-                                        <span
-                                            className="remove"
-                                            onClick={() => this.cancelItem(index)}
-                                            data-test-id="remove-file"
-                                        >
-                                            <IconV2 name="x" />
-                                        </span>
-                                    </div>
-                                    <div className="sd-card__content">
-                                        {item.progress === 0 ? null : (
-                                            <div className="upload-progress">
-                                                <div className="bar" style={{width: item.progress + '%'}} />
-                                            </div>
-                                        )}
-                                        <div className="other-info">
-                                            <div className="form__row">
-                                                <Switch
-                                                    label={{content: gettext('Internal'), hidden: true}}
-                                                    value={item.meta.internal}
-                                                    onChange={(value) => {
-                                                        this.updateItemMeta(index, 'internal', value);
-                                                    }}
-                                                    disabled={this.state.saving}
-                                                />
-                                            </div>
-                                            <div className="form__row">
-                                                <Input
-                                                    type="text"
-                                                    label={gettext('Title')}
-                                                    required={true}
-                                                    value={item.meta.title}
-                                                    onChange={(value) => {
-                                                        this.updateItemMeta(index, 'title', value);
-                                                    }}
-                                                    disabled={this.state.saving}
-                                                    data-test-id="title"
-                                                />
-                                            </div>
-                                            <div className="form__row">
-                                                <Input
-                                                    type="text"
-                                                    label={gettext('Description')}
-                                                    required={true}
-                                                    value={item.meta.description}
-                                                    onChange={(value) => {
-                                                        this.updateItemMeta(index, 'description', value);
-                                                    }}
-                                                    disabled={this.state.saving}
-                                                    data-test-id="description"
-                                                />
-                                            </div>
-                                            <div className="form__row">
-                                                <Input
-                                                    type="text"
-                                                    label={gettext('File Name')}
-                                                    required={true}
-                                                    value={item.file.name}
-                                                    onChange={() => false}
-                                                    disabled={true}
-                                                    data-test-id="filename"
-                                                />
-                                            </div>
-                                            <div className="form__row">
-                                                <Input
-                                                    type="text"
-                                                    label={gettext('File Size')}
-                                                    required={true}
-                                                    value={item.file.size.toString()}
-                                                    onChange={() => false}
-                                                    disabled={true}
-                                                    data-test-id="filesize"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                footerTemplate={(
+                    <div className="d-flex items-center justify-between gap-2 flex-grow">
+                        <span className="sd-text--muted">{gettext('* fields are required')}</span>
+                        <ButtonGroup align="end">
+                            <Button
+                                text={gettext('Cancel')}
+                                type="default"
+                                onClick={this.props.closeModal}
+                                disabled={saving}
+                                data-test-id="cancel"
+                            />
+                            <Button
+                                text={gettext('Upload')}
+                                type="primary"
+                                onClick={this.save}
+                                disabled={!canUpload}
+                                isLoading={saving}
+                                data-test-id="upload"
+                            />
+                        </ButtonGroup>
                     </div>
-                </form>
+                )}
+            >
+                <ul className="upload-attachments">
+                    {items.map((item) => (
+                        <li
+                            key={item.id}
+                            className="upload-attachments__card"
+                            data-test-id="upload-attachment"
+                            data-test-value={item.file.name}
+                        >
+                            <div className="upload-attachments__media" data-test-id="file-preview">
+                                <IconV2 name={attachmentIcon(item.file.type)} size="large" />
+                                <span
+                                    className="upload-attachments__filename"
+                                    title={item.file.name}
+                                    data-test-id="filename"
+                                >
+                                    {item.file.name}
+                                </span>
+                                <span className="upload-attachments__filesize" data-test-id="filesize">
+                                    {filesize(item.file.size)}
+                                </span>
+                                <span className="upload-attachments__remove" data-test-id="remove-file">
+                                    <IconButton
+                                        iconV2="circle-x"
+                                        ariaValue={gettext('Remove {{name}}', {name: item.file.name})}
+                                        disabled={saving}
+                                        onClick={() => this.removeItem(item.id)}
+                                    />
+                                </span>
+                                {item.progress > 0 && (
+                                    <div
+                                        className="upload-attachments__progress"
+                                        role="progressbar"
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={Math.round(item.progress)}
+                                    >
+                                        <div
+                                            className="upload-attachments__progress-bar"
+                                            style={{width: `${item.progress}%`}}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            <div className="upload-attachments__body">
+                                <FormLayout spaces="compact">
+                                    <FormGroupV2>
+                                        <FormGroupItem>
+                                            <Input
+                                                type="text"
+                                                label={gettext('Title')}
+                                                required={true}
+                                                value={item.meta.title}
+                                                onChange={(value) => {
+                                                    this.updateItemMeta(item.id, 'title', value);
+                                                }}
+                                                disabled={saving}
+                                                data-test-id="title"
+                                            />
+                                        </FormGroupItem>
+                                    </FormGroupV2>
+                                    <FormGroupV2>
+                                        <FormGroupItem>
+                                            <Input
+                                                type="text"
+                                                label={gettext('Description')}
+                                                required={true}
+                                                value={item.meta.description}
+                                                onChange={(value) => {
+                                                    this.updateItemMeta(item.id, 'description', value);
+                                                }}
+                                                disabled={saving}
+                                                data-test-id="description"
+                                            />
+                                        </FormGroupItem>
+                                    </FormGroupV2>
+                                    <FormGroupV2>
+                                        <FormGroupItem>
+                                            <Switch
+                                                label={{content: gettext('Internal')}}
+                                                value={item.meta.internal}
+                                                onChange={(value) => {
+                                                    this.updateItemMeta(item.id, 'internal', value);
+                                                }}
+                                                disabled={saving}
+                                            />
+                                        </FormGroupItem>
+                                    </FormGroupV2>
+                                </FormLayout>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
             </Modal>
         );
     }

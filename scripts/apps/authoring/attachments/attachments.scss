@@ -29,30 +29,107 @@
 
 			&.empty {
 				inset-block-end: 50%;
-
-				.round-box i.icon {
-					color: var(--color-primary-default);
-				}
-			}
-
-			.round-box {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				height: calc(var(--base-increment) * 10); // 80px
-				width: calc(var(--base-increment) * 10); // 80px
-				color: var(--color-text-subdued);
-				background-color: var(--color-surface-faded);
-				border-radius: var(--radius-full);
-				margin: 0 auto;
-			}
-
-			.subtext {
-				margin: var(--space-2) 0;
-				color: var(--color-text-subdued);
-				text-align: center;
-				font-size: var(--font-size-sm);
 			}
 		}
 	}
+}
+
+// the difference view colours the cell behind the item, so the item drops its own surface
+.boxed-list__item.attachments-list__item--plain {
+    --item-bg-color: transparent;
+    box-shadow: none;
+}
+
+// The list's drop target highlights a little outside the cards rather than on their edges. It grows
+// into the body's padding instead of padding itself, so the cards don't move when a drag starts.
+// The tint goes on the border element rather than a box-shadow ring, so the corner radius doesn't
+// have to grow with the offset; the cards are positioned and come later, so they paint above it.
+.sd-dropzone__drop-target.attachments-drop-target.sd-dropzone__drop-target--ondragover {
+    background-color: transparent;
+
+    .sd-dropzone__target-border {
+        inset: calc(var(--space-1) * -1);
+        border-radius: calc(var(--dropzone-radius) + var(--space-0-5));
+        background-color: var(--color-interactive-translucent-subtle);
+    }
+}
+
+// Attach files dialog: one card per picked file, the file on a media surface above its form
+.upload-attachments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.upload-attachments__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--color-item-bg-default);
+    box-shadow: var(--shadow-z2);
+}
+
+.upload-attachments__media {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-0-5);
+    min-height: 14rem;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-surface-media);
+    color: var(--color-text-ondark);
+    text-align: center;
+
+    > .sd-icon-v2 {
+        margin-block-end: var(--space-1);
+        opacity: 0.8;
+    }
+}
+
+.upload-attachments__filename {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.upload-attachments__filesize {
+    font-size: var(--text-size-xs);
+    opacity: 0.7;
+}
+
+.upload-attachments__remove {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
+
+    // the default icon button takes the page's text colour, which is dark in the light theme
+    .icn-btn {
+        color: var(--color-text-ondark);
+    }
+}
+
+.upload-attachments__progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 0.3rem;
+    background-color: lch(from var(--color-surface-media) calc(l + 15) c h);
+}
+
+.upload-attachments__progress-bar {
+    height: 100%;
+    background-color: var(--color-interactive-default);
+    transition: width 0.2s ease-out;
+}
+
+.upload-attachments__body {
+    padding: var(--space-2);
 }

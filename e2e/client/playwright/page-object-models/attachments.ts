@@ -140,10 +140,9 @@ export class AttachmentsPane {
         await card.getByTestId('description').fill(upload.description);
 
         if (upload.internal === true) {
-            // The Internal switch has no accessible name: its <label for> points at a
-            // <span role="checkbox">, and a span is not a labelable element, so the
-            // label never names it. There is one switch per card, so the role alone
-            // identifies it within the card.
+            // The Internal switch's <label for> points at a <span role="checkbox">, which
+            // is not a labelable element, so the label doesn't name it. There is one switch
+            // per card, so the role alone identifies it within the card.
             await card.getByRole('checkbox').click();
         }
     }

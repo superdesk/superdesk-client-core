@@ -21,6 +21,7 @@ export class NumberComponent extends React.Component<IInputType<number>> {
                             'sd-input--invalid': this.props.issues.length > 0,
                             'sd-input--required': this.props.formField.required === true,
                             'sd-input--boxed': this.props.formField.component_parameters?.style?.boxed,
+                            'sd-input--readonly': this.props.disabled,
                         },
                     )
                 }
@@ -28,7 +29,7 @@ export class NumberComponent extends React.Component<IInputType<number>> {
                 <label className="sd-input__label">{this.props.formField.label}</label>
                 <input
                     type="number"
-                    disabled={this.props.disabled}
+                    readOnly={this.props.disabled}
                     value={valueWithDefaultValue}
                     onChange={(event) => this.props.onChange(parseFloat(event.target.value))}
                     className="sd-input__input"

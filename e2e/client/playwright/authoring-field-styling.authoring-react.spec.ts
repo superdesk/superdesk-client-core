@@ -253,7 +253,7 @@ test.describe('authoring-react field row widths', () => {
 
         const box = (await headline.boundingBox())!;
         const rowWidth = await headline.evaluate(
-            (el) => (el.parentElement!.parentElement as HTMLElement).getBoundingClientRect().width,
+            (el) => el.closest('.authoring-row')!.getBoundingClientRect().width,
         );
 
         expect(Math.round(box.width)).toBe(Math.round(rowWidth));
@@ -583,7 +583,7 @@ test.describe('authoring-react content field text', () => {
         const resolved = await body.evaluate((el) => {
             const probe = document.createElement('span');
 
-            probe.style.color = 'var(--sd-editor-colour__txt)';
+            probe.style.color = 'var(--sd-editor-color-text-default)';
             el.appendChild(probe);
 
             const value = window.getComputedStyle(probe).color;

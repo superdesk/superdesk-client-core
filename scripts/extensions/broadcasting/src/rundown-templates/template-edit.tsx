@@ -336,7 +336,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                         });
                                                     }
                                                 }}
-                                                disabled={this.props.readOnly}
+                                                readOnly={this.props.readOnly}
                                             />
 
                                             {
@@ -366,7 +366,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                                     autocreate_before_seconds: val,
                                                                 });
                                                             }}
-                                                            disabled={this.props.readOnly}
+                                                            readOnly={this.props.readOnly}
                                                         />
                                                     </Spacer>
                                                 )
@@ -390,7 +390,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                     title: val,
                                                 });
                                             }}
-                                            disabled={readOnly}
+                                            readOnly={readOnly}
                                             error={validationErrors.title ?? undefined}
                                         />
 
@@ -419,7 +419,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                                 },
                                                             });
                                                         }}
-                                                        disabled={readOnly}
+                                                        readOnly={readOnly}
                                                     />
                                                 </div>
 
@@ -439,7 +439,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                                 },
                                                             });
                                                         }}
-                                                        disabled={readOnly}
+                                                        readOnly={readOnly}
                                                     />
                                                 </div>
 
@@ -458,7 +458,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                                         label=""
                                                         labelHidden
                                                         inlineLabel
-                                                        disabled={readOnly}
+                                                        readOnly={readOnly}
                                                     >
                                                         {
                                                             dateFormatOptions.map((format) => (

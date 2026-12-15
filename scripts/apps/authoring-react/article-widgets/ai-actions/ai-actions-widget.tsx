@@ -251,27 +251,27 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         const canConfigure = sdApi.user.hasPrivilege('ai_studio');
 
         return (
-            <Spacer v gap="16" alignItems="center" noWrap>
+            // the framework's empty-state column: the empty state takes the height, the action sits under it
+            <div className="content-state--empty flex-grow gap-2">
                 <EmptyState
                     title={gettext('No AI actions available')}
                     description={canConfigure
                         ? gettext('Set up AI actions for this content profile in AI Studio.')
                         : gettext('Ask an administrator to set up AI actions.')
                     }
-                    illustration="2"
-                    size="small"
+                    illustration="3"
                 />
                 {canConfigure && (
                     <Button
                         text={gettext('Open AI Studio')}
                         style="hollow"
-                        size="small"
+                        expand
                         onClick={() => {
                             window.location.hash = AI_STUDIO_PATH;
                         }}
                     />
                 )}
-            </Spacer>
+            </div>
         );
     }
 
@@ -289,9 +289,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                     </Spacer>
                 );
             case 'ready':
-                return available.actions.length === 0
-                    ? this.renderEmptyState()
-                    : <AIActionList groups={groupActions(available.actions)} onOpen={this.openAction} />;
+                // an empty list goes to the layout's `empty` slot, see `render`
+                return <AIActionList groups={groupActions(available.actions)} onOpen={this.openAction} />;
         }
     }
 
@@ -355,6 +354,10 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
             <AuthoringWidgetLayout
                 header={this.renderHeading()}
                 body={this.renderListBody()}
+                empty={available.status === 'ready' && available.actions.length === 0
+                    ? this.renderEmptyState()
+                    : undefined
+                }
             />
         );
     }

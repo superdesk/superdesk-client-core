@@ -1,7 +1,7 @@
 /**
  * Editor themes shared by Angular authoring and authoring-react.
  * Colours come from the framework: a theme key maps to the `sd-editor--theme-<key>` class,
- * which sets the `--sd-editor-colour__*` tokens.
+ * which sets the `--sd-editor-color-*` tokens.
  */
 
 import {gettext} from 'core/utils';

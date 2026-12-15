@@ -119,13 +119,22 @@ $search-widget-preview-width: 440px;
         @include border-box();
         @include box-shadow(inset 1px 0 0 #dcdcdc);
         > header {
+            display: flex;
             border-block-end: 1px solid #dcdcdc;
-            padding: 0 15px;
+            padding-inline-end: 3.6rem;
+            .nav-tabs {
+                box-shadow: none;
+                flex-shrink: 1;
+                min-width: 0;
+            }
         }
         .close-preview {
             position: absolute;
-            inset-inline-end: 10px;
+            inset-inline-end: 8px;
             inset-block-start: 10px;
+            &.icn-btn--small {
+                inset-block-start: calc((var(--nav-height) - var(--icon-button-height-small)) / 2);
+            }
         }
         > .content-item-preview {
             position: absolute;
@@ -366,7 +375,7 @@ $search-widget-preview-width: 440px;
     }
 }
 
-.notification-label, .label-total {
+.notification-label {
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
@@ -386,9 +395,6 @@ $search-widget-preview-width: 440px;
     cursor: default;
 }
 
-.label-total {
-    background: var(--label-color-bg-default);
-}
 .refresh-box {
     display: flex;
     button {
@@ -428,22 +434,9 @@ $search-widget-preview-width: 440px;
         opacity: 1;
         
         
-        ul.nav {
-            height: 35px;
-            line-height: 35px;
+        .nav-tabs {
+            --nav-height: 3.5rem; // compact strip; content below starts at 70px
             background: inherit;
-            > li {
-                > button {
-                    height: 35px;
-                    line-height: 19px;
-                }
-            }
-        }
-        ul.nav.nav-tabs {
-            height: 35px;
-            line-height: 35px;
-            border-block-end: none;
-
         }
         .content-item-preview {
             .content-container, .metadata-view {
@@ -460,8 +453,7 @@ $search-widget-preview-width: 440px;
         .nav {
             display: none;
         }
-        ul.nav.nav-tabs {
-            display: flex;
+        .nav-tabs {
             border-block-start: 1px solid rgba(123,123,123,0.3);
             box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.1), 0 -1px 2px 0 rgba(0, 0, 0, 0.08);
         }

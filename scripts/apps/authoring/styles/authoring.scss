@@ -746,7 +746,7 @@ $authoring-toolbar-spacing: 10px;
     font-size: 12px;
     line-height: 1.1;
     font-style: italic;
-    color: var(--sd-editor-colour__txt);
+    color: var(--sd-editor-color-text-default);
     opacity: 0.74;
     text-align: end;
     overflow: hidden;
@@ -1456,7 +1456,7 @@ $authoring-toolbar-spacing: 10px;
     position: relative;
     padding: var(--space-1-5) var(--space-1-5) var(--space-2);
     border-radius: var(--radius-lg);
-    box-shadow: 0 1px 6px lch(0% 0 0 / 0.26), 0 0 1px lch(0% 0 0 / 0.1), 0 0 0 1px var(--sd-editor-colour__controls-border);
+    box-shadow: 0 1px 6px lch(0% 0 0 / 0.26), 0 0 1px lch(0% 0 0 / 0.1), 0 0 0 1px var(--sd-editor-color-line-light);
     transition: 0.3s linear box-shadow;
 
     .item-association--preview {
@@ -1466,7 +1466,7 @@ $authoring-toolbar-spacing: 10px;
         figcaption {
             padding-block: var(--space-1);
             min-height: 0;
-            border: 1px solid var(--sd-editor-colour__controls-border);
+            border: 1px solid var(--sd-editor-color-line-light);
             border-width: 1px 0 0 0;
         }
     }
@@ -1607,7 +1607,7 @@ $authoring-toolbar-spacing: 10px;
 
 
 .item-association {
-    border: 2px dashed var(--sd-editor-colour__controls-border);
+    border: 2px dashed var(--sd-editor-color-line-light);
     background-color:  var(--color-surface-muted-translucent);
     border-radius: var(--radius-lg);
     color: inherit;
@@ -1660,7 +1660,7 @@ $authoring-toolbar-spacing: 10px;
     }
 
     &--preview {
-        border: 1px solid var(--sd-editor-colour__controls-border);
+        border: 1px solid var(--sd-editor-color-line-light);
         border-width: 0 0 1px 0;
     }
     &--marg-b10 {
@@ -1688,7 +1688,7 @@ $authoring-toolbar-spacing: 10px;
         align-items: center;
         justify-content: center;
         margin-inline: auto;
-        color: var(--sd-editor-colour__txt);
+        color: var(--sd-editor-color-text-default);
         opacity: 0.7;
         padding-block: var(--space-2);
         max-width: 40ch;
@@ -1797,7 +1797,7 @@ feature-image {
     }
 }
 .media-item__item {
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--sd-editor-colour__controls-border);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--sd-editor-color-line-light);
     margin-block-end: 2rem;
     width: 100%;
     border-radius: var(--radius-md);

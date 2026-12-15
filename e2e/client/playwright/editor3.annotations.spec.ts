@@ -57,14 +57,14 @@ function getAnnotationPopup(page: Page): Locator {
 }
 
 /**
- * The underline is `var(--sd-editor-colour__adding)` (`highlightsConfig.ts`), defined per
+ * The underline is `var(--sd-editor-color-adding-text)` (`highlightsConfig.ts`), defined per
  * editor theme and resolving to an `lch()` value, so it is read from a probe inside the field.
  */
 function getAnnotationUnderlineColor(body: Locator): Promise<string> {
     return body.evaluate((element) => {
         const probe = document.createElement('span');
 
-        probe.style.borderBottom = '4px solid var(--sd-editor-colour__adding)';
+        probe.style.borderBottom = '4px solid var(--sd-editor-color-adding-text)';
         element.appendChild(probe);
 
         const color = window.getComputedStyle(probe).borderBottomColor;

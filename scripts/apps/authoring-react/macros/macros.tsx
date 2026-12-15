@@ -18,7 +18,7 @@ import {Button} from 'superdesk-ui-framework/react/components/Button';
 import {sdApi} from 'api';
 import {dispatchInternalEvent} from 'core/internal-events';
 import {generatePatch} from 'core/patch';
-import {Label, ToggleBox} from 'superdesk-ui-framework/react';
+import {EmptyState, Loader, NoResults, ToggleBox} from 'superdesk-ui-framework/react';
 import {Switch} from 'superdesk-ui-framework/react/components/Switch';
 import {omitFields} from '../data-layer';
 import {assertNever, nameof} from 'core/helpers/typescript-helpers';
@@ -39,6 +39,7 @@ const getLabel = () => gettext('Macros');
 
 interface IState {
     macros: Array<IMacro> | null;
+    failedToLoad?: boolean;
 
     // not-supported when there are no groups
     displayGrouped: boolean | 'not-supported';
@@ -250,7 +251,7 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
     }
 
     componentDidMount(): void {
-        if (this.props.initialState != null) {
+        if (this.props.initialState?.macros != null) {
             return;
         }
 
@@ -262,6 +263,8 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                 macros: frontendMacros,
                 displayGrouped: Object.keys(groupedMacros).length > 0,
             });
+        }).catch(() => {
+            this.setState({failedToLoad: true});
         });
     }
 
@@ -316,8 +319,36 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                             editMode={false}
                         />
                     )}
-                    body={(
-                        <Label text={gettext('No macros configured.')} />
+                    body={
+                        this.state.failedToLoad
+                            ? (
+                                <div data-test-id="macros-load-error">
+                                    <NoResults text={gettext('Macros could not be loaded.')} />
+                                </div>
+                            )
+                            : <Loader overlay />
+                    }
+                />
+            );
+        }
+
+        if (this.state.macros.length < 1) {
+            return (
+                <AuthoringWidgetLayout
+                    bodyClassName="authoring-widget__body"
+                    header={(
+                        <AuthoringWidgetHeading
+                            widgetId={MACROS_WIDGET_ID}
+                            widgetName={getLabel()}
+                            editMode={false}
+                        />
+                    )}
+                    body={<React.Fragment />}
+                    empty={(
+                        <EmptyState
+                            title={gettext('No macros configured.')}
+                            illustration="3"
+                        />
                     )}
                 />
             );
@@ -377,6 +408,8 @@ class MacrosWidget extends React.PureComponent<IArticleSideWidgetComponentType, 
                                                     key={i}
                                                     initiallyOpen={group.initiallyOpen}
                                                     title={group.groupName}
+                                                    circledChevron
+                                                    className={i === 0 ? 'mt-1-5' : undefined}
                                                 >
                                                     {group.macros.map((macro) => (
                                                         <RunMacroButton

@@ -10,7 +10,6 @@ import ng from 'core/services/ng';
 import {gettext} from 'core/utils';
 import {DropZone} from 'superdesk-ui-framework/react';
 import {MediaCarousel} from './media-carousel/media-carousel';
-import {SpacerBlock} from 'core/ui/components/Spacer';
 import {MediaThumbnails} from './media-thumbnails';
 import {SUPERDESK_MEDIA_TYPES} from 'core/constants';
 import {notify} from 'core/notify/notify';
@@ -266,9 +265,7 @@ export class Editor extends React.PureComponent<IProps> {
 
                 {
                     (config.maxItems ?? maxItemsDefault) > 1 && mediaItems.length > 0 && (
-                        <div>
-                            <SpacerBlock v gap="16" />
-
+                        <div className="mt-2">
                             <MediaThumbnails
                                 mediaItems={mediaItems}
                                 onSelect={(item) => {
@@ -282,9 +279,7 @@ export class Editor extends React.PureComponent<IProps> {
 
                 {
                     (!readOnly && this.getMaxRemainingItemsCount() > 0) && (
-                        <div>
-                            <SpacerBlock v gap="16" />
-
+                        <div className="mt-2">
                             <DropZone
                                 data-test-id="drop-zone-placeholder"
                                 text={gettext('Drop items here or click to upload')}

@@ -84,10 +84,10 @@ test.describe('editor3 suggestions mode', () => {
             };
 
             const result = {
-                adding: colour('--sd-editor-colour__adding'),
-                removing: colour('--sd-editor-colour__removing'),
-                addingBg: background('--sd-editor-colour__adding-bg'),
-                removingBg: background('--sd-editor-colour__removing-bg'),
+                adding: colour('--sd-editor-color-adding-text'),
+                removing: colour('--sd-editor-color-removing-text'),
+                addingBg: background('--sd-editor-color-adding-bg'),
+                removingBg: background('--sd-editor-color-removing-bg'),
             };
 
             probe.remove();

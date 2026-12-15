@@ -295,8 +295,16 @@ body {
             padding-inline-end: 3.6rem;
             .nav-tabs {
                 box-shadow: none;
+                // Let tabs shrink and truncate instead of running under .close-preview
+                flex-shrink: 1;
+                min-width: 0;
             }
         }
+    }
+    .preview-pane > header .nav-tabs {
+        --tabs-gap: var(--gap-0-5);
+    }
+    .list-pane, .preview-pane {
         > .content {
             position: absolute;
             inset-block-start: var(--nav-height);
@@ -340,6 +348,9 @@ body {
                 position: absolute;
                 inset-block-start: 10px; inset-inline-end: 8px;
                 opacity: 0.5;
+                &.icn-btn--small {
+                    inset-block-start: calc((var(--nav-height) - var(--icon-button-height-small)) / 2);
+                }
                 &:hover {
                     opacity: 1;
                 }
@@ -1449,18 +1460,26 @@ $flex-grid-gap:          16px; // space between items is $flex-grid-gap*2
         text-transform: uppercase;
         color: var(--color-text-muted);
         background-color: transparent;
-        border: 0;
-        border-block-end: 1px solid var(--color-line-medium);
-        border-inline-end: 1px solid var(--color-line-medium);
+        border: 1px solid transparent;
+        border-block-end-color: var(--color-line-light);
 
-        &:last-of-type {
-            border-inline-end: 0;
-        }
-
+        // The active tab is a folder tab: top and sides drawn, rounded top corners, open bottom
         &--active {
             color: var(--color-interactive-default);
-            border-block-start: 1px solid var(--color-line-medium);
-            border-block-end: 0;
+            border-color: var(--color-line-light);
+            border-block-end-color: transparent;
+            border-start-start-radius: var(--radius-lg);
+            border-start-end-radius: var(--radius-lg);
+        }
+
+        // No side line or rounding against the panel edge
+        &:first-of-type {
+            border-inline-start-color: transparent;
+            border-start-start-radius: 0;
+        }
+        &:last-of-type {
+            border-inline-end-color: transparent;
+            border-start-end-radius: 0;
         }
     }
 }

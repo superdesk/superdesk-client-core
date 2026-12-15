@@ -78,7 +78,8 @@
 }
 
 .highlights-list-menu {
-    padding: 5px 0;
+    padding-block: var(--menu-padding-block);
+    padding-inline: var(--menu-padding-inline);
     margin: 6px 0 0 0;
     background-color: var(--menu-color-bg) !important;
     border-radius: var(--menu-radius);

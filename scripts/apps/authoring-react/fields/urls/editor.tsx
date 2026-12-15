@@ -31,7 +31,7 @@ export class Editor extends React.PureComponent<IProps> {
     render() {
         const Container = this.props.container;
         const urls = this.props.value ?? [];
-        const {readOnly} = this.props;
+        const readOnly = this.props.readOnly || this.props.config?.readOnly === true;
 
         return (
             <Container>
@@ -50,7 +50,7 @@ export class Editor extends React.PureComponent<IProps> {
                                 className="authoring-field-box"
                                 data-test-id="url"
                                 aria-label={gettext('URL')}
-                                placeholder={gettext('URL')}
+                                placeholder={readOnly ? undefined : gettext('URL')}
                                 value={urlObj.url}
                                 onChange={(event) => {
                                     this.handleUrlUpdate(i, {...urlObj, url: event.target.value});
@@ -75,7 +75,7 @@ export class Editor extends React.PureComponent<IProps> {
                                     onChange={(event) => {
                                         this.handleUrlUpdate(i, {...urlObj, description: event.target.value});
                                     }}
-                                    placeholder={gettext('Description')}
+                                    placeholder={readOnly ? undefined : gettext('Description')}
                                     readOnly={readOnly}
                                 />
                             )}

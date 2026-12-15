@@ -49,13 +49,13 @@ export class UserListComponent extends React.Component<IProps> {
                                     'sd-padding-x--0-5',
                                 )}
                             >
-                                <UserAvatar user={user.user} displayStatus={true} />
+                                <UserAvatar user={user.user} size="small" displayStatus={true} />
                             </div>
                             <div
                                 className={classNames(
                                     'sd-list-item__column',
                                     'sd-list-item__column--grow',
-                                    'sd-list-item__column--no-border,',
+                                    'sd-list-item__column--no-border',
                                 )}
                             >
                                 <div className="sd-list-item__row">
