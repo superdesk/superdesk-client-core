@@ -91,7 +91,6 @@
     "jquery-jcrop": "0.9.13",
     "jquery-ui": "github:superdesk/jqueryui#1.12.1",
     "json-merge-patch": "0.2.3",
-    "json5": "0.5.1",
     "keycloak-js": "10.0.2",
     "load-grunt-config": "4.0.1",
     "load-grunt-tasks": "5.1.0",

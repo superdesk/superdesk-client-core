@@ -3834,7 +3834,6 @@ declare module 'superdesk-api' {
             swimlane?: {
                 defaultNumberOfColumns: number;
             };
-            qumu?: boolean;
             editorAttachments?: boolean;
             editorInlineComments?: boolean;
             editorSuggestions?: boolean;

@@ -87,7 +87,6 @@ The structure of this module (as of commit [`5e9d904`](https://github.com/superd
 │   ├── embeds
 │   │   ├── EmbedBlock.jsx                // React Components - Embeds - Editor Block
 │   │   ├── EmbedInput.jsx                // React Components - Embeds - Creation Popup
-│   │   ├── QumuWidget.jsx                // React Components - Embeds - Qumu Widget Editor Block
 │   │   └── loadIframely.jsx              // React Components - Embeds - iframe.ly initialization script
 │   ├── links
 │   │   ├── AttachmentList.jsx            // React Components - Links - Creation Popup Tab for linking to item attachements (Superdesk specific)

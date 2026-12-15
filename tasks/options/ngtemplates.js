@@ -53,10 +53,9 @@ module.exports = {
         src: __filename, // hack to make ngtemplate work
         options: {
             bootstrap: () => {
-                const features = getConfig().features || {};
                 const buildIndex = require('../../index.html.js');
 
-                return buildIndex(features);
+                return buildIndex();
             },
         },
     },

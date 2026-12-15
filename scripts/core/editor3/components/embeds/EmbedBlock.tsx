@@ -1,6 +1,5 @@
 import React from 'react';
 import Textarea from 'react-textarea-autosize';
-import {QumuWidget, isQumuWidget} from './QumuWidget';
 import * as actions from '../../actions';
 import ng from 'core/services/ng';
 import {loadIframelyEmbedJs} from './loadIframely';
@@ -127,7 +126,6 @@ export class EmbedBlockComponent extends React.Component<IProps> {
     render() {
         const embed = this.data();
         const html = embed.data.html;
-        const isQumu = isQumuWidget(html);
         const {readOnly} = this.props;
 
         const setLocked = () => {
@@ -159,24 +157,18 @@ export class EmbedBlockComponent extends React.Component<IProps> {
                     )
                 }
 
-                {
-                    isQumu
-                        ? <QumuWidget html={html} />
-                        : (
-                            <div className="embed-block__wrapper">
-                                <iframe
-                                    srcDoc={html}
-                                    style={{border: 0}}
-                                    onLoad={(event) => {
-                                        const iframe = event.currentTarget;
+                <div className="embed-block__wrapper">
+                    <iframe
+                        srcDoc={html}
+                        style={{border: 0}}
+                        onLoad={(event) => {
+                            const iframe = event.currentTarget;
 
-                                        // set the height of the iframe to the content height
-                                        iframe.height = iframe.contentWindow.document.body.scrollHeight + 'px';
-                                    }}
-                                />
-                            </div>
-                        )
-                }
+                            // set the height of the iframe to the content height
+                            iframe.height = iframe.contentWindow.document.body.scrollHeight + 'px';
+                        }}
+                    />
+                </div>
 
                 <Textarea
                     placeholder={gettext('Description')}
