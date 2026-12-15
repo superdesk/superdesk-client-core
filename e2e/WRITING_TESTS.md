@@ -306,7 +306,7 @@ Reach for it for anything that edits a package's items: a change to one group ca
 
 ### The `html-body-blocks` snapshot
 
-`restoreDatabaseSnapshot({snapshotName: 'html-body-blocks'})` gives you `main` plus "HTML body blocks story" in Sports / Working Stage. Its `body_html` is the markup editor3 writes for a multi-line quote, a table with a header row, an embed with a description, a picture (`associations.editor_3`) and a custom block ("Custom Block 1", whose vocabulary comes along), and it has no `fields_meta`, so both editors build the body from the HTML. Reach for it to check that those blocks are read back as blocks.
+`restoreDatabaseSnapshot({snapshotName: 'html-body-blocks'})` gives you `main` plus "HTML body blocks story" in Sports / Working Stage. Its `body_html` is the markup editor3 writes for a multi-line quote, a table with a header row, an embed with a description, a picture (`associations.editor_3`) and a custom block ("Custom Block 1", whose vocabulary comes along), and it has no `fields_meta`, so both editors build the body from the HTML. It has an `event_id`, which the server needs to make an update (rewrite) of it. Reach for it to check that those blocks are read back as blocks.
 
 The Story profile allows `embed`, which makes the angular editor prefer the saved draft state over the HTML, so there only the first open, before any save, reads the HTML. Authoring-react reads the HTML whenever there is no draft state.
 
