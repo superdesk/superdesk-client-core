@@ -15,12 +15,21 @@ const suggestion: IAIActionTypeOption = {
     action_type: 'suggestion',
     user_actions: ['apply', 'copy'],
     uses_suggestions_count: true,
+    writes_input_fields: false,
 };
 
 const summary: IAIActionTypeOption = {
     action_type: 'summary',
     user_actions: ['apply', 'copy'],
     uses_suggestions_count: false,
+    writes_input_fields: false,
+};
+
+const rewrite: IAIActionTypeOption = {
+    action_type: 'rewrite',
+    user_actions: ['apply', 'copy', 'create_article', 'create_update'],
+    uses_suggestions_count: false,
+    writes_input_fields: true,
 };
 
 function getAction(overrides: Partial<IAIAction> = {}): IAIAction {
@@ -52,21 +61,21 @@ describe('ai studio: action draft', () => {
     it('sends nothing when the draft matches the stored action', () => {
         const action = getAction();
 
-        expect(buildPatch(action, actionToDraft(action))).toEqual({});
+        expect(buildPatch(action, actionToDraft(action), suggestion)).toEqual({});
     });
 
     it('treats a value the server left out, null and an empty string as the same empty value', () => {
         const action = getAction({model: undefined, parameters: {suggestions_count: 3}});
         const draft = {...actionToDraft(action), model: '', extra_instructions: '   '};
 
-        expect(buildPatch(action, draft)).toEqual({});
+        expect(buildPatch(action, draft, suggestion)).toEqual({});
     });
 
     it('sends only the changed fields', () => {
         const action = getAction();
         const draft = {...actionToDraft(action), name: 'Better headlines', input_fields: ['body_html', 'abstract']};
 
-        expect(buildPatch(action, draft)).toEqual({
+        expect(buildPatch(action, draft, suggestion)).toEqual({
             name: 'Better headlines',
             input_fields: ['body_html', 'abstract'],
         });
@@ -76,14 +85,14 @@ describe('ai studio: action draft', () => {
         const action = getAction();
         const draft = {...actionToDraft(action), suggestions_count: 5};
 
-        expect(buildPatch(action, draft)).toEqual({parameters: {suggestions_count: 5}});
+        expect(buildPatch(action, draft, suggestion)).toEqual({parameters: {suggestions_count: 5}});
     });
 
     it('sends cleared parameters and a cleared model as null, since parameters are merged', () => {
         const action = getAction();
         const draft = {...actionToDraft(action), model: null, max_characters: null, extra_instructions: ''};
 
-        expect(buildPatch(action, draft)).toEqual({
+        expect(buildPatch(action, draft, suggestion)).toEqual({
             model: null,
             parameters: {max_characters: null, extra_instructions: null},
         });
@@ -92,7 +101,7 @@ describe('ai studio: action draft', () => {
     it('never sends the number of suggestions for a new action of a type that does not use it', () => {
         const draft = {...getNewDraft(false), name: 'Abstracts', input_fields: ['body_html']};
 
-        expect(buildCreatePayload('summary', draft).parameters).toBeUndefined();
+        expect(buildCreatePayload('summary', draft, summary).parameters).toBeUndefined();
     });
 
     it('builds a create payload without empty values', () => {
@@ -104,7 +113,7 @@ describe('ai studio: action draft', () => {
             provider: 'provider-1',
         };
 
-        expect(buildCreatePayload('suggestion', draft)).toEqual({
+        expect(buildCreatePayload('suggestion', draft, suggestion)).toEqual({
             name: 'Abstracts',
             action_type: 'suggestion',
             active: true,
@@ -156,6 +165,45 @@ describe('ai studio: action draft', () => {
         expect(getDefaultProvider([provider('a', false)])).toBeNull();
     });
 
+    describe('a type that writes each input field back to itself', () => {
+        const action = getAction({
+            action_type: 'rewrite',
+            input_fields: ['headline', 'body_html'],
+            output_field: 'headline',
+            parameters: {max_characters: 2000},
+        });
+
+        it('sends the first input field as the output field of a new action', () => {
+            const draft = {
+                ...getNewDraft(false),
+                name: 'Rewrite',
+                input_fields: ['body_html', 'headline'],
+                provider: 'provider-1',
+            };
+
+            expect(buildCreatePayload('rewrite', draft, rewrite).output_field).toBe('body_html');
+        });
+
+        it('sends nothing when the draft matches the stored action', () => {
+            expect(buildPatch(action, actionToDraft(action), rewrite)).toEqual({});
+        });
+
+        it('moves the output field to the first input field when the input fields change', () => {
+            const draft = {...actionToDraft(action), input_fields: ['body_html']};
+
+            expect(buildPatch(action, draft, rewrite)).toEqual({
+                input_fields: ['body_html'],
+                output_field: 'body_html',
+            });
+        });
+
+        it('does not ask for an output field', () => {
+            const draft = {...getNewDraft(false), name: 'Rewrite', input_fields: ['body_html'], provider: 'p'};
+
+            expect(validateDraft(draft, rewrite)).toEqual({});
+        });
+    });
+
     describe('validation', () => {
         const valid = {
             ...getNewDraft(true),
@@ -173,6 +221,7 @@ describe('ai studio: action draft', () => {
             expect(Object.keys(validateDraft({...getNewDraft(true), name: ' '}, suggestion)).sort()).toEqual(
                 ['input_fields', 'name', 'output_field', 'provider'],
             );
+            expect(validateDraft({...valid, output_field: null}, summary).output_field).toBeDefined();
         });
 
         it('keeps the number of suggestions between 1 and 10, only for types that use it', () => {

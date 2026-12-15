@@ -60,4 +60,49 @@ test.describe('AI Studio editorial actions', () => {
         await expect(actions.items).toHaveCount(0);
         await expect(page.getByText('No editorial actions yet')).toBeVisible();
     });
+
+    test('creates a translation action, finds it under Translations and edits it', async ({page}) => {
+        const actions = new EditorialActions(page);
+
+        await actions.open();
+        await actions.startNew('translation');
+
+        const editor = actions.editor;
+
+        await expect(editor.getByTestId('ai-action-output-field')).toHaveCount(0);
+        await expect(editor.getByTestId('ai-action-output-note')).toContainText('translated in place');
+
+        await editor.getByTestId('ai-action-name').fill('Translate');
+        await actions.addInputField('Body HTML');
+
+        await actions.openTab('AI Settings');
+        await editor.getByTestId('ai-action-provider').selectOption({label: 'Local OpenAI'});
+
+        const created = await actions.save();
+
+        expect(created.status()).toBe(201);
+        // The server ignores the output field of a translation but requires it
+        expect(created.request().postDataJSON()).toMatchObject({
+            action_type: 'translation',
+            input_fields: ['body_html'],
+            output_field: 'body_html',
+        });
+
+        await editor.getByTestId('ai-action-cancel').click();
+        await expect(editor).toHaveCount(0);
+
+        await actions.filterBy('Suggestions');
+        await expect(actions.items).toHaveCount(0);
+
+        await actions.filterBy('Translations');
+        await expect(actions.items).toHaveCount(1);
+
+        await actions.edit('Translate');
+        await editor.getByTestId('ai-action-max-characters').fill('3000');
+
+        const updated = await actions.save();
+
+        expect(updated.status()).toBe(200);
+        await expect(actions.item('Translate')).toContainText('Max. characters: 3000');
+    });
 });

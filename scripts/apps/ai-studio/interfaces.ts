@@ -2,7 +2,7 @@ import {IBaseRestApiResponse} from 'superdesk-api';
 
 export type IAIActionType = 'suggestion' | 'summary' | 'rewrite' | 'translation';
 
-export type IAIUserAction = 'apply' | 'copy';
+export type IAIUserAction = 'apply' | 'copy' | 'create_article' | 'create_update';
 
 export interface IAIActionParameters {
     temperature?: number;
@@ -38,6 +38,9 @@ export interface IAIActionTypeOption {
     action_type: IAIActionType;
     user_actions: Array<IAIUserAction>;
     uses_suggestions_count: boolean;
+
+    /** Each input field is answered and written back to itself, so the server ignores `output_field` */
+    writes_input_fields: boolean;
 }
 
 /** Response of `GET /ai_actions/options` */
