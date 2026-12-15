@@ -135,7 +135,9 @@ export function handlePastedText(text: string, _html: string): DraftHandleValue 
             return 'handled';
         }
 
-        const content = html ? getContentStateFromHtml(html) : ContentState.createFromText(text);
+        const content = html
+            ? getContentStateFromHtml(html, {}, undefined, {formattingOptions: editorFormat})
+            : ContentState.createFromText(text);
 
         onPasteFromSuggestingMode(content);
         return 'handled';
@@ -228,7 +230,7 @@ function processPastedHtml(
     editorState: EditorState,
     onChange: (e: EditorState) => void,
     editorFormat: Array<string>): DraftHandleValue {
-    const pastedContent = getContentStateFromHtml(html);
+    const pastedContent = getContentStateFromHtml(html, {}, undefined, {formattingOptions: editorFormat});
 
     const editorWithPastedText = insertContentInState(
         editorState,

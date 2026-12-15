@@ -14,6 +14,7 @@ import {
 import type {IArticle} from 'superdesk-api';
 import {CustomEditor3Entity} from 'core/editor3/constants';
 import {customEditorTagStyleMap, CUSTOM_EDITOR_TAG_ATTR} from '../../components/customStyleMap';
+import {IReadBlock, READ_BLOCK_PREFIX, readBlocks} from './block-readers';
 
 interface IStyleRange {
     styleName: string;
@@ -53,6 +54,14 @@ export interface ICssPropertyMatcher {
 export interface IStyleFingerprint {
     styleName: string;
     properties: Array<ICssPropertyMatcher>;
+}
+
+export interface IHtmlReadOptions {
+    /**
+     * Atomic blocks in editor3's own markup are only read when these options allow them, the rest is read
+     * as plain HTML. All are read when not set.
+     */
+    formattingOptions?: Array<string>;
 }
 
 let cachedFingerprints: Array<IStyleFingerprint> | null = null;
@@ -168,18 +177,22 @@ class HTMLParser {
     figures: any;
     tables: any;
     media: any;
+    readBlocks: Array<IReadBlock>;
     associations: any;
     tree: any;
     private styleFingerprints: Array<IStyleFingerprint>;
+    private options: IHtmlReadOptions;
 
-    constructor(html, associations = {}, styleFingerprints?: Array<IStyleFingerprint>) {
+    constructor(html, associations = {}, styleFingerprints?: Array<IStyleFingerprint>, options: IHtmlReadOptions = {}) {
         this.iframes = {};
         this.scripts = {};
         this.figures = {};
         this.tables = {};
         this.media = {};
+        this.readBlocks = [];
         this.associations = associations;
         this.styleFingerprints = styleFingerprints ?? getStyleFingerprints();
+        this.options = options;
 
         this.tree = $('<div></div>');
 
@@ -317,7 +330,8 @@ class HTMLParser {
             const matchedEmbedText = html.slice(start, end);
 
             // Body media is keyed `editor_<n>` in associations
-            const associationId = startTag[0].match(/^<!-- EMBED START (?:Image|Video) {id: "([^"]+)"} -->$/)?.[1];
+            const associationId = startTag[0]
+                .match(/^<!-- EMBED START (?:Image|Video|Audio) {id: "([^"]+)"} -->$/)?.[1];
             let replacement: string;
 
             if (associationId != null) {
@@ -368,6 +382,21 @@ class HTMLParser {
      * about the HTML that was extracted.
      */
     pruneNodes() {
+        // Before the embed comments are read, so an embedded article's body keeps its own media
+        this.readBlocks = readBlocks(
+            this.tree[0],
+            {
+                associations: this.associations,
+                readCell: (html) => {
+                    // Cells number their media keys apart from the body, so they don't share its associations
+                    const cell = convertToRaw(getContentStateFromHtml(html, {}, this.styleFingerprints, this.options));
+
+                    return cell.blocks.some(({type}) => type === 'atomic') ? null : cell;
+                },
+            },
+            this.options.formattingOptions,
+        );
+
         this.cleanUpDraftTables();
 
         this.tree.html(this.manageEmbeds(this.tree.html()));
@@ -487,8 +516,15 @@ class HTMLParser {
         const isFigure = block.getText().startsWith('BLOCK_FIGURE_');
         const isIframe = block.getText().startsWith('BLOCK_IFRAME_');
         const isScript = block.getText().startsWith('BLOCK_SCRIPT_');
+        const isReadBlock = block.getText().startsWith(READ_BLOCK_PREFIX);
 
         if (isAtomic) {
+            if (isReadBlock) {
+                const {entityType, entityData} = this.readBlocks[this.getBlockId(block)];
+
+                return atomicBlock(block, entityType, 'MUTABLE', entityData);
+            }
+
             if (isTable) {
                 return this.createTableBlock(block);
             }
@@ -569,6 +605,7 @@ class HTMLParser {
         const rows = tableNode.find('tr');
         const numRows = rows.length;
         const numCols = rows.first().find('th,td').length;
+        const withHeader = tableNode.find('thead').length > 0;
 
         let cells = [];
 
@@ -584,7 +621,10 @@ class HTMLParser {
             }
         }
 
-        return atomicBlock(block, CustomEditor3Entity.TABLE, 'MUTABLE', {data: {numRows, numCols, cells}});
+        return atomicBlock(block, CustomEditor3Entity.TABLE, 'MUTABLE', {
+            // Only set when there is a header row, a missing flag means none
+            data: withHeader ? {numRows, numCols, cells, withHeader} : {numRows, numCols, cells},
+        });
     }
 
     /**
@@ -645,11 +685,12 @@ export function getContentStateFromHtml(
     html: string,
     associations: object = {},
     styleFingerprints?: Array<IStyleFingerprint>,
+    options?: IHtmlReadOptions,
 ): ContentState {
     if (html.length < 1) {
         return ContentState.createFromText('');
     } else {
-        return new HTMLParser(html, associations, styleFingerprints).contentState();
+        return new HTMLParser(html, associations, styleFingerprints, options).contentState();
     }
 }
 
