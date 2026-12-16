@@ -1,11 +1,16 @@
 import _ from 'lodash';
 import {ITemplate} from 'superdesk-api';
 
-export function TemplateEditorModal() {
+TemplateEditorModal.$inject = ['metadata'];
+export function TemplateEditorModal(metadata) {
     return {
         templateUrl: 'scripts/apps/templates/views/template-editor-modal.html',
         link: function(scope) {
             let _isDirty;
+
+            metadata.initialize().then(() => {
+                scope.metadata = metadata.values;
+            });
 
             /**
              * Set dirty on autosave - it is called on change
