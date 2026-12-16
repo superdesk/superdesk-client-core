@@ -45,7 +45,7 @@ const extension: IExtension = {
                 authoringSideWidgets: [{
                     _id: AI_WIDGET_ID,
                     component: AiAssistantWidget,
-                    icon: 'open-ai',
+                    icon: 'general-ai',
                     label: superdesk.localization.gettext('Ai Assistant'),
                     order: 2,
                 }],

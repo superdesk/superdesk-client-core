@@ -13,7 +13,7 @@ export function getAIActionsWidget(): IArticleSideWidget {
         label: getAIActionsWidgetLabel(),
         // last in the rail: widget shortcuts follow rail order, so earlier ones keep theirs
         order: 100,
-        icon: 'open-ai',
+        icon: 'general-ai',
         component: AIActionsWidget,
         isAllowed: (article) => sdApi.user.hasPrivilege(AI_PRIVILEGE) && canRunActionsOn(article),
     };
