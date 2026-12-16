@@ -14,7 +14,7 @@ import {convertToRaw} from 'draft-js';
 import {getFieldAssociations} from 'core/editor3/html/from-html';
 import {getContentStateFromStoredStringEditor3} from '../../field-adapters';
 import {getArticleWithValues} from './helpers';
-import type {IAIFieldView} from './interfaces';
+import type {IAIFieldView, IAIMediaTexts} from './interfaces';
 
 interface IFieldViewParams {
     article: IArticle;
@@ -44,13 +44,19 @@ function getField(
 /**
  * Loads the text the way authoring loads a field, so HTML shows as the editor's own blocks. The
  * editor is always editor3, not looked up in the field registry, which authoring-angular leaves empty.
+ * `mediaTexts` go to the body's media, as Apply gives them.
  */
-export function getFieldView(fieldId: string, text: string, params: IFieldViewParams): IAIFieldView {
+export function getFieldView(
+    fieldId: string,
+    text: string,
+    params: IFieldViewParams,
+    mediaTexts?: IAIMediaTexts,
+): IAIFieldView {
     const {article, profile, fieldsAdapter, authoringStorage, label} = params;
     const adapter = fieldsAdapter[fieldId];
     const field = getField(fieldId, adapter, profile);
     const config: IEditor3Config = {...field.fieldConfig as IEditor3Config, showStatistics: false};
-    const item = getArticleWithValues(article, {[fieldId]: text});
+    const item = getArticleWithValues(article, {[fieldId]: text}, mediaTexts);
     const stored = adapter?.retrieveStoredValue != null
         ? adapter.retrieveStoredValue(item, authoringStorage, config)
         : {
