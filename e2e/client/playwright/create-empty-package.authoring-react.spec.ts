@@ -1,4 +1,4 @@
-import {test, expect, type Page} from '@playwright/test';
+import {test, expect, type Page} from './fixtures';
 import {Monitoring} from './page-object-models/monitoring';
 import {PackageAuthoring} from './page-object-models/authoring';
 import {AuthoringReact} from './page-object-models/authoring-react';

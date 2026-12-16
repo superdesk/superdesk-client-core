@@ -1,4 +1,4 @@
-import {test, expect, Page, Locator} from '@playwright/test';
+import {test, expect, Page, Locator} from './fixtures';
 import * as path from 'path';
 import {Monitoring} from './page-object-models/monitoring';
 import {dismissSessionExpiry, login, restoreDatabaseSnapshot, s} from './utils';

@@ -1,4 +1,4 @@
-import {Browser, BrowserContext, Locator, Page, expect, test} from '@playwright/test';
+import {Browser, BrowserContext, Locator, Page, expect, test} from './fixtures';
 import {Authoring} from './page-object-models/authoring';
 import {Monitoring} from './page-object-models/monitoring';
 import {Users} from './page-object-models/users';

@@ -11,6 +11,8 @@ Every new spec:
 
 - Lives flat under `e2e/client/playwright/` as `<scenario>.spec.ts` with a
   descriptive hyphenated name (`article-send-to.spec.ts`).
+- Imports `test` from `./fixtures`, not from `@playwright/test` (see "Shared
+  browser profile").
 - Selects elements with `page.getByTestId('...')` and locator chaining. Never
   the legacy `s()` helper (see "Selectors" for why, and what to do when you
   copy an existing spec that uses it).
@@ -655,6 +657,20 @@ hit a module-not-found error, note that `e2e/client` resolves some deps (e.g.
 `request`) from the **repo-root** `node_modules`, so both root and `e2e/client`
 need `npm ci`, and the browser needs `npx playwright install chromium`. The
 bootstrap script does all three.
+
+## Shared browser profile
+
+Specs import `test` from `playwright/fixtures.ts` (`import {test, expect, type Page} from './fixtures';`), never from `@playwright/test`. That module re-exports everything else from `@playwright/test`, so it is the only import a spec needs. ESLint rejects `test` imported from `@playwright/test`, because a test defined that way silently skips the fixture below.
+
+Each worker launches one Chromium on a profile kept on disk (`playwright/.cache/browser-profiles/<worker>`, wiped at the start of every run) and gives every test a clean context on top of it. The profile keeps the HTTP cache and V8's code cache, so the 11 MB app bundle is compiled once per worker instead of once per test, as it is in a fresh incognito context. Before each test the fixture clears cookies, localStorage, sessionStorage, IndexedDB, service workers and CacheStorage and applies the test's `storageState` once. After it, the fixture closes the test's pages, removes `context.route` handlers and removes the listeners the test added to the context.
+
+The HTTP cache is the one thing tests share. The e2e server answers every API request with `Cache-Control: no-store` (`e2e/server/settings.py`), so only the client's static files are kept in it. Without that, a restored item could be read from a copy an earlier test cached: marking for desks changes an item but keeps its ETag, and the API answers 304 to the stale copy.
+
+Some context-wide calls cannot be undone: `context.addInitScript`, `exposeBinding`, `exposeFunction`, `grantPermissions`, `setExtraHTTPHeaders`, `setGeolocation`, `setHTTPCredentials`, `setOffline`, `setDefaultTimeout`, `routeFromHAR`, `routeWebSocket` and the clock (`page.clock` is the context's clock). On a shared context these would reach the next test, so the fixture closes the context after any test that calls one, and the next test pays for a browser relaunch. The page-level versions (`page.addInitScript`, `page.route`, ...) are not affected. A page or context with routes skips the HTTP cache, so those tests load the bundle cold; that is expected.
+
+A test whose context options differ from the project's (`timezoneId`, `viewport`, `locale`, ...) runs on a fresh context automatically. To opt out deliberately, for example in a spec built around `page.clock`, use `test.use({persistentContext: false});`. Contexts a test creates itself with `browser.newContext()` are fresh, as before.
+
+`E2E_FRESH_CONTEXT=1 npx playwright test ...` gives every test Playwright's own fresh context. Use it to rule the fixture out when a test behaves differently in the suite, or to compare timings. Recording video needs it too.
 
 ## Common pitfalls
 

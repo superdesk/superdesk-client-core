@@ -1,4 +1,4 @@
-import {test, expect, type Page} from '@playwright/test';
+import {test, expect, type Page} from './fixtures';
 import {AuthoringReact} from './page-object-models/authoring-react';
 import {restoreDatabaseSnapshot} from './utils';
 import {getStorageState} from './utils/storage-state';

@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot} from './utils';
 import {ContentLists} from './page-object-models/content-lists';
 import {createContentList, createWebhook} from './utils/content-lists-api';

@@ -1,4 +1,4 @@
-import {test, expect, type Locator, type Page} from '@playwright/test';
+import {test, expect, type Locator, type Page} from './fixtures';
 import {Monitoring} from './page-object-models/monitoring';
 import {closeSavingAnyChanges, runEditor3InlineStyleToggleScenario} from './scenarios/editor3-inline-style';
 import {pressRepeatedly, restoreDatabaseSnapshot} from './utils';

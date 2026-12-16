@@ -97,5 +97,18 @@ module.exports = Object.assign({}, sharedConfigs, {
                 "no-prototype-builtins": 0,
             },
         },
+        {
+            files: ['e2e/client/playwright/**/*.ts', 'e2e/client/playwright/**/*.tsx'],
+            excludedFiles: ['e2e/client/playwright/fixtures.ts'],
+            rules: {
+                'no-restricted-imports': ['error', {
+                    paths: [{
+                        name: '@playwright/test',
+                        importNames: ['test'],
+                        message: 'Import `test` from playwright/fixtures.ts, which runs tests on a shared browser profile.',
+                    }],
+                }],
+            },
+        },
     ],
 });

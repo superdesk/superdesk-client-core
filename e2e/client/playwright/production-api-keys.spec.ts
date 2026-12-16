@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot, s} from './utils';
 import {TreeSelectDriver} from './utils/tree-select-driver';
 

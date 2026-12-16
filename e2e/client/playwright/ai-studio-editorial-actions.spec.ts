@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot} from './utils';
 import {AIProviders} from './page-object-models/ai-providers';
 import {EditorialActions} from './page-object-models/ai-studio';

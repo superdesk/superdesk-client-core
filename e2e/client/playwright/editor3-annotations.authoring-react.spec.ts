@@ -1,4 +1,4 @@
-import {Locator, Page, expect, test} from '@playwright/test';
+import {Locator, Page, expect, test} from './fixtures';
 import {restoreDatabaseSnapshot} from './utils';
 import {getStorageState} from './utils/storage-state';
 import {

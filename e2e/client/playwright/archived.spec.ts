@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {login, restoreDatabaseSnapshot, s} from './utils';
 
 // The 'legacy' snapshot replaces the user database too, which invalidates

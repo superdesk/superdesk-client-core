@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {AIActionsWidget, openSportsArticle} from './page-object-models/ai-actions-widget';
 import {restoreDatabaseSnapshot} from './utils';
 import {seedAIActions} from './utils/ai-api';

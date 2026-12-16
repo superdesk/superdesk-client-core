@@ -1,4 +1,4 @@
-import {test, expect, Page} from '@playwright/test';
+import {test, expect, Page} from './fixtures';
 import {restoreDatabaseSnapshot} from './utils';
 import {IDatetimeFieldConfig, MetadataSettings} from './page-object-models/settings/metadata';
 import {ContentProfileSettings} from './page-object-models/settings/content-profile';

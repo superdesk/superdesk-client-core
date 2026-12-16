@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot, s, setPasswordThroughResetEmail} from './utils';
 
 test('switching system language', async ({page}) => {

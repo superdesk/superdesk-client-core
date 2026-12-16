@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {Monitoring} from './page-object-models/monitoring';
 import {restoreDatabaseSnapshot, s, waitForToastMessage} from './utils';
 import {setEditor3FieldValue} from './utils/editor3';

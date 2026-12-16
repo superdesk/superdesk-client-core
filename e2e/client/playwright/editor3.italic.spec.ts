@@ -1,4 +1,4 @@
-import {test, expect, type Locator} from '@playwright/test';
+import {test, expect, type Locator} from './fixtures';
 import {runEditor3InlineStyleToggleScenario} from './utils/editor3';
 import {restoreDatabaseSnapshot} from './utils';
 

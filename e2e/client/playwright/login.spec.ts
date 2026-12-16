@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {s, restoreDatabaseSnapshot} from './utils';
 
 // Reset storage state for this file to avoid being authenticated

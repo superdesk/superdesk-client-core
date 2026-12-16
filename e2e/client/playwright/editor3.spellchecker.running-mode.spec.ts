@@ -1,5 +1,5 @@
 import {Monitoring} from './page-object-models/monitoring';
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot, s} from './utils';
 import {getStorageState} from './utils/storage-state';
 

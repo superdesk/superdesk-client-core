@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot, s} from './utils';
 import {getLoggedOutStorageState} from './utils/storage-state';
 import {Users} from './page-object-models/users';

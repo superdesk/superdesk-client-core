@@ -1,5 +1,5 @@
 import path from 'path';
-import {test, expect} from '@playwright/test';
+import {test, expect} from '../../fixtures';
 import {restoreDatabaseSnapshot, s} from '../../utils';
 import {getStorageStateFromFile} from '../../utils/storage-state';
 import {TreeSelectDriver} from '../../utils/tree-select-driver';
@@ -7,6 +7,9 @@ import {TreeSelectDriver} from '../../utils/tree-select-driver';
 test.use({
     storageState: getStorageStateFromFile(path.join(__dirname, './user-michael.json')),
     viewport: {width: 1280, height: 1000},
+
+    // page.clock is context-wide, so these run on a fresh context rather than the shared one
+    persistentContext: false,
 });
 
 test('filtering in weekly view', async ({page}) => {

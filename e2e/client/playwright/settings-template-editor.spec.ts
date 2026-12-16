@@ -1,4 +1,4 @@
-import {test, expect, type Locator, type Page} from '@playwright/test';
+import {test, expect, type Locator, type Page} from './fixtures';
 import {restoreDatabaseSnapshot} from './utils';
 import {setEditor3FieldValue} from './utils/editor3';
 import {getStorageState} from './utils/storage-state';

@@ -1,4 +1,4 @@
-import {test, expect, type Page} from '@playwright/test';
+import {test, expect, type Page} from './fixtures';
 import fs from 'fs';
 import path from 'path';
 import {Authoring} from './page-object-models/authoring';

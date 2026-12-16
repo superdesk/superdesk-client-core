@@ -1,4 +1,4 @@
-import {test, expect, Page} from '@playwright/test';
+import {test, expect, Page} from './fixtures';
 import {restoreDatabaseSnapshot, s} from './utils';
 
 async function openAddDictionaryMenu(page: Page): Promise<void> {

@@ -1,4 +1,4 @@
-import {Browser, BrowserContext, Locator, Page, expect, test} from '@playwright/test';
+import {Browser, BrowserContext, Locator, Page, expect, test} from './fixtures';
 import {Authoring} from './page-object-models/authoring';
 import {MediaEditor} from './page-object-models/media-editor';
 import {MediaUpload, mediaFixture, testFile} from './page-object-models/upload';

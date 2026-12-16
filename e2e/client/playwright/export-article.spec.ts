@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test} from './fixtures';
 import {readFile} from 'fs/promises';
 import {ExportDialog} from './page-object-models/export';
 import {Monitoring} from './page-object-models/monitoring';

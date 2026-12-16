@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test} from './fixtures';
 import {Monitoring} from './page-object-models/monitoring';
 import {TemplateSettings} from './page-object-models/template-settings';
 import {loginAs, restoreDatabaseSnapshot} from './utils';

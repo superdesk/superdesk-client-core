@@ -1,4 +1,4 @@
-import {test, expect, type Locator, type Page} from '@playwright/test';
+import {test, expect, type Locator, type Page} from './fixtures';
 import {InteractiveActionsPanel} from './page-object-models/interactive-actions-panel';
 import {Monitoring} from './page-object-models/monitoring';
 import {loginAs, restoreDatabaseSnapshot} from './utils';

@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test';
+import {test, expect} from './fixtures';
 import {restoreDatabaseSnapshot, s} from './utils';
 
 const TEMPLATE_NAME = 'Auto Created Template';

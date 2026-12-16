@@ -1,4 +1,4 @@
-import {test, expect, Locator} from '@playwright/test';
+import {test, expect, Locator} from './fixtures';
 import {MediaEditor} from './page-object-models/media-editor';
 import {Monitoring} from './page-object-models/monitoring';
 import {PictureAuthoring} from './page-object-models/authoring';

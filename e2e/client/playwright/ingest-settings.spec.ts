@@ -1,4 +1,4 @@
-import {test, expect, Page} from '@playwright/test';
+import {test, expect, Page} from './fixtures';
 import {login, restoreDatabaseSnapshot, s} from './utils';
 
 // Uses the 'legacy' snapshot; the default 'main' storageState targets a

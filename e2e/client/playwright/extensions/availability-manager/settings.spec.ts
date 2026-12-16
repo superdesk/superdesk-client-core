@@ -1,8 +1,11 @@
 import path from 'path';
-import {test, expect, Page} from '@playwright/test';
+import {test, expect, Page} from '../../fixtures';
 import {restoreDatabaseSnapshot, s} from '../../utils';
 import {getStorageStateFromFile} from '../../utils/storage-state';
 import {TreeSelectDriver} from '../../utils/tree-select-driver';
+
+// page.clock is context-wide, so these run on a fresh context rather than the shared one
+test.use({persistentContext: false});
 
 export async function openAvailabilitySettings(page: Page) {
     await page.clock.setFixedTime(new Date('1970-02-15'));

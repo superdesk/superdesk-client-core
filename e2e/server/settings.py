@@ -31,6 +31,12 @@ CONTENTAPI_ELASTICSEARCH_INDEX = os.environ.get('CONTENTAPI_ELASTICSEARCH_INDEX'
 
 LEGAL_ARCHIVE = True
 
+# The browser profile is shared by the tests of a worker (e2e/client/playwright/fixtures.ts) and
+# keeps its HTTP cache. A restored item has the same ETag as a copy cached by an earlier test,
+# even when that copy holds changes that keep the ETag (marked desks), so the API would answer
+# 304 and the test would read the other test's item. Nothing from the API is cached instead.
+CACHE_CONTROL = 'no-store'
+
 # Rendition hrefs are absolute and are stored in the database, so the committed snapshots carry
 # whichever prefix the recording backend used. superdesk-core derives MEDIA_PREFIX from
 # SUPERDESK_URL, which is unset in the container, so that baked-in prefix is always
