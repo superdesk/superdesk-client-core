@@ -57,6 +57,35 @@ describe('superdesk.apps.authoring.metadata', () => {
             expect(metadata.cvs[1]).toEqual({_id: 'bar', display_name: 'Bar'});
         }));
 
+        it('does not duplicate subscribers when fetches overlap', inject((
+            metadata,
+            subscribersService,
+            $q,
+            $rootScope,
+        ) => {
+            const requests = [];
+
+            spyOn(subscribersService, 'fetchTargetableSubscribers').and.callFake(() => {
+                const deferred = $q.defer();
+
+                requests.push(deferred);
+                return deferred.promise;
+            });
+
+            metadata.fetchSubscribers();
+            metadata.fetchSubscribers();
+
+            // PublishingTargetSelect only fetches by itself while the list is unset
+            expect(metadata.values.customSubscribers).toBeUndefined();
+
+            const subscribers = [{_id: 's1', name: 'Subscriber 1'}, {_id: 's2', name: 'Subscriber 2'}];
+
+            requests.forEach((request) => request.resolve(subscribers));
+            $rootScope.$digest();
+
+            expect(metadata.values.customSubscribers).toEqual(subscribers);
+        }));
+
         it('can get list of vocabularies for authoring header', (done) => inject((metadata, $q, $rootScope) => {
             spyOn(metadata, 'fetchMetadataValues').and.returnValue($q.when());
             metadata.cvs = [
