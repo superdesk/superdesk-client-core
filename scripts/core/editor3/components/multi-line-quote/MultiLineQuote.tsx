@@ -2,8 +2,7 @@ import React from 'react';
 import {ContentBlock} from 'draft-js';
 import {TableBlock} from '../tables/TableBlock';
 import {IEditorStore} from 'core/editor3/store';
-
-export const MULTI_LINE_QUOTE_CLASS = 'multi-line-quote';
+import {MULTI_LINE_QUOTE_CLASS} from 'core/editor3/constants';
 
 interface IProps {
     block: ContentBlock;

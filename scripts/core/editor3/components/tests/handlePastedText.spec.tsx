@@ -6,6 +6,7 @@ import {
     insertContentInState,
     createHtmlFromText,
     pasteContentFromOpenEditor,
+    handlePastedText,
 } from '../handlePastedText';
 import {EDITOR_COPY_METADATA, EDITOR_GLOBAL_REFS} from '../Editor3Component';
 import {hashString} from 'core/editor3/helpers/hashString';
@@ -13,6 +14,10 @@ import {getAnnotationsFromContentState} from 'core/editor3/helpers/editor3Custom
 import {getContentStateFromHtml} from 'core/editor3/html/from-html';
 import {htmlComesFromDraftjsEditor} from 'core/editor3/helpers/htmlComesFromDraftjsEditor';
 import HTML_WITH_TABLE from './pastedHtmlWithTable.html';
+import ng from 'core/services/ng';
+import {CustomEditor3Entity} from 'core/editor3/constants';
+import {editor3StateToHtml} from 'core/editor3/html/to-html/editor3StateToHtml';
+import {createBlockAndContent} from './utils';
 
 describe('editor3.handlePastedText', () => {
     it('should insert text without selection', () => {
@@ -231,5 +236,72 @@ describe('pasteContentFromOpenEditor', () => {
 
         expect(pastedBlock).toBeDefined();
         expect(pastedBlock.getInlineStyleAt(0).has('EDITOR_TAG_PEOPLE')).toBe(true);
+    });
+});
+
+describe('handlePastedText with editor3 block markup', () => {
+    const html = '<p>Before</p><div class="multi-line-quote"><p>Quoted</p></div>';
+
+    function getAtomicEntityTypes(contentState: ContentState): Array<string> {
+        return contentState.getBlocksAsArray()
+            .filter((block) => block.getType() === 'atomic')
+            .map((block) => contentState.getEntity(block.getEntityAt(0)).getType());
+    }
+
+    function paste(editorFormat: Array<string>, suggestingMode = false, pastedHtml = html): ContentState {
+        let pasted: ContentState | null = null;
+
+        spyOn(ng, 'get').and.returnValue({identity: {_id: 'user-1'}});
+
+        handlePastedText.call(
+            {
+                editorKey: 'paste-target',
+                props: {
+                    editorState: EditorState.createEmpty(),
+                    editorFormat,
+                    suggestingMode,
+                    onChange: (editorState: EditorState) => {
+                        pasted = editorState.getCurrentContent();
+                    },
+                    onPasteFromSuggestingMode: (content: ContentState) => {
+                        pasted = content;
+                    },
+                },
+            },
+            'Before\nQuoted',
+            pastedHtml,
+        );
+
+        return pasted;
+    }
+
+    it('makes a multi-line quote in a field that allows it', () => {
+        expect(getAtomicEntityTypes(paste(['multi-line quote']))).toEqual([CustomEditor3Entity.MULTI_LINE_QUOTE]);
+    });
+
+    it('keeps the quote as text in a field that does not allow it', () => {
+        const contentState = paste(['bold']);
+
+        expect(getAtomicEntityTypes(contentState)).toEqual([]);
+        expect(contentState.getPlainText('|')).toContain('Quoted');
+    });
+
+    it('keeps the description of an embed that only holds media, which pasting removes', () => {
+        const embedHtml = editor3StateToHtml(createBlockAndContent(CustomEditor3Entity.EMBED, {
+            data: {html: '<img src="https://example.com/picture.jpg" alt="">'},
+            description: 'Caption',
+        }).contentState);
+        const contentState = paste(['embed'], false, embedHtml);
+
+        expect(embedHtml).toContain('<div class="embed-block"><img');
+        expect(getAtomicEntityTypes(contentState)).toEqual([]);
+        expect(contentState.getPlainText('|')).toContain('Caption');
+    });
+
+    it('keeps the quote as text in a field that does not allow it in suggesting mode', () => {
+        const contentState = paste(['bold'], true);
+
+        expect(getAtomicEntityTypes(contentState)).toEqual([]);
+        expect(contentState.getPlainText('|')).toBe('Before|Quoted');
     });
 });

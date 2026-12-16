@@ -2,8 +2,7 @@ import {ContentState, convertFromRaw, convertToRaw, ContentBlock} from 'draft-js
 import {logger} from 'core/services/logger';
 import {editor3StateToHtml} from './editor3StateToHtml';
 import {getData, IEditor3CustomBlockData, IEditor3TableData} from 'core/editor3/helpers/table';
-import {MULTI_LINE_QUOTE_CLASS} from 'core/editor3/components/multi-line-quote/MultiLineQuote';
-import {CustomEditor3Entity} from 'core/editor3/constants';
+import {CustomEditor3Entity, MULTI_LINE_QUOTE_CLASS} from 'core/editor3/constants';
 import {IEditorDragDropArticleEmbed} from 'core/editor3/reducers/editor3';
 import {assertNever} from 'core/helpers/typescript-helpers';
 import {sdApi} from 'api';
