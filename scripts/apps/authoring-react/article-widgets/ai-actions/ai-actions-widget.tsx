@@ -395,6 +395,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
 
         return (
             <AuthoringWidgetLayout
+                // the side padding of the header title, so the body lines up with it
+                bodyClassName="px-2"
                 header={(
                     <div>
                         {this.renderHeading()}
@@ -447,6 +449,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
 
         return (
             <AuthoringWidgetLayout
+                // the side padding of the header title, so the body lines up with it
+                bodyClassName="px-2"
                 header={this.renderHeading()}
                 body={this.renderListBody()}
             />
