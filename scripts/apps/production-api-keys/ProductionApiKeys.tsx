@@ -33,6 +33,7 @@ export const ProductionApiKeys = () => (
         fieldForSearch={getNameField()}
         getId={getId}
         beforeClose={beforeClose}
+        hiddenFields={['scope']}
         defaultSortOption={{field: '_updated', direction: 'descending'}}
         disallowFiltering={true}
         disallowSorting={true}

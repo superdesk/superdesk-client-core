@@ -192,6 +192,18 @@ export class GenericListPageItemViewEdit<T extends object> extends React.Compone
                     let issues: IIssues = {};
 
                     for (let fieldName in res._issues) {
+                        if (fieldName === '') {
+                            const rootIssue = res._issues[fieldName];
+                            const messages = typeof rootIssue === 'string' ? [rootIssue] : Object.values(rootIssue);
+
+                            messages.forEach((message) => {
+                                notify.error(
+                                    typeof message === 'string' ? message : gettext('Unknown validation error'),
+                                );
+                            });
+                            continue;
+                        }
+
                         let issuesForField = [];
 
                         if (typeof res._issues[fieldName] === 'string') {
