@@ -5,13 +5,23 @@ import {getLoggedOutStorageState, getStorageState} from './storage-state';
 export const SUPERDESK_API_URL = (process.env.SUPERDESK_URL || 'http://localhost:5002/api').replace(/\/$/, '');
 
 export function restoreDatabaseSnapshot(options?: {snapshotName?: string}): Promise<void> {
-    return new Promise((resolve) => {
+    const name = options?.snapshotName ?? 'main';
+
+    return new Promise((resolve, reject) => {
         request.post({
             uri: `${SUPERDESK_API_URL}/restore_record`,
             method: 'POST',
             timeout: 30000,
-            json: {name: options?.snapshotName ?? 'main'},
-        }, resolve);
+            json: {name},
+        }, (error, response) => {
+            if (error != null) {
+                reject(new Error(`Restoring the "${name}" snapshot failed: ${error.message}`));
+            } else if (response.statusCode !== 201) {
+                reject(new Error(`Restoring the "${name}" snapshot failed with status ${response.statusCode}`));
+            } else {
+                resolve();
+            }
+        });
     });
 }
 

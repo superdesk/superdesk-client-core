@@ -296,7 +296,7 @@ six==1.17.0
     #   flask-oidc-ex
     #   oauth2client
     #   python-dateutil
-superdesk-core @ git+https://github.com/superdesk/superdesk-core.git@a30c4d676c965972da2eaf20fe9e20547b2f9dd3#egg=superdesk-core
+superdesk-core @ git+https://github.com/superdesk/superdesk-core.git@a46eab7d8866165f5b78177699969d26e80b138d#egg=superdesk-core
     # via -r requirements.in
 types-python-dateutil==2.9.0.20250822
     # via arrow

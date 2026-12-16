@@ -61,12 +61,7 @@ test.describe('image editing', () => {
         return source;
     }
 
-    /*
-     * Every test leaves the picture open in authoring and therefore locked.
-     * restoreDatabaseSnapshot() resolves even when the restore fails, so a test
-     * inheriting a stale lock would fail on an unrelated assertion; closing the
-     * item keeps each test independent.
-     */
+    // Every test leaves the picture open in authoring and therefore locked; closing it releases the lock.
     test.afterEach(async ({page}) => {
         const close = page.getByTestId('authoring-topbar').getByTestId('close');
 
