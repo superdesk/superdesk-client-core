@@ -1,8 +1,9 @@
 import {test, expect} from '@playwright/test';
-import {AIActionsWidget, openSportsArticle} from './page-object-models/ai-actions-widget';
+import {AIActionsWidget, AIFieldsModal, openSportsArticle} from './page-object-models/ai-actions-widget';
+import {Authoring} from './page-object-models/authoring';
 import {restoreDatabaseSnapshot} from './utils';
-import {seedAIActions} from './utils/ai-api';
-import {IFakeAIProvider, startFakeAIProvider} from './utils/fake-ai-provider';
+import {createAIAction, seedAIActions} from './utils/ai-api';
+import {FAKE_REWRITE_PREFIX, IFakeAIProvider, startFakeAIProvider} from './utils/fake-ai-provider';
 
 const ARTICLE = 'test sports story';
 
@@ -14,6 +15,7 @@ const ANSWERS = [
 
 test.describe('AI Actions widget', () => {
     let fakeProvider: IFakeAIProvider;
+    let providerId: string;
 
     test.beforeAll(async () => {
         fakeProvider = await startFakeAIProvider(ANSWERS);
@@ -25,7 +27,7 @@ test.describe('AI Actions widget', () => {
 
     test.beforeEach(async () => {
         await restoreDatabaseSnapshot();
-        await seedAIActions(fakeProvider.baseUrl, fakeProvider.model);
+        providerId = await seedAIActions(fakeProvider.baseUrl, fakeProvider.model);
     });
 
     test('runs a suggestion action and applies an answer to the headline', async ({page}) => {
@@ -47,6 +49,34 @@ test.describe('AI Actions widget', () => {
         await widget.apply(0);
 
         await expect(page.getByTestId('field--headline').getByRole('textbox')).toHaveText(ANSWERS[0]);
+    });
+
+    test('applies a rewrite to the headline and the body', async ({page}) => {
+        const widget = new AIActionsWidget(page);
+        const modal = new AIFieldsModal(page);
+        const authoring = new Authoring(page);
+
+        await createAIAction(providerId, {
+            name: 'Rewrite',
+            action_type: 'rewrite',
+            input_fields: ['headline', 'body_html'],
+            output_field: 'headline',
+        });
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await widget.open();
+        await widget.runAction('Rewrite');
+
+        await expect(modal.answer('headline')).toHaveText(`${FAKE_REWRITE_PREFIX}${ARTICLE}`);
+
+        await modal.apply();
+
+        await expect(modal.root).toHaveCount(0);
+        await expect(page.getByTestId('field--headline').getByRole('textbox'))
+            .toHaveText(`${FAKE_REWRITE_PREFIX}${ARTICLE}`);
+        await expect(authoring.fieldContainer('body_html'))
+            .toContainText(`${FAKE_REWRITE_PREFIX}test sport story body`);
+        await expect(authoring.saveButton()).toBeEnabled();
     });
 
     test('keeps the answers when the widget is pinned', async ({page}) => {

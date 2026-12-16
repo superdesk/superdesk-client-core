@@ -260,7 +260,7 @@ Other datasets are separate and loaded with
 `media-items`, `editor3-formats`, `editor3-suggestions`, `authoring-extras`,
 `saved-search-private`, `publishing`, `required-headline`,
 `association-fields`, `editor3-comments`, `desk-routing`,
-`packages`, `html-body-blocks`.
+`packages`, `html-body-blocks`, `body-media`.
 
 ### Publishing config in the `main` snapshot
 
@@ -420,6 +420,10 @@ Two things to know before writing against the fields:
   same key and the second replaces the first. Wait for each dropped item to
   appear before dropping the next.
 
+### The `body-media` snapshot
+
+`restoreDatabaseSnapshot({snapshotName: 'body-media'})` is `main` with a picture in the body of "test sports story", after its text: caption "A pineapple on a table", alt text "A yellow pineapple", kept in `associations.editor_0` as editor3 keeps body media. Unlike `html-body-blocks`, the article has saved editor state. The picture is not an archive item and its renditions are an inline `data:` URI, so do not use it for anything that opens or publishes the picture itself.
+
 ### The `custom-fields` snapshot
 
 `restoreDatabaseSnapshot({snapshotName: 'custom-fields'})` gives you `compare-fields` (urls, boolean and dropdown custom fields on the Story profile) plus an embed field, "Sample embed" (`sample_embed`), and the field toggle on `slugline` and `abstract`. "test sports story" carries two links in `sample_urls` and nothing in `sample_embed`.
@@ -574,7 +578,7 @@ and the send/publish pane releases the publishing item's lock first
 Correction is a topbar button that publishes without releasing anything, so a
 correction is the only route to the "locked by you" wording.
 
-Apart from the body picture of `html-body-blocks`, no item in any committed
+Apart from the body pictures of `html-body-blocks` and `body-media`, no item in any committed
 snapshot carries `associations`, so a spec that needs one has to build it
 (attach feature media, a related item or a gallery item through authoring)
 before publishing. The `association-fields` snapshot carries

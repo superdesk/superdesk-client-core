@@ -5,9 +5,9 @@ import {restoreDatabaseSnapshot} from './utils';
 import {
     EDITED_CLOSING_PARAGRAPH,
     HTML_BODY_BLOCKS_HEADLINE,
-    HTML_BODY_BLOCKS_MARKUP,
     editClosingParagraph,
     expectHtmlBodyBlocksRendered,
+    getHtmlBodyBlocksMarkup,
 } from './scenarios/html-body-blocks';
 
 test.describe('an article whose body holds editor3 blocks only as HTML', () => {
@@ -34,7 +34,7 @@ test.describe('an article whose body holds editor3 blocks only as HTML', () => {
 
         const {response} = await authoring.saveAndGetRequest();
 
-        for (const markup of HTML_BODY_BLOCKS_MARKUP) {
+        for (const markup of getHtmlBodyBlocksMarkup()) {
             expect(response.body_html).toContain(markup);
         }
 
