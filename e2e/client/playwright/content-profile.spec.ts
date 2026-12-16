@@ -29,6 +29,10 @@ test('content profile icon', async ({page}) => {
     await expect(page.locator(s('content-profile=Story', 'icon'))).toHaveAttribute('data-test-value', 'map-marker');
 
     await page.goto('/#/workspace/monitoring');
+
+    // The list takes the icon from a store that reloads content profiles about a second after
+    // the save and does not render again when it does, so the app is loaded again instead.
+    await page.reload();
     await monitoring.selectDeskOrWorkspace('Sports');
 
     await expect(
