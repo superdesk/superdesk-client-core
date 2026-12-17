@@ -91,6 +91,12 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                         </Spacer>
 
                         {children}
+
+                        {
+                            item.aiDescription != null && item.operation !== 'ai_action' && (
+                                <div data-test-id="history-ai">{item.aiDescription}</div>
+                            )
+                        }
                     </Spacer>
                 </Card>
             );
@@ -552,6 +558,18 @@ export class HistoryTab extends React.PureComponent<IProps, IState> {
                                     <ToggleBox variant="simple" title={gettext('Details')}>
                                         <TransmissionDetails article={this.props.article} historyItem={item} key={i} />
                                     </ToggleBox>
+                                </BaseHistoryItem>
+                            );
+                        } else if (item.operation === 'ai_action') {
+                            return (
+                                <BaseHistoryItem items={historyItems} current={i} key={i}>
+                                    <div data-test-id="history-ai-action">
+                                        <strong>{gettext('AI answer used by')}</strong>
+                                        &nbsp;
+                                        {item.displayName}
+                                    </div>
+
+                                    <div>{item.aiDescription}</div>
                                 </BaseHistoryItem>
                             );
                         } else {

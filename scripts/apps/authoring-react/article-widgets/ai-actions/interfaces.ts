@@ -28,6 +28,13 @@ export interface IAIRunResult {
 
 export type IAIOutcome = 'accepted' | 'edited' | 'discarded';
 
+/** Body of `PATCH /ai_events/<id>`: what the editor did with the answers of one run */
+export interface IAIOutcomeReport {
+    outcome?: IAIOutcome;
+    applied_index?: number;
+    user_action?: IAIUserAction;
+}
+
 export interface IAIActionGroup {
     actionType: IAIActionType;
     actions: Array<IAvailableAIAction>;
