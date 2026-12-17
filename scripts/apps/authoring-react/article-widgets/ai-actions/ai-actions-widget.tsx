@@ -66,7 +66,6 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         this.openAction = this.openAction.bind(this);
         this.run = this.run.bind(this);
         this.apply = this.apply.bind(this);
-        this.copy = this.copy.bind(this);
     }
 
     componentDidMount() {
@@ -146,7 +145,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
 
     private reportDiscarded(run: IRunState | undefined) {
         if (run?.status === 'done' && run.appliedIndex == null) {
-            reportOutcome(run.result.event_id, 'discarded').catch(() => {
+            reportOutcome(run.result.event_id, {outcome: 'discarded'}).catch(() => {
                 // The log missing an outcome must not bother the editor
             });
         }
@@ -223,16 +222,30 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         this.applyToEditor(action.output_field, toStoredValue(action.output_field, run.result.suggestions[index].text));
         this.setRun(action._id, {...run, appliedIndex: index});
 
-        reportOutcome(run.result.event_id, 'accepted', index).catch(() => {
+        const report = {outcome: 'accepted', applied_index: index, user_action: 'apply'} as const;
+
+        reportOutcome(run.result.event_id, report).catch(() => {
             // The log missing an outcome must not bother the editor
         });
 
         notify.success(gettext('Applied to {{field}}.', {field: this.getFieldLabel(action.output_field)}));
     }
 
-    private copy(text: string) {
+    private copy(action: IAvailableAIAction, text: string) {
+        // Read before the clipboard answers: a regenerate in between would start another run
+        const run = this.state.runs[action._id];
+
         navigator.clipboard.writeText(text).then(
-            () => notify.success(gettext('Copied to the clipboard.')),
+            () => {
+                notify.success(gettext('Copied to the clipboard.'));
+
+                // A copy after an apply is not reported, so it does not replace the apply
+                if (run?.status === 'done' && run.appliedIndex == null) {
+                    reportOutcome(run.result.event_id, {user_action: 'copy'}).catch(() => {
+                        // The log missing an outcome must not bother the editor
+                    });
+                }
+            },
             () => notify.error(gettext('Could not copy to the clipboard.')),
         );
     }
@@ -326,7 +339,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                         canApply={fieldAvailable && !this.isReadOnly()}
                         outputFieldMissing={!fieldAvailable}
                         onApply={(index) => this.apply(action, index)}
-                        onCopy={this.copy}
+                        onCopy={(text) => this.copy(action, text)}
                         onRetry={() => this.run(action)}
                     />
                 )}
