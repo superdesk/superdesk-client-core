@@ -12,10 +12,10 @@ interface IProps {
 export class AIActionList extends React.PureComponent<IProps> {
     render() {
         return (
-            <Spacer v gap="16" noWrap>
+            <Spacer v gap="16" alignItems="stretch" noWrap>
                 {this.props.groups.map(({actionType, actions}) => (
                     <div key={actionType} data-test-id="ai-actions-group" data-test-value={actionType}>
-                        <Spacer v gap="8" noWrap>
+                        <Spacer v gap="8" alignItems="stretch" noWrap>
                             <Heading type="h6">{getActionTypeFilterLabel(actionType)}</Heading>
                             <div
                                 className="
