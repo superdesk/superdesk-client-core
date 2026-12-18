@@ -30,6 +30,9 @@ export const ProductionApiItem: React.FC<IPropsGenericFormItemComponent<IProduct
                 {getFormFieldPreviewComponent(item, getNameField())}
             </ListItemColumn>
             <ListItemColumn noBorder>
+                {item.client_type === 'mcp' ? gettext('MCP server') : gettext('Production API')}
+            </ListItemColumn>
+            <ListItemColumn noBorder>
                 {gettext('Last updated')}: {formatDate(new Date(item._updated))}
             </ListItemColumn>
             <ListItemColumn noBorder>
