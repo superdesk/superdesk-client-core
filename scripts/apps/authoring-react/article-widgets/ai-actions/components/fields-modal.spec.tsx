@@ -3,7 +3,7 @@ import {mount, ReactWrapper} from 'enzyme';
 import type {IEditorComponentProps} from 'superdesk-api';
 import ng from 'core/services/ng';
 import type {IAIActionType, IAIUserAction} from 'apps/ai-studio/interfaces';
-import type {IAIFieldView, IAvailableAIAction} from '../interfaces';
+import type {IAIFieldView, IAIMediaTexts, IAvailableAIAction} from '../interfaces';
 import {AIFieldsModal, IAIFieldsModalProps} from './fields-modal';
 
 const ORIGINAL = {headline: 'Council meets', body_html: '<p>The council met.</p>'};
@@ -25,8 +25,14 @@ interface IRequest {
     body: any;
 }
 
-/** Answers runs with `answers` in turn. A run with `refresh_fields` answers only those, as the server does. */
-function fakeServer(answers: Array<{[fieldId: string]: string}>): Array<IRequest> {
+/**
+ * Answers runs with `answers` in turn. As the server does, a run with `refresh_fields` answers only
+ * those, and the media texts only when the body is among them.
+ */
+function fakeServer(
+    answers: Array<{[fieldId: string]: string}>,
+    mediaTexts: Array<IAIMediaTexts | undefined> = [],
+): Array<IRequest> {
     const requests: Array<IRequest> = [];
     let runs = 0;
 
@@ -45,10 +51,13 @@ function fakeServer(answers: Array<{[fieldId: string]: string}>): Array<IRequest
                 fields[name] = {text: texts[name], over_limit: false};
             });
 
+            const associations = names.includes('body_html') ? mediaTexts[runs] : undefined;
+
             runs += 1;
 
             return Promise.resolve(new Response(JSON.stringify({
                 fields,
+                ...(associations == null ? {} : {associations}),
                 event_id: `event-${runs}`,
                 model: 'm',
                 provider: 'p',
@@ -270,7 +279,7 @@ describe('ai actions widget: side by side modal', () => {
         byTestId(modal, 'ai-actions-fields-apply').simulate('click');
         await flush();
 
-        expect(onApply.calls.allArgs()).toEqual([[{headline: 'New headline'}]]);
+        expect(onApply.calls.allArgs()).toEqual([[{headline: 'New headline'}, {}]]);
         expect(getOutcomes(requests)).toEqual(['event-1 {"outcome":"accepted"}']);
         expect(closeModal).toHaveBeenCalledTimes(1);
     });
@@ -285,7 +294,7 @@ describe('ai actions widget: side by side modal', () => {
         await flush();
 
         expect(onCreateArticle.calls.allArgs())
-            .toEqual([[{headline: 'New headline', body_html: '<p>New body</p>'}]]);
+            .toEqual([[{headline: 'New headline', body_html: '<p>New body</p>'}, {}, null]]);
         expect(getOutcomes(requests)).toEqual(['event-1 {"outcome":"accepted"}']);
         expect(closeModal).toHaveBeenCalledTimes(1);
     });
@@ -303,5 +312,208 @@ describe('ai actions widget: side by side modal', () => {
         expect(getOutcomes(requests)).toEqual([]);
         expect(closeModal).not.toHaveBeenCalled();
         expect(byTestId(modal, 'ai-actions-fields-create-article').prop('disabled')).toBeFalsy();
+    });
+
+    describe('translation', () => {
+        const LANGUAGES = [
+            {qcode: 'en', name: 'English'},
+            {qcode: 'fr', name: 'Français'},
+            {qcode: 'de', name: 'Deutsch'},
+        ];
+        const FRENCH = {headline: 'Le conseil', body_html: '<p>Le conseil.</p>'};
+        const GERMAN = {headline: 'Der Rat', body_html: '<p>Der Rat.</p>'};
+
+        function renderTranslation(props: Partial<IAIFieldsModalProps> = {}): Promise<ReactWrapper> {
+            return render({
+                action: getAction(['apply', 'copy', 'create_article'], 'translation'),
+                languages: LANGUAGES,
+                originalLanguage: {qcode: 'en', name: 'English'},
+                ...props,
+            });
+        }
+
+        async function translate(modal: ReactWrapper, language: string): Promise<void> {
+            await chooseLanguage(modal, language);
+            byTestId(modal, 'ai-actions-fields-translate').simulate('click');
+            await flush();
+            modal.update();
+        }
+
+        // The menu closes on a click on the document, which a simulated click is not
+        function openLanguages(modal: ReactWrapper): ReactWrapper {
+            const toggle = byTestId(modal, 'ai-actions-fields-language').find('button.dropdown__toggle');
+
+            if (toggle.prop('aria-expanded') !== true) {
+                toggle.simulate('click');
+                modal.update();
+            }
+
+            return modal.find('button[role="menuitem"]');
+        }
+
+        async function chooseLanguage(modal: ReactWrapper, language: string): Promise<void> {
+            const {name} = LANGUAGES.find(({qcode}) => qcode === language);
+
+            openLanguages(modal).filterWhere((item) => item.text() === name).simulate('click');
+            await flush();
+            modal.update();
+        }
+
+        async function refreshField(modal: ReactWrapper, fieldId: string): Promise<void> {
+            byTestId(modal, 'ai-actions-field')
+                .filter(`[data-test-value="${fieldId}"]`)
+                .find('[data-test-id="ai-actions-field-refresh"] button')
+                .simulate('click');
+            await flush();
+            modal.update();
+        }
+
+        it('shows the original language and offers the languages to translate into', async () => {
+            fakeServer([]);
+
+            const modal = await renderTranslation();
+
+            expect(byTestId(modal, 'ai-actions-fields-original-language').text()).toBe('Original: English');
+            expect(byTestId(modal, 'ai-actions-fields-language').text()).toBe('To: Choose a language');
+            expect(openLanguages(modal).map((item) => item.text())).toEqual(['English', 'Français', 'Deutsch']);
+        });
+
+        it('applies a translation into the item\'s own language, but makes no article of it', async () => {
+            fakeServer([FRENCH, FRENCH]);
+
+            const modal = await renderTranslation();
+
+            await translate(modal, 'en');
+
+            expect(byTestId(modal, 'ai-actions-fields-apply').prop('disabled')).toBeFalsy();
+            expect(byTestId(modal, 'ai-actions-fields-create-article').prop('disabled')).toBe(true);
+
+            await translate(modal, 'fr');
+
+            expect(byTestId(modal, 'ai-actions-fields-create-article').prop('disabled')).toBeFalsy();
+        });
+
+        it('runs nothing on open, and only once a language is chosen sends it with Translate', async () => {
+            const requests = fakeServer([FRENCH]);
+            const modal = await renderTranslation();
+
+            expect(requests).toEqual([]);
+            expect(byTestId(modal, 'ai-actions-field-empty').length).toBe(2);
+            expect(byTestId(modal, 'ai-actions-fields-translate').prop('disabled')).toBe(true);
+            expect(byTestId(modal, 'ai-actions-fields-apply').prop('disabled')).toBe(true);
+
+            await translate(modal, 'fr');
+
+            expect(byTestId(modal, 'ai-actions-field-empty').exists()).toBe(false);
+
+            expect(requests.map(({body}) => body)).toEqual([
+                {item_id: 'item-1', fields: ORIGINAL, source: 'authoring', language: 'fr'},
+            ]);
+            expect(getAnswerText(modal, 'headline')).toBe('Le conseil');
+            expect(byTestId(modal, 'ai-actions-fields-apply').prop('disabled')).toBeFalsy();
+        });
+
+        it('translates all fields again into another language, reporting the replaced answers discarded', async () => {
+            const requests = fakeServer([FRENCH, GERMAN]);
+            const onApply = jasmine.createSpy('onApply');
+            const modal = await renderTranslation({onApply});
+
+            await translate(modal, 'fr');
+            await translate(modal, 'de');
+
+            expect(requests[1].body)
+                .toEqual({item_id: 'item-1', fields: ORIGINAL, source: 'authoring', language: 'de'});
+            expect(getAnswerText(modal, 'headline')).toBe('Der Rat');
+            expect(getAnswerText(modal, 'body_html')).toBe('Der Rat.');
+
+            byTestId(modal, 'ai-actions-fields-apply').simulate('click');
+            await flush();
+
+            expect(onApply.calls.allArgs()).toEqual([[GERMAN, {}]]);
+            expect(getOutcomes(requests).sort()).toEqual([
+                'event-1 {"outcome":"discarded"}',
+                'event-2 {"outcome":"accepted"}',
+            ]);
+        });
+
+        it('runs a field again with `refresh_fields` in the language of the answers shown', async () => {
+            const requests = fakeServer([FRENCH, {headline: 'Le conseil se réunit'}]);
+            const modal = await renderTranslation();
+
+            await translate(modal, 'fr');
+            await chooseLanguage(modal, 'de');
+
+            expect(byTestId(modal, 'ai-actions-fields-language').text()).toBe('To: Deutsch');
+
+            await refreshField(modal, 'headline');
+
+            expect(requests[1].body).toEqual({
+                item_id: 'item-1',
+                fields: ORIGINAL,
+                source: 'authoring',
+                language: 'fr',
+                refresh_fields: ['headline'],
+            });
+            expect(getAnswerText(modal, 'headline')).toBe('Le conseil se réunit');
+        });
+
+        it('keeps the translated media texts and merges in those of the body run again', async () => {
+            const requests = fakeServer(
+                [FRENCH, {headline: 'Le conseil se réunit'}, {body_html: '<p>Le conseil, encore.</p>'}],
+                [
+                    {
+                        editor_0: {description_text: 'Un ananas', alt_text: 'Un ananas jaune'},
+                        editor_1: {alt_text: 'Une poire'},
+                    },
+                    undefined,
+                    {editor_0: {description_text: 'Un ananas mûr', alt_text: 'Un ananas mûr et jaune'}},
+                ],
+            );
+            const onApply = jasmine.createSpy('onApply');
+            const getView = jasmine.createSpy('getFieldView').and.callFake(getFieldView);
+            const modal = await renderTranslation({onApply, getFieldView: getView});
+
+            await translate(modal, 'fr');
+            await refreshField(modal, 'headline');
+            await refreshField(modal, 'body_html');
+
+            expect(requests.length).toBe(3);
+
+            // the body shown is loaded with the media texts Apply gets
+            expect(getView.calls.mostRecent().args).toEqual([
+                'body_html',
+                '<p>Le conseil, encore.</p>',
+                {
+                    editor_0: {description_text: 'Un ananas mûr', alt_text: 'Un ananas mûr et jaune'},
+                    editor_1: {alt_text: 'Une poire'},
+                },
+            ]);
+
+            byTestId(modal, 'ai-actions-fields-apply').simulate('click');
+            await flush();
+
+            expect(onApply.calls.allArgs()).toEqual([[
+                {headline: 'Le conseil se réunit', body_html: '<p>Le conseil, encore.</p>'},
+                {
+                    editor_0: {description_text: 'Un ananas mûr', alt_text: 'Un ananas mûr et jaune'},
+                    editor_1: {alt_text: 'Une poire'},
+                },
+            ]]);
+        });
+
+        it('makes an article of the translation with its language and media texts', async () => {
+            const mediaTexts = {editor_0: {description_text: 'Un ananas'}};
+
+            fakeServer([FRENCH], [mediaTexts]);
+
+            const onCreateArticle = jasmine.createSpy('onCreateArticle').and.returnValue(Promise.resolve());
+            const modal = await renderTranslation({onCreateArticle});
+
+            await translate(modal, 'fr');
+            byTestId(modal, 'ai-actions-fields-create-article').simulate('click');
+            await flush();
+
+            expect(onCreateArticle.calls.allArgs()).toEqual([[FRENCH, mediaTexts, 'fr']]);
+        });
     });
 });

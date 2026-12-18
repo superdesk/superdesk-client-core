@@ -39,9 +39,18 @@ export interface IAIFieldAnswer {
     over_limit: boolean;
 }
 
-/** A rewrite: each input field that had text, answered under its own name */
+/** A rewrite or a translation: each input field that had text, answered under its own name */
 export interface IAIFieldsResult extends IAIRunResultBase {
     fields: {[fieldId: string]: IAIFieldAnswer};
+    associations?: IAIMediaTexts;
+}
+
+/** Caption and alt text of the body's images and videos, by association key */
+export type IAIMediaTexts = {[key: string]: {description_text?: string; alt_text?: string}};
+
+export interface IAILanguage {
+    qcode: string;
+    name: string;
 }
 
 /** A text loaded into its field's editor, to be shown read-only */
@@ -59,6 +68,9 @@ export interface IAIFieldView {
 export type IAIRunResult = IAISuggestionsResult | IAIFieldsResult;
 
 export interface IAIRunOptions {
+    /** `qcode` of the language to write in */
+    language?: string;
+
     /** Run only these input fields again */
     refresh_fields?: Array<string>;
 }

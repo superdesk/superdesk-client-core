@@ -1,17 +1,25 @@
 import React from 'react';
 import {mount} from 'enzyme';
+import {convertToRaw} from 'draft-js';
+import {Map, OrderedMap} from 'immutable';
 import type {IArticle, IArticleSideWidgetComponentType} from 'superdesk-api';
 import {sdApi} from 'api';
+import {authoringReactViewEnabled, setAuthoringReact} from 'appConfig';
 import ng from 'core/services/ng';
 import {notify} from 'core/notify/notify';
+import {addInternalEventListener} from 'core/internal-events';
 import {closedIntentionally} from 'apps/authoring/widgets/widgets';
+import {getContentStateFromStoredStringEditor3} from '../../field-adapters';
+import {body_html as bodyAdapter} from '../../field-adapters/body_html';
 import {WidgetStatePersistenceHOC, widgetState} from '../../widget-persistance-hoc';
 import {AIActionsWidget} from './ai-actions-widget';
+import {getArticleWithValues} from './helpers';
 import {getAIActionsWidget} from './index';
 import type {IAIActionsWidgetState, IAvailableAIAction} from './interfaces';
 
 const PICTURE = {_id: 'picture', type: 'picture', description_text: 'A pineapple', alt_text: 'Yellow'};
 const NEW_PICTURE = {_id: 'new-picture', type: 'picture', description_text: 'A pear'};
+const MEDIA_TEXTS = {editor_0: {description_text: 'Un ananas', alt_text: 'Jaune'}};
 const VALUES = {headline: 'Le conseil', body_html: '<p>Le conseil.</p>'};
 
 function getArticle(): IArticle {
@@ -74,6 +82,33 @@ describe('ai actions widget: copies of the article', () => {
         });
     });
 
+    it('translates the saved article, patches the copy with the values and media texts, then opens it', async () => {
+        spyOn(sdApi.article, 'translate').and.callFake((item, language) => {
+            calls.push(['translate', item._id, language]);
+
+            return Promise.resolve({_id: 'translation'} as IArticle);
+        });
+
+        const mediaTexts = {editor_1: {description_text: 'Un ananas', alt_text: 'Jaune'}};
+
+        await getWidget(getLatestArticle())['createArticle'](VALUES, mediaTexts, 'fr');
+        await flush();
+
+        expect(calls).toEqual([
+            ['translate', 'original', 'fr'],
+            ['get', 'translation'],
+            ['patch', 'translation', {
+                ...VALUES,
+                fields_meta: {},
+                associations: {
+                    editor_0: NEW_PICTURE,
+                    editor_1: {...PICTURE, description_text: 'Un ananas', alt_text: 'Jaune'},
+                },
+            }],
+            ['open', 'translation', 'edit'],
+        ]);
+    });
+
     it('creates an update of the saved article, patches it with values and latest media, then opens it', async () => {
         spyOn(sdApi.article, 'createUpdate').and.callFake((item) => {
             calls.push(['createUpdate', item._id]);
@@ -107,6 +142,110 @@ describe('ai actions widget: copies of the article', () => {
         expect(notify.error)
             .toHaveBeenCalledWith('The update was created, but the AI version could not be added to it.');
         expect(calls.filter(([name]) => name === 'open')).toEqual([['open', 'update', 'edit']]);
+    });
+
+    it('patches and opens nothing when the server answers with the article itself', async () => {
+        spyOn(sdApi.article, 'translate').and.returnValue(Promise.resolve({_id: 'original'} as IArticle));
+
+        let rejected = false;
+
+        await getWidget()['createArticle'](VALUES, MEDIA_TEXTS, 'en').catch(() => {
+            rejected = true;
+        });
+        await flush();
+
+        expect(rejected).toBe(true);
+        expect(calls).toEqual([]);
+    });
+
+    it('loads a new body into authoring-react from the article with its media translated', () => {
+        const loaded: Array<IArticle> = [];
+        const onFieldsDataChange = jasmine.createSpy('onFieldsDataChange');
+        const enabled = authoringReactViewEnabled;
+        const widget = new AIActionsWidget({
+            article: getArticle(),
+            getLatestArticle: getArticle,
+            contentProfile: {
+                header: OrderedMap(),
+                content: OrderedMap([['body_html', {id: 'body_html', fieldType: 'stored-as-is', fieldConfig: {}}]]),
+            },
+            fieldsData: Map(),
+            onFieldsDataChange,
+            fieldsAdapter: {
+                body_html: {
+                    retrieveStoredValue: (article: IArticle) => {
+                        loaded.push(article);
+
+                        return article.body_html;
+                    },
+                },
+            },
+        } as unknown as IArticleSideWidgetComponentType);
+
+        setAuthoringReact(true);
+
+        try {
+            widget['applyToEditor']({body_html: '<p>Le conseil.</p>'}, MEDIA_TEXTS);
+        } finally {
+            setAuthoringReact(enabled);
+        }
+
+        expect(loaded.length).toBe(1);
+        expect(loaded[0].associations.editor_0).toEqual(
+            {...PICTURE, description_text: 'Un ananas', alt_text: 'Jaune'} as unknown as IArticle,
+        );
+        expect(loaded[0].fields_meta?.body_html).toBeUndefined();
+        expect(onFieldsDataChange.calls.mostRecent().args[0].toJS()).toEqual({body_html: '<p>Le conseil.</p>'});
+    });
+
+    it('overwrites the associations before the body in authoring-angular', () => {
+        const keys: Array<string> = [];
+        const removeListener = addInternalEventListener('dangerouslyOverwriteAuthoringField', (event) => {
+            keys.push(event.detail.field.key);
+        });
+
+        getWidget()['applyToEditor'](VALUES, MEDIA_TEXTS);
+        removeListener();
+
+        expect(keys).toEqual(['associations', 'headline', 'body_html']);
+    });
+});
+
+describe('ai actions widget: translated body in authoring-react', () => {
+    const picture = {...PICTURE, renditions: {original: {href: 'https://example.com/pineapple.jpg'}}};
+    const translatedBody = `<p>Le conseil.</p>
+<!-- EMBED START Image {id: "editor_0"} -->
+<figure>
+    <img src="https://example.com/pineapple.jpg" alt="Jaune" />
+    <figcaption>Un ananas</figcaption>
+</figure>
+<!-- EMBED END Image {id: "editor_0"} -->
+`;
+
+    it('loads the body as authoring does and saves it with the translated caption and alt text of its picture', () => {
+        // Saving builds an editor store, which goes without a spellchecker
+        spyOn(ng, 'get').and.callFake((name: string) => {
+            if (name === 'spellcheck') {
+                return null;
+            }
+
+            throw new Error(`Unexpected service requested: ${name}`);
+        });
+
+        const saved = {...getArticle(), associations: {editor_0: picture}} as unknown as IArticle;
+        const config = {editorFormat: []};
+        const loading = getArticleWithValues(saved, {body_html: translatedBody}, MEDIA_TEXTS);
+
+        // How authoring loads a body without saved editor state
+        const rawContentState = convertToRaw(
+            getContentStateFromStoredStringEditor3(loading.body_html, config, loading.associations),
+        );
+        const stored = bodyAdapter.storeValue({rawContentState}, saved, config, false);
+
+        expect(Object.values(stored.associations)).toEqual([
+            {...picture, description_text: 'Un ananas', alt_text: 'Jaune'},
+        ] as Array<IArticle>);
+        expect(stored.body_html).toContain('<figcaption>Un ananas</figcaption>');
     });
 });
 

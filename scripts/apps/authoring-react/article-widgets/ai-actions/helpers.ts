@@ -1,6 +1,6 @@
 import {escape} from 'lodash';
-import type {IArticle, IContentProfile} from 'superdesk-api';
-import {gettext} from 'core/utils';
+import type {IArticle, IContentProfile, IVocabularyItem} from 'superdesk-api';
+import {getVocabularyItemNameTranslated, gettext} from 'core/utils';
 import type {IAIActionType} from 'apps/ai-studio/interfaces';
 import {AIStudioRequestError} from 'apps/ai-studio/api';
 import {isFieldEnabledInProfile} from 'apps/ai-studio/helpers/field-options';
@@ -9,6 +9,8 @@ import type {
     IAIActionGroup,
     IAIActionsWidgetState,
     IAIFieldsResult,
+    IAILanguage,
+    IAIMediaTexts,
     IAIRunResult,
     IAvailableAIAction,
     IRunState,
@@ -30,7 +32,7 @@ export function toErrorMessage(error: unknown): string {
 }
 
 /** Types that answer every input field, shown side by side with the original in a modal */
-const FIELDS_ACTION_TYPES: Array<IAIActionType> = ['rewrite'];
+const FIELDS_ACTION_TYPES: Array<IAIActionType> = ['rewrite', 'translation'];
 
 export function isFieldsActionType(actionType: IAIActionType): boolean {
     return FIELDS_ACTION_TYPES.includes(actionType);
@@ -201,8 +203,33 @@ export function withoutFieldsMeta(article: IArticle, keys: Array<string>): IArti
 
 const BODY_MEDIA_KEY_PREFIX = 'editor_';
 
-export function getArticleWithValues(article: IArticle, values: {[fieldId: string]: string}): IArticle {
-    return {...withoutFieldsMeta(article, Object.keys(values)), ...getFieldsPatch(article, values)};
+/** A key with no media is skipped: an entry needs the whole media item, not only its texts */
+export function withTranslatedMedia(
+    associations: IArticle['associations'],
+    mediaTexts: IAIMediaTexts,
+): IArticle['associations'] {
+    const result = {...(associations ?? {})};
+
+    Object.entries(mediaTexts).forEach(([key, texts]) => {
+        if (result[key] != null) {
+            result[key] = {...result[key], ...texts};
+        }
+    });
+
+    return result;
+}
+
+/** Editors build the body's media from `associations`, never from the HTML, so `mediaTexts` go there */
+export function getArticleWithValues(
+    article: IArticle,
+    values: {[fieldId: string]: string},
+    mediaTexts: IAIMediaTexts = {},
+): IArticle {
+    const result: IArticle = {...withoutFieldsMeta(article, Object.keys(values)), ...getFieldsPatch(article, values)};
+
+    return values.body_html == null
+        ? result
+        : {...result, associations: withTranslatedMedia(article.associations, mediaTexts)};
 }
 
 /**
@@ -212,6 +239,7 @@ export function getArticleWithValues(article: IArticle, values: {[fieldId: strin
 export function getAngularFieldWrites(
     article: IArticle,
     values: {[fieldId: string]: string},
+    mediaTexts: IAIMediaTexts = {},
 ): Array<{key: string; value: unknown}> {
     const writes: Array<{key: string; value: unknown}> = [];
     const customKeys = Object.keys(values)
@@ -221,6 +249,11 @@ export function getAngularFieldWrites(
     // The overwrite handler drops `fields_meta[key]`, which for a custom field is not its own entry
     if (customKeys.length > 0 && article.fields_meta != null) {
         writes.push({key: 'fields_meta', value: withoutFieldsMeta(article, customKeys).fields_meta});
+    }
+
+    // before the body, whose editor rebuilds its media from the associations as they are then
+    if (values.body_html != null && Object.keys(mediaTexts).length > 0) {
+        writes.push({key: 'associations', value: withTranslatedMedia(article.associations, mediaTexts)});
     }
 
     Object.entries(getFieldsPatch(article, values)).forEach(([key, value]) => {
@@ -239,13 +272,15 @@ export function getStoredItemPatch(item: IArticle, values: {[fieldId: string]: s
 }
 
 /**
- * For an update, which the server copies from the saved article. A new body takes the associations
- * of `latest`, whose media keys follow the edited body. Saved media the edited body lacks are removed.
+ * For an update or a translation, which the server copies from the saved article. A new body takes
+ * the associations of `latest`, whose media keys follow the edited body, with `mediaTexts` given to
+ * its media. Saved media the edited body lacks are removed.
  */
 export function getCopyPatch(
     item: IArticle,
     latest: IArticle,
     values: {[fieldId: string]: string},
+    mediaTexts: IAIMediaTexts = {},
 ): Partial<IArticle> {
     const patch = getStoredItemPatch(item, values);
 
@@ -261,7 +296,7 @@ export function getCopyPatch(
             associations[key] = null;
         });
 
-    return {...patch, associations: {...associations, ...latest.associations}};
+    return {...patch, associations: {...associations, ...withTranslatedMedia(latest.associations, mediaTexts)}};
 }
 
 /**
@@ -290,4 +325,22 @@ export function getNewItemData(
 /** Without a known profile the field is assumed to be there, so Apply is not blocked for nothing */
 export function isOutputFieldAvailable(profile: IContentProfile | null | undefined, fieldId: string): boolean {
     return profile == null || isFieldEnabledInProfile(profile, fieldId);
+}
+
+/** The active ones, the article's own included: a copy made with "Translate item to" still has the original's text */
+export function getTargetLanguages(items: Array<IVocabularyItem>): Array<IAILanguage> {
+    return items
+        .filter(({is_active}) => is_active !== false)
+        .map((item) => ({qcode: item.qcode, name: getVocabularyItemNameTranslated(item)}));
+}
+
+/** Falls back to the code for a language not in the vocabulary */
+export function getLanguageName(items: Array<IVocabularyItem>, qcode: string | null | undefined): string | null {
+    if (qcode == null || qcode === '') {
+        return null;
+    }
+
+    const item = items.find((language) => language.qcode === qcode);
+
+    return item == null ? qcode : getVocabularyItemNameTranslated(item);
 }

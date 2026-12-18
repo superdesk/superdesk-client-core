@@ -1,5 +1,5 @@
 import React from 'react';
-import type {IArticle, IArticleSideWidgetComponentType, IContentProfile} from 'superdesk-api';
+import type {IArticle, IArticleSideWidgetComponentType, IContentProfile, IVocabularyItem} from 'superdesk-api';
 import {
     Button,
     ContentDivider,
@@ -32,7 +32,9 @@ import {
     getCopyPatch,
     getInitialWidgetState,
     getInputFields,
+    getLanguageName,
     getNewItemData,
+    getTargetLanguages,
     getUnreadableAnswerMessage,
     groupActions,
     isFieldsActionType,
@@ -43,7 +45,14 @@ import {
     toStoredValue,
 } from './helpers';
 import {getFieldView} from './field-view';
-import type {IAIActionsWidgetState, IAIFieldView, IAvailableAIAction, IRunState} from './interfaces';
+import type {
+    IAIActionsWidgetState,
+    IAIFieldView,
+    IAILanguage,
+    IAIMediaTexts,
+    IAvailableAIAction,
+    IRunState,
+} from './interfaces';
 import {AIActionList} from './components/action-list';
 import {AIActionResult} from './components/action-result';
 import {AIFieldsModal} from './components/fields-modal';
@@ -134,6 +143,16 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         return article._editable !== true || (stage != null && ng.get('desks').isReadOnlyStage(stage));
     }
 
+    private getLanguages(): Array<IVocabularyItem> {
+        return sdApi.vocabularies.getAll().get('languages')?.items ?? [];
+    }
+
+    private getOriginalLanguage(languages: Array<IVocabularyItem>, article: IArticle): IAILanguage | null {
+        const name = getLanguageName(languages, article.language);
+
+        return name == null ? null : {qcode: article.language, name};
+    }
+
     private getFieldLabel = (fieldId: string): string => {
         return getLabelForFieldId(fieldId, sdApi.vocabularies.getCustomFieldVocabularies());
     };
@@ -185,7 +204,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
     };
 
     // One change for all values: each change starts from the same props, so a second would undo the first
-    private applyToEditor = (values: IFieldValues) => {
+    private applyToEditor = (values: IFieldValues, mediaTexts: IAIMediaTexts = {}) => {
         const article = this.getLatestArticle();
         const {contentProfile, fieldsData, onFieldsDataChange} = this.props;
 
@@ -197,7 +216,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 .filter(({id}) => fieldIds.includes(id))
                 .toMap();
             const converted = getFieldsData(
-                getArticleWithValues(article, values),
+                getArticleWithValues(article, values, mediaTexts),
                 fields,
                 this.props.fieldsAdapter,
                 this.props.authoringStorage,
@@ -207,7 +226,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
 
             onFieldsDataChange(fieldsData.merge(converted));
         } else {
-            getAngularFieldWrites(article, values).forEach((field) => {
+            getAngularFieldWrites(article, values, mediaTexts).forEach((field) => {
                 dispatchInternalEvent('dangerouslyOverwriteAuthoringField', {itemId: article._id, field});
             });
         }
@@ -256,7 +275,15 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         );
     }
 
-    private createArticle = (values: IFieldValues): Promise<void> => {
+    private createArticle = (
+        values: IFieldValues,
+        mediaTexts: IAIMediaTexts,
+        language: string | null,
+    ): Promise<void> => {
+        if (language != null) {
+            return this.createTranslation(values, mediaTexts, language);
+        }
+
         const article = this.getLatestArticle();
         const deskId = sdApi.desks.getActiveDeskId();
         const desk = deskId == null ? null : sdApi.desks.getDeskById(deskId);
@@ -294,6 +321,43 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         );
     };
 
+    // Made from the saved article, as "Translate item to" makes it
+    private createTranslation(values: IFieldValues, mediaTexts: IAIMediaTexts, language: string): Promise<void> {
+        const latest = this.getLatestArticle();
+        const originalId = this.props.article._id;
+
+        return sdApi.article.translate(this.props.article, language).then(
+            (translation) => {
+                // The server answers with the article itself when it is saved in that language already
+                if (translation._id === originalId) {
+                    notify.error(gettext('The article is saved in this language already.'));
+
+                    return Promise.reject(new Error('Not translated'));
+                }
+
+                // The answer lacks the translation's `_etag` and saved editor state
+                return sdApi.article.get(translation._id)
+                    .then((item) => sdApi.article.patchThrowing(
+                        item,
+                        getCopyPatch(item, latest, values, mediaTexts),
+                    ))
+                    .catch(() => {
+                        notify.error(
+                            gettext('The translation was created, but the AI version could not be added to it.'),
+                        );
+                    })
+                    .then(() => {
+                        openArticle(translation._id, 'edit');
+                    });
+            },
+            (error) => {
+                notify.error(gettext('The translation could not be created.'));
+
+                return Promise.reject(error);
+            },
+        );
+    }
+
     private openFieldsModal(action: IAvailableAIAction) {
         const article = this.getLatestArticle();
         const profile = this.getContentProfile();
@@ -301,17 +365,18 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         // Authoring-angular passes no storage nor adapters
         const authoringStorage = this.props.authoringStorage ?? authoringStorageIArticle;
         const fieldsAdapter = this.props.fieldsAdapter ?? getFieldsAdapter(authoringStorage);
-        const getView = (fieldId: string, text: string): IAIFieldView => getFieldView(fieldId, text, {
-            article,
-            profile,
-            fieldsAdapter,
-            authoringStorage,
-            label: this.getFieldLabel(fieldId),
-        });
+        const getView = (fieldId: string, text: string, mediaTexts?: IAIMediaTexts): IAIFieldView => getFieldView(
+            fieldId,
+            text,
+            {article, profile, fieldsAdapter, authoringStorage, label: this.getFieldLabel(fieldId)},
+            mediaTexts,
+        );
         const original = getInputFields(article, action.input_fields);
         const applicableFields = Object.keys(original).filter((fieldId) => isOutputFieldAvailable(profile, fieldId));
         const canCreateUpdate = action.user_actions.includes('create_update')
             && sdApi.article.itemAction(this.props.article).re_write === true;
+        const isTranslation = action.action_type === 'translation';
+        const languages = this.getLanguages();
 
         showModal(({closeModal}) => (
             <AIFieldsModal
@@ -321,6 +386,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 applicableFields={applicableFields}
                 readOnly={this.isReadOnly()}
                 canCreateUpdate={canCreateUpdate}
+                languages={isTranslation ? getTargetLanguages(languages) : undefined}
+                originalLanguage={this.getOriginalLanguage(languages, article)}
                 getFieldView={getView}
                 onApply={this.applyToEditor}
                 onCreateArticle={this.createArticle}

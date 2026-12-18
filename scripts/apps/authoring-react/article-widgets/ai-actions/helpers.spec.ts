@@ -1,4 +1,4 @@
-import type {IArticle, IContentProfile} from 'superdesk-api';
+import type {IArticle, IContentProfile, IVocabularyItem} from 'superdesk-api';
 import type {
     IAIActionsWidgetState,
     IAIFieldsResult,
@@ -9,16 +9,21 @@ import type {
 import {
     canRunActionsOn,
     getAngularFieldWrites,
+    getArticleWithValues,
+    getCopyPatch,
     getFieldsPatch,
     getInitialWidgetState,
     getInputFields,
+    getLanguageName,
     getNewItemData,
     getStoredFieldsMetaKey,
     getStoredItemPatch,
+    getTargetLanguages,
     groupActions,
     hasText,
     isOutputFieldAvailable,
     toStoredValue,
+    withTranslatedMedia,
     withoutFieldsMeta,
 } from './helpers';
 
@@ -255,5 +260,100 @@ describe('ai actions widget: helpers', () => {
         });
 
         expect(Object.keys(restored.runs)).toEqual(['failed']);
+    });
+
+    describe('translated media texts', () => {
+        const PICTURE = {_id: 'picture', type: 'picture', description_text: 'A pineapple', alt_text: 'Yellow'};
+        const MEDIA_TEXTS = {
+            editor_0: {description_text: 'Un ananas', alt_text: 'Jaune'},
+            editor_9: {alt_text: 'Lost'},
+        };
+        const TRANSLATED = {...PICTURE, description_text: 'Un ananas', alt_text: 'Jaune'};
+
+        function getArticle(): IArticle {
+            return {
+                _id: 'article',
+                headline: 'Council meets',
+                body_html: '<p>The council met.</p>',
+                associations: {editor_0: PICTURE, featuremedia: {_id: 'feature'}},
+                fields_meta: {headline: {draftjsState: ['h']}, body_html: {draftjsState: ['b']}},
+            } as unknown as IArticle;
+        }
+
+        it('merges the texts into the media of their key, keeping the rest, and skips keys with no media', () => {
+            expect(withTranslatedMedia(getArticle().associations, MEDIA_TEXTS)).toEqual({
+                editor_0: TRANSLATED,
+                featuremedia: {_id: 'feature'},
+            } as unknown as IArticle['associations']);
+            expect(withTranslatedMedia(undefined, MEDIA_TEXTS)).toEqual({});
+        });
+
+        it('loads a new body into the editors with its media translated, from the HTML and not the saved state', () => {
+            const article = getArticleWithValues(getArticle(), {body_html: '<p>Le conseil.</p>'}, MEDIA_TEXTS);
+
+            expect(article.body_html).toBe('<p>Le conseil.</p>');
+            expect(article.associations.editor_0).toEqual(TRANSLATED as unknown as IArticle);
+            expect(article.fields_meta)
+                .toEqual({headline: {draftjsState: ['h']}} as unknown as IArticle['fields_meta']);
+        });
+
+        it('leaves the media alone when the body is not written', () => {
+            const article = getArticleWithValues(getArticle(), {headline: 'Le conseil'}, MEDIA_TEXTS);
+
+            expect(article.headline).toBe('Le conseil');
+            expect(article.associations).toEqual(getArticle().associations);
+        });
+
+        it('overwrites the associations in authoring-angular before the body, and only with a new body', () => {
+            const writes = getAngularFieldWrites(getArticle(), {headline: 'H', body_html: '<p>B</p>'}, MEDIA_TEXTS);
+
+            expect(writes.map(({key}) => key)).toEqual(['associations', 'headline', 'body_html']);
+            expect(writes[0].value).toEqual({editor_0: TRANSLATED, featuremedia: {_id: 'feature'}});
+            expect(getAngularFieldWrites(getArticle(), {headline: 'H'}, MEDIA_TEXTS).map(({key}) => key))
+                .toEqual(['headline']);
+        });
+
+        it('patches a translation with the values and the latest associations, its media translated', () => {
+            const translation = {
+                _id: 'translation',
+                associations: {editor_0: PICTURE, editor_1: {_id: 'removed since'}, featuremedia: {_id: 'old'}},
+                fields_meta: {headline: {draftjsState: ['h']}, body_html: {draftjsState: ['b']}},
+            } as unknown as IArticle;
+            const values = {headline: 'Le conseil', body_html: '<p>Le conseil.</p>'};
+
+            expect(getCopyPatch(translation, getArticle(), values, MEDIA_TEXTS)).toEqual({
+                headline: 'Le conseil',
+                body_html: '<p>Le conseil.</p>',
+                fields_meta: {},
+                associations: {editor_0: TRANSLATED, editor_1: null, featuremedia: {_id: 'feature'}},
+            } as unknown as Partial<IArticle>);
+            expect(getCopyPatch(translation, getArticle(), {headline: 'Le conseil'}, MEDIA_TEXTS)).toEqual({
+                headline: 'Le conseil',
+                fields_meta: {body_html: {draftjsState: ['b']}},
+            } as unknown as Partial<IArticle>);
+        });
+    });
+
+    describe('languages', () => {
+        const LANGUAGES = [
+            {qcode: 'en', name: 'English'},
+            {qcode: 'fr', name: 'Français'},
+            {qcode: 'nl', name: 'Nederlands', is_active: false},
+            {qcode: 'de', name: 'Deutsch'},
+        ] as Array<IVocabularyItem>;
+
+        it('offers the active languages, the article\'s own too', () => {
+            expect(getTargetLanguages(LANGUAGES)).toEqual([
+                {qcode: 'en', name: 'English'},
+                {qcode: 'fr', name: 'Français'},
+                {qcode: 'de', name: 'Deutsch'},
+            ]);
+        });
+
+        it('names a language from the vocabulary, or by its code when it is not there', () => {
+            expect(getLanguageName(LANGUAGES, 'fr')).toBe('Français');
+            expect(getLanguageName(LANGUAGES, 'pt')).toBe('pt');
+            expect(getLanguageName(LANGUAGES, undefined)).toBeNull();
+        });
     });
 });
