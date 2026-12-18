@@ -175,6 +175,9 @@ export class RundownsPage extends React.PureComponent<IProps, IState> {
                         'sd-content sd-content-wrapper',
                         {'sd-content-wrapper--editor-full': rundownsListVisible !== true},
                     )}
+                    // Outside the app shell grid nothing stretches `.sd-content`, and its grid would
+                    // otherwise shrink to its content, leaving the panels short of the page bottom.
+                    style={{height: '100%'}}
                 >
                     {
                         rundownsListVisible && (
