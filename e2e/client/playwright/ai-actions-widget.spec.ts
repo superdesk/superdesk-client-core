@@ -51,6 +51,30 @@ test.describe('AI Actions widget', () => {
         await expect(page.getByTestId('field--headline').getByRole('textbox')).toHaveText(ANSWERS[0]);
     });
 
+    test('shows actions with short names two per row', async ({page}) => {
+        const widget = new AIActionsWidget(page);
+
+        await createAIAction(providerId, {
+            name: 'Kicker',
+            action_type: 'suggestion',
+            input_fields: ['body_html'],
+            output_field: 'headline',
+        });
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await widget.open();
+
+        const first = await widget.action('Headline ideas').getByRole('button').boundingBox();
+        const second = await widget.action('Kicker').getByRole('button').boundingBox();
+
+        if (first == null || second == null) {
+            throw new Error('the action cards are not laid out');
+        }
+
+        expect(second.y).toBe(first.y);
+        expect(second.x).toBeGreaterThan(first.x);
+    });
+
     test('applies a rewrite to the headline and the body', async ({page}) => {
         const widget = new AIActionsWidget(page);
         const modal = new AIFieldsModal(page);
