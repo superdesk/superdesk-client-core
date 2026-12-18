@@ -5,6 +5,8 @@ import {gettext} from 'core/utils';
 import CommentsWidget from '../../generic-widgets/comments/CommentsWidget';
 import {httpRequestJsonLocal} from 'core/helpers/network';
 import {notify} from 'core/notify/notify';
+const COMMENTS_WIDGET_ID = 'comments';
+
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Comments');
 
@@ -12,6 +14,7 @@ class Component extends React.PureComponent<IArticleSideWidgetComponentType> {
     render() {
         return (
             <CommentsWidget
+                widgetId={COMMENTS_WIDGET_ID}
                 initialState={this.props.initialState}
                 entityId={this.props.article._id}
                 readOnly={this.props.readOnly}
@@ -65,7 +68,7 @@ class Component extends React.PureComponent<IArticleSideWidgetComponentType> {
 
 export function getCommentsWidget() {
     const widget: IArticleSideWidget = {
-        _id: 'comments',
+        _id: COMMENTS_WIDGET_ID,
         label: getLabel(),
         order: 3,
         icon: 'chat',

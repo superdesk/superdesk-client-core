@@ -1,7 +1,7 @@
 import React from 'react';
 import * as Layout from 'superdesk-ui-framework/react/components/Layouts';
 import {IWidgetIntegrationComponentProps, widgetReactIntegration} from 'apps/authoring/widgets/widgets';
-import {IconButton, Rotate, ButtonGroup} from 'superdesk-ui-framework/react';
+import {IconButton, ButtonGroup} from 'superdesk-ui-framework/react';
 import {gettext} from 'core/utils';
 
 export class WidgetHeaderComponent extends React.PureComponent<IWidgetIntegrationComponentProps> {
@@ -18,15 +18,14 @@ export class WidgetHeaderComponent extends React.PureComponent<IWidgetIntegratio
         }
 
         return [
-            <Rotate degrees={pinned ? 90 : 0} key="noop">
-                <IconButton
-                    icon="pin"
-                    ariaValue={gettext('Pin')}
-                    onClick={() => {
-                        pinWidget();
-                    }}
-                />
-            </Rotate>,
+            <IconButton
+                key="pin"
+                icon={pinned ? 'pin-off' : 'pin'}
+                ariaValue={pinned ? gettext('Unpin') : gettext('Pin')}
+                onClick={() => {
+                    pinWidget();
+                }}
+            />,
         ];
     }
 
