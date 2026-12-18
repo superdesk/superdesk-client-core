@@ -1,5 +1,5 @@
 import {request} from 'apps/ai-studio/api';
-import type {IAIOutcome, IAIRunResult, IAvailableAIAction} from './interfaces';
+import type {IAIOutcome, IAIRunOptions, IAIRunResult, IAvailableAIAction} from './interfaces';
 
 interface IAvailableResponse {
     _items: Array<IAvailableAIAction>;
@@ -18,11 +18,12 @@ export function runAction(
     actionId: string,
     itemId: string,
     fields: {[fieldId: string]: string},
+    options: IAIRunOptions = {},
 ): Promise<IAIRunResult> {
     return request<IAIRunResult>({
         method: 'POST',
         path: `/ai_actions/${actionId}/run`,
-        payload: {item_id: itemId, fields, source: 'authoring'},
+        payload: {...options, item_id: itemId, fields, source: 'authoring'},
     });
 }
 
