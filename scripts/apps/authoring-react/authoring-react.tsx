@@ -1621,7 +1621,7 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                     authoringStorage={toolbarContextValue.authoringStorage}
                     readOnly={readOnly === true}
                 >
-                    <div style={{display: 'contents'}} ref={this.setRef}>
+                    <div style={{display: 'contents'}} className={this.props.className} ref={this.setRef}>
                         {state.loading && (<Loader overlay />)}
 
                         <WithKeyBindings keyBindings={allKeyBindings}>

@@ -1,0 +1,8 @@
+// The rundown item editor, `className="rundown-item-editor"` on its AuthoringReact.
+
+// Article authoring's toolbar has full-height buttons at its edges, which sit flush. This one has
+// a close icon and a text button, so it is padded to line up with the header's inline margin.
+// `.subnav` sets its inline padding from this token, so a plain `padding` would lose to it.
+.rundown-item-editor .authoring-primary-toolbar {
+    --subnav-padding-inline: var(--space-1-5);
+}

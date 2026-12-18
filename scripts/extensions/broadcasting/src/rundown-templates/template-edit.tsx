@@ -514,6 +514,7 @@ export class RundownTemplateViewEdit extends React.PureComponent<IProps, IState>
                                     {
                                         rundownItemAction != null && (
                                             <AuthoringReact
+                                                className="rundown-item-editor"
                                                 key={rundownItemAction.authoringReactKey + rundownItemAction.type}
                                                 itemId=""
                                                 resourceNames={[]} // isn't applicable to embedded items
