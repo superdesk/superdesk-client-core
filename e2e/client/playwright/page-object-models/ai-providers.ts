@@ -15,7 +15,8 @@ export class AIProviders {
     }
 
     async open() {
-        await this.page.goto('/#/settings/ai-providers');
+        await this.page.goto('/#/ai-studio/providers');
+        await expect(this.page.getByTestId('ai-studio-providers')).toBeVisible();
     }
 
     /** The `main` snapshot has no providers, so tests create one. Resolves with its `_id` */

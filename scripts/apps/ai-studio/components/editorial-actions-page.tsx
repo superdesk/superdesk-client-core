@@ -23,6 +23,7 @@ import {getErrorMessage} from '../helpers/issues';
 import {getActionTypeFilterLabel, getActionTypeLabel} from '../helpers/labels';
 import {ActionEditor, IActionEditorTab} from './action-editor';
 import {ActionListItem} from './action-list-item';
+import {AiStudioTabs} from './ai-studio-tabs';
 
 const ALL_TYPES = 'all';
 
@@ -117,6 +118,16 @@ export function EditorialActionsPage() {
             .catch((error) => notify.error(toErrorMessage(error)));
     };
 
+    const confirmDiscardingChanges = (): Promise<boolean> => (
+        stateRef.current.editing != null && stateRef.current.dirty
+            ? showConfirmationPrompt({
+                title: gettext('Discard changes?'),
+                message: gettext('The action you are editing has unsaved changes.'),
+                primaryActionText: gettext('Discard'),
+            })
+            : Promise.resolve(true)
+    );
+
     /** Asks first when the open form has unsaved changes */
     const openEditor = (editing: IEditing | null) => {
         const current = stateRef.current.editing?.action;
@@ -125,15 +136,7 @@ export function EditorialActionsPage() {
             return;
         }
 
-        const proceed = stateRef.current.editing != null && stateRef.current.dirty
-            ? showConfirmationPrompt({
-                title: gettext('Discard changes?'),
-                message: gettext('The action you are editing has unsaved changes.'),
-                primaryActionText: gettext('Discard'),
-            })
-            : Promise.resolve(true);
-
-        proceed.then((confirmed) => {
+        confirmDiscardingChanges().then((confirmed) => {
             if (confirmed) {
                 editorTab.current = 'configuration';
                 updateState({editing, dirty: false});
@@ -353,6 +356,7 @@ export function EditorialActionsPage() {
             data-test-id="ai-studio-editorial-actions"
             style={{display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0}}
         >
+            <AiStudioTabs activePage="editorial-actions" canLeave={confirmDiscardingChanges} />
             <Layout.PageLayout
                 fullHeight
                 header={renderHeader()}
