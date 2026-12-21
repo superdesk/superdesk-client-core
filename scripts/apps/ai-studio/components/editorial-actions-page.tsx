@@ -1,12 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-    ButtonGroup,
     CreateButton,
     Dropdown,
     EmptyState,
     Loader,
     RadioButtonGroup,
-    SubNav,
 } from 'superdesk-ui-framework/react';
 import {BoxedList} from 'superdesk-ui-framework/react/components/Lists';
 import * as Layout from 'superdesk-ui-framework/react/components/Layouts';
@@ -224,54 +222,49 @@ export function EditorialActionsPage() {
         });
     };
 
-    const renderHeader = () => {
-        const {options, filter} = state;
-        const types = options?.action_types ?? [];
+    const renderHeader = () => (
+        <div className="ai-studio-filter-bar" data-test-id="ai-studio-subnav">
+            <RadioButtonGroup
+                value={state.filter}
+                options={[
+                    {value: ALL_TYPES, label: gettext('All')},
+                    ...(state.options?.action_types ?? []).map(({action_type}) => ({
+                        value: action_type,
+                        label: getActionTypeFilterLabel(action_type),
+                    })),
+                ]}
+                onChange={(value: IAIActionType | typeof ALL_TYPES) => updateState({filter: value})}
+                data-test-id="ai-action-type-filter"
+            />
+        </div>
+    );
 
-        return (
-            <SubNav data-test-id="ai-studio-subnav">
-                <div style={{flexGrow: 1, paddingInline: 16, display: 'flex', alignItems: 'center'}}>
-                    <RadioButtonGroup
-                        value={filter}
-                        options={[
-                            {value: ALL_TYPES, label: gettext('All')},
-                            ...types.map(({action_type}) => ({
-                                value: action_type,
-                                label: getActionTypeFilterLabel(action_type),
-                            })),
-                        ]}
-                        onChange={(value: IAIActionType | typeof ALL_TYPES) => updateState({filter: value})}
-                        data-test-id="ai-action-type-filter"
+    const renderCreateButton = () => {
+        const types = state.options?.action_types ?? [];
+
+        return types.length > 0 && (
+            <div data-test-id="ai-action-create">
+                <Dropdown
+                    align="right"
+                    items={types.map(({action_type}) => ({
+                        label: (
+                            <span data-test-id="ai-action-create-type" data-test-value={action_type}>
+                                {getActionTypeLabel(action_type)}
+                            </span>
+                        ),
+                        onSelect: () => openEditor({
+                            action: null,
+                            actionType: action_type,
+                            newFormId: ++lastNewFormId.current,
+                        }),
+                    }))}
+                >
+                    <CreateButton
+                        ariaValue={gettext('Create AI action')}
+                        onClick={() => undefined}
                     />
-                </div>
-
-                {types.length > 0 && (
-                    <ButtonGroup align="end">
-                        <div data-test-id="ai-action-create">
-                            <Dropdown
-                                align="right"
-                                items={types.map(({action_type}) => ({
-                                    label: (
-                                        <span data-test-id="ai-action-create-type" data-test-value={action_type}>
-                                            {getActionTypeLabel(action_type)}
-                                        </span>
-                                    ),
-                                    onSelect: () => openEditor({
-                                        action: null,
-                                        actionType: action_type,
-                                        newFormId: ++lastNewFormId.current,
-                                    }),
-                                }))}
-                            >
-                                <CreateButton
-                                    ariaValue={gettext('Create AI action')}
-                                    onClick={() => undefined}
-                                />
-                            </Dropdown>
-                        </div>
-                    </ButtonGroup>
-                )}
-            </SubNav>
+                </Dropdown>
+            </div>
         );
     };
 
@@ -352,7 +345,11 @@ export function EditorialActionsPage() {
             data-test-id="ai-studio-editorial-actions"
             style={{display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0}}
         >
-            <AiStudioTabs activePage="editorial-actions" canLeave={confirmDiscardingEditorChanges} />
+            <AiStudioTabs
+                activePage="editorial-actions"
+                canLeave={confirmDiscardingEditorChanges}
+                actions={renderCreateButton()}
+            />
             <Layout.PageLayout
                 fullHeight
                 header={renderHeader()}

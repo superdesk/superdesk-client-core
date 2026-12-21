@@ -43,3 +43,23 @@
 .ai-studio-providers-hint {
     margin-block-start: 0.5rem;
 }
+
+.ai-studio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space--2);
+    padding: var(--space--2);
+
+    // The create button draws a divider meant for a toolbar, and here it stands alone
+    .sd-create-btn {
+        border-inline-start: 0;
+    }
+}
+
+.ai-studio-filter-bar {
+    margin: 0 var(--space--2) var(--space--2);
+    padding: var(--space--1-5) var(--space--2);
+    border-radius: var(--b-radius--large);
+    background-color: var(--sd-colour-panel-bg--200);
+}
