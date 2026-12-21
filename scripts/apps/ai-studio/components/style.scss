@@ -76,10 +76,15 @@
     box-shadow: none;
     background-color: var(--sd-colour-panel-bg--200);
 
-    // The bar behind the field has its own square background, which shows at the field's corners
+    // The bar's wide inset glow is drawn behind the field and shows at its rounded corners,
+    // so the field gets a plain focus line of its own instead
     .flat-searchbar {
         border-radius: var(--b-radius--medium);
-        overflow: hidden;
+        box-shadow: none;
+
+        &:focus-within .search-handler {
+            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50);
+        }
     }
 
     // The search bar's own dividers are set with `!important`, and a field inside a panel needs none
