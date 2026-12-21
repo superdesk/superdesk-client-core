@@ -76,6 +76,12 @@
     box-shadow: none;
     background-color: var(--sd-colour-panel-bg--200);
 
+    // The bar behind the field has its own square background, which shows at the field's corners
+    .flat-searchbar {
+        border-radius: var(--b-radius--medium);
+        overflow: hidden;
+    }
+
     // The search bar's own dividers are set with `!important`, and a field inside a panel needs none
     .search-handler {
         border-inline: 0 !important;
