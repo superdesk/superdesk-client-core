@@ -487,6 +487,10 @@ export class GenericListPageComponent<T extends object, P>
     }
 
     componentDidMount() {
+        if (this.props.unsavedChangesRef != null) {
+            this.props.unsavedChangesRef.current = this.hasAnyUnsavedChanges;
+        }
+
         const filters = this.props.defaultFilters ? this.validateFilters(this.props.defaultFilters) : {};
 
         this.props.crudManager.read(1, this.props.defaultSortOption, filters);
@@ -527,6 +531,14 @@ export class GenericListPageComponent<T extends object, P>
         }
 
         return this.newItemFormRef?.isFormDirty?.() || false;
+    }
+
+    hasAnyUnsavedChanges = () => this.hasUnsavedChanges() || this.hasUnsavedChangesInNewItem();
+
+    componentWillUnmount() {
+        if (this.props.unsavedChangesRef?.current === this.hasAnyUnsavedChanges) {
+            this.props.unsavedChangesRef.current = null;
+        }
     }
 
     componentDidUpdate() {

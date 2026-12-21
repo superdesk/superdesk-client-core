@@ -7,7 +7,7 @@ function waitForProviderPatch(page: Page, providerId: string) {
         && new URL(request.url()).pathname.endsWith(`/ai_providers/${providerId}`));
 }
 
-test.describe('AI providers settings', () => {
+test.describe('AI providers', () => {
     test.beforeEach(async ({page}) => {
         await restoreDatabaseSnapshot();
 

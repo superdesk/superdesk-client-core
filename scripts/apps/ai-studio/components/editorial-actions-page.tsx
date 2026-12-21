@@ -19,6 +19,7 @@ import {showConfirmationPrompt} from 'core/ui/show-confirmation-prompt';
 import type {IAIProvider} from 'apps/ai-providers/interfaces';
 import type {IAIAction, IAIActionOptions, IAIActionType} from '../interfaces';
 import {AIStudioRequestError, deleteAction, getAction, getActionOptions, getActions, getProviders} from '../api';
+import {confirmDiscardingChanges} from '../helpers/confirm-discarding-changes';
 import {getErrorMessage} from '../helpers/issues';
 import {getActionTypeFilterLabel, getActionTypeLabel} from '../helpers/labels';
 import {ActionEditor, IActionEditorTab} from './action-editor';
@@ -118,14 +119,9 @@ export function EditorialActionsPage() {
             .catch((error) => notify.error(toErrorMessage(error)));
     };
 
-    const confirmDiscardingChanges = (): Promise<boolean> => (
-        stateRef.current.editing != null && stateRef.current.dirty
-            ? showConfirmationPrompt({
-                title: gettext('Discard changes?'),
-                message: gettext('The action you are editing has unsaved changes.'),
-                primaryActionText: gettext('Discard'),
-            })
-            : Promise.resolve(true)
+    const confirmDiscardingEditorChanges = (): Promise<boolean> => confirmDiscardingChanges(
+        stateRef.current.editing != null && stateRef.current.dirty,
+        gettext('The action you are editing has unsaved changes.'),
     );
 
     /** Asks first when the open form has unsaved changes */
@@ -136,7 +132,7 @@ export function EditorialActionsPage() {
             return;
         }
 
-        confirmDiscardingChanges().then((confirmed) => {
+        confirmDiscardingEditorChanges().then((confirmed) => {
             if (confirmed) {
                 editorTab.current = 'configuration';
                 updateState({editing, dirty: false});
@@ -356,7 +352,7 @@ export function EditorialActionsPage() {
             data-test-id="ai-studio-editorial-actions"
             style={{display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0}}
         >
-            <AiStudioTabs activePage="editorial-actions" canLeave={confirmDiscardingChanges} />
+            <AiStudioTabs activePage="editorial-actions" canLeave={confirmDiscardingEditorChanges} />
             <Layout.PageLayout
                 fullHeight
                 header={renderHeader()}

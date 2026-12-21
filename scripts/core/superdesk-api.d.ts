@@ -2327,6 +2327,11 @@ declare module 'superdesk-api' {
         // Triggered everywhere before closing, in preview and create/edit forms
         // Useful if you'd like to prevent accidental closing of the form.
         beforeClose?: (item: T) => Promise<boolean>;
+
+        // Set while mounted to a check for unsaved changes in the open edit or create form,
+        // for a host that can navigate away from the page.
+        unsavedChangesRef?: {current: (() => boolean) | null};
+
         getId(item: T): string;
 
         // Allows initializing a new item with some fields already filled.

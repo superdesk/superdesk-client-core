@@ -18,9 +18,14 @@ const AiProvidersListPage = getGenericHttpEntityListPageComponent<IAIProvider, n
     and therefore carries `api_key`. Neither a filter nor a sort can work on a field the server
     never returns.
 */
-export const AiProvidersPage = () => (
+interface IProps {
+    unsavedChangesRef?: {current: (() => boolean) | null};
+}
+
+export const AiProvidersPage = ({unsavedChangesRef}: IProps) => (
     <div data-test-id="ai-providers-page" style={{display: 'contents'}}>
         <AiProvidersListPage
+            unsavedChangesRef={unsavedChangesRef}
             ItemComponent={AiProviderItem}
             getFormConfig={getAiProviderFormConfig}
             fieldForSearch={getNameField()}

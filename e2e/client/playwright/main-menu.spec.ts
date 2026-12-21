@@ -31,5 +31,14 @@ test.describe('main menu', () => {
 
         await expect(drawerEntry(page, 'Settings')).toHaveClass(/main-menu__list-item--active/);
         await expect(drawerEntry(page, 'User Management')).not.toHaveClass(/main-menu__list-item--active/);
+
+        // Every AI Studio tab has its own path, and all of them belong to the one entry
+        for (const path of ['/#/ai-studio/editorial-actions', '/#/ai-studio/providers']) {
+            await page.goto(path);
+            await openDrawer(page);
+
+            await expect(drawerEntry(page, 'AI Studio')).toHaveClass(/main-menu__list-item--active/);
+            await expect(page.getByTestId('main-menu').locator('.main-menu__list-item--active')).toHaveCount(1);
+        }
     });
 });
