@@ -35,7 +35,6 @@ test.describe('AI providers', () => {
     test('creates a provider in one step, picking its models from the typed connection', async ({page}) => {
         const listingBodies: Array<{[key: string]: string}> = [];
 
-        // The provider is unreachable here, so the pickers are fed the answer the backend would relay.
         await page.route('**/ai_providers/models', (route) => {
             listingBodies.push(route.request().postDataJSON());
 
@@ -63,7 +62,7 @@ test.describe('AI providers', () => {
         await expect(loadModels).toBeEnabled();
         await expect(newForm.getByTestId('gform-message--default_model')).toBeVisible();
 
-        // The key is only sent to the server on an explicit click, never while it is being typed
+        // The key must not be sent while it is being typed
         expect(listingBodies).toEqual([]);
 
         await Promise.all([
@@ -130,7 +129,6 @@ test.describe('AI providers', () => {
         await expect(newForm.getByTestId('gform-message--default_model'))
             .toHaveText('The AI provider rejected the credentials (HTTP 401)');
 
-        // The default model can still be typed by hand
         await newForm.getByTestId('gform-input--default_model').fill('gpt-4o');
         await expect(newForm.getByTestId('gform-input--default_model')).toHaveValue('gpt-4o');
     });
@@ -359,7 +357,7 @@ test.describe('AI providers', () => {
         page.on('request', (request) => {
             const {pathname} = new URL(request.url());
 
-            // Listing the models of the provider being typed is a POST too, but writes nothing
+            // `/ai_providers/models` is a POST too, but writes nothing
             if (['POST', 'PATCH'].includes(request.method()) && pathname.endsWith('/ai_providers')) {
                 writes.push(request.method());
             }

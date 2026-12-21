@@ -164,7 +164,7 @@ describe('ai providers form config', () => {
     it('lists the models of the provider identified by `_id`', async () => {
         const fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve({
             ok: true,
-            json: () => Promise.resolve({models: []}),
+            json: () => Promise.resolve({models: ['gpt-4o']}),
         } as unknown as Response));
 
         spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
@@ -231,6 +231,18 @@ describe('ai providers form config', () => {
             expect(url).toBe('http://localhost:5000/ai_providers/models');
             expect(request.method).toBe('POST');
             expect(JSON.parse(request.body)).toEqual(connection);
+        });
+
+        it('rejects an empty list with a message, so the default model can be typed', async () => {
+            fetchSpy.and.returnValue(Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve({models: []}),
+            } as unknown as Response));
+
+            const error = await getModelOptionsOfUnsavedProvider({...connection, [LOAD_MODELS_FIELD]: 1})
+                .then(() => null, (reason) => reason);
+
+            expect(getModelsListingErrorMessage(error)).toBe('The provider lists no models.');
         });
     });
 

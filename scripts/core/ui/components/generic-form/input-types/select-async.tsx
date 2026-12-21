@@ -19,20 +19,17 @@ export interface ISelectAsyncOption {
 export interface ISelectAsyncParameters {
     /**
      * Rejecting is supported: the field degrades so the stored value stays readable and saveable.
-     * Resolving `null` means nothing was listed yet, which degrades the same way but never drops a
-     * value, unlike an empty list. Not called for a preview, which shows the stored ids, so a
-     * listing that costs a request is only paid for by a form that can act on it. The signal is
-     * aborted once the result is no longer wanted.
+     * Resolving `null` means "not listed yet": it degrades the same way and, unlike an empty list,
+     * never drops a value. Not called for a preview, which shows the stored ids.
      */
     getOptions: (
         formValues: {readonly [key: string]: any},
         abortSignal: AbortSignal,
     ) => Promise<Array<ISelectAsyncOption> | null>;
 
-    /** Explains a rejected `getOptions`. Falls back to a generic message. */
     getOptionsErrorMessage?: (error: unknown) => string | null;
 
-    /** Shown while `getOptions` resolves `null`. Falls back to a generic message. */
+    /** Shown when `getOptions` resolves `null`. */
     notListedMessage?: string;
 
     /** Fields whose change re-runs `getOptions`. */
@@ -46,8 +43,6 @@ type IProps = IInputType<any>;
 
 interface IState {
     options: Array<ISelectAsyncOption> | null;
-
-    /** Why there are no options, when there are none */
     unavailableMessage: string | null;
     loading: boolean;
 }

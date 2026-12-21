@@ -30,7 +30,7 @@ export class AIProviders {
         await form.getByTestId('gform-input--base_url').fill(provider.baseUrl);
         await form.getByTestId('gform-input--api_key').fill(provider.apiKey);
 
-        // Without "Load models" the default model stays a text input, once the loader is gone
+        // The default model becomes a text input once its loader is gone
         await expect(form.getByTestId('gform-message--default_model')).toBeVisible();
         await form.getByTestId('gform-input--default_model').fill(provider.defaultModel ?? 'gpt-4o-mini');
 

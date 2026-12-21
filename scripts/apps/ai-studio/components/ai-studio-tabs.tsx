@@ -14,14 +14,11 @@ export function getAiStudioPagePath(page: IAiStudioPage): string {
 interface IProps {
     activePage: IAiStudioPage;
 
-    /** Resolves `false` to stay on the current page, for a form with unsaved changes */
+    /** Resolve `false` to stay on the current page */
     canLeave?: () => Promise<boolean>;
-
-    /** Shown at the end of the row, such as the page's create button */
     actions?: React.ReactNode;
 }
 
-/** Each page has its own route, so the active tab is the page that renders this */
 export function AiStudioTabs({activePage, canLeave, actions}: IProps) {
     const openPage = (index: number) => {
         const page = PAGES[index];

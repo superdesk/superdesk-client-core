@@ -1,13 +1,11 @@
 // ui-framework has no normal-case button, so the panel buttons are restyled here
 
 .ai-studio-editor {
-    // The panel sits one step below the filter panel rather than against the list, so the shadow
-    // it draws along its left edge has nothing to separate
+    // Shadow along the left edge
     &.side-panel--right::after {
         display: none;
     }
 
-    // Same grey as the filter panel, as in the design, which also needs no line under it
     .side-panel__header {
         background-color: var(--sd-colour-panel-bg--200);
         box-shadow: none;
@@ -21,7 +19,6 @@
         }
     }
 
-    // Puts the Save button on the page's right line, 16px in like the + button above it
     .side-panel__btn-group {
         padding-inline-end: var(--space--2);
     }
@@ -68,9 +65,7 @@
     gap: var(--space--2);
     padding: var(--space--1-5) var(--space--2) 0;
 
-    // The create button draws a divider meant for a toolbar, and here it stands alone
-    // and is taller than the tabs, so it would push the row down. Its circle is drawn 11px inside
-    // the 48px box, so the box reaches past the right line to put the circle on it.
+    // The visible circle sits 11px inside a 48px box: the negative margins align the circle, not the box
     .sd-create-btn {
         border-inline-start: 0;
         margin-block: -0.4rem;
@@ -85,12 +80,11 @@
     background-color: var(--sd-colour-panel-bg--200);
 }
 
-// The generic list page draws a full-width toolbar; here it takes the filter panel's look.
-// Its row of active filters is a `.subnav` too, so only the toolbar is matched.
+// Only the search toolbar: the active filters row is a `.subnav` too
 .ai-studio-providers-page [data-test-id="generic-list-page"] > div > .subnav {
     height: auto;
     margin: var(--space--1-5) var(--space--2) 0;
-    // The list under it keeps a 16px margin on every side; this takes it back to the 12px step
+    // The list below has a 16px margin, this brings the gap down to 12px
     margin-block-end: calc(var(--space--1-5) - var(--space--2));
     padding: var(--space--1-5) var(--space--2);
     border: 0;
@@ -98,8 +92,7 @@
     box-shadow: none;
     background-color: var(--sd-colour-panel-bg--200);
 
-    // The bar's wide inset glow is drawn behind the field and shows at its rounded corners,
-    // so the field gets a plain focus line of its own instead
+    // The default focus glow shows through at the rounded corners
     .flat-searchbar {
         border-radius: var(--b-radius--medium);
         box-shadow: none;
@@ -109,7 +102,7 @@
         }
     }
 
-    // The search bar's own dividers are set with `!important`, and a field inside a panel needs none
+    // ui-framework sets these borders with `!important`
     .search-handler {
         border-inline: 0 !important;
         border-radius: var(--b-radius--medium);
@@ -117,10 +110,8 @@
     }
 }
 
-// Every block below the header starts one 12px step under the one above it. The list and the
-// editor share a top line, and a selected item's ring is drawn inside so it stays on the left line.
 .ai-studio-editorial {
-    // The layout pads it with an `!important` utility class
+    // Overrides an `!important` utility class
     .sd-main-content-grid__content {
         padding-block-start: var(--space--1-5) !important;
     }
@@ -135,8 +126,7 @@
     }
 }
 
-// The active filters row is a 48px toolbar pulled up by an inline margin; here it is just a line of
-// tags one step under the search and one step above the list
+// Overrides an inline margin
 .ai-studio-providers-page [data-test-id="list-page--filters-active"] {
     height: auto;
     padding: 0;

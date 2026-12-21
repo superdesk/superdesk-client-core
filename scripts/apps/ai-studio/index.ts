@@ -21,13 +21,12 @@ angular.module('superdesk.apps.ai-studio', [])
                 label: gettext('AI Studio'),
                 template: require('./views/editorial-actions.html'),
                 category: superdeskProvider.MENU_MAIN,
-                // The menu marks its entry active for any path under `href`, so every tab keeps it lit
+                // Keeps the menu entry active on every tab
                 href: AI_STUDIO_PATH,
                 adminTools: true,
                 privileges: {ai_studio: 1},
             })
             .activity(getAiStudioPagePath('providers'), {
-                // Shown as the page title, which stays the same on every tab
                 label: gettext('AI Studio'),
                 template: require('./views/providers.html'),
                 privileges: {ai_studio: 1},

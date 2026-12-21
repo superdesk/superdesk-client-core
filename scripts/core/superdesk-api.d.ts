@@ -2302,7 +2302,6 @@ declare module 'superdesk-api' {
     // GENERIC FORM
 
     export interface IGenericListPageHost {
-        /** Whether the open edit or create form has unsaved changes */
         hasUnsavedChanges(): boolean;
         openNewItemForm(): void;
     }
@@ -2334,7 +2333,7 @@ declare module 'superdesk-api' {
         // Useful if you'd like to prevent accidental closing of the form.
         beforeClose?: (item: T) => Promise<boolean>;
 
-        // Set while mounted, for a host page that renders its own create button or can navigate away
+        // Set while mounted, lets the host page control the list
         hostRef?: {current: IGenericListPageHost | null};
 
         getId(item: T): string;

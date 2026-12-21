@@ -20,7 +20,6 @@ const AiProvidersListPage = getGenericHttpEntityListPageComponent<IAIProvider, n
     never returns.
 */
 interface IProps {
-    /** The host renders the create button, so the list page leaves its own out */
     hostRef: {current: IGenericListPageHost | null};
 }
 

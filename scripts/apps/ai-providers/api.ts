@@ -1,4 +1,5 @@
 import {httpRequestJsonLocal} from 'core/helpers/network';
+import {gettext} from 'core/utils';
 import type {ISelectAsyncOption} from 'core/ui/components/generic-form/input-types/select-async';
 import type {IAIProvider} from './interfaces';
 
@@ -11,6 +12,15 @@ export function toModelOptions(models: IAIProviderModels['models']): Array<ISele
     return (models ?? []).map((model) => ({id: model, label: model}));
 }
 
+/** Rejects an empty list, so the default model can be typed instead of picked from nothing. */
+function toListedModelOptions({models}: IAIProviderModels): Promise<Array<ISelectAsyncOption>> {
+    const options = toModelOptions(models);
+
+    return options.length > 0
+        ? Promise.resolve(options)
+        : Promise.reject({_message: gettext('The provider lists no models.')});
+}
+
 /** Rejects when the provider cannot be reached, which the model picker handles. */
 export function getProviderModels(
     providerId: IAIProvider['_id'],
@@ -20,12 +30,11 @@ export function getProviderModels(
         method: 'GET',
         path: `/ai_providers/${providerId}/models`,
         abortSignal,
-    }).then(({models}) => toModelOptions(models));
+    }).then(toListedModelOptions);
 }
 
 export type IAIProviderConnection = Pick<IAIProvider, 'provider_type' | 'base_url' | 'api_key'>;
 
-/** Lists the models with credentials that are not saved yet. Nothing is stored. */
 export function getUnsavedProviderModels(
     connection: IAIProviderConnection,
     abortSignal?: AbortSignal,
@@ -35,10 +44,9 @@ export function getUnsavedProviderModels(
         path: '/ai_providers/models',
         payload: connection,
         abortSignal,
-    }).then(({models}) => toModelOptions(models));
+    }).then(toListedModelOptions);
 }
 
-/** The server's own explanation of a failed listing, such as a rejected key, when it sent one. */
 export function getModelsListingErrorMessage(error: unknown): string | null {
     const message = (error as {_message?: unknown} | null)?._message;
 

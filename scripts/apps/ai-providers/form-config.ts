@@ -16,17 +16,13 @@ export const AI_PROVIDER_TYPES: Array<{id: IAIProviderType; getLabel: () => stri
 
 const CONNECTION_FIELDS = ['provider_type', 'base_url', 'api_key'] as const;
 
-/** Counts the clicks on "Load models". Never saved, see `GenericFormFieldType.button`. */
 export const LOAD_MODELS_FIELD = 'load_models';
 
 function isConnectionFilled(formValues: {readonly [key: string]: any}): boolean {
     return CONNECTION_FIELDS.every((field) => Boolean(formValues[field]));
 }
 
-/**
- * Lists nothing until "Load models" is clicked. Listing on every keystroke would send the key to
- * whatever host a half typed base URL names.
- */
+/** Waits for "Load models": listing while typing would send the key to a half typed host. */
 export function getModelOptionsOfUnsavedProvider(
     formValues: {readonly [key: string]: any},
     abortSignal?: AbortSignal,
@@ -111,12 +107,7 @@ export function getAiProviderFormConfig(item?: Partial<IAIProvider>): IFormGroup
             },
         ];
 
-    /*
-        A saved provider lists its models with the stored key. The create form lists them with the
-        connection fields as typed, once "Load models" is clicked. When the models are not listed
-        the pickers degrade instead of blocking: the default model becomes a text input, and the
-        available models are shown read only.
-    */
+    // Without a list, the default model becomes a text input and the available models are read only
     const modelPickerParameters: Omit<ISelectAsyncParameters, 'info'> = isExistingProvider
         ? {
             getOptions: getModelOptionsOfSavedProvider,

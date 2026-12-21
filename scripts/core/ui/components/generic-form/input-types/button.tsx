@@ -2,11 +2,8 @@ import React from 'react';
 import {Button} from 'superdesk-ui-framework/react';
 import {IInputType} from '../interfaces/input-types';
 
-/** `component_parameters` of a `GenericFormFieldType.button` field. */
 export interface IButtonFieldParameters {
     text: string;
-
-    /** Called with the form values on every render. Enabled when left out. */
     isEnabled?: (formValues: {readonly [key: string]: any}) => boolean;
 }
 

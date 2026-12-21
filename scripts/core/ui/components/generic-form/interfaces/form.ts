@@ -36,9 +36,8 @@ export enum GenericFormFieldType {
     alert = 'alert',
 
     /**
-     * A button whose value counts its clicks, so another field can list it in `dependentFields`
-     * to act on a click. It is never saved. `component_parameters` must match
-     * `IButtonFieldParameters` in `input-types/button.tsx`.
+     * Its value counts clicks, so fields listing it in `dependentFields` react to one. Never saved.
+     * `component_parameters` must match `IButtonFieldParameters`.
      */
     button = 'button',
     readonlyCopyableText = 'readonlyCopyableText',

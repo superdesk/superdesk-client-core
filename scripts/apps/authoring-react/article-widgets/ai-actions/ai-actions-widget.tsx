@@ -344,7 +344,6 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         );
     };
 
-    // Made from the saved article, as the "Duplicate" action makes it
     private createDuplicate = (values: IFieldValues): Promise<void> => {
         const latest = this.getLatestArticle();
 
