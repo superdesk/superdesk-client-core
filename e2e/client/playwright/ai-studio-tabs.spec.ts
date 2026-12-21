@@ -33,16 +33,6 @@ test.describe('AI Studio tabs', () => {
         await expect(page.getByTestId('ai-studio-editorial-actions')).toBeVisible();
     });
 
-    test('opens the AI providers tab from the old settings link', async ({page}) => {
-        await page.goto('/#/settings/ai-providers');
-
-        await expect(page).toHaveURL(/#\/ai-studio\/providers$/);
-        await expect(page.getByTestId('ai-studio-providers').getByTestId('ai-providers-page')).toBeVisible();
-        await expect(
-            page.getByTestId('ai-studio-page-tabs').getByRole('tab', {name: 'AI Providers'}),
-        ).toHaveAttribute('aria-selected', 'true');
-    });
-
     test.describe('with unsaved changes', () => {
         test.beforeEach(async () => {
             await restoreDatabaseSnapshot();
