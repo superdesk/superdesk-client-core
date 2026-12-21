@@ -1,6 +1,18 @@
 // ui-framework has no normal-case button, so the panel buttons are restyled here
 
 .ai-studio-editor {
+    // The panel sits one step below the filter panel rather than against the list, so the shadow
+    // it draws along its left edge has nothing to separate
+    &.side-panel--right::after {
+        display: none;
+    }
+
+    // Same grey as the filter panel, as in the design, which also needs no line under it
+    .side-panel__header {
+        background-color: var(--sd-colour-panel-bg--200);
+        box-shadow: none;
+    }
+
     .ai-studio-editor__title {
         padding-inline-start: var(--space--2);
 
