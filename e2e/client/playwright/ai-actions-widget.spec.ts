@@ -143,6 +143,43 @@ test.describe('AI Actions widget', () => {
         expect(original.headline).toContain('edited');
     });
 
+    test('saves unsaved changes to the article before creating a duplicate of it', async ({page}) => {
+        const widget = new AIActionsWidget(page);
+        const modal = new AIFieldsModal(page);
+        const authoring = new Authoring(page);
+
+        await createAIAction(providerId, {
+            name: 'Rewrite',
+            action_type: 'rewrite',
+            input_fields: ['headline', 'body_html'],
+            output_field: 'headline',
+        });
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await page.getByTestId('authoring').getByTestId('field--headline').getByRole('textbox')
+            .fill('edited');
+        await expect(authoring.saveButton()).toBeEnabled();
+
+        const originalId = openArticleId(page);
+
+        await widget.open();
+        await widget.runAction('Rewrite');
+        await expect(modal.answer('headline')).toContainText(FAKE_REWRITE_PREFIX);
+
+        await modal.createDuplicate();
+        await page.getByTestId('unsaved-changes-dialog').getByRole('button', {name: 'Save', exact: true}).click();
+
+        await expect(modal.root).toHaveCount(0);
+        await expect.poll(() => openArticleId(page)).not.toBe(originalId);
+
+        const duplicate = await getArchiveItem(page, openArticleId(page));
+        const original = await getArchiveItem(page, originalId);
+
+        expect(duplicate.original_id).toBe(originalId);
+        expect(duplicate.headline).toContain(FAKE_REWRITE_PREFIX);
+        expect(original.headline).toContain('edited');
+    });
+
     test('keeps the answers when the widget is pinned', async ({page}) => {
         const widget = new AIActionsWidget(page);
 

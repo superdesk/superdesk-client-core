@@ -344,6 +344,27 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         );
     };
 
+    // Made from the saved article, as the "Duplicate" action makes it
+    private createDuplicate = (values: IFieldValues): Promise<void> => {
+        const latest = this.getLatestArticle();
+
+        return this.getSavedArticle().then((saved) => sdApi.article.duplicateItem(saved).then(
+            (duplicateId) => sdApi.article.get(duplicateId)
+                .then((item) => sdApi.article.patchThrowing(item, getCopyPatch(item, latest, values)))
+                .catch(() => {
+                    notify.error(gettext('The duplicate was created, but the AI version could not be added to it.'));
+                })
+                .then(() => {
+                    openArticle(duplicateId, 'edit');
+                }),
+            (error) => {
+                notify.error(gettext('The duplicate could not be created.'));
+
+                return Promise.reject(error);
+            },
+        ));
+    };
+
     // Made from the saved article, as "Translate item to" makes it
     private createTranslation(values: IFieldValues, mediaTexts: IAIMediaTexts, language: string): Promise<void> {
         const latest = this.getLatestArticle();
@@ -396,8 +417,10 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         );
         const original = getInputFields(article, action.input_fields);
         const applicableFields = Object.keys(original).filter((fieldId) => isOutputFieldAvailable(profile, fieldId));
-        const canCreateUpdate = action.user_actions.includes('create_update')
-            && sdApi.article.itemAction(this.props.article).re_write === true;
+        const itemActions = sdApi.article.itemAction(this.props.article);
+        const canCreateUpdate = action.user_actions.includes('create_update') && itemActions.re_write === true;
+        const canCreateDuplicate = action.user_actions.includes('create_duplicate')
+            && itemActions.duplicate === true;
         const isTranslation = action.action_type === 'translation';
         const languages = this.getLanguages();
 
@@ -409,12 +432,14 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 applicableFields={applicableFields}
                 readOnly={this.isReadOnly()}
                 canCreateUpdate={canCreateUpdate}
+                canCreateDuplicate={canCreateDuplicate}
                 languages={isTranslation ? getTargetLanguages(languages) : undefined}
                 originalLanguage={this.getOriginalLanguage(languages, article)}
                 getFieldView={getView}
                 onApply={this.applyToEditor}
                 onCreateArticle={this.createArticle}
                 onCreateUpdate={this.createUpdate}
+                onCreateDuplicate={this.createDuplicate}
                 onCopy={this.copyField}
                 closeModal={closeModal}
             />

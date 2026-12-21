@@ -152,6 +152,49 @@ describe('ai actions widget: copies of the article', () => {
         expect(calls.filter(([name]) => name === 'open')).toEqual([['open', 'update', 'edit']]);
     });
 
+    it('duplicates the saved article, patches the copy with values and latest media, then opens it', async () => {
+        spyOn(sdApi.article, 'duplicateItem').and.callFake((item) => {
+            calls.push(['duplicate', item._id, item._current_version]);
+
+            return Promise.resolve('duplicate');
+        });
+
+        await getWidget(getLatestArticle())['createDuplicate'](VALUES);
+        await flush();
+
+        expect(calls).toEqual([
+            ['duplicate', 'original', 2],
+            ['get', 'duplicate'],
+            ['patch', 'duplicate', {
+                ...VALUES,
+                fields_meta: {},
+                associations: {editor_0: NEW_PICTURE, editor_1: PICTURE},
+            }],
+            ['open', 'duplicate', 'edit'],
+        ]);
+    });
+
+    it('says so and opens nothing when the article could not be duplicated', async () => {
+        spyOn(sdApi.article, 'duplicateItem').and.returnValue(Promise.reject(new Error('403')));
+        spyOn(notify, 'error');
+
+        const outcome = await getWidget()['createDuplicate'](VALUES).then(() => 'created', () => 'rejected');
+
+        expect(outcome).toBe('rejected');
+        expect(notify.error).toHaveBeenCalledWith('The duplicate could not be created.');
+        expect(calls).toEqual([]);
+    });
+
+    it('creates no duplicate when the user does not save the article', async () => {
+        spyOn(sdApi.article, 'duplicateItem');
+
+        const outcome = await getWidget(getLatestArticle(), () => Promise.reject())['createDuplicate'](VALUES)
+            .then(() => 'created', () => 'rejected');
+
+        expect(outcome).toBe('rejected');
+        expect(sdApi.article.duplicateItem).not.toHaveBeenCalled();
+    });
+
     it('saves the article before translating it and creating an update of it', async () => {
         spyOn(sdApi.article, 'translate').and.callFake((item) => {
             calls.push(['translate', item._current_version]);

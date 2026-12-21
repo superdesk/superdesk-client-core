@@ -141,8 +141,20 @@ export class AIFieldsModal {
         await this.root.getByTestId('ai-actions-fields-create-article').click();
     }
 
+    get createUpdateButton(): Locator {
+        return this.root.getByTestId('ai-actions-fields-create-update');
+    }
+
+    get createDuplicateButton(): Locator {
+        return this.root.getByTestId('ai-actions-fields-create-duplicate');
+    }
+
     async createUpdate(): Promise<void> {
-        await this.root.getByTestId('ai-actions-fields-create-update').click();
+        await this.createUpdateButton.click();
+    }
+
+    async createDuplicate(): Promise<void> {
+        await this.createDuplicateButton.click();
     }
 
     async cancel(): Promise<void> {

@@ -53,3 +53,18 @@ export function duplicateItems(
         return res;
     });
 }
+
+/**
+ * Like the "Duplicate" action: the copy goes to the working stage of the current desk, else the item's desk.
+ * Shows no notification, callers tell the user the outcome.
+ */
+export function duplicateItem(item: IArticle): Promise<IArticle['_id']> {
+    return httpRequestJsonLocal<IArticle>({
+        method: 'POST',
+        path: `/archive/${item._id}/duplicate`,
+        payload: {
+            type: 'archive',
+            desk: sdApi.desks.getActiveDeskId() ?? item.task?.desk ?? null,
+        },
+    }).then(({_id}) => _id);
+}

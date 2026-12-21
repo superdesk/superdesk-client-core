@@ -99,6 +99,35 @@ test.describe('AI rewrite side by side in authoring-react', () => {
         expect((await getArchiveItem(page, updateId)).rewrite_of).toBe(originalId);
     });
 
+    test('creates a linked duplicate of the article with the rewrite and opens it', async ({page}) => {
+        const {authoring, modal} = await openRewrite(page);
+        const originalId = openArticleId(page);
+
+        await modal.createDuplicate();
+
+        await expect(modal.root).toHaveCount(0);
+        await authoring.waitUntilOpen();
+        await expect(authoring.fieldContainer('headline')).toContainText(REWRITTEN_HEADLINE);
+        await expect(authoring.fieldContainer('body_html')).toContainText(REWRITTEN_BODY);
+
+        const duplicateId = openArticleId(page);
+        const duplicate = await getArchiveItem(page, duplicateId);
+
+        expect(duplicateId).not.toBe(originalId);
+        expect(duplicate.original_id).toBe(originalId);
+        expect(duplicate.rewrite_of).toBeUndefined();
+    });
+
+    test('explains Create duplicate and Create update in a tooltip', async ({page}) => {
+        const {modal} = await openRewrite(page);
+
+        await modal.createDuplicateButton.hover();
+        await expect(page.getByText('Create a linked copy with the AI text')).toBeVisible();
+
+        await modal.createUpdateButton.hover();
+        await expect(page.getByText('Create the next update of this story with the AI text')).toBeVisible();
+    });
+
     test('closes on Cancel without changing the article', async ({page}) => {
         const {authoring, modal} = await openRewrite(page);
 

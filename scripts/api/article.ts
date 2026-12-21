@@ -26,7 +26,7 @@ import {
     IPublishQueueItem,
     IRestApiResponse,
 } from 'superdesk-api';
-import {duplicateItems} from './article-duplicate';
+import {duplicateItem, duplicateItems} from './article-duplicate';
 import {fetchItems, fetchItemsToCurrentDesk} from './article-fetch';
 import {patchArticle, patchArticleThrowing} from './article-patch';
 import {sendItems} from './article-send';
@@ -653,6 +653,8 @@ interface IArticleApi {
         preserveEmbargoAndSchedule?: boolean,
     ): Promise<Array<IArticle>>;
 
+    duplicateItem(item: IArticle): Promise<IArticle['_id']>;
+
     canPublish(item: IArticle): boolean;
 
     lock(itemId: IArticle['_id']): Promise<IArticle>;
@@ -740,6 +742,7 @@ export const article: IArticleApi = {
     sendItems,
     sendItemToNextStage,
     duplicateItems,
+    duplicateItem,
     canPublish,
     lock,
     unlock,
