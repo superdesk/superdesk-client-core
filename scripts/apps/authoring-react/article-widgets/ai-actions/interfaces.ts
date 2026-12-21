@@ -92,7 +92,14 @@ export interface IAIActionGroup {
 export type IRunState =
     {status: 'loading'}
     | {status: 'error'; message: string}
-    | {status: 'done'; result: IAISuggestionsResult; appliedIndex: number | null};
+    | {
+        status: 'done';
+        result: IAISuggestionsResult;
+        appliedIndex: number | null;
+
+        /** An answer was copied, which reports the run as used */
+        copied?: boolean;
+    };
 
 export type IAvailableState =
     {status: 'loading'}

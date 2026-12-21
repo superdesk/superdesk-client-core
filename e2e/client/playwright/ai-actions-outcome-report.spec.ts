@@ -63,7 +63,7 @@ test.describe('AI Actions widget: what the editor did with an answer', () => {
         expect(request.postDataJSON()).toEqual({outcome: 'accepted', applied_index: 1, user_action: 'apply'});
     });
 
-    test('reports a copied answer without deciding the outcome', async ({page}) => {
+    test('reports a copied answer as used', async ({page}) => {
         const widget = new AIActionsWidget(page);
 
         await openSportsArticle(page, ARTICLE, 'Edit');
@@ -77,6 +77,6 @@ test.describe('AI Actions widget: what the editor did with an answer', () => {
         const request = await report;
 
         expect(new URL(request.url()).pathname).toContain(`/ai_events/${eventId}`);
-        expect(request.postDataJSON()).toEqual({user_action: 'copy'});
+        expect(request.postDataJSON()).toEqual({outcome: 'accepted', applied_index: 0, user_action: 'copy'});
     });
 });

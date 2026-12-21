@@ -23,7 +23,7 @@ interface IProps {
     outputFieldMissing: boolean;
 
     onApply(index: number): void;
-    onCopy(text: string): void;
+    onCopy(text: string, index: number): void;
     onRetry(): void;
 }
 
@@ -86,7 +86,7 @@ export class AIActionResult extends React.PureComponent<IProps> {
                                     <IconButton
                                         icon="copy"
                                         ariaValue={gettext('Copy')}
-                                        onClick={() => this.props.onCopy(suggestion.text)}
+                                        onClick={() => this.props.onCopy(suggestion.text, index)}
                                     />
                                 )}
                             </ButtonGroup>

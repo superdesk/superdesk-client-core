@@ -309,3 +309,86 @@ describe('ai actions widget: remounting', () => {
         });
     });
 });
+
+describe('ai actions widget: what is reported about a suggestion', () => {
+    const ACTION = {
+        _id: 'headlines',
+        name: 'Headline ideas',
+        action_type: 'suggestion',
+        input_fields: ['body_html'],
+        output_field: 'headline',
+        user_actions: ['apply', 'copy'],
+    } as unknown as IAvailableAIAction;
+
+    let reports: Array<unknown>;
+    let widget: AIActionsWidget;
+
+    beforeEach(() => {
+        reports = [];
+        spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
+        spyOn(window, 'fetch').and.callFake((url: string, init: RequestInit) => {
+            if (init.method === 'PATCH') {
+                reports.push(JSON.parse(init.body as string));
+            }
+
+            return Promise.resolve(new Response('', {status: 200}));
+        });
+        spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
+        spyOn(notify, 'success');
+
+        widget = getWidget();
+
+        // Not mounted: state changes are applied at once, and the editor is left out
+        const anyWidget = widget as any;
+
+        anyWidget.setState = (update) => {
+            const changes = typeof update === 'function' ? update(anyWidget.state) : update;
+
+            anyWidget.state = {...anyWidget.state, ...changes};
+        };
+        anyWidget.applyToEditor = () => undefined;
+        anyWidget.getFieldLabel = () => 'Headline';
+        anyWidget.state = {
+            ...anyWidget.state,
+            runs: {
+                headlines: {
+                    status: 'done',
+                    appliedIndex: null,
+                    result: {
+                        event_id: 'event-1',
+                        model: 'm',
+                        provider: 'p',
+                        suggestions: [{text: 'One', over_limit: false}, {text: 'Two', over_limit: false}],
+                    },
+                },
+            },
+        };
+    });
+
+    it('reports a copy as an answer that was used, with its position, once', async () => {
+        (widget as any).copySuggestion(ACTION, 'One', 0);
+        await flush();
+        (widget as any).copySuggestion(ACTION, 'One', 0);
+        await flush();
+
+        expect(reports).toEqual([{outcome: 'accepted', applied_index: 0, user_action: 'copy'}]);
+    });
+
+    it('does not report a copied answer as discarded when the action runs again', async () => {
+        (widget as any).copySuggestion(ACTION, 'One', 0);
+        await flush();
+
+        (widget as any).reportDiscarded((widget as any).state.runs.headlines);
+        await flush();
+
+        expect(reports).toEqual([{outcome: 'accepted', applied_index: 0, user_action: 'copy'}]);
+    });
+
+    it('reports an answer applied twice, as a double click does, once', async () => {
+        (widget as any).apply(ACTION, 1);
+        (widget as any).apply(ACTION, 1);
+        await flush();
+
+        expect(reports).toEqual([{outcome: 'accepted', applied_index: 1, user_action: 'apply'}]);
+    });
+});

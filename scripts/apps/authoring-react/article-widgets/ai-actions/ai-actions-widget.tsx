@@ -163,8 +163,9 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         }
     }
 
+    // A run whose answer was applied or copied was used, so it is not discarded
     private reportDiscarded(run: IRunState | undefined) {
-        if (run?.status === 'done' && run.appliedIndex == null) {
+        if (run?.status === 'done' && run.appliedIndex == null && !run.copied) {
             reportOutcome(run.result.event_id, {outcome: 'discarded'}).catch(() => {
                 // The log missing an outcome must not bother the editor
             });
@@ -235,7 +236,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
     private apply = (action: IAvailableAIAction, index: number) => {
         const run = this.state.runs[action._id];
 
-        if (run?.status !== 'done') {
+        // Applying the answer that is applied already, a double click for instance, changes nothing
+        if (run?.status !== 'done' || run.appliedIndex === index) {
             return;
         }
 
@@ -270,7 +272,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         }
     };
 
-    private copySuggestion = (action: IAvailableAIAction, text: string) => {
+    private copySuggestion = (action: IAvailableAIAction, text: string, index: number) => {
         // Read before the clipboard answers: a regenerate in between would start another run
         const run = this.state.runs[action._id];
         const copied = navigator.clipboard.writeText(text);
@@ -278,9 +280,13 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         this.notifyCopied(copied);
 
         copied.then(() => {
-            // A copy after an apply is not reported, so it does not replace the apply
-            if (run?.status === 'done' && run.appliedIndex == null) {
-                reportOutcome(run.result.event_id, {user_action: 'copy'}).catch(() => {
+            // Reported once, and not after an apply, so it does not replace the apply
+            if (run?.status === 'done' && run.appliedIndex == null && !run.copied) {
+                this.setRun(action._id, {...run, copied: true});
+
+                const report = {outcome: 'accepted', applied_index: index, user_action: 'copy'} as const;
+
+                reportOutcome(run.result.event_id, report).catch(() => {
                     // The log missing an outcome must not bother the editor
                 });
             }
@@ -510,7 +516,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                         canApply={fieldAvailable && !this.isReadOnly()}
                         outputFieldMissing={!fieldAvailable}
                         onApply={(index) => this.apply(action, index)}
-                        onCopy={(text) => this.copySuggestion(action, text)}
+                        onCopy={(text, index) => this.copySuggestion(action, text, index)}
                         onRetry={() => this.run(action)}
                     />
                 )}
