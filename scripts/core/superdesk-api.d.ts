@@ -2371,6 +2371,8 @@ declare module 'superdesk-api' {
 
         // default value for the field when creating new items
         defaultValue?: any;
+
+        onChange?: (value: valueof<Partial<T>>, changeField: (field: string, value: valueof<Partial<T>>) => void) => void;
     }
 
     export interface IFormFieldAlert<T> extends IFormFieldBase<T> {
