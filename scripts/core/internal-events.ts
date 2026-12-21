@@ -14,6 +14,12 @@ interface IInternalEvents {
     };
     replaceAuthoringDataWithChanges: Partial<unknown>;
 
+    // Authoring-angular asks to save unsaved changes, then calls `onDone` with the saved item or null if not saved
+    saveAuthoringChangesFirst: {
+        itemId: IArticle['_id'];
+        onDone(item: IArticle | null): void;
+    };
+
     // "Add to current package" and story labels, for a package open in authoring-react
     addItemsToPackageInAuthoringReact: {
         packageId: IArticle['_id'];

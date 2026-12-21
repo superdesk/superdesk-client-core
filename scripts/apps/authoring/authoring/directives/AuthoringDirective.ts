@@ -1142,6 +1142,37 @@ export function AuthoringDirective(
                 ),
             );
 
+            // Unlike `beforeSend`, keeps the item locked
+            $scope.eventListenersToRemoveOnUnmount.push(
+                addInternalEventListener(
+                    'saveAuthoringChangesFirst',
+                    (event) => {
+                        const {itemId, onDone} = event.detail;
+
+                        if (itemId !== $scope.item._id) {
+                            return;
+                        }
+
+                        if (!$scope.dirty) {
+                            onDone($scope.origItem);
+
+                            return;
+                        }
+
+                        modal.confirm(
+                            gettext('There are unsaved changes. Save them first?'),
+                            gettext('Save changes?'),
+                            gettext('Save'),
+                            gettext('Cancel'),
+                        )
+                            .then(() => $scope.save())
+
+                            // `$scope.save` fulfills with undefined when saving fails
+                            .then((saved) => onDone(saved ?? null), () => onDone(null));
+                    },
+                ),
+            );
+
             $scope.eventListenersToRemoveOnUnmount.push(
                 addInternalEventListener(
                     'dangerouslyOverwriteAuthoringField',

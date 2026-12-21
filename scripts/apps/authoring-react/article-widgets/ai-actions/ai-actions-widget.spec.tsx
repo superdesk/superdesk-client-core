@@ -34,11 +34,19 @@ function getArticle(): IArticle {
     } as unknown as IArticle;
 }
 
-/** The widget outside authoring-react, as authoring-angular has it */
-function getWidget(latest: IArticle = getArticle()): AIActionsWidget {
+function getSavedArticle(): IArticle {
+    return {...getArticle(), _current_version: 2};
+}
+
+/** With `handleUnsavedChanges` null the widget is as authoring-angular has it */
+function getWidget(
+    latest: IArticle = getArticle(),
+    handleUnsavedChanges: (() => Promise<IArticle>) | null = () => Promise.resolve(getSavedArticle()),
+): AIActionsWidget {
     return new AIActionsWidget({
         article: getArticle(),
         getLatestArticle: () => latest,
+        handleUnsavedChanges: handleUnsavedChanges ?? undefined,
     } as unknown as IArticleSideWidgetComponentType);
 }
 
@@ -142,6 +150,89 @@ describe('ai actions widget: copies of the article', () => {
         expect(notify.error)
             .toHaveBeenCalledWith('The update was created, but the AI version could not be added to it.');
         expect(calls.filter(([name]) => name === 'open')).toEqual([['open', 'update', 'edit']]);
+    });
+
+    it('saves the article before translating it and creating an update of it', async () => {
+        spyOn(sdApi.article, 'translate').and.callFake((item) => {
+            calls.push(['translate', item._current_version]);
+
+            return Promise.resolve({_id: 'translation'} as IArticle);
+        });
+        spyOn(sdApi.article, 'createUpdate').and.callFake((item) => {
+            calls.push(['createUpdate', item._current_version]);
+
+            return Promise.resolve({_id: 'update'} as IArticle);
+        });
+
+        const widget = getWidget(getLatestArticle(), () => {
+            calls.push(['save']);
+
+            return Promise.resolve(getSavedArticle());
+        });
+
+        await widget['createArticle'](VALUES, MEDIA_TEXTS, 'fr');
+        await widget['createUpdate'](VALUES);
+        await flush();
+
+        expect(calls.filter(([name]) => name !== 'get' && name !== 'patch' && name !== 'open')).toEqual([
+            ['save'],
+            ['translate', 2],
+            ['save'],
+            ['createUpdate', 2],
+        ]);
+    });
+
+    it('creates nothing when the user does not save the article', async () => {
+        spyOn(sdApi.article, 'translate');
+        spyOn(sdApi.article, 'createUpdate');
+
+        const widget = getWidget(getLatestArticle(), () => Promise.reject());
+        const outcomes = await Promise.all([
+            widget['createArticle'](VALUES, MEDIA_TEXTS, 'fr').then(() => 'created', () => 'rejected'),
+            widget['createUpdate'](VALUES).then(() => 'created', () => 'rejected'),
+        ]);
+
+        expect(outcomes).toEqual(['rejected', 'rejected']);
+        expect(sdApi.article.translate).not.toHaveBeenCalled();
+        expect(sdApi.article.createUpdate).not.toHaveBeenCalled();
+    });
+
+    it('creates nothing from a new article that was never saved', async () => {
+        spyOn(sdApi.article, 'translate');
+        spyOn(notify, 'error');
+
+        const widget = getWidget(getLatestArticle(), () => Promise.resolve({...getArticle(), _current_version: 0}));
+        const outcome = await widget['createArticle'](VALUES, MEDIA_TEXTS, 'fr')
+            .then(() => 'created', () => 'rejected');
+
+        expect(outcome).toBe('rejected');
+        expect(notify.error).toHaveBeenCalledWith('Save the article first.');
+        expect(sdApi.article.translate).not.toHaveBeenCalled();
+    });
+
+    it('asks authoring-angular to save the article first', async () => {
+        spyOn(sdApi.article, 'translate').and.returnValue(Promise.resolve({_id: 'translation'} as IArticle));
+
+        let saved: IArticle | null = getSavedArticle();
+        const removeListener = addInternalEventListener('saveAuthoringChangesFirst', (event) => {
+            calls.push(['save', event.detail.itemId]);
+            event.detail.onDone(saved);
+        });
+
+        try {
+            await getWidget(getLatestArticle(), null)['createArticle'](VALUES, MEDIA_TEXTS, 'fr');
+
+            saved = null;
+            const outcome = await getWidget(getLatestArticle(), null)['createArticle'](VALUES, MEDIA_TEXTS, 'fr')
+                .then(() => 'created', () => 'rejected');
+
+            expect(outcome).toBe('rejected');
+        } finally {
+            removeListener();
+        }
+
+        expect(calls.filter(([name]) => name === 'save')).toEqual([['save', 'original'], ['save', 'original']]);
+        expect(sdApi.article.translate).toHaveBeenCalledTimes(1);
     });
 
     it('patches and opens nothing when the server answers with the article itself', async () => {
