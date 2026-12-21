@@ -38,6 +38,8 @@ function getFieldTypeForFiltering(type: GenericFormFieldType): GenericFormFieldT
             return GenericFormFieldType.selectMultiple;
         case GenericFormFieldType.alert:
             return GenericFormFieldType.alert;
+        case GenericFormFieldType.button:
+            return GenericFormFieldType.button;
         case GenericFormFieldType.readonlyCopyableText:
             return GenericFormFieldType.readonlyCopyableText;
         default:

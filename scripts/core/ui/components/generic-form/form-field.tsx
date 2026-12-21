@@ -19,6 +19,7 @@ import {Select} from './input-types/select';
 import {SelectAsync, SelectMultipleAsync} from './input-types/select-async';
 import {DurationComponent} from './input-types/duration';
 import {AlertInput} from './input-types/alert';
+import {ButtonInput} from './input-types/button';
 import {ReadonlyCopyableText} from './input-types/readonly-copiable-text';
 
 export function getFormFieldComponent(type: GenericFormFieldType): React.ComponentType<IInputType<any>> {
@@ -55,6 +56,8 @@ export function getFormFieldComponent(type: GenericFormFieldType): React.Compone
             return SelectMultipleValues;
         case GenericFormFieldType.alert:
             return AlertInput;
+        case GenericFormFieldType.button:
+            return ButtonInput;
         case GenericFormFieldType.readonlyCopyableText:
             return ReadonlyCopyableText;
         default:

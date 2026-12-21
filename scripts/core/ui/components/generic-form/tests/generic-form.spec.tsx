@@ -53,6 +53,12 @@ function getTestFieldConfig(type: GenericFormFieldType): IFormField<any> {
                     items: [],
                 },
             };
+        case GenericFormFieldType.button:
+            return {
+                type: type,
+                field: 'test-field',
+                component_parameters: {text: 'Load'},
+            };
         case GenericFormFieldType.selectAsync:
         case GenericFormFieldType.selectMultipleAsync:
             return {
@@ -95,6 +101,7 @@ describe('generic form', () => {
         .filter((type) =>
             type !== GenericFormFieldType.checkbox
             && type !== GenericFormFieldType.alert
+            && type !== GenericFormFieldType.button
             && type !== GenericFormFieldType.readonlyCopyableText,
         )
         .forEach((type: GenericFormFieldType) => {
@@ -136,6 +143,7 @@ describe('generic form', () => {
         .filter((type) =>
             type !== GenericFormFieldType.checkbox
             && type !== GenericFormFieldType.alert
+            && type !== GenericFormFieldType.button
             && type !== GenericFormFieldType.readonlyCopyableText,
         )
         .forEach((type: GenericFormFieldType) => {

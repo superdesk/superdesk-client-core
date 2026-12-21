@@ -34,6 +34,13 @@ export enum GenericFormFieldType {
 
     selectMultiple = 'selectMultiple',
     alert = 'alert',
+
+    /**
+     * A button whose value counts its clicks, so another field can list it in `dependentFields`
+     * to act on a click. It is never saved. `component_parameters` must match
+     * `IButtonFieldParameters` in `input-types/button.tsx`.
+     */
+    button = 'button',
     readonlyCopyableText = 'readonlyCopyableText',
 }
 

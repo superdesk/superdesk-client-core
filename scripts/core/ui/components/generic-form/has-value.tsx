@@ -14,6 +14,7 @@ export function hasValue<T extends object>(fieldConfig: IFormField<T>, value: an
 
         case GenericFormFieldType.number:
         case GenericFormFieldType.duration:
+        case GenericFormFieldType.button:
             return typeof value === 'number';
 
         case GenericFormFieldType.textEditor3:

@@ -19,10 +19,21 @@ export interface ISelectAsyncOption {
 export interface ISelectAsyncParameters {
     /**
      * Rejecting is supported: the field degrades so the stored value stays readable and saveable.
-     * Not called for a preview, which shows the stored ids, so a listing that costs a request is
-     * only paid for by a form that can act on it.
+     * Resolving `null` means nothing was listed yet, which degrades the same way but never drops a
+     * value, unlike an empty list. Not called for a preview, which shows the stored ids, so a
+     * listing that costs a request is only paid for by a form that can act on it. The signal is
+     * aborted once the result is no longer wanted.
      */
-    getOptions: (formValues: {readonly [key: string]: any}) => Promise<Array<ISelectAsyncOption>>;
+    getOptions: (
+        formValues: {readonly [key: string]: any},
+        abortSignal: AbortSignal,
+    ) => Promise<Array<ISelectAsyncOption> | null>;
+
+    /** Explains a rejected `getOptions`. Falls back to a generic message. */
+    getOptionsErrorMessage?: (error: unknown) => string | null;
+
+    /** Shown while `getOptions` resolves `null`. Falls back to a generic message. */
+    notListedMessage?: string;
 
     /** Fields whose change re-runs `getOptions`. */
     dependentFields?: Array<string>;
@@ -35,6 +46,9 @@ type IProps = IInputType<any>;
 
 interface IState {
     options: Array<ISelectAsyncOption> | null;
+
+    /** Why there are no options, when there are none */
+    unavailableMessage: string | null;
     loading: boolean;
 }
 
@@ -44,6 +58,10 @@ function getParameters(props: IProps): ISelectAsyncParameters {
 
 function getOptionsUnavailableMessage(): string {
     return gettext('The list of options could not be loaded');
+}
+
+function getOptionsNotListedMessage(): string {
+    return gettext('The options have not been listed yet');
 }
 
 function getOptionsLoadingMessage(): string {
@@ -61,15 +79,19 @@ function getSelectAsync(allowMultiple: boolean) {
         /** The values the field mounted with, which are the ones the item holds. */
         private storedIds: Array<string>;
 
+        private abortController: AbortController | null;
+
         constructor(props: IProps) {
             super(props);
 
             this.state = {
                 options: null,
+                unavailableMessage: null,
                 loading: props.previewOutput !== true,
             };
 
             this.latestFetchSequence = 0;
+            this.abortController = null;
             this.fetchOptions = this.fetchOptions.bind(this);
             this.storedIds = this.getSelectedIds();
         }
@@ -80,6 +102,7 @@ function getSelectAsync(allowMultiple: boolean) {
 
         componentWillUnmount() {
             this.latestFetchSequence++;
+            this.abortController?.abort();
         }
 
         componentDidUpdate(prevProps: IProps) {
@@ -100,17 +123,32 @@ function getSelectAsync(allowMultiple: boolean) {
             }
 
             const sequence = ++this.latestFetchSequence;
+            const parameters = getParameters(this.props);
 
+            this.abortController?.abort();
+            this.abortController = new AbortController();
             this.setState({loading: true});
 
-            getParameters(this.props).getOptions(this.props.formValues)
-                .catch(() => null)
-                .then((options: Array<ISelectAsyncOption> | null) => {
+            parameters.getOptions(this.props.formValues, this.abortController.signal)
+                .then(
+                    (options) => ({
+                        options,
+                        unavailableMessage: options == null
+                            ? (parameters.notListedMessage ?? getOptionsNotListedMessage())
+                            : null,
+                    }),
+                    (error: unknown) => ({
+                        options: null,
+                        unavailableMessage: parameters.getOptionsErrorMessage?.(error)
+                            ?? getOptionsUnavailableMessage(),
+                    }),
+                )
+                .then(({options, unavailableMessage}) => {
                     if (sequence !== this.latestFetchSequence) {
                         return;
                     }
 
-                    this.setState({options, loading: false});
+                    this.setState({options, unavailableMessage, loading: false});
 
                     if (dropValuesMissingFromOptions && options != null) {
                         const selectedIds = this.getSelectedIds();
@@ -241,7 +279,7 @@ function getSelectAsync(allowMultiple: boolean) {
                             className="sd-input__message"
                             data-test-id={`gform-message--${field}`}
                         >
-                            {getOptionsUnavailableMessage()}
+                            {this.state.unavailableMessage}
                         </div>
                         {extraIssueElements}
                     </div>

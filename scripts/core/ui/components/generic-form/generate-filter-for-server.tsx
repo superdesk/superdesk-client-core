@@ -25,6 +25,7 @@ export function generateFilterForServer(type: GenericFormFieldType, value: any):
             return value;
 
         case GenericFormFieldType.alert:
+        case GenericFormFieldType.button:
         case GenericFormFieldType.textEditor3:
             throw new Error(
                 'Operation not supported. Plaintext input has to be used to filter this component\'s output',

@@ -29,6 +29,7 @@ function getInitialValueForFieldType<T extends object>(fieldConfig: IFormField<T
         case GenericFormFieldType.readonlyCopyableText:
         case GenericFormFieldType.number:
         case GenericFormFieldType.duration:
+        case GenericFormFieldType.button:
             return {[field]: undefined};
         case GenericFormFieldType.checkbox:
             return {[field]: false};

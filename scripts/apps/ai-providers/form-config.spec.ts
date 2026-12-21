@@ -2,8 +2,13 @@ import {GenericFormFieldType} from 'core/ui/components/generic-form/interfaces/f
 import {getFormFieldsRecursive} from 'core/ui/components/generic-form/form-field';
 import ng from 'core/services/ng';
 import type {IFormField, IFormFieldAlert} from 'superdesk-api';
-import {toModelOptions, UNSAVED_MODELS_DELAY_MS} from './api';
-import {AI_PROVIDER_TYPES, getAiProviderFormConfig, getModelOptionsOfUnsavedProvider} from './form-config';
+import {getModelsListingErrorMessage, toModelOptions} from './api';
+import {
+    AI_PROVIDER_TYPES,
+    LOAD_MODELS_FIELD,
+    getAiProviderFormConfig,
+    getModelOptionsOfUnsavedProvider,
+} from './form-config';
 import type {IAIProvider} from './interfaces';
 
 function getFields(item?: Partial<IAIProvider>): Array<IFormField<IAIProvider>> {
@@ -71,18 +76,44 @@ describe('ai providers form config', () => {
         expect(getFields({_id: 'provider-1'}).find(({field}) => field === 'default_model').required).toBe(true);
     });
 
-    it('picks the default model and the available models from the typed connection when creating', () => {
+    it('lists the models for the create form only when "Load models" is clicked', () => {
         const fields = getFields();
         const defaultModelField = fields.find(({field}) => field === 'default_model');
         const availableModelsField = fields.find(({field}) => field === 'available_models');
+        const loadModelsField = fields.find(({field}) => field === LOAD_MODELS_FIELD);
 
+        expect(loadModelsField.type).toBe(GenericFormFieldType.button);
         expect(defaultModelField.type).toBe(GenericFormFieldType.selectAsync);
         expect(availableModelsField.type).toBe(GenericFormFieldType.selectMultipleAsync);
 
         [defaultModelField, availableModelsField].forEach(({component_parameters}) => {
             expect(component_parameters.getOptions).toBe(getModelOptionsOfUnsavedProvider);
-            expect(component_parameters.dependentFields).toEqual(['provider_type', 'base_url', 'api_key']);
+            expect(component_parameters.dependentFields).toEqual([LOAD_MODELS_FIELD]);
+            expect(component_parameters.getOptionsErrorMessage).toBe(getModelsListingErrorMessage);
         });
+    });
+
+    it('enables "Load models" only once the provider type, the base url and the api key are filled', () => {
+        const {isEnabled} = getFields().find(({field}) => field === LOAD_MODELS_FIELD).component_parameters;
+        const connection = {provider_type: 'openai_compatible', base_url: 'https://example.test/v1', api_key: 'k'};
+
+        expect(isEnabled(connection)).toBe(true);
+
+        for (const field of Object.keys(connection)) {
+            expect(isEnabled({...connection, [field]: ''})).toBe(false);
+        }
+    });
+
+    it('offers no "Load models" button when editing a saved provider', () => {
+        expect(getFieldNames({_id: 'provider-1'}).includes(LOAD_MODELS_FIELD)).toBe(false);
+    });
+
+    it('explains a failed listing with the message the server sent', () => {
+        expect(getModelsListingErrorMessage({_message: 'The AI provider rejected the credentials (HTTP 401)'}))
+            .toBe('The AI provider rejected the credentials (HTTP 401)');
+        expect(getModelsListingErrorMessage({_message: {nested: true}})).toBeNull();
+        expect(getModelsListingErrorMessage(new Error('offline'))).toBeNull();
+        expect(getModelsListingErrorMessage(null)).toBeNull();
     });
 
     it('lists the models of a saved provider with the stored key alone, whatever is typed', () => {
@@ -162,8 +193,6 @@ describe('ai providers form config', () => {
         let fetchSpy: jasmine.Spy;
 
         beforeEach(() => {
-            jasmine.clock().install();
-
             fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve({
                 ok: true,
                 json: () => Promise.resolve({models: ['gpt-4o-mini', 'gpt-4o']}),
@@ -172,39 +201,28 @@ describe('ai providers form config', () => {
             spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
         });
 
-        afterEach(() => {
-            jasmine.clock().uninstall();
+        it('sends nothing, not even a filled in key, before "Load models" is clicked', async () => {
+            expect(await getModelOptionsOfUnsavedProvider(connection)).toBeNull();
+            expect(await getModelOptionsOfUnsavedProvider({...connection, [LOAD_MODELS_FIELD]: 0})).toBeNull();
+
+            expect(fetchSpy).not.toHaveBeenCalled();
         });
 
-        it('sends nothing until every connection field is filled', async () => {
+        it('sends nothing while a connection field is empty, even after a click', async () => {
             for (const field of ['provider_type', 'base_url', 'api_key']) {
-                expect(await getModelOptionsOfUnsavedProvider({...connection, [field]: ''})).toEqual([]);
+                expect(
+                    await getModelOptionsOfUnsavedProvider({...connection, [field]: '', [LOAD_MODELS_FIELD]: 1}),
+                ).toBeNull();
             }
 
-            jasmine.clock().tick(UNSAVED_MODELS_DELAY_MS);
-
             expect(fetchSpy).not.toHaveBeenCalled();
         });
 
-        it('posts the typed connection once typing pauses, in one request for both pickers', async () => {
-            const superseded = getModelOptionsOfUnsavedProvider({...connection, api_key: 'typed-ke'});
-            const defaultModelOptions = getModelOptionsOfUnsavedProvider(connection);
-            const availableModelsOptions = getModelOptionsOfUnsavedProvider(connection);
-
-            await expectAsync(superseded).toBeRejected();
-
-            jasmine.clock().tick(UNSAVED_MODELS_DELAY_MS - 1);
-            expect(fetchSpy).not.toHaveBeenCalled();
-
-            jasmine.clock().tick(1);
-
-            const expectedOptions = [
+        it('posts the typed connection once "Load models" is clicked', async () => {
+            expect(await getModelOptionsOfUnsavedProvider({...connection, [LOAD_MODELS_FIELD]: 1})).toEqual([
                 {id: 'gpt-4o-mini', label: 'gpt-4o-mini'},
                 {id: 'gpt-4o', label: 'gpt-4o'},
-            ];
-
-            expect(await defaultModelOptions).toEqual(expectedOptions);
-            expect(await availableModelsOptions).toEqual(expectedOptions);
+            ]);
 
             expect(fetchSpy).toHaveBeenCalledTimes(1);
 

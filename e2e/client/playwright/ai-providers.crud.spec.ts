@@ -49,6 +49,7 @@ test.describe('AI providers settings', () => {
         await page.getByTestId('list-page--add-item').click();
 
         const newForm = page.getByTestId('list-page--new-item');
+        const loadModels = newForm.getByTestId('gform-button--load_models');
         const availableModels = newForm.getByTestId('gform-input--available_models');
         const defaultModel = newForm.getByTestId('gform-input--default_model');
         const popover = page.getByTestId('tree-select-popover');
@@ -56,9 +57,18 @@ test.describe('AI providers settings', () => {
         await newForm.getByTestId('gform-input--name').fill('Local OpenAI');
         await newForm.getByTestId('gform-input--provider_type').selectOption('openai_compatible');
         await newForm.getByTestId('gform-input--base_url').fill('https://example.test/v1');
+        await expect(loadModels).toBeDisabled();
+
+        await newForm.getByTestId('gform-input--api_key').fill('typed-key');
+        await expect(loadModels).toBeEnabled();
+        await expect(newForm.getByTestId('gform-message--default_model')).toBeVisible();
+
+        // The key is only sent to the server on an explicit click, never while it is being typed
+        expect(listingBodies).toEqual([]);
+
         await Promise.all([
             page.waitForRequest('**/ai_providers/models'),
-            newForm.getByTestId('gform-input--api_key').fill('typed-key'),
+            loadModels.click(),
         ]);
 
         for (const model of ['gpt-4o-mini', 'o1-mini']) {
@@ -70,12 +80,15 @@ test.describe('AI providers settings', () => {
         await expect(popover.getByTestId('option')).toHaveText(['gpt-4o-mini', 'gpt-4o', 'o1-mini']);
         await popover.getByTestId('option').filter({hasText: /^gpt-4o$/}).click();
 
-        // Both pickers share one listing, made with the connection as typed rather than a stored one.
-        expect(listingBodies).toEqual([{
-            provider_type: 'openai_compatible',
-            base_url: 'https://example.test/v1',
-            api_key: 'typed-key',
-        }]);
+        expect(listingBodies.length).toBeGreaterThan(0);
+
+        for (const body of listingBodies) {
+            expect(body).toEqual({
+                provider_type: 'openai_compatible',
+                base_url: 'https://example.test/v1',
+                api_key: 'typed-key',
+            });
+        }
 
         const [createRequest] = await Promise.all([
             page.waitForRequest((request) => request.method() === 'POST'
@@ -87,10 +100,39 @@ test.describe('AI providers settings', () => {
 
         expect(payload.available_models).toEqual(['gpt-4o-mini', 'o1-mini']);
         expect(payload.default_model).toBe('gpt-4o');
+        expect(payload).not.toHaveProperty('load_models');
 
         const items = page.getByTestId('list-page--items').getByTestId('ai-providers-item');
 
         await expect(items).toHaveCount(1);
+    });
+
+    test('says why the models of a new provider could not be loaded', async ({page}) => {
+        await page.route('**/ai_providers/models', (route) => route.fulfill({
+            status: 502,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                _status: 'ERR',
+                _message: 'The AI provider rejected the credentials (HTTP 401)',
+                error_kind: 'auth',
+            }),
+        }));
+
+        await page.getByTestId('list-page--add-item').click();
+
+        const newForm = page.getByTestId('list-page--new-item');
+
+        await newForm.getByTestId('gform-input--provider_type').selectOption('openai_compatible');
+        await newForm.getByTestId('gform-input--base_url').fill('https://example.test/v1');
+        await newForm.getByTestId('gform-input--api_key').fill('wrong-key');
+        await newForm.getByTestId('gform-button--load_models').click();
+
+        await expect(newForm.getByTestId('gform-message--default_model'))
+            .toHaveText('The AI provider rejected the credentials (HTTP 401)');
+
+        // The default model can still be typed by hand
+        await newForm.getByTestId('gform-input--default_model').fill('gpt-4o');
+        await expect(newForm.getByTestId('gform-input--default_model')).toHaveValue('gpt-4o');
     });
 
     test('edits a provider and replaces its stored api key', async ({page}) => {
@@ -311,8 +353,6 @@ test.describe('AI providers settings', () => {
             contentType: 'application/json',
             body: JSON.stringify({models: ['gpt-4o-mini', 'gpt-4o']}),
         }));
-
-        await new AIProviders(page).failModelsListingOfUnsavedProvider();
 
         const writes: Array<string> = [];
 
