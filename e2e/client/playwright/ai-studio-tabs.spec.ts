@@ -61,7 +61,7 @@ test.describe('AI Studio tabs', () => {
 
         test('asks before leaving a provider being created', async ({page}) => {
             await page.goto('/#/ai-studio/providers');
-            await page.getByTestId('list-page--add-item').click();
+            await page.getByTestId('ai-provider-create').getByRole('button').click();
             await page.getByTestId('list-page--new-item').getByTestId('gform-input--name').fill('Unsaved provider');
 
             await getTab(page, 'Editorial Actions').click();
@@ -100,7 +100,7 @@ test.describe('AI Studio tabs', () => {
 
         test('switches at once when nothing was changed', async ({page}) => {
             await page.goto('/#/ai-studio/providers');
-            await page.getByTestId('list-page--add-item').click();
+            await page.getByTestId('ai-provider-create').getByRole('button').click();
 
             await getTab(page, 'Editorial Actions').click();
 

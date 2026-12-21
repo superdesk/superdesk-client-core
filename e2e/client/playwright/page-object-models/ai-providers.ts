@@ -21,7 +21,7 @@ export class AIProviders {
 
     /** The `main` snapshot has no providers, so tests create one. Resolves with its `_id` */
     async createProvider(provider: IAIProviderFields): Promise<string> {
-        await this.page.getByTestId('list-page--add-item').click();
+        await this.page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const form = this.page.getByTestId('list-page--new-item');
 

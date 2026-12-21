@@ -2301,6 +2301,12 @@ declare module 'superdesk-api' {
 
     // GENERIC FORM
 
+    export interface IGenericListPageHost {
+        /** Whether the open edit or create form has unsaved changes */
+        hasUnsavedChanges(): boolean;
+        openNewItemForm(): void;
+    }
+
     export interface IPropsGenericFormContainer<T> {
         page: IGenericListPageComponent<T>;
     }
@@ -2328,9 +2334,8 @@ declare module 'superdesk-api' {
         // Useful if you'd like to prevent accidental closing of the form.
         beforeClose?: (item: T) => Promise<boolean>;
 
-        // Set while mounted to a check for unsaved changes in the open edit or create form,
-        // for a host that can navigate away from the page.
-        unsavedChangesRef?: {current: (() => boolean) | null};
+        // Set while mounted, for a host page that renders its own create button or can navigate away
+        hostRef?: {current: IGenericListPageHost | null};
 
         getId(item: T): string;
 

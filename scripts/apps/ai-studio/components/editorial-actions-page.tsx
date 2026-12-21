@@ -304,7 +304,7 @@ export function EditorialActionsPage() {
         }
 
         return (
-            <div data-test-id="ai-action-list" style={{padding: 16}}>
+            <div data-test-id="ai-action-list">
                 <BoxedList>
                     {visible.map((action) => (
                         <ActionListItem

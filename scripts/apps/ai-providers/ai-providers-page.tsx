@@ -1,4 +1,5 @@
 import React from 'react';
+import type {IGenericListPageHost} from 'superdesk-api';
 import {getGenericHttpEntityListPageComponent} from 'core/ui/components/ListPage/generic-list-page';
 import {AiProviderItem} from './ai-provider-item';
 import {getAiProviderFormConfig, getNameField} from './form-config';
@@ -19,13 +20,17 @@ const AiProvidersListPage = getGenericHttpEntityListPageComponent<IAIProvider, n
     never returns.
 */
 interface IProps {
-    unsavedChangesRef?: {current: (() => boolean) | null};
+    /** The host renders the create button, so the list page leaves its own out */
+    hostRef: {current: IGenericListPageHost | null};
 }
 
-export const AiProvidersPage = ({unsavedChangesRef}: IProps) => (
+export const AiProvidersPage = ({hostRef}: IProps) => (
     <div data-test-id="ai-providers-page" style={{display: 'contents'}}>
         <AiProvidersListPage
-            unsavedChangesRef={unsavedChangesRef}
+            hostRef={hostRef}
+            disallowCreatingNewItem={true}
+            hideItemsCount={true}
+            contentMargin={16}
             ItemComponent={AiProviderItem}
             getFormConfig={getAiProviderFormConfig}
             fieldForSearch={getNameField()}

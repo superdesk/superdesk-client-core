@@ -46,7 +46,7 @@ test.describe('AI providers', () => {
             });
         });
 
-        await page.getByTestId('list-page--add-item').click();
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const newForm = page.getByTestId('list-page--new-item');
         const loadModels = newForm.getByTestId('gform-button--load_models');
@@ -118,7 +118,7 @@ test.describe('AI providers', () => {
             }),
         }));
 
-        await page.getByTestId('list-page--add-item').click();
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const newForm = page.getByTestId('list-page--new-item');
 
@@ -365,7 +365,7 @@ test.describe('AI providers', () => {
             }
         });
 
-        await page.getByTestId('list-page--add-item').click();
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const newForm = page.getByTestId('list-page--new-item');
 
