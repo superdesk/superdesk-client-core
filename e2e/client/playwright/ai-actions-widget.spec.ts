@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {AIActionsWidget, AIFieldsModal, openSportsArticle} from './page-object-models/ai-actions-widget';
 import {Authoring} from './page-object-models/authoring';
+import {getArchiveItem, openArticleId} from './scenarios/authoring-react-article';
 import {restoreDatabaseSnapshot} from './utils';
 import {createAIAction, seedAIActions} from './utils/ai-api';
 import {FAKE_REWRITE_PREFIX, IFakeAIProvider, startFakeAIProvider} from './utils/fake-ai-provider';
@@ -101,6 +102,45 @@ test.describe('AI Actions widget', () => {
         await expect(authoring.fieldContainer('body_html'))
             .toContainText(`${FAKE_REWRITE_PREFIX}test sport story body`);
         await expect(authoring.saveButton()).toBeEnabled();
+    });
+
+    test('saves unsaved changes to the article before creating its translation', async ({page}) => {
+        const widget = new AIActionsWidget(page);
+        const modal = new AIFieldsModal(page);
+        const authoring = new Authoring(page);
+
+        await createAIAction(providerId, {
+            name: 'Translate',
+            action_type: 'translation',
+            input_fields: ['headline', 'body_html'],
+            output_field: 'headline',
+        });
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await page.getByTestId('authoring').getByTestId('field--headline').getByRole('textbox')
+            .fill('edited');
+        await expect(authoring.saveButton()).toBeEnabled();
+
+        const originalId = openArticleId(page);
+
+        await widget.open();
+        await widget.runAction('Translate');
+        await modal.translateTo('Français');
+        await expect(modal.answer('headline')).toContainText(FAKE_REWRITE_PREFIX);
+
+        await modal.createArticle();
+        await page.getByTestId('unsaved-changes-dialog').getByRole('button', {name: 'Save', exact: true}).click();
+
+        await expect(modal.root).toHaveCount(0);
+        await expect.poll(() => openArticleId(page)).not.toBe(originalId);
+
+        const translation = await getArchiveItem(page, openArticleId(page));
+        const original = await getArchiveItem(page, originalId);
+
+        expect(translation.translated_from).toBe(originalId);
+
+        // \`fill\` on angular's editor3 may put the text before the old headline rather than replace it
+        expect(original.headline).toContain('edited');
     });
 
     test('keeps the answers when the widget is pinned', async ({page}) => {

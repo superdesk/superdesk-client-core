@@ -26,6 +26,10 @@ import {IArticle, IAuthoringActionType} from 'superdesk-api';
 import {confirmPublish} from '../services/quick-publish-modal';
 import {IPanelError} from 'core/interactive-article-actions-panel/interfaces';
 import {openArticle} from 'core/get-superdesk-api-implementation';
+import {
+    IUnsavedChangesActionWithSaving,
+    showUnsavedChangesPrompt,
+} from 'core/ui/components/prompt-for-unsaved-changes';
 import {getSendAndDuplicateTarget} from '../get-send-and-duplicate-target';
 
 /**
@@ -1138,6 +1142,39 @@ export function AuthoringDirective(
                             $scope.$applyAsync();
                             $scope.refresh();
                         }
+                    },
+                ),
+            );
+
+            // Unlike `beforeSend`, keeps the item locked
+            $scope.eventListenersToRemoveOnUnmount.push(
+                addInternalEventListener(
+                    'saveAuthoringChangesFirst',
+                    (event) => {
+                        const {itemId, onDone} = event.detail;
+
+                        if (itemId !== $scope.item._id) {
+                            return;
+                        }
+
+                        if (!$scope.dirty) {
+                            onDone($scope.origItem);
+
+                            return;
+                        }
+
+                        showUnsavedChangesPrompt(true).then(({action, closePromptFn}) => {
+                            closePromptFn();
+
+                            if (action === IUnsavedChangesActionWithSaving.save) {
+                                // `$scope.save` fulfills with undefined when saving fails
+                                $scope.save().then((saved) => onDone(saved ?? null), () => onDone(null));
+                            } else if (action === IUnsavedChangesActionWithSaving.discardChanges) {
+                                onDone($scope.origItem);
+                            } else {
+                                onDone(null);
+                            }
+                        });
                     },
                 ),
             );

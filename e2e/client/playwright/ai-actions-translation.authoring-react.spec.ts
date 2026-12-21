@@ -142,6 +142,66 @@ test.describe('AI translation side by side in authoring-react', () => {
         expect(translation.associations.editor_0.description_text).toBe(TRANSLATED_CAPTION);
     });
 
+    test('saves unsaved changes to the article before creating its translation', async ({page}) => {
+        const authoring = new AuthoringReact(page);
+        const widget = new AIActionsWidget(page);
+        const modal = new AIFieldsModal(page);
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await authoring.waitUntilOpen();
+        await authoring.input('headline').click();
+        await page.keyboard.press('End');
+        await page.keyboard.type(' edited');
+        await expect(authoring.saveButtonReact).toBeEnabled();
+
+        const originalId = openArticleId(page);
+
+        await widget.openInAuthoringReact();
+        await widget.runAction('Translate');
+        await modal.translateTo('Français');
+        await expect(modal.answer('headline')).toHaveText(`${TRANSLATED_HEADLINE} edited`);
+
+        await modal.createArticle();
+        await authoring.unsavedChangesDialog.getByRole('button', {name: 'Save', exact: true}).click();
+
+        await expect(modal.root).toHaveCount(0);
+        await authoring.waitUntilOpen();
+        await expect.poll(() => openArticleId(page)).not.toBe(originalId);
+
+        const translation = await getArchiveItem(page, openArticleId(page));
+        const original = await getArchiveItem(page, originalId);
+
+        expect(translation.translated_from).toBe(originalId);
+        expect(original.headline).toBe(`${ARTICLE} edited`);
+    });
+
+    test('keeps the answers when the user cancels saving the article', async ({page}) => {
+        const authoring = new AuthoringReact(page);
+        const widget = new AIActionsWidget(page);
+        const modal = new AIFieldsModal(page);
+
+        await openSportsArticle(page, ARTICLE, 'Edit');
+        await authoring.waitUntilOpen();
+        await authoring.input('headline').click();
+        await page.keyboard.press('End');
+        await page.keyboard.type(' edited');
+
+        const originalId = openArticleId(page);
+
+        await widget.openInAuthoringReact();
+        await widget.runAction('Translate');
+        await modal.translateTo('Français');
+        await expect(modal.answer('headline')).toHaveText(`${TRANSLATED_HEADLINE} edited`);
+
+        await modal.createArticle();
+        await authoring.unsavedChangesDialog.getByRole('button', {name: 'Cancel', exact: true}).click();
+
+        await expect(authoring.unsavedChangesDialog).toHaveCount(0);
+        await expect(modal.answer('headline')).toHaveText(`${TRANSLATED_HEADLINE} edited`);
+        expect(openArticleId(page)).toBe(originalId);
+        expect((await getArchiveItem(page, originalId)).headline).toBe(ARTICLE);
+    });
+
     test('closes on Cancel without changing the article', async ({page}) => {
         const {authoring, modal} = await translateToFrench(page);
 

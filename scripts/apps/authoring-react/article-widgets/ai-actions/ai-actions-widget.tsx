@@ -304,11 +304,34 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
             );
     };
 
+    /**
+     * The new item links to the saved article, so its unsaved changes are saved first.
+     * Rejects when the user cancels or the article was never saved.
+     */
+    private getSavedArticle(): Promise<IArticle> {
+        const saved = this.props.handleUnsavedChanges != null
+            ? this.props.handleUnsavedChanges()
+            : new Promise<IArticle | null>((onDone) => {
+                dispatchInternalEvent('saveAuthoringChangesFirst', {itemId: this.props.article._id, onDone});
+            }).then((item) => item ?? Promise.reject(new Error('Not saved')));
+
+        return saved.then((article) => {
+            // Version 0 is the empty draft a new article starts as, dropped if it is never saved
+            if (article._current_version === 0) {
+                notify.error(gettext('Save the article first.'));
+
+                return Promise.reject(new Error('Never saved'));
+            }
+
+            return article;
+        });
+    }
+
     // Made from the saved article, as the "Update" action makes it
     private createUpdate = (values: IFieldValues): Promise<void> => {
         const latest = this.getLatestArticle();
 
-        return sdApi.article.createUpdate(this.props.article).then((update) =>
+        return this.getSavedArticle().then((saved) => sdApi.article.createUpdate(saved)).then((update) =>
             // The create answer lacks the update's `_etag` and saved editor state
             sdApi.article.get(update._id)
                 .then((item) => sdApi.article.patchThrowing(item, getCopyPatch(item, latest, values)))
@@ -326,7 +349,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         const latest = this.getLatestArticle();
         const originalId = this.props.article._id;
 
-        return sdApi.article.translate(this.props.article, language).then(
+        return this.getSavedArticle().then((saved) => sdApi.article.translate(saved, language).then(
             (translation) => {
                 // The server answers with the article itself when it is saved in that language already
                 if (translation._id === originalId) {
@@ -355,7 +378,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
 
                 return Promise.reject(error);
             },
-        );
+        ));
     }
 
     private openFieldsModal(action: IAvailableAIAction) {
