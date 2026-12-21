@@ -1,14 +1,34 @@
 import {GenericFormFieldType} from 'core/ui/components/generic-form/interfaces/form';
-import type {ISelectAsyncParameters} from 'core/ui/components/generic-form/input-types/select-async';
+import type {
+    ISelectAsyncOption,
+    ISelectAsyncParameters,
+} from 'core/ui/components/generic-form/input-types/select-async';
 import {gettext} from 'core/utils';
 import type {IFormField, IFormGroup} from 'superdesk-api';
-import {getProviderModels} from './api';
+import {getProviderModels, getUnsavedProviderModels} from './api';
 import type {IAIProvider, IAIProviderType} from './interfaces';
 
 /** Labels are lazy so `gettext` runs after translations load, and the extractor still sees a literal. */
 export const AI_PROVIDER_TYPES: Array<{id: IAIProviderType; getLabel: () => string}> = [
     {id: 'openai_compatible', getLabel: () => gettext('OpenAI compatible')},
 ];
+
+const CONNECTION_FIELDS = ['provider_type', 'base_url', 'api_key'] as const;
+
+/** Resolves with no models until every connection field is filled, so an empty form sends nothing. */
+export function getModelOptionsOfUnsavedProvider(
+    formValues: {readonly [key: string]: any},
+): Promise<Array<ISelectAsyncOption>> {
+    if (CONNECTION_FIELDS.some((field) => !formValues[field])) {
+        return Promise.resolve([]);
+    }
+
+    return getUnsavedProviderModels({
+        provider_type: formValues.provider_type,
+        base_url: formValues.base_url,
+        api_key: formValues.api_key,
+    });
+}
 
 export function getNameField(): IFormField<IAIProvider> {
     return {
@@ -70,22 +90,35 @@ export function getAiProviderFormConfig(item?: Partial<IAIProvider>): IFormGroup
         ];
 
     /*
-        Listing the models needs the stored key, so the pickers are only offered once the provider
-        is saved. When the provider cannot be reached they degrade instead of blocking: the default
-        model becomes a text input holding the stored model, and the available models are shown
-        read only and saved back untouched.
+        A saved provider lists its models with the stored key. The create form lists them with the
+        connection fields as typed, and lists them again when those change. When the models cannot
+        be listed the pickers degrade instead of blocking: the default model becomes a text input,
+        and the available models are shown read only.
     */
-    const getModelOptions = (formValues: {readonly [key: string]: any}) => getProviderModels(formValues._id);
+    const getModelOptions = isExistingProvider
+        ? (formValues: {readonly [key: string]: any}) => getProviderModels(formValues._id)
+        : getModelOptionsOfUnsavedProvider;
+
+    const dependentFields: ISelectAsyncParameters['dependentFields'] = isExistingProvider
+        ? undefined
+        : [...CONNECTION_FIELDS];
 
     const availableModelsParameters: ISelectAsyncParameters = {
         getOptions: getModelOptions,
+        dependentFields,
         info: gettext('Models AI actions can choose from. Leave empty to have them use the default model.'),
     };
 
     // `available_models` restricts the actions, not this field, so the whole catalogue is on offer.
     const defaultModelParameters: ISelectAsyncParameters = {
         getOptions: getModelOptions,
-        info: gettext('Used by an AI action that names no model of its own.'),
+        dependentFields,
+        info: isExistingProvider
+            ? gettext('Used by an AI action that names no model of its own.')
+            : gettext(
+                'Used by an AI action that names no model of its own. '
+                + 'The models are listed once the base URL and the API key are filled in.',
+            ),
     };
 
     const availableModelsField: IFormField<IAIProvider> = {
@@ -95,20 +128,13 @@ export function getAiProviderFormConfig(item?: Partial<IAIProvider>): IFormGroup
         component_parameters: availableModelsParameters,
     };
 
-    const defaultModelField: IFormField<IAIProvider> = isExistingProvider
-        ? {
-            label: gettext('Default model'),
-            type: GenericFormFieldType.selectAsync,
-            field: 'default_model',
-            required: true,
-            component_parameters: defaultModelParameters,
-        }
-        : {
-            label: gettext('Default model'),
-            type: GenericFormFieldType.plainText,
-            field: 'default_model',
-            required: true,
-        };
+    const defaultModelField: IFormField<IAIProvider> = {
+        label: gettext('Default model'),
+        type: GenericFormFieldType.selectAsync,
+        field: 'default_model',
+        required: true,
+        component_parameters: defaultModelParameters,
+    };
 
     return {
         direction: 'vertical',
@@ -134,7 +160,7 @@ export function getAiProviderFormConfig(item?: Partial<IAIProvider>): IFormGroup
                 },
             },
             ...secretFields,
-            ...(isExistingProvider ? [availableModelsField] : []),
+            availableModelsField,
             defaultModelField,
         ],
     };

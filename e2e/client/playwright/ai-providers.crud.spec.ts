@@ -32,6 +32,67 @@ test.describe('AI providers settings', () => {
             .toHaveText('https://example.test/v1');
     });
 
+    test('creates a provider in one step, picking its models from the typed connection', async ({page}) => {
+        const listingBodies: Array<{[key: string]: string}> = [];
+
+        // The provider is unreachable here, so the pickers are fed the answer the backend would relay.
+        await page.route('**/ai_providers/models', (route) => {
+            listingBodies.push(route.request().postDataJSON());
+
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({models: ['gpt-4o-mini', 'gpt-4o', 'o1-mini']}),
+            });
+        });
+
+        await page.getByTestId('list-page--add-item').click();
+
+        const newForm = page.getByTestId('list-page--new-item');
+        const availableModels = newForm.getByTestId('gform-input--available_models');
+        const defaultModel = newForm.getByTestId('gform-input--default_model');
+        const popover = page.getByTestId('tree-select-popover');
+
+        await newForm.getByTestId('gform-input--name').fill('Local OpenAI');
+        await newForm.getByTestId('gform-input--provider_type').selectOption('openai_compatible');
+        await newForm.getByTestId('gform-input--base_url').fill('https://example.test/v1');
+        await Promise.all([
+            page.waitForRequest('**/ai_providers/models'),
+            newForm.getByTestId('gform-input--api_key').fill('typed-key'),
+        ]);
+
+        for (const model of ['gpt-4o-mini', 'o1-mini']) {
+            await availableModels.getByTestId('open-popover').click();
+            await popover.getByTestId('option').filter({hasText: new RegExp(`^${model}$`)}).click();
+        }
+
+        await defaultModel.getByTestId('open-popover').click();
+        await expect(popover.getByTestId('option')).toHaveText(['gpt-4o-mini', 'gpt-4o', 'o1-mini']);
+        await popover.getByTestId('option').filter({hasText: /^gpt-4o$/}).click();
+
+        // Both pickers share one listing, made with the connection as typed rather than a stored one.
+        expect(listingBodies).toEqual([{
+            provider_type: 'openai_compatible',
+            base_url: 'https://example.test/v1',
+            api_key: 'typed-key',
+        }]);
+
+        const [createRequest] = await Promise.all([
+            page.waitForRequest((request) => request.method() === 'POST'
+                && new URL(request.url()).pathname.endsWith('/ai_providers')),
+            newForm.getByTestId('item-view-edit--save').click(),
+        ]);
+
+        const payload = createRequest.postDataJSON();
+
+        expect(payload.available_models).toEqual(['gpt-4o-mini', 'o1-mini']);
+        expect(payload.default_model).toBe('gpt-4o');
+
+        const items = page.getByTestId('list-page--items').getByTestId('ai-providers-item');
+
+        await expect(items).toHaveCount(1);
+    });
+
     test('edits a provider and replaces its stored api key', async ({page}) => {
         const items = page.getByTestId('list-page--items').getByTestId('ai-providers-item');
 
@@ -251,10 +312,15 @@ test.describe('AI providers settings', () => {
             body: JSON.stringify({models: ['gpt-4o-mini', 'gpt-4o']}),
         }));
 
+        await new AIProviders(page).failModelsListingOfUnsavedProvider();
+
         const writes: Array<string> = [];
 
         page.on('request', (request) => {
-            if (['POST', 'PATCH'].includes(request.method()) && request.url().includes('/ai_providers')) {
+            const {pathname} = new URL(request.url());
+
+            // Listing the models of the provider being typed is a POST too, but writes nothing
+            if (['POST', 'PATCH'].includes(request.method()) && pathname.endsWith('/ai_providers')) {
                 writes.push(request.method());
             }
         });

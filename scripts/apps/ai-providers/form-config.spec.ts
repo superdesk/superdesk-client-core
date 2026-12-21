@@ -2,8 +2,8 @@ import {GenericFormFieldType} from 'core/ui/components/generic-form/interfaces/f
 import {getFormFieldsRecursive} from 'core/ui/components/generic-form/form-field';
 import ng from 'core/services/ng';
 import type {IFormField, IFormFieldAlert} from 'superdesk-api';
-import {toModelOptions} from './api';
-import {AI_PROVIDER_TYPES, getAiProviderFormConfig} from './form-config';
+import {toModelOptions, UNSAVED_MODELS_DELAY_MS} from './api';
+import {AI_PROVIDER_TYPES, getAiProviderFormConfig, getModelOptionsOfUnsavedProvider} from './form-config';
 import type {IAIProvider} from './interfaces';
 
 function getFields(item?: Partial<IAIProvider>): Array<IFormField<IAIProvider>> {
@@ -71,10 +71,27 @@ describe('ai providers form config', () => {
         expect(getFields({_id: 'provider-1'}).find(({field}) => field === 'default_model').required).toBe(true);
     });
 
-    it('types the default model by hand when creating a provider', () => {
-        const defaultModelField = getFields().find(({field}) => field === 'default_model');
+    it('picks the default model and the available models from the typed connection when creating', () => {
+        const fields = getFields();
+        const defaultModelField = fields.find(({field}) => field === 'default_model');
+        const availableModelsField = fields.find(({field}) => field === 'available_models');
 
-        expect(defaultModelField.type).toBe(GenericFormFieldType.plainText);
+        expect(defaultModelField.type).toBe(GenericFormFieldType.selectAsync);
+        expect(availableModelsField.type).toBe(GenericFormFieldType.selectMultipleAsync);
+
+        [defaultModelField, availableModelsField].forEach(({component_parameters}) => {
+            expect(component_parameters.getOptions).toBe(getModelOptionsOfUnsavedProvider);
+            expect(component_parameters.dependentFields).toEqual(['provider_type', 'base_url', 'api_key']);
+        });
+    });
+
+    it('lists the models of a saved provider with the stored key alone, whatever is typed', () => {
+        getFields({_id: 'provider-1'})
+            .filter(({field}) => field === 'default_model' || field === 'available_models')
+            .forEach(({component_parameters}) => {
+                expect(component_parameters.dependentFields).toBeUndefined();
+                expect(component_parameters.getOptions).not.toBe(getModelOptionsOfUnsavedProvider);
+            });
     });
 
     it('picks the default model from the provider models when editing a saved provider', () => {
@@ -93,10 +110,6 @@ describe('ai providers form config', () => {
         expect(availableModelsField.type).toBe(GenericFormFieldType.selectMultipleAsync);
         expect(typeof availableModelsField.component_parameters.getOptions).toBe('function');
         expect(availableModelsField.component_parameters.info.length).toBeGreaterThan(0);
-    });
-
-    it('offers no available models when creating a provider, since listing them needs a stored key', () => {
-        expect(getFieldNames().includes('available_models')).toBe(false);
     });
 
     it('offers every model the provider lists as the default model, shortlist or not', async () => {
@@ -137,6 +150,70 @@ describe('ai providers form config', () => {
 
         expect(fetchSpy.calls.mostRecent().args[0])
             .toBe('http://localhost:5000/ai_providers/abc123/models');
+    });
+
+    describe('listing the models of a provider that is not saved yet', () => {
+        const connection = {
+            provider_type: 'openai_compatible',
+            base_url: 'https://example.test/v1',
+            api_key: 'typed-key',
+        };
+
+        let fetchSpy: jasmine.Spy;
+
+        beforeEach(() => {
+            jasmine.clock().install();
+
+            fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve({models: ['gpt-4o-mini', 'gpt-4o']}),
+            } as unknown as Response));
+
+            spyOn(ng, 'getService').and.returnValue(Promise.resolve({token: 'token'}));
+        });
+
+        afterEach(() => {
+            jasmine.clock().uninstall();
+        });
+
+        it('sends nothing until every connection field is filled', async () => {
+            for (const field of ['provider_type', 'base_url', 'api_key']) {
+                expect(await getModelOptionsOfUnsavedProvider({...connection, [field]: ''})).toEqual([]);
+            }
+
+            jasmine.clock().tick(UNSAVED_MODELS_DELAY_MS);
+
+            expect(fetchSpy).not.toHaveBeenCalled();
+        });
+
+        it('posts the typed connection once typing pauses, in one request for both pickers', async () => {
+            const superseded = getModelOptionsOfUnsavedProvider({...connection, api_key: 'typed-ke'});
+            const defaultModelOptions = getModelOptionsOfUnsavedProvider(connection);
+            const availableModelsOptions = getModelOptionsOfUnsavedProvider(connection);
+
+            await expectAsync(superseded).toBeRejected();
+
+            jasmine.clock().tick(UNSAVED_MODELS_DELAY_MS - 1);
+            expect(fetchSpy).not.toHaveBeenCalled();
+
+            jasmine.clock().tick(1);
+
+            const expectedOptions = [
+                {id: 'gpt-4o-mini', label: 'gpt-4o-mini'},
+                {id: 'gpt-4o', label: 'gpt-4o'},
+            ];
+
+            expect(await defaultModelOptions).toEqual(expectedOptions);
+            expect(await availableModelsOptions).toEqual(expectedOptions);
+
+            expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+            const [url, request] = fetchSpy.calls.mostRecent().args;
+
+            expect(url).toBe('http://localhost:5000/ai_providers/models');
+            expect(request.method).toBe('POST');
+            expect(JSON.parse(request.body)).toEqual(connection);
+        });
     });
 
     it('turns the model ids the server returns into picker options', () => {
