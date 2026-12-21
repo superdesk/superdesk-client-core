@@ -9,6 +9,11 @@
         }
     }
 
+    // Puts the Save button on the page's right line, 16px in like the + button above it
+    .side-panel__btn-group {
+        padding-inline-end: var(--space--2);
+    }
+
     .side-panel__btn-group .btn {
         text-transform: none;
         letter-spacing: normal;
@@ -52,10 +57,12 @@
     padding: var(--space--1-5) var(--space--2) 0;
 
     // The create button draws a divider meant for a toolbar, and here it stands alone
-    // and is taller than the tabs, so it would push the row down
+    // and is taller than the tabs, so it would push the row down. Its circle is drawn 11px inside
+    // the 48px box, so the box reaches past the right line to put the circle on it.
     .sd-create-btn {
         border-inline-start: 0;
         margin-block: -0.4rem;
+        margin-inline-end: -1.1rem;
     }
 }
 
@@ -66,10 +73,13 @@
     background-color: var(--sd-colour-panel-bg--200);
 }
 
-// The generic list page draws a full-width toolbar; here it takes the filter panel's look
-.ai-studio-providers-page .subnav {
+// The generic list page draws a full-width toolbar; here it takes the filter panel's look.
+// Its row of active filters is a `.subnav` too, so only the toolbar is matched.
+.ai-studio-providers-page [data-test-id="generic-list-page"] > div > .subnav {
     height: auto;
     margin: var(--space--1-5) var(--space--2) 0;
+    // The list under it keeps a 16px margin on every side; this takes it back to the 12px step
+    margin-block-end: calc(var(--space--1-5) - var(--space--2));
     padding: var(--space--1-5) var(--space--2);
     border: 0;
     border-radius: var(--b-radius--large);
@@ -93,4 +103,30 @@
         border-radius: var(--b-radius--medium);
         background-color: var(--sd-colour-panel-bg--000);
     }
+}
+
+// Every block below the header starts one 12px step under the one above it. The list and the
+// editor share a top line, and a selected item's ring is drawn inside so it stays on the left line.
+.ai-studio-editorial {
+    // The layout pads it with an `!important` utility class
+    .sd-main-content-grid__content {
+        padding-block-start: var(--space--1-5) !important;
+    }
+
+    .sd-main-content-grid__preview {
+        padding-block-start: var(--space--1-5);
+    }
+
+    .boxed-list__item--selected,
+    .boxed-list__item.boxed-list__item--selected.boxed-list__item--clickable:hover {
+        box-shadow: inset 0 0 0 2px var(--sd-colour-interactive);
+    }
+}
+
+// The active filters row is a 48px toolbar pulled up by an inline margin; here it is just a line of
+// tags one step under the search and one step above the list
+.ai-studio-providers-page [data-test-id="list-page--filters-active"] {
+    height: auto;
+    padding: 0;
+    margin-block: 0 var(--space--1-5) !important;
 }

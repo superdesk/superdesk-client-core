@@ -342,6 +342,7 @@ export function EditorialActionsPage() {
 
     return (
         <div
+            className="ai-studio-editorial"
             data-test-id="ai-studio-editorial-actions"
             style={{display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0}}
         >
