@@ -129,9 +129,7 @@ test.describe('AI Actions widget', () => {
         await expect(modal.answer('headline')).toContainText(FAKE_REWRITE_PREFIX);
 
         await modal.createArticle();
-        await page.getByRole('dialog').filter({hasText: 'Save changes?'})
-            .getByRole('button', {name: 'Save', exact: true})
-            .click();
+        await page.getByTestId('unsaved-changes-dialog').getByRole('button', {name: 'Save', exact: true}).click();
 
         await expect(modal.root).toHaveCount(0);
         await expect.poll(() => openArticleId(page)).not.toBe(originalId);
