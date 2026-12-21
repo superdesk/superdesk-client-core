@@ -1206,11 +1206,10 @@ export function MetadataService(api, subscribersService, vocabularies, $rootScop
         fetchSubscribers: function() {
             var self = this;
 
-            self.values.customSubscribers = [];
+            // Assign the whole list, never push into it: calls overlap (initialize, PublishingTargetSelect,
+            // subscriber events) and pushes from two calls would list every subscriber twice.
             return subscribersService.fetchTargetableSubscribers().then((items) => {
-                _.each(items, (item) => {
-                    self.values.customSubscribers.push({_id: item._id, name: item.name});
-                });
+                self.values.customSubscribers = items.map((item) => ({_id: item._id, name: item.name}));
             });
         },
         fetchSubjectcodes: function(code) {

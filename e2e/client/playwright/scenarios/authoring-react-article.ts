@@ -98,6 +98,16 @@ export function openArticleId(page: Page): string {
     return decodeURIComponent(match[1]);
 }
 
+/** The article as the server holds it, for what the UI does not show (`rewrite_of`, ...). */
+export async function getArchiveItem(page: Page, articleId: string): Promise<{[key: string]: any}> {
+    const token = await page.evaluate(() => window.localStorage.getItem('sess:token'));
+    const response = await page.request.get(`${SUPERDESK_API_URL}/archive/${articleId}`, {
+        headers: {Authorization: token ?? ''},
+    });
+
+    return response.json();
+}
+
 /** The status `GET /archive/<id>` answers with: 404 once the article is gone, whatever the list shows. */
 export async function archiveStatus(page: Page, articleId: string): Promise<number> {
     const token = await page.evaluate(() => window.localStorage.getItem('sess:token'));
