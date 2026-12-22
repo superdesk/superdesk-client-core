@@ -163,9 +163,10 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         }
     }
 
+    // A run whose answer was applied or copied was used, so it is not discarded
     private reportDiscarded(run: IRunState | undefined) {
-        if (run?.status === 'done' && run.appliedIndex == null) {
-            reportOutcome(run.result.event_id, 'discarded').catch(() => {
+        if (run?.status === 'done' && run.appliedIndex == null && !run.copied) {
+            reportOutcome(run.result.event_id, {outcome: 'discarded'}).catch(() => {
                 // The log missing an outcome must not bother the editor
             });
         }
@@ -235,7 +236,8 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
     private apply = (action: IAvailableAIAction, index: number) => {
         const run = this.state.runs[action._id];
 
-        if (run?.status !== 'done') {
+        // Applying the answer that is applied already, a double click for instance, changes nothing
+        if (run?.status !== 'done' || run.appliedIndex === index) {
             return;
         }
 
@@ -244,7 +246,9 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
         });
         this.setRun(action._id, {...run, appliedIndex: index});
 
-        reportOutcome(run.result.event_id, 'accepted', index).catch(() => {
+        const report = {outcome: 'accepted', applied_index: index, user_action: 'apply'} as const;
+
+        reportOutcome(run.result.event_id, report).catch(() => {
             // The log missing an outcome must not bother the editor
         });
 
@@ -266,6 +270,29 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                 }),
             ]));
         }
+    };
+
+    private copySuggestion = (action: IAvailableAIAction, text: string, index: number) => {
+        // Read before the clipboard answers: a regenerate in between would start another run
+        const run = this.state.runs[action._id];
+        const copied = navigator.clipboard.writeText(text);
+
+        this.notifyCopied(copied);
+
+        copied.then(() => {
+            // Reported once, and not after an apply, so it does not replace the apply
+            if (run?.status === 'done' && run.appliedIndex == null && !run.copied) {
+                this.setRun(action._id, {...run, copied: true});
+
+                const report = {outcome: 'accepted', applied_index: index, user_action: 'copy'} as const;
+
+                reportOutcome(run.result.event_id, report).catch(() => {
+                    // The log missing an outcome must not bother the editor
+                });
+            }
+        }, () => {
+            // A failed copy is reported to the editor by notifyCopied
+        });
     };
 
     private notifyCopied(copied: Promise<void>) {
@@ -512,7 +539,7 @@ export class AIActionsWidget extends React.PureComponent<IArticleSideWidgetCompo
                         canApply={fieldAvailable && !this.isReadOnly()}
                         outputFieldMissing={!fieldAvailable}
                         onApply={(index) => this.apply(action, index)}
-                        onCopy={this.copy}
+                        onCopy={(text, index) => this.copySuggestion(action, text, index)}
                         onRetry={() => this.run(action)}
                     />
                 )}

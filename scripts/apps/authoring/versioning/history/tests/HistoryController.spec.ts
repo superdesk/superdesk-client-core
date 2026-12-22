@@ -104,6 +104,33 @@ describe('archive-history', () => {
             });
         }));
 
+    ['archive', 'legal_archive'].forEach((type) => {
+        it(`describes the AI use of a ${type} history entry for the template`,
+            (done) => inject(($controller, $rootScope, api, $q) => {
+                const historyItem = {
+                    version: 1,
+                    user_id: 2,
+                    item_id: 123,
+                    operation: 'ai_action',
+                    ai: {kind: 'action_run', source: 'authoring', action_name: 'Headline ideas', model: 'gpt-4o-mini'},
+                };
+
+                spyOn(api, 'query').and.returnValue($q.when({_items: [historyItem]}));
+
+                var scope = $rootScope.$new();
+
+                scope.item = {_id: 123, _type: type};
+                $controller('HistoryWidgetCtrl', {$scope: scope});
+
+                $rootScope.$digest();
+
+                setTimeout(() => {
+                    expect(scope.historyItems[0].aiDescription).toBe('AI: Headline ideas · gpt-4o-mini · via UI');
+                    done();
+                });
+            }));
+    });
+
     it('returns System as user if no user in history',
         (done) => inject(($controller, $rootScope, api, $q) => {
             const historyItem = {

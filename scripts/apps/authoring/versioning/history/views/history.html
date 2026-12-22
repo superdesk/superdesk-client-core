@@ -1,6 +1,6 @@
 <div class="article-versions" ng-controller="HistoryWidgetCtrl">
     <ul class="simple-list simple-list--dotted sd-padding--2 sd-padding-t--3">
-        <li class="simple-list__item" ng-repeat="historyItem in historyItems" data-test-id="history-item">
+        <li class="simple-list__item simple-list__item--stacked simple-list__item--gap-none" ng-repeat="historyItem in historyItems" data-test-id="history-item">
 
             <div ng-if="historyItem.operation === 'create'">
                 <strong>{{ :: 'Created by' | translate }}</strong> {{ :: historyItem.displayName }}
@@ -194,6 +194,16 @@
                      sd-transmission-details data-item="historyItem" data-type="item._type" class="queued"></div>
             </div>
             
+            <div ng-if="historyItem.operation === 'ai_action'" data-test-id="history-ai-action">
+                <strong>{{ :: 'AI answer used by' | translate }}</strong> {{ :: historyItem.displayName }}
+                <em><time sd-absdate datetime="historyItem._created"></time></em>
+                <div class="more-description">{{ :: historyItem.aiDescription }}</div>
+            </div>
+
+            <div class="more-description" ng-if="historyItem.aiDescription && historyItem.operation !== 'ai_action'" data-test-id="history-ai">
+                {{ :: historyItem.aiDescription }}
+            </div>
+
         </li>
     </ul>
 </div>

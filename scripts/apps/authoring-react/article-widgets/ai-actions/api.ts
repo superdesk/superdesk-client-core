@@ -1,5 +1,5 @@
 import {request} from 'apps/ai-studio/api';
-import type {IAIOutcome, IAIRunOptions, IAIRunResult, IAvailableAIAction} from './interfaces';
+import type {IAIOutcomeReport, IAIRunOptions, IAIRunResult, IAvailableAIAction} from './interfaces';
 
 interface IAvailableResponse {
     _items: Array<IAvailableAIAction>;
@@ -28,12 +28,6 @@ export function runAction(
 }
 
 /** Tells the server what the editor did with the answers of one run, for the AI log */
-export function reportOutcome(eventId: string, outcome: IAIOutcome, appliedIndex?: number): Promise<void> {
-    const payload: {outcome: IAIOutcome; applied_index?: number} = {outcome};
-
-    if (appliedIndex != null) {
-        payload.applied_index = appliedIndex;
-    }
-
-    return request<void>({method: 'PATCH', path: `/ai_events/${eventId}`, payload});
+export function reportOutcome(eventId: string, report: IAIOutcomeReport): Promise<void> {
+    return request<void>({method: 'PATCH', path: `/ai_events/${eventId}`, payload: report});
 }

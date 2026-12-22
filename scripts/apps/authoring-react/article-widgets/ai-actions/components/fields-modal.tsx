@@ -82,7 +82,7 @@ type ICreateAction = 'create_article' | 'create_update';
 
 function reportOutcomes(eventIds: Array<string>, outcome: IAIOutcome) {
     eventIds.forEach((eventId) => {
-        reportOutcome(eventId, outcome).catch(() => {
+        reportOutcome(eventId, {outcome}).catch(() => {
             // The log missing an outcome must not bother the editor
         });
     });

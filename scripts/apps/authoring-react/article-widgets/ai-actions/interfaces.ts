@@ -77,6 +77,13 @@ export interface IAIRunOptions {
 
 export type IAIOutcome = 'accepted' | 'edited' | 'discarded';
 
+/** Body of `PATCH /ai_events/<id>`: what the editor did with the answers of one run */
+export interface IAIOutcomeReport {
+    outcome?: IAIOutcome;
+    applied_index?: number;
+    user_action?: IAIUserAction;
+}
+
 export interface IAIActionGroup {
     actionType: IAIActionType;
     actions: Array<IAvailableAIAction>;
@@ -85,7 +92,14 @@ export interface IAIActionGroup {
 export type IRunState =
     {status: 'loading'}
     | {status: 'error'; message: string}
-    | {status: 'done'; result: IAISuggestionsResult; appliedIndex: number | null};
+    | {
+        status: 'done';
+        result: IAISuggestionsResult;
+        appliedIndex: number | null;
+
+        /** An answer was copied, which reports the run as used */
+        copied?: boolean;
+    };
 
 export type IAvailableState =
     {status: 'loading'}

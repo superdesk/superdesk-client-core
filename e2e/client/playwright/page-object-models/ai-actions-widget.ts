@@ -70,6 +70,11 @@ export class AIActionsWidget {
         await this.applyButton(index).click();
     }
 
+    // IconButton takes no data-test-id, so it is found by its label like the other icon buttons here
+    async copy(index: number): Promise<void> {
+        await this.suggestions.nth(index).getByRole('button', {name: 'Copy'}).click();
+    }
+
     async backToList(): Promise<void> {
         await this.panel.getByRole('button', {name: 'Back to AI actions'}).click();
     }

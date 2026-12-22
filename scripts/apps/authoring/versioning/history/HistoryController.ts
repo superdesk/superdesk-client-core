@@ -53,6 +53,7 @@ const processLegalHistoryItem = (h) => {
     h.stage = _.get(h, 'update.task.stage');
     h.isPublished = ['publish', 'correct', 'kill', 'resend', 'takedown'].includes(h.operation);
     h.fieldsUpdated = h.update ? Object.keys(h.update).join(', ') : null;
+    h.aiDescription = getAIDescription(h.ai);
 };
 
 /**
@@ -72,6 +73,7 @@ const processHistoryItem = (h) => {
     h.stage = historyStage ? desks.stageLookup[historyStage].name : null;
     h.isPublished = ['publish', 'correct', 'kill', 'resend', 'takedown'].includes(h.operation);
     h.fieldsUpdated = h.update ? Object.keys(h.update).join(', ') : null;
+    h.aiDescription = getAIDescription(h.ai);
 };
 
 /**
@@ -104,9 +106,73 @@ const getHistory = (item) => {
         });
 };
 
+/** Set by the server when AI made or was used for the change */
+export interface IHistoryAI {
+    kind: 'agent_edit' | 'action_run';
+    event_id?: string | null;
+
+    /** Where the AI use came from: the AI widget in authoring, the MCP server or another API client */
+    source?: 'authoring' | 'mcp' | 'api' | null;
+
+    // agent edits, and an AI answer reported through an agent
+    agent?: string | null;
+    tool?: string | null;
+    client?: string | null;
+
+    // agent edits: the model driving the agent; AI answers: the model that wrote the answer
+    model?: string | null;
+
+    // AI answers
+    action_name?: string | null;
+    outcome?: string | null;
+    user_action?: string | null;
+}
+
+export function getAISourceLabel(source: IHistoryAI['source']): string | null {
+    switch (source) {
+        case 'authoring':
+            return gettext('UI');
+        case 'mcp':
+            return gettext('MCP');
+        case 'api':
+            return gettext('API');
+        default:
+            return null;
+    }
+}
+
+/**
+ * A line saying how AI took part in a history entry, `null` when it did not. Always in the same order,
+ * leaving out what is not known: what was done, the model, where it came from (and which app), e.g.
+ * "AI: Headline ideas · gpt-4o-mini · via MCP (Claude Desktop)".
+ */
+export function getAIDescription(ai: IHistoryAI | null | undefined): string | null {
+    if (ai == null || (ai.kind !== 'action_run' && ai.agent == null)) {
+        return null;
+    }
+
+    const what = ai.kind === 'action_run'
+        ? ai.action_name ?? gettext('AI action')
+        : ai.tool ?? ai.agent;
+    const source = getAISourceLabel(ai.source);
+    let via: string | null = null;
+
+    if (source != null) {
+        via = ai.client
+            ? gettext('via {{source}} ({{client}})', {source, client: ai.client})
+            : gettext('via {{source}}', {source});
+    } else if (ai.client) {
+        via = gettext('via {{client}}', {client: ai.client});
+    }
+
+    return [gettext('AI: {{what}}', {what}), ai.model, via].filter((part) => part).join(' · ');
+}
+
 export interface IHistoryItem extends IBaseRestApiResponse {
     item_id?: string;
     operation?: string;
+    ai?: IHistoryAI | null;
+    aiDescription?: string | null;
     desk?: string; // desk display name
     stage?: string; // stage display name
     displayName?: string; // user display name
