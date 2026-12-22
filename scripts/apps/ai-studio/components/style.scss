@@ -1,12 +1,26 @@
 // ui-framework has no normal-case button, so the panel buttons are restyled here
 
 .ai-studio-editor {
+    // Shadow along the left edge
+    &.side-panel--right::after {
+        display: none;
+    }
+
+    .side-panel__header {
+        background-color: var(--sd-colour-panel-bg--200);
+        box-shadow: none;
+    }
+
     .ai-studio-editor__title {
         padding-inline-start: var(--space--2);
 
         .side-panel__heading {
             padding-inline-start: var(--space--1);
         }
+    }
+
+    .side-panel__btn-group {
+        padding-inline-end: var(--space--2);
     }
 
     .side-panel__btn-group .btn {
@@ -42,4 +56,79 @@
 
 .ai-studio-providers-hint {
     margin-block-start: 0.5rem;
+}
+
+.ai-studio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space--2);
+    padding: var(--space--1-5) var(--space--2) 0;
+
+    // The visible circle sits 11px inside a 48px box: the negative margins align the circle, not the box
+    .sd-create-btn {
+        border-inline-start: 0;
+        margin-block: -0.4rem;
+        margin-inline-end: -1.1rem;
+    }
+}
+
+.ai-studio-filter-bar {
+    margin: var(--space--1-5) var(--space--2) 0;
+    padding: var(--space--1-5) var(--space--2);
+    border-radius: var(--b-radius--large);
+    background-color: var(--sd-colour-panel-bg--200);
+}
+
+// Only the search toolbar: the active filters row is a `.subnav` too
+.ai-studio-providers-page [data-test-id="generic-list-page"] > div > .subnav {
+    height: auto;
+    margin: var(--space--1-5) var(--space--2) 0;
+    // The list below has a 16px margin, this brings the gap down to 12px
+    margin-block-end: calc(var(--space--1-5) - var(--space--2));
+    padding: var(--space--1-5) var(--space--2);
+    border: 0;
+    border-radius: var(--b-radius--large);
+    box-shadow: none;
+    background-color: var(--sd-colour-panel-bg--200);
+
+    // The default focus glow shows through at the rounded corners
+    .flat-searchbar {
+        border-radius: var(--b-radius--medium);
+        box-shadow: none;
+
+        &:focus-within .search-handler {
+            box-shadow: inset 0 0 0 1px var(--sd-colour-interactive--alpha-50);
+        }
+    }
+
+    // ui-framework sets these borders with `!important`
+    .search-handler {
+        border-inline: 0 !important;
+        border-radius: var(--b-radius--medium);
+        background-color: var(--sd-colour-panel-bg--000);
+    }
+}
+
+.ai-studio-editorial {
+    // Overrides an `!important` utility class
+    .sd-main-content-grid__content {
+        padding-block-start: var(--space--1-5) !important;
+    }
+
+    .sd-main-content-grid__preview {
+        padding-block-start: var(--space--1-5);
+    }
+
+    .boxed-list__item--selected,
+    .boxed-list__item.boxed-list__item--selected.boxed-list__item--clickable:hover {
+        box-shadow: inset 0 0 0 2px var(--sd-colour-interactive);
+    }
+}
+
+// Overrides an inline margin
+.ai-studio-providers-page [data-test-id="list-page--filters-active"] {
+    height: auto;
+    padding: 0;
+    margin-block: 0 var(--space--1-5) !important;
 }

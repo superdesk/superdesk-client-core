@@ -53,3 +53,15 @@ export function duplicateItems(
         return res;
     });
 }
+
+/** Unlike `duplicateItems`, shows no notification and leaves the saved "Send to" destination alone. */
+export function duplicateItem(item: IArticle): Promise<IArticle['_id']> {
+    return httpRequestJsonLocal<IArticle>({
+        method: 'POST',
+        path: `/archive/${item._id}/duplicate`,
+        payload: {
+            type: 'archive',
+            desk: sdApi.desks.getCurrentDeskId() ?? item.task?.desk ?? null,
+        },
+    }).then(({_id}) => _id);
+}

@@ -33,6 +33,7 @@ import {
     IFormGroup,
     IBaseRestApiResponse,
     ISortOption,
+    IGenericListPageHost,
 } from 'superdesk-api';
 import {gettext} from 'core/utils';
 import ng from 'core/services/ng';
@@ -487,6 +488,10 @@ export class GenericListPageComponent<T extends object, P>
     }
 
     componentDidMount() {
+        if (this.props.hostRef != null) {
+            this.props.hostRef.current = this.host;
+        }
+
         const filters = this.props.defaultFilters ? this.validateFilters(this.props.defaultFilters) : {};
 
         this.props.crudManager.read(1, this.props.defaultSortOption, filters);
@@ -527,6 +532,17 @@ export class GenericListPageComponent<T extends object, P>
         }
 
         return this.newItemFormRef?.isFormDirty?.() || false;
+    }
+
+    host: IGenericListPageHost = {
+        hasUnsavedChanges: () => this.hasUnsavedChanges() || this.hasUnsavedChangesInNewItem(),
+        openNewItemForm: () => this.openNewItemForm(),
+    };
+
+    componentWillUnmount() {
+        if (this.props.hostRef?.current === this.host) {
+            this.props.hostRef.current = null;
+        }
     }
 
     componentDidUpdate() {

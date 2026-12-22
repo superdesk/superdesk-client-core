@@ -63,5 +63,5 @@ export function getModelWarning(provider: IAIProvider | null, selectedModel: str
         return gettext('The provider has no default model, so pick a model or the action can\'t run.');
     }
 
-    return gettext('The provider has no default model, so the action can\'t run. Set one in Settings > AI Providers.');
+    return gettext('The provider has no default model, so the action can\'t run. Set one in AI Studio > AI Providers.');
 }

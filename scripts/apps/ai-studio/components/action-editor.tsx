@@ -56,13 +56,14 @@ import {
     getUserActionLabel,
 } from '../helpers/labels';
 import {PROVIDER_DEFAULT_MODEL, getModelOptions, getModelWarning, getProviderOptions} from '../helpers/model-options';
+import {getAiStudioPagePath} from './ai-studio-tabs';
 import './style.scss';
 
 export type IActionEditorTab = 'configuration' | 'ai-settings';
 
 const TABS: Array<IActionEditorTab> = ['configuration', 'ai-settings'];
 
-const AI_PROVIDERS_URL = '#/settings/ai-providers';
+const AI_PROVIDERS_URL = `#${getAiStudioPagePath('providers')}`;
 
 const AI_SETTINGS_FIELDS: Array<IAIActionDraftField> = ['provider', 'model', 'extra_instructions'];
 

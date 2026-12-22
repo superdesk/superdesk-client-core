@@ -7,7 +7,7 @@ function waitForProviderPatch(page: Page, providerId: string) {
         && new URL(request.url()).pathname.endsWith(`/ai_providers/${providerId}`));
 }
 
-test.describe('AI providers settings', () => {
+test.describe('AI providers', () => {
     test.beforeEach(async ({page}) => {
         await restoreDatabaseSnapshot();
 
@@ -30,6 +30,107 @@ test.describe('AI providers settings', () => {
         await expect(items.first().getByTestId('ai-providers-item--type')).toHaveText('OpenAI compatible');
         await expect(items.first().getByTestId('ai-providers-item--base-url'))
             .toHaveText('https://example.test/v1');
+    });
+
+    test('creates a provider in one step, picking its models from the typed connection', async ({page}) => {
+        const listingBodies: Array<{[key: string]: string}> = [];
+
+        await page.route('**/ai_providers/models', (route) => {
+            listingBodies.push(route.request().postDataJSON());
+
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({models: ['gpt-4o-mini', 'gpt-4o', 'o1-mini']}),
+            });
+        });
+
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
+
+        const newForm = page.getByTestId('list-page--new-item');
+        const loadModels = newForm.getByTestId('gform-button--load_models');
+        const availableModels = newForm.getByTestId('gform-input--available_models');
+        const defaultModel = newForm.getByTestId('gform-input--default_model');
+        const popover = page.getByTestId('tree-select-popover');
+
+        await newForm.getByTestId('gform-input--name').fill('Local OpenAI');
+        await newForm.getByTestId('gform-input--provider_type').selectOption('openai_compatible');
+        await newForm.getByTestId('gform-input--base_url').fill('https://example.test/v1');
+        await expect(loadModels).toBeDisabled();
+
+        await newForm.getByTestId('gform-input--api_key').fill('typed-key');
+        await expect(loadModels).toBeEnabled();
+        await expect(newForm.getByTestId('gform-message--default_model')).toBeVisible();
+
+        // The key must not be sent while it is being typed
+        expect(listingBodies).toEqual([]);
+
+        await Promise.all([
+            page.waitForRequest('**/ai_providers/models'),
+            loadModels.click(),
+        ]);
+
+        for (const model of ['gpt-4o-mini', 'o1-mini']) {
+            await availableModels.getByTestId('open-popover').click();
+            await popover.getByTestId('option').filter({hasText: new RegExp(`^${model}$`)}).click();
+        }
+
+        await defaultModel.getByTestId('open-popover').click();
+        await expect(popover.getByTestId('option')).toHaveText(['gpt-4o-mini', 'gpt-4o', 'o1-mini']);
+        await popover.getByTestId('option').filter({hasText: /^gpt-4o$/}).click();
+
+        expect(listingBodies.length).toBeGreaterThan(0);
+
+        for (const body of listingBodies) {
+            expect(body).toEqual({
+                provider_type: 'openai_compatible',
+                base_url: 'https://example.test/v1',
+                api_key: 'typed-key',
+            });
+        }
+
+        const [createRequest] = await Promise.all([
+            page.waitForRequest((request) => request.method() === 'POST'
+                && new URL(request.url()).pathname.endsWith('/ai_providers')),
+            newForm.getByTestId('item-view-edit--save').click(),
+        ]);
+
+        const payload = createRequest.postDataJSON();
+
+        expect(payload.available_models).toEqual(['gpt-4o-mini', 'o1-mini']);
+        expect(payload.default_model).toBe('gpt-4o');
+        expect(payload).not.toHaveProperty('load_models');
+
+        const items = page.getByTestId('list-page--items').getByTestId('ai-providers-item');
+
+        await expect(items).toHaveCount(1);
+    });
+
+    test('says why the models of a new provider could not be loaded', async ({page}) => {
+        await page.route('**/ai_providers/models', (route) => route.fulfill({
+            status: 502,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                _status: 'ERR',
+                _message: 'The AI provider rejected the credentials (HTTP 401)',
+                error_kind: 'auth',
+            }),
+        }));
+
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
+
+        const newForm = page.getByTestId('list-page--new-item');
+
+        await newForm.getByTestId('gform-input--provider_type').selectOption('openai_compatible');
+        await newForm.getByTestId('gform-input--base_url').fill('https://example.test/v1');
+        await newForm.getByTestId('gform-input--api_key').fill('wrong-key');
+        await newForm.getByTestId('gform-button--load_models').click();
+
+        await expect(newForm.getByTestId('gform-message--default_model'))
+            .toHaveText('The AI provider rejected the credentials (HTTP 401)');
+
+        await newForm.getByTestId('gform-input--default_model').fill('gpt-4o');
+        await expect(newForm.getByTestId('gform-input--default_model')).toHaveValue('gpt-4o');
     });
 
     test('edits a provider and replaces its stored api key', async ({page}) => {
@@ -254,12 +355,15 @@ test.describe('AI providers settings', () => {
         const writes: Array<string> = [];
 
         page.on('request', (request) => {
-            if (['POST', 'PATCH'].includes(request.method()) && request.url().includes('/ai_providers')) {
+            const {pathname} = new URL(request.url());
+
+            // `/ai_providers/models` is a POST too, but writes nothing
+            if (['POST', 'PATCH'].includes(request.method()) && pathname.endsWith('/ai_providers')) {
                 writes.push(request.method());
             }
         });
 
-        await page.getByTestId('list-page--add-item').click();
+        await page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const newForm = page.getByTestId('list-page--new-item');
 

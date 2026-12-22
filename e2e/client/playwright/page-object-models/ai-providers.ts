@@ -1,4 +1,4 @@
-import {Page} from '@playwright/test';
+import {expect, Page} from '@playwright/test';
 
 export interface IAIProviderFields {
     name: string;
@@ -15,12 +15,13 @@ export class AIProviders {
     }
 
     async open() {
-        await this.page.goto('/#/settings/ai-providers');
+        await this.page.goto('/#/ai-studio/providers');
+        await expect(this.page.getByTestId('ai-studio-providers')).toBeVisible();
     }
 
     /** The `main` snapshot has no providers, so tests create one. Resolves with its `_id` */
     async createProvider(provider: IAIProviderFields): Promise<string> {
-        await this.page.getByTestId('list-page--add-item').click();
+        await this.page.getByTestId('ai-provider-create').getByRole('button').click();
 
         const form = this.page.getByTestId('list-page--new-item');
 
@@ -29,7 +30,8 @@ export class AIProviders {
         await form.getByTestId('gform-input--base_url').fill(provider.baseUrl);
         await form.getByTestId('gform-input--api_key').fill(provider.apiKey);
 
-        // the create form has a plain text input here: listing the models needs the stored key
+        // The default model becomes a text input once its loader is gone
+        await expect(form.getByTestId('gform-message--default_model')).toBeVisible();
         await form.getByTestId('gform-input--default_model').fill(provider.defaultModel ?? 'gpt-4o-mini');
 
         const [createResponse] = await Promise.all([

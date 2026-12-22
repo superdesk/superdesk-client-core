@@ -34,6 +34,12 @@ export enum GenericFormFieldType {
 
     selectMultiple = 'selectMultiple',
     alert = 'alert',
+
+    /**
+     * Its value counts clicks, so fields listing it in `dependentFields` react to one. Never saved.
+     * `component_parameters` must match `IButtonFieldParameters`.
+     */
+    button = 'button',
     readonlyCopyableText = 'readonlyCopyableText',
 }
 

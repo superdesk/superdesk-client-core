@@ -1,12 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-    ButtonGroup,
     CreateButton,
     Dropdown,
     EmptyState,
     Loader,
     RadioButtonGroup,
-    SubNav,
 } from 'superdesk-ui-framework/react';
 import {BoxedList} from 'superdesk-ui-framework/react/components/Lists';
 import * as Layout from 'superdesk-ui-framework/react/components/Layouts';
@@ -19,10 +17,12 @@ import {showConfirmationPrompt} from 'core/ui/show-confirmation-prompt';
 import type {IAIProvider} from 'apps/ai-providers/interfaces';
 import type {IAIAction, IAIActionOptions, IAIActionType} from '../interfaces';
 import {AIStudioRequestError, deleteAction, getAction, getActionOptions, getActions, getProviders} from '../api';
+import {confirmDiscardingChanges} from '../helpers/confirm-discarding-changes';
 import {getErrorMessage} from '../helpers/issues';
 import {getActionTypeFilterLabel, getActionTypeLabel} from '../helpers/labels';
 import {ActionEditor, IActionEditorTab} from './action-editor';
 import {ActionListItem} from './action-list-item';
+import {AiStudioTabs} from './ai-studio-tabs';
 
 const ALL_TYPES = 'all';
 
@@ -117,6 +117,11 @@ export function EditorialActionsPage() {
             .catch((error) => notify.error(toErrorMessage(error)));
     };
 
+    const confirmDiscardingEditorChanges = (): Promise<boolean> => confirmDiscardingChanges(
+        stateRef.current.editing != null && stateRef.current.dirty,
+        gettext('The action you are editing has unsaved changes.'),
+    );
+
     /** Asks first when the open form has unsaved changes */
     const openEditor = (editing: IEditing | null) => {
         const current = stateRef.current.editing?.action;
@@ -125,15 +130,7 @@ export function EditorialActionsPage() {
             return;
         }
 
-        const proceed = stateRef.current.editing != null && stateRef.current.dirty
-            ? showConfirmationPrompt({
-                title: gettext('Discard changes?'),
-                message: gettext('The action you are editing has unsaved changes.'),
-                primaryActionText: gettext('Discard'),
-            })
-            : Promise.resolve(true);
-
-        proceed.then((confirmed) => {
+        confirmDiscardingEditorChanges().then((confirmed) => {
             if (confirmed) {
                 editorTab.current = 'configuration';
                 updateState({editing, dirty: false});
@@ -225,54 +222,49 @@ export function EditorialActionsPage() {
         });
     };
 
-    const renderHeader = () => {
-        const {options, filter} = state;
-        const types = options?.action_types ?? [];
+    const renderHeader = () => (
+        <div className="ai-studio-filter-bar" data-test-id="ai-studio-subnav">
+            <RadioButtonGroup
+                value={state.filter}
+                options={[
+                    {value: ALL_TYPES, label: gettext('All')},
+                    ...(state.options?.action_types ?? []).map(({action_type}) => ({
+                        value: action_type,
+                        label: getActionTypeFilterLabel(action_type),
+                    })),
+                ]}
+                onChange={(value: IAIActionType | typeof ALL_TYPES) => updateState({filter: value})}
+                data-test-id="ai-action-type-filter"
+            />
+        </div>
+    );
 
-        return (
-            <SubNav data-test-id="ai-studio-subnav">
-                <div style={{flexGrow: 1, paddingInline: 16, display: 'flex', alignItems: 'center'}}>
-                    <RadioButtonGroup
-                        value={filter}
-                        options={[
-                            {value: ALL_TYPES, label: gettext('All')},
-                            ...types.map(({action_type}) => ({
-                                value: action_type,
-                                label: getActionTypeFilterLabel(action_type),
-                            })),
-                        ]}
-                        onChange={(value: IAIActionType | typeof ALL_TYPES) => updateState({filter: value})}
-                        data-test-id="ai-action-type-filter"
+    const renderCreateButton = () => {
+        const types = state.options?.action_types ?? [];
+
+        return types.length > 0 && (
+            <div data-test-id="ai-action-create">
+                <Dropdown
+                    align="right"
+                    items={types.map(({action_type}) => ({
+                        label: (
+                            <span data-test-id="ai-action-create-type" data-test-value={action_type}>
+                                {getActionTypeLabel(action_type)}
+                            </span>
+                        ),
+                        onSelect: () => openEditor({
+                            action: null,
+                            actionType: action_type,
+                            newFormId: ++lastNewFormId.current,
+                        }),
+                    }))}
+                >
+                    <CreateButton
+                        ariaValue={gettext('Create AI action')}
+                        onClick={() => undefined}
                     />
-                </div>
-
-                {types.length > 0 && (
-                    <ButtonGroup align="end">
-                        <div data-test-id="ai-action-create">
-                            <Dropdown
-                                align="right"
-                                items={types.map(({action_type}) => ({
-                                    label: (
-                                        <span data-test-id="ai-action-create-type" data-test-value={action_type}>
-                                            {getActionTypeLabel(action_type)}
-                                        </span>
-                                    ),
-                                    onSelect: () => openEditor({
-                                        action: null,
-                                        actionType: action_type,
-                                        newFormId: ++lastNewFormId.current,
-                                    }),
-                                }))}
-                            >
-                                <CreateButton
-                                    ariaValue={gettext('Create AI action')}
-                                    onClick={() => undefined}
-                                />
-                            </Dropdown>
-                        </div>
-                    </ButtonGroup>
-                )}
-            </SubNav>
+                </Dropdown>
+            </div>
         );
     };
 
@@ -312,7 +304,7 @@ export function EditorialActionsPage() {
         }
 
         return (
-            <div data-test-id="ai-action-list" style={{padding: 16}}>
+            <div data-test-id="ai-action-list">
                 <BoxedList>
                     {visible.map((action) => (
                         <ActionListItem
@@ -350,9 +342,15 @@ export function EditorialActionsPage() {
 
     return (
         <div
+            className="ai-studio-editorial"
             data-test-id="ai-studio-editorial-actions"
             style={{display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0}}
         >
+            <AiStudioTabs
+                activePage="editorial-actions"
+                canLeave={confirmDiscardingEditorChanges}
+                actions={renderCreateButton()}
+            />
             <Layout.PageLayout
                 fullHeight
                 header={renderHeader()}

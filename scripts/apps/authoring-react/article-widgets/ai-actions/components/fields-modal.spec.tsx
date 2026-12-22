@@ -115,16 +115,18 @@ describe('ai actions widget: side by side modal', () => {
     function render(props: Partial<IAIFieldsModalProps> = {}): Promise<ReactWrapper> {
         wrapper = mount(
             <AIFieldsModal
-                action={getAction(['apply', 'copy', 'create_article', 'create_update'])}
+                action={getAction(['apply', 'copy', 'create_article', 'create_update', 'create_duplicate'])}
                 itemId="item-1"
                 original={ORIGINAL}
                 applicableFields={['headline', 'body_html']}
                 readOnly={false}
                 canCreateUpdate
+                canCreateDuplicate
                 getFieldView={getFieldView}
                 onApply={jasmine.createSpy('onApply')}
                 onCreateArticle={jasmine.createSpy('onCreateArticle').and.returnValue(Promise.resolve())}
                 onCreateUpdate={jasmine.createSpy('onCreateUpdate').and.returnValue(Promise.resolve())}
+                onCreateDuplicate={jasmine.createSpy('onCreateDuplicate').and.returnValue(Promise.resolve())}
                 onCopy={jasmine.createSpy('onCopy')}
                 closeModal={jasmine.createSpy('closeModal')}
                 {...props}
@@ -167,6 +169,7 @@ describe('ai actions widget: side by side modal', () => {
         expect(byTestId(modal, 'ai-actions-fields-apply').prop('disabled')).toBe(true);
         expect(byTestId(modal, 'ai-actions-fields-create-article').prop('disabled')).toBe(true);
         expect(byTestId(modal, 'ai-actions-fields-create-update').prop('disabled')).toBe(true);
+        expect(byTestId(modal, 'ai-actions-fields-create-duplicate').prop('disabled')).toBe(true);
     });
 
     it('shows no field for an input field without text, but still sends its empty value', async () => {
@@ -190,6 +193,7 @@ describe('ai actions widget: side by side modal', () => {
         expect(byTestId(all, 'ai-actions-fields-apply').prop('disabled')).toBeFalsy();
         expect(byTestId(all, 'ai-actions-fields-create-article').prop('disabled')).toBeFalsy();
         expect(byTestId(all, 'ai-actions-fields-create-update').prop('disabled')).toBeFalsy();
+        expect(byTestId(all, 'ai-actions-fields-create-duplicate').prop('disabled')).toBeFalsy();
         expect(byTestId(all, 'ai-actions-field-copy').length).toBe(2);
         all.unmount();
 
@@ -199,6 +203,7 @@ describe('ai actions widget: side by side modal', () => {
         expect(byTestId(none, 'ai-actions-fields-apply').exists()).toBe(false);
         expect(byTestId(none, 'ai-actions-fields-create-article').exists()).toBe(false);
         expect(byTestId(none, 'ai-actions-fields-create-update').exists()).toBe(false);
+        expect(byTestId(none, 'ai-actions-fields-create-duplicate').exists()).toBe(false);
         expect(byTestId(none, 'ai-actions-field-copy').exists()).toBe(false);
     });
 
@@ -209,6 +214,29 @@ describe('ai actions widget: side by side modal', () => {
 
         expect(byTestId(modal, 'ai-actions-fields-create-article').exists()).toBe(true);
         expect(byTestId(modal, 'ai-actions-fields-create-update').exists()).toBe(false);
+    });
+
+    it('leaves Create duplicate out when the item can not be duplicated', async () => {
+        fakeServer([{headline: 'H', body_html: '<p>B</p>'}]);
+
+        const modal = await render({canCreateDuplicate: false});
+
+        expect(byTestId(modal, 'ai-actions-fields-create-update').exists()).toBe(true);
+        expect(byTestId(modal, 'ai-actions-fields-create-duplicate').exists()).toBe(false);
+    });
+
+    it('makes a duplicate of every answer, then reports it as accepted and closes', async () => {
+        const requests = fakeServer([{headline: 'H', body_html: '<p>B</p>'}]);
+        const onCreateDuplicate = jasmine.createSpy('onCreateDuplicate').and.returnValue(Promise.resolve());
+        const closeModal = jasmine.createSpy('closeModal');
+        const modal = await render({onCreateDuplicate, closeModal});
+
+        byTestId(modal, 'ai-actions-fields-create-duplicate').simulate('click');
+        await flush();
+
+        expect(onCreateDuplicate).toHaveBeenCalledWith({headline: 'H', body_html: '<p>B</p>'});
+        expect(closeModal).toHaveBeenCalled();
+        expect(getOutcomes(requests)).toEqual(['event-1 {"outcome":"accepted"}']);
     });
 
     it('disables Apply while the item is read-only', async () => {

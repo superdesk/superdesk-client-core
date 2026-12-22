@@ -233,6 +233,93 @@ describe('selectAsync form field', () => {
         });
     });
 
+    it('explains a rejected listing with the message `getOptionsErrorMessage` gives', (done) => {
+        const wrapper = mountModelPicker({
+            getOptions: () => Promise.reject({_message: 'The AI provider rejected the credentials (HTTP 401)'}),
+            getOptionsErrorMessage: (error: {_message: string}) => error._message,
+        });
+
+        setTimeout(() => {
+            wrapper.update();
+
+            expect(wrapper.find('[data-test-id="gform-message--default_model"]').text())
+                .toBe('The AI provider rejected the credentials (HTTP 401)');
+
+            done();
+        });
+    });
+
+    it('shows the not listed message and keeps the text input while nothing is listed', (done) => {
+        const wrapper = mountModelPicker({
+            getOptions: () => Promise.resolve(null),
+            notListedMessage: 'Click load first',
+        });
+
+        setTimeout(() => {
+            wrapper.update();
+
+            expect(wrapper.find('input').length).toBe(1);
+            expect(wrapper.find('[data-test-id="gform-message--default_model"]').text()).toBe('Click load first');
+
+            done();
+        });
+    });
+
+    it('never drops a picked value when a dependent field change lists nothing', (done) => {
+        const onChange = jasmine.createSpy('onChange');
+        let listed = true;
+
+        const wrapper = mountField({
+            type: GenericFormFieldType.selectAsync,
+            field: 'default_model',
+            componentParameters: {
+                getOptions: () => Promise.resolve(listed ? MODELS : null),
+                dependentFields: ['connection'],
+            },
+            onChange,
+            formValues: {connection: 'a'},
+        });
+
+        setTimeout(() => {
+            wrapper.setProps({value: 'gpt-4o-mini'});
+            listed = false;
+            wrapper.setProps({formValues: {connection: 'b'}});
+
+            setTimeout(() => {
+                expect(onChange).not.toHaveBeenCalled();
+
+                done();
+            });
+        });
+    });
+
+    it('aborts a listing once a newer one starts and when the field goes away', () => {
+        const signals: Array<AbortSignal> = [];
+
+        const wrapper = mountField({
+            type: GenericFormFieldType.selectAsync,
+            field: 'default_model',
+            componentParameters: {
+                getOptions: (_formValues, abortSignal) => {
+                    signals.push(abortSignal);
+
+                    return new Promise(() => undefined);
+                },
+                dependentFields: ['connection'],
+            },
+            formValues: {connection: 'a'},
+        });
+
+        wrapper.setProps({formValues: {connection: 'b'}});
+
+        expect(signals.map(({aborted}) => aborted)).toEqual([true, false]);
+
+        wrapper.unmount();
+        mountedWrappers.splice(mountedWrappers.indexOf(wrapper), 1);
+
+        expect(signals[1].aborted).toBe(true);
+    });
+
     it('drops a value picked in this session once a dependent field change stops offering it', (done) => {
         const onChange = jasmine.createSpy('onChange');
         const componentParameters = getShortlistParameters();

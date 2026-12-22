@@ -10,6 +10,7 @@ describe('ai studio: labels', () => {
     it('translates the labels of the actions that create an article', () => {
         expect(getUserActionLabel('create_article')).toBe('[Create article]');
         expect(getUserActionLabel('create_update')).toBe('[Create update]');
+        expect(getUserActionLabel('create_duplicate')).toBe('[Create duplicate]');
     });
 
     it('says how a rewrite and a translation write their answers', () => {

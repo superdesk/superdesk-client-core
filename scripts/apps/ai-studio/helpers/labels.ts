@@ -59,6 +59,8 @@ export function getUserActionLabel(userAction: IAIUserAction | string): string {
             return gettext('Create article');
         case 'create_update':
             return gettext('Create update');
+        case 'create_duplicate':
+            return gettext('Create duplicate');
         default:
             return humanize(userAction);
     }

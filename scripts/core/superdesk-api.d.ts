@@ -2301,6 +2301,11 @@ declare module 'superdesk-api' {
 
     // GENERIC FORM
 
+    export interface IGenericListPageHost {
+        hasUnsavedChanges(): boolean;
+        openNewItemForm(): void;
+    }
+
     export interface IPropsGenericFormContainer<T> {
         page: IGenericListPageComponent<T>;
     }
@@ -2327,6 +2332,10 @@ declare module 'superdesk-api' {
         // Triggered everywhere before closing, in preview and create/edit forms
         // Useful if you'd like to prevent accidental closing of the form.
         beforeClose?: (item: T) => Promise<boolean>;
+
+        // Set while mounted, lets the host page control the list
+        hostRef?: {current: IGenericListPageHost | null};
+
         getId(item: T): string;
 
         // Allows initializing a new item with some fields already filled.

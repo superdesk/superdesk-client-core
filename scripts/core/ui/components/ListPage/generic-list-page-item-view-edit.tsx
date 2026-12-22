@@ -131,8 +131,10 @@ export class GenericListPageItemViewEdit<T extends object> extends React.Compone
         const formConfig = this.props.getFormConfig(this.state.nextItem);
         const currentFields = getFormFieldsFlat(formConfig);
 
-        // Filter out alert fields - they're only cosmetic
-        const fieldsToSend = currentFields.filter((field) => field.type !== GenericFormFieldType.alert);
+        // Alert and button fields hold no item data
+        const fieldsToSend = currentFields.filter(
+            (field) => field.type !== GenericFormFieldType.alert && field.type !== GenericFormFieldType.button,
+        );
 
         const currentFieldsIds = [
             ...fieldsToSend.map(({field}) => field),

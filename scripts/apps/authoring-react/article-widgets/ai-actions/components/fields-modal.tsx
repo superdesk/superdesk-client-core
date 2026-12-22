@@ -46,6 +46,7 @@ export interface IAIFieldsModalProps {
     applicableFields: Array<string>;
     readOnly: boolean;
     canCreateUpdate: boolean;
+    canCreateDuplicate: boolean;
 
     /** Languages a translation can be made into */
     languages?: Array<IAILanguage>;
@@ -59,6 +60,7 @@ export interface IAIFieldsModalProps {
     /** Rejects after telling the user why the item could not be created. `language` is a translation's. */
     onCreateArticle(values: IFieldValues, mediaTexts: IAIMediaTexts, language: string | null): Promise<void>;
     onCreateUpdate(values: IFieldValues): Promise<void>;
+    onCreateDuplicate(values: IFieldValues): Promise<void>;
 
     onCopy(fieldId: string, text: string): void;
     closeModal(): void;
@@ -78,7 +80,7 @@ type IAnswersState =
         language: string | null;
     };
 
-type ICreateAction = 'create_article' | 'create_update';
+type ICreateAction = 'create_article' | 'create_update' | 'create_duplicate';
 
 function reportOutcomes(eventIds: Array<string>, outcome: IAIOutcome) {
     eventIds.forEach((eventId) => {
@@ -340,7 +342,11 @@ export function AIFieldsModal(props: IAIFieldsModalProps) {
         createItemFromAnswers('create_update', () => props.onCreateUpdate(getAnswers(Object.keys(original))));
     };
 
-    const {applicableFields, readOnly, canCreateUpdate, originalLanguage, languages = []} = props;
+    const createDuplicate = () => {
+        createItemFromAnswers('create_duplicate', () => props.onCreateDuplicate(getAnswers(Object.keys(original))));
+    };
+
+    const {applicableFields, readOnly, canCreateUpdate, canCreateDuplicate, originalLanguage, languages = []} = props;
     const originalFieldIds = Object.keys(originalViews);
     const answersSettled = answers.status === 'done' && regeneratingFields.length === 0 && creating == null;
     const canApply = answersSettled && !readOnly && Object.keys(getAnswers(applicableFields)).length > 0;
@@ -390,9 +396,22 @@ export function AIFieldsModal(props: IAIFieldsModalProps) {
                     data-test-id="ai-actions-fields-create-article"
                 />
             )}
+            {action.user_actions.includes('create_duplicate') && canCreateDuplicate && (
+                <Button
+                    text={gettext('Create duplicate')}
+                    tooltip={gettext('Create a linked copy with the AI text')}
+                    type="primary"
+                    style="hollow"
+                    disabled={!answersSettled}
+                    isLoading={creating === 'create_duplicate'}
+                    onClick={createDuplicate}
+                    data-test-id="ai-actions-fields-create-duplicate"
+                />
+            )}
             {action.user_actions.includes('create_update') && canCreateUpdate && (
                 <Button
                     text={gettext('Create update')}
+                    tooltip={gettext('Create the next update of this story with the AI text')}
                     type="primary"
                     style="hollow"
                     disabled={!answersSettled}

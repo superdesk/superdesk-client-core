@@ -2,7 +2,7 @@ import {IBaseRestApiResponse} from 'superdesk-api';
 
 export type IAIActionType = 'suggestion' | 'summary' | 'rewrite' | 'translation';
 
-export type IAIUserAction = 'apply' | 'copy' | 'create_article' | 'create_update';
+export type IAIUserAction = 'apply' | 'copy' | 'create_article' | 'create_update' | 'create_duplicate';
 
 export interface IAIActionParameters {
     temperature?: number;

@@ -1,4 +1,5 @@
 import React from 'react';
+import type {IGenericListPageHost} from 'superdesk-api';
 import {getGenericHttpEntityListPageComponent} from 'core/ui/components/ListPage/generic-list-page';
 import {AiProviderItem} from './ai-provider-item';
 import {getAiProviderFormConfig, getNameField} from './form-config';
@@ -18,9 +19,17 @@ const AiProvidersListPage = getGenericHttpEntityListPageComponent<IAIProvider, n
     and therefore carries `api_key`. Neither a filter nor a sort can work on a field the server
     never returns.
 */
-export const AiProvidersPage = () => (
+interface IProps {
+    hostRef: {current: IGenericListPageHost | null};
+}
+
+export const AiProvidersPage = ({hostRef}: IProps) => (
     <div data-test-id="ai-providers-page" style={{display: 'contents'}}>
         <AiProvidersListPage
+            hostRef={hostRef}
+            disallowCreatingNewItem={true}
+            hideItemsCount={true}
+            contentMargin={16}
             ItemComponent={AiProviderItem}
             getFormConfig={getAiProviderFormConfig}
             fieldForSearch={getNameField()}
