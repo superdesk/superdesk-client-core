@@ -5,6 +5,8 @@ import {IArticleSideWidget, IExtensionActivationResult, IArticle, IArticleSideWi
 import {gettext} from 'core/utils';
 import {InlineCommentsWidget} from '../generic-widgets/inline-comments';
 
+const INLINE_COMMENTS_WIDGET_ID = 'inline-comments';
+
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Inline comments');
 
@@ -12,6 +14,7 @@ class InlineCommentsWidgetWrapper extends React.PureComponent<IArticleSideWidget
     render() {
         return (
             <InlineCommentsWidget<IArticle>
+                widgetId={INLINE_COMMENTS_WIDGET_ID}
                 entityId={this.props.article._id}
                 readOnly={this.props.readOnly}
                 contentProfile={this.props.contentProfile}
@@ -28,7 +31,7 @@ class InlineCommentsWidgetWrapper extends React.PureComponent<IArticleSideWidget
 
 export function getInlineCommentsWidget() {
     const metadataWidget: IArticleSideWidget = {
-        _id: 'inline-comments',
+        _id: INLINE_COMMENTS_WIDGET_ID,
         label: getLabel(),
         order: 9,
         icon: 'comments',

@@ -52,6 +52,7 @@ import {
     prepareForPreview,
 } from './prepare-create-edit-rundown-item';
 import {ISideBarTab} from 'superdesk-ui-framework/react/components/Navigation/SideBarTabs';
+import '../rundown-item-editor.scss';
 const {gettext} = superdesk.localization;
 const {httpRequestJsonLocal} = superdesk;
 const {
@@ -565,6 +566,7 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                                     {
                                         rundownItemAction != null && (
                                             <AuthoringReact
+                                                className="rundown-item-editor"
                                                 headerCollapsed={false}
                                                 key={rundownItemAction.authoringReactKey}
                                                 itemId=""
@@ -650,8 +652,7 @@ export class RundownViewEditComponent extends React.PureComponent<IProps, IState
                                                                     onClick={() => {
                                                                         this.initiateEditing(item._id);
                                                                     }}
-                                                                    type="primary"
-                                                                    style="hollow"
+                                                                    type="secondary"
                                                                 />
                                                             ),
                                                         });

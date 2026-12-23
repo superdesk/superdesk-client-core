@@ -23,7 +23,7 @@ import {RundownsList} from './rundowns/rundowns-list';
 import {IRundownAction, RundownViewEdit} from './rundowns/rundown-view-edit';
 import {IRundown, IRundownFilters} from './interfaces';
 import {FilteringInputs} from './rundowns/components/filtering-inputs';
-import {AppliedFilters} from './rundowns/components/applied-filters';
+import {AppliedFilters, hasAppliedFilters} from './rundowns/components/applied-filters';
 
 import {superdesk} from './superdesk';
 import {ManageShows} from './shows/manage-shows';
@@ -175,14 +175,31 @@ export class RundownsPage extends React.PureComponent<IProps, IState> {
                         'sd-content sd-content-wrapper',
                         {'sd-content-wrapper--editor-full': rundownsListVisible !== true},
                     )}
+                    // Outside the app shell grid nothing stretches `.sd-content`, and its grid would
+                    // otherwise shrink to its content, leaving the panels short of the page bottom.
+                    style={{height: '100%'}}
                 >
                     {
                         rundownsListVisible && (
                             <React.Fragment>
                                 <Layout.LayoutContainer>
                                     <Layout.HeaderPanel>
-                                        <SubNav>
+                                        <SubNav boxed color="subdued" className="mt-1 mb-0">
+                                            <NavButton
+                                                icon="filter-large"
+                                                text={gettext('Toggle filters')}
+                                                toolTipFlow="right"
+                                                state={this.state.filtersOpen ? 'active' : 'normal'}
+                                                aria-expanded={this.state.filtersOpen}
+                                                onClick={() => {
+                                                    this.setState({
+                                                        filtersOpen: !this.state.filtersOpen,
+                                                    });
+                                                }}
+                                            />
+
                                             <SearchBar
+                                                className="ms-1"
                                                 placeholder={gettext('Search')}
                                                 value={this.state.searchString}
                                                 onSubmit={(val: string) => {
@@ -289,30 +306,19 @@ export class RundownsPage extends React.PureComponent<IProps, IState> {
                                                 </Dropdown>
                                             </ButtonGroup>
                                         </SubNav>
-                                        <SubNav>
-                                            <ButtonGroup align="start">
-                                                <NavButton
-                                                    icon="filter-large"
-                                                    onClick={() => {
+                                        {hasAppliedFilters(this.state.filtersApplied) && (
+                                            <div className="px-1 pt-1">
+                                                <AppliedFilters
+                                                    filters={this.state.filtersApplied}
+                                                    onChange={(val) => {
                                                         this.setState({
-                                                            filtersOpen: !this.state.filtersOpen,
+                                                            filters: val,
+                                                            filtersApplied: val,
                                                         });
                                                     }}
                                                 />
-
-                                                <div>
-                                                    <AppliedFilters
-                                                        filters={this.state.filtersApplied}
-                                                        onChange={(val) => {
-                                                            this.setState({
-                                                                filters: val,
-                                                                filtersApplied: val,
-                                                            });
-                                                        }}
-                                                    />
-                                                </div>
-                                            </ButtonGroup>
-                                        </SubNav>
+                                            </div>
+                                        )}
                                     </Layout.HeaderPanel>
 
                                     <Layout.LeftPanel open={this.state.filtersOpen}>
