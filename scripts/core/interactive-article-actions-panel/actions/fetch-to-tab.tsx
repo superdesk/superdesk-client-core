@@ -28,7 +28,13 @@ export class FetchToTab extends React.PureComponent<IProps, IState> {
         super(props);
 
         this.state = {
-            selectedDestination: getInitialDestination(props.items, false),
+            // fetching lands on the desk the user works in, unlike sending, which remembers the last destination
+            selectedDestination: getInitialDestination(
+                props.items,
+                false,
+                sdApi.desks.getAllDesks(),
+                {preferCurrentDesk: true},
+            ),
         };
 
         this.fetchItems = this.fetchItems.bind(this);
