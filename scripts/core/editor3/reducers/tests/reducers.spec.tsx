@@ -68,6 +68,29 @@ describe('editor3.reducers', () => {
         expect(entity.getData()).toEqual({media: {a: 1}});
     });
 
+    it('TOOLBAR_UPDATE_IMAGE returns a new content state so media blocks re-render', () => {
+        const stateWithImage = reducer({
+            editorState: EditorState.createEmpty(),
+            onChangeValue: () => ({}),
+        }, {
+            type: 'EDITOR_DRAG_DROP',
+            payload: {data: {description_text: 'old caption'}, contentType: 'media', blockKey: null},
+        });
+
+        const contentBefore = stateWithImage.editorState.getCurrentContent();
+        const entityKey = contentBefore.getLastCreatedEntityKey();
+
+        const {editorState} = reducer(stateWithImage, {
+            type: 'TOOLBAR_UPDATE_IMAGE',
+            payload: {entityKey, media: {description_text: 'new caption'}},
+        });
+
+        const contentAfter = editorState.getCurrentContent();
+
+        expect(contentAfter).not.toBe(contentBefore);
+        expect(contentAfter.getEntity(entityKey).getData()).toEqual({media: {description_text: 'new caption'}});
+    });
+
     it('HIGHLIGHTS_RENDER highlight', () => {
         const startState = withSearchTerm(
             'apple banana apple ananas apple prune',
