@@ -4,7 +4,7 @@ import {gettext, getVocabularyItemNameTranslated} from 'core/utils';
 
 interface IProps {
     selectedItemLabel: string;
-    options: Array<IVocabularyItem>;
+    options: Array<IVocabularyItem> | undefined; // undefined until the vocabularies are loaded
     onChange(item: IVocabularyItem): void;
     tabIndex: number;
     disabled: boolean;
@@ -13,7 +13,8 @@ interface IProps {
 
 export class MetaDataDropdownSingleSelectReact extends React.PureComponent<IProps> {
     render() {
-        const {selectedItemLabel, options, language, tabIndex, disabled} = this.props;
+        const {selectedItemLabel, language, tabIndex, disabled} = this.props;
+        const options = this.props.options ?? [];
 
         const optionsWithTranslations = options.map((option) =>
             ({label: getVocabularyItemNameTranslated(option, language), value: option.qcode, option}));
