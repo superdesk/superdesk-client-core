@@ -12,6 +12,7 @@ import {AttachmentsWidgetComponent} from 'apps/authoring/attachments/Attachments
 import {isUploadValid} from 'apps/authoring/attachments/AttachmentsWidget';
 import {dispatchCustomEvent} from 'core/get-superdesk-api-implementation';
 import {WithLiveResources} from 'core/with-resources';
+import {getLoadedAttachments} from './get-loaded-attachments';
 
 type IProps = IEditorComponentProps<IAttachmentsValueOperational, IAttachmentsConfig, IAttachmentsUserPreferences>;
 
@@ -53,7 +54,7 @@ export class Editor extends React.PureComponent<IProps> {
             <Container>
                 <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
                     {([res]: Array<IRestApiResponse<IAttachment>>) => {
-                        const attachments = res._items;
+                        const attachments = getLoadedAttachments(res);
 
                         return (
                             <AttachmentsEditor
