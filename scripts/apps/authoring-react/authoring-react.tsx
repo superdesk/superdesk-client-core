@@ -987,10 +987,13 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                             return this.computeLatestEntity({preferIncomplete: true});
                         },
                         (autosaved) => {
-                            this.setState({
-                                ...state,
-                                itemAutosaved: autosaved,
-                            });
+                            // Not `state` from above: other fields may have changed during the request.
+                            if (this.state.initialized) {
+                                this.setState({
+                                    ...this.state,
+                                    itemAutosaved: autosaved,
+                                });
+                            }
                         },
                         state.itemAutosaved,
                     );
