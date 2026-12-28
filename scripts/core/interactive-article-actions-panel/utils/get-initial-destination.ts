@@ -9,6 +9,7 @@ export function getInitialDestination(
     items: Array<IArticle>,
     canSendToPersonal: boolean,
     availableDesks: OrderedMap<string, IDesk> = sdApi.desks.getAllDesks(),
+    options: {preferCurrentDesk?: boolean} = {},
 ): ISendToDestination {
     const lastDestination: ISendToDestination | null = sdApi.preferences.get('destination:active');
 
@@ -20,7 +21,9 @@ export function getInitialDestination(
     const userPreferredDesks = getUserPreferredDesks();
 
     let destinationDesk: string = (() => {
-        if (lastDestination?.type === 'desk' && lastDestination.desk != null) {
+        if (options.preferCurrentDesk === true && currentDeskId != null) {
+            return currentDeskId;
+        } else if (lastDestination?.type === 'desk' && lastDestination.desk != null) {
             return lastDestination.desk;
         } else if (currentDeskId != null) {
             return currentDeskId;
@@ -66,7 +69,13 @@ export function getInitialDestination(
             });
         }
 
-        if (result == null && lastDestination?.type === 'desk' && lastDestination.stage != null) {
+        // a destination that prefers the current desk starts on its incoming stage, not on a remembered one
+        if (
+            result == null
+            && options.preferCurrentDesk !== true
+            && lastDestination?.type === 'desk'
+            && lastDestination.stage != null
+        ) {
             result = deskStages.find((stage) => stage._id === lastDestination.stage);
         }
 

@@ -1,7 +1,7 @@
-import {IDesk, IStage} from 'superdesk-api';
+import {IArticle, IDesk, IStage} from 'superdesk-api';
 import {OrderedMap} from 'immutable';
 import {sdApi} from 'api';
-import {canFetchToDestination} from './fetch-to-action';
+import {canFetchToDestination, FetchToAction} from './fetch-to-action';
 
 const destination = {type: 'desk', desk: 'desk1', stage: 'stage1'} as const;
 
@@ -34,5 +34,38 @@ describe('canFetchToDestination', () => {
         spyOn(sdApi.desks, 'getCurrentUserDesks').and.returnValue([{_id: 'another-desk'} as IDesk]);
 
         expect(canFetchToDestination(destination)).toBe(false);
+    });
+});
+
+describe('FetchToAction', () => {
+    it('preselects the current desk even when the last Send to went to another desk', () => {
+        spyOn(sdApi.preferences, 'get').and.callFake((key) => {
+            if (key === 'destination:active') {
+                return {type: 'desk', desk: 'education', stage: 'education-incoming'};
+            }
+
+            return null;
+        });
+        spyOn(sdApi.desks, 'getCurrentDeskId').and.returnValue('finance');
+        spyOn(sdApi.desks, 'getAllDesks').and.returnValue(OrderedMap({
+            education: {_id: 'education'} as IDesk,
+            finance: {_id: 'finance'} as IDesk,
+        }));
+        spyOn(sdApi.desks, 'getDeskStages').and.callFake((deskId) => OrderedMap({
+            [`${deskId}-incoming`]: {_id: `${deskId}-incoming`, default_incoming: true} as IStage,
+        }));
+
+        const action = new FetchToAction({
+            items: [{_id: 'item1'} as IArticle],
+            closeFetchToView: () => undefined,
+            handleUnsavedChanges: (items) => Promise.resolve(items),
+            children: () => null,
+        });
+
+        expect(action.state.selectedDestination).toEqual({
+            type: 'desk',
+            desk: 'finance',
+            stage: 'finance-incoming',
+        });
     });
 });
