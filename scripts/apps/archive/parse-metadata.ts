@@ -19,6 +19,17 @@ const withBundledWasm = (options?: ExiftoolOptions): ExiftoolOptions => ({
     fetch: () => (options?.fetch ?? window.fetch.bind(window))(zeroperlUrl),
 });
 
+let pendingExtraction: Promise<unknown> = Promise.resolve();
+
+// exiftool shares its interpreter and output buffers between calls, so they must not overlap
+const parseSequentially = (f: File, options: ExiftoolOptions) => {
+    const result = pendingExtraction.then(() => parseMetadata<any>(f, options));
+
+    pendingExtraction = result.catch(() => null);
+
+    return result;
+};
+
 const getMetadata = (f: File, options?: ExiftoolOptions) =>
     (f.type.startsWith('video/')
         ? getVideoMetadata(f, options)
@@ -29,7 +40,7 @@ const getVideoMetadata = (
     f: File,
     options?: ExiftoolOptions,
 ): Promise<RawMetadata> =>
-    parseMetadata<any>(f, {
+    parseSequentially(f, {
         args: [EXIFTOOL_ARGS.showGroupNames, EXIFTOOL_ARGS.JSON, EXIFTOOL_ARGS.XMP],
         transform: (d) => JSON.parse(d),
         ...withBundledWasm(options),
@@ -39,7 +50,7 @@ const getPictureMetadata = (
     f: File,
     options?: ExiftoolOptions,
 ): Promise<RawMetadata> =>
-    parseMetadata<any>(f, {
+    parseSequentially(f, {
         args: [
             EXIFTOOL_ARGS.showGroupNames,
             EXIFTOOL_ARGS.JSON,
