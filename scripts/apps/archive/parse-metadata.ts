@@ -11,6 +11,14 @@ type RawMetadata = {
 
 type ExiftoolOptions = Parameters<typeof parseMetadata>[1];
 
+const zeroperlUrl: string = require('@6over3/zeroperl-ts/zeroperl.wasm');
+
+// exiftool asks for "./zeroperl.wasm", which would be relative to the current page
+const withBundledWasm = (options?: ExiftoolOptions): ExiftoolOptions => ({
+    ...options,
+    fetch: () => (options?.fetch ?? window.fetch.bind(window))(zeroperlUrl),
+});
+
 const getMetadata = (f: File, options?: ExiftoolOptions) =>
     (f.type.startsWith('video/')
         ? getVideoMetadata(f, options)
@@ -24,7 +32,7 @@ const getVideoMetadata = (
     parseMetadata<any>(f, {
         args: [EXIFTOOL_ARGS.showGroupNames, EXIFTOOL_ARGS.JSON, EXIFTOOL_ARGS.XMP],
         transform: (d) => JSON.parse(d),
-        ...options,
+        ...withBundledWasm(options),
     }).then((r) => ({...r, contentType: IContentProfileType.video}));
 
 const getPictureMetadata = (
@@ -41,7 +49,7 @@ const getPictureMetadata = (
             ...EXIFTOOL_ARGS.COMPOSITE,
         ],
         transform: (d) => JSON.parse(d),
-        ...options,
+        ...withBundledWasm(options),
     }).then((r) => ({...r, contentType: IContentProfileType.picture}));
 
 const processMetadata = (metadata: RawMetadata): Partial<IPTCMetadata> => {
