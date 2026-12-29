@@ -194,6 +194,65 @@ describe('sdUserPreferences directive', () => {
             expect(preferencesService.update).not.toHaveBeenCalled();
         },
         ));
+
+        describe('saving preferred categories and desks that are already stored', () => {
+            beforeEach(inject((desks) => {
+                // stored preferences carry label and category, so they end up in scope.preferences
+                fetchedPreferences['categories:preferred'] = {
+                    label: 'Categories',
+                    category: 'categories',
+                    selected: {t: true, p: false},
+                };
+                fetchedPreferences['desks:preferred'] = {
+                    label: 'Desks',
+                    category: 'desks',
+                    selected: {desk1: true, desk2: false},
+                };
+
+                desks.deskLookup = {
+                    desk1: {_id: 'desk1', name: 'Sports'},
+                    desk2: {_id: 'desk2', name: 'Finance'},
+                };
+            }));
+
+            function reload(scopeToUse) {
+                // `cancel()` rebuilds the scope from the fetched preferences, which now hold the values above
+                scopeToUse.cancel();
+                scopeToUse.$digest();
+            }
+
+            it('sends the changed category selection to the server', inject((preferencesService) => {
+                reload(scope);
+
+                expect(scope.categories.map((cat) => cat.selected)).toEqual([true, false]);
+
+                scope.categories[0].selected = false;
+                scope.categories[1].selected = true;
+
+                scope.save();
+                scope.$digest();
+
+                const patch = preferencesService.update.calls.mostRecent().args[0];
+
+                expect(patch['categories:preferred'].selected).toEqual({t: false, p: true});
+            }));
+
+            it('sends the changed desk selection to the server', inject((preferencesService) => {
+                reload(scope);
+
+                expect(scope.desks.map((desk) => desk.selected)).toEqual([true, false]);
+
+                scope.desks[0].selected = false;
+                scope.desks[1].selected = true;
+
+                scope.save();
+                scope.$digest();
+
+                const patch = preferencesService.update.calls.mostRecent().args[0];
+
+                expect(patch['desks:preferred'].selected).toEqual({desk1: false, desk2: true});
+            }));
+        });
     });
 
     describe('scope\'s checkAll() method', () => {
