@@ -12,7 +12,7 @@ import {
     uploadAttachments,
 } from 'apps/authoring/attachments/AttachmentsWidgetComponent';
 import {AttachmentsList} from 'apps/authoring/attachments/AttachmentsList';
-import {DropZone, EmptyState} from 'superdesk-ui-framework/react';
+import {Button, DropZone, EmptyState} from 'superdesk-ui-framework/react';
 import {appConfig} from 'appConfig';
 import {gettext, gettextPlural} from 'core/utils';
 import {isUploadValid} from 'apps/authoring/attachments/AttachmentsWidget';
@@ -22,6 +22,7 @@ import {AuthoringWidgetLayout} from 'apps/dashboard/widget-layout';
 import {AuthoringWidgetHeading} from 'apps/dashboard/widget-heading';
 import {ATTACHMENTS_WIDGET_ID, getWidgetLabel} from '.';
 import {attachments as attachmentsAdapter} from '../../field-adapters/attachments';
+import {getLoadedAttachments} from './get-loaded-attachments';
 
 /**
  * ID is hardcoded.
@@ -90,6 +91,10 @@ export class AuthoringAttachmentsWidget extends React.PureComponent<IArticleSide
         this.setAttachments(attachments.filter(({id}) => id !== val._id));
     }
 
+    private removeMissingAttachments(missingIds: Array<IAttachment['_id']>) {
+        this.setAttachments(this.getAttachments().filter(({id}) => !missingIds.includes(id)));
+    }
+
     private handleAttachmentUpdated(val: IAttachment) {
         dispatchCustomEvent('attachmentUpdated', val);
     }
@@ -145,7 +150,7 @@ export class AuthoringAttachmentsWidget extends React.PureComponent<IArticleSide
                     body={(
                         <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
                             {([res]: Array<IRestApiResponse<IAttachment>>) => {
-                                const attachments = res._items;
+                                const attachments = getLoadedAttachments(res);
 
                                 return (
                                     <AttachmentsEditor
@@ -212,16 +217,59 @@ export class AuthoringAttachmentsWidget extends React.PureComponent<IArticleSide
                     >
                         <div className="attachments-pane" data-test-id="attachments-pane">
                             <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
-                                {([res]: Array<IRestApiResponse<IAttachment>>) => (
-                                    <AttachmentsList
-                                        attachments={res._items}
-                                        readOnly={readOnly}
-                                        editAttachment={(attachment) => {
-                                            editAttachmentInModal(attachment, this.handleAttachmentUpdated);
-                                        }}
-                                        removeAttachment={this.removeAttachment}
-                                    />
-                                )}
+                                {([res]: Array<IRestApiResponse<IAttachment>>) => {
+                                    const attachments = getLoadedAttachments(res);
+                                    const loadedIds = attachments.map(({_id}) => _id);
+                                    const missingIds = ids.filter((id) => !loadedIds.includes(id));
+
+                                    return (
+                                        <React.Fragment>
+                                            <AttachmentsList
+                                                attachments={attachments}
+                                                readOnly={readOnly}
+                                                editAttachment={(attachment) => {
+                                                    editAttachmentInModal(attachment, this.handleAttachmentUpdated);
+                                                }}
+                                                removeAttachment={this.removeAttachment}
+                                            />
+
+                                            {
+                                                missingIds.length > 0 && (
+                                                    <div
+                                                        className="d-flex flex-col items-center gap-2 mt-2"
+                                                        data-test-id="missing-attachments"
+                                                    >
+                                                        <p className="text-sm text-color-muted text-center">
+                                                            {gettextPlural(
+                                                                missingIds.length,
+                                                                '1 attached file no longer exists.',
+                                                                '{{count}} attached files no longer exist.',
+                                                                {count: missingIds.length},
+                                                            )}
+                                                        </p>
+
+                                                        {
+                                                            !readOnly && (
+                                                                <Button
+                                                                    text={gettextPlural(
+                                                                        missingIds.length,
+                                                                        'Remove missing file',
+                                                                        'Remove missing files',
+                                                                    )}
+                                                                    size="small"
+                                                                    style="hollow"
+                                                                    onClick={() => {
+                                                                        this.removeMissingAttachments(missingIds);
+                                                                    }}
+                                                                />
+                                                            )
+                                                        }
+                                                    </div>
+                                                )
+                                            }
+                                        </React.Fragment>
+                                    );
+                                }}
                             </WithLiveResources>
 
                             {

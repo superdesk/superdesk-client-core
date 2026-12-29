@@ -8,6 +8,8 @@ import {
     IRestApiResponse,
 } from 'superdesk-api';
 import {WithLiveResources} from 'core/with-resources';
+import {notNullOrUndefined} from 'core/helpers/typescript-helpers';
+import {getLoadedAttachments} from './get-loaded-attachments';
 import {CC} from 'core/ui/configurable-ui-components';
 import {DifferenceDefaultImplementation} from './difference-default-implementation';
 
@@ -22,15 +24,15 @@ export class Difference extends React.PureComponent<IProps> {
         return (
             <WithLiveResources resources={[{resource: 'attachments', ids: allIds}]}>
                 {([res]: [IRestApiResponse<IAttachment>]) => {
-                    const attachmentsById = keyBy(res._items, ({_id}) => _id);
+                    const attachmentsById = keyBy(getLoadedAttachments(res), ({_id}) => _id);
                     const AttachmentsDifferenceView = CC.AuthoringAttachmentsDiffView != null
                         ? CC.AuthoringAttachmentsDiffView
                         : DifferenceDefaultImplementation;
 
                     return (
                         <AttachmentsDifferenceView
-                            attachmentsPrevious={ids1.map((id) => attachmentsById[id])}
-                            attachmentsCurrent={ids2.map((id) => attachmentsById[id])}
+                            attachmentsPrevious={ids1.map((id) => attachmentsById[id]).filter(notNullOrUndefined)}
+                            attachmentsCurrent={ids2.map((id) => attachmentsById[id]).filter(notNullOrUndefined)}
                         />
                     );
                 }}

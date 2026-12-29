@@ -8,6 +8,12 @@ const {WithLiveResources, Spacer} = superdesk.components;
 
 const {gettext} = superdesk.localization;
 
+export function hasAppliedFilters(filters: IRundownFilters): boolean {
+    return filters.show != null
+        || [filters.airtime_time, filters.airtime_date, filters.duration]
+            .some((range) => range?.gte != null || range?.lte != null);
+}
+
 interface IProps {
     filters: IRundownFilters;
     onChange(filters: IRundownFilters): void;

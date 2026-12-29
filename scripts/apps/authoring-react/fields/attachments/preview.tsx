@@ -10,6 +10,7 @@ import {
 import {CC} from 'core/ui/configurable-ui-components';
 import {AttachmentsWidgetComponent} from 'apps/authoring/attachments/AttachmentsWidgetComponent';
 import {WithLiveResources} from 'core/with-resources';
+import {getLoadedAttachments} from './get-loaded-attachments';
 
 type IProps = IPreviewComponentProps<IAttachmentsValueOperational, IAttachmentsConfig>;
 
@@ -28,7 +29,7 @@ export class Preview extends React.PureComponent<IProps> {
         return (
             <WithLiveResources resources={[{resource: 'attachments', ids: ids}]}>
                 {([res]: Array<IRestApiResponse<IAttachment>>) => {
-                    const attachments = res._items;
+                    const attachments = getLoadedAttachments(res);
 
                     return (
                         <AttachmentsEditor

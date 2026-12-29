@@ -987,10 +987,13 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                             return this.computeLatestEntity({preferIncomplete: true});
                         },
                         (autosaved) => {
-                            this.setState({
-                                ...state,
-                                itemAutosaved: autosaved,
-                            });
+                            // Not `state` from above: other fields may have changed during the request.
+                            if (this.state.initialized) {
+                                this.setState({
+                                    ...this.state,
+                                    itemAutosaved: autosaved,
+                                });
+                            }
                         },
                         state.itemAutosaved,
                     );
@@ -1621,30 +1624,34 @@ export class AuthoringReact<T extends IBaseRestApiResponse>
                     authoringStorage={toolbarContextValue.authoringStorage}
                     readOnly={readOnly === true}
                 >
-                    <div style={{display: 'contents'}} ref={this.setRef}>
+                    <div style={{display: 'contents'}} className={this.props.className} ref={this.setRef}>
                         {state.loading && (<Loader overlay />)}
 
                         <WithKeyBindings keyBindings={allKeyBindings}>
                             <Layout.AuthoringFrame
-                                header={allWidgets.length < 1 ? null : (
-                                    <AuthoringPrimaryToolbar
-                                        entity={state.itemWithChanges}
-                                        widgets={allWidgets}
-                                    />
-                                )
-                                }
-                                main={(
-                                    <Layout.AuthoringMain
-                                        noPaddingForContent
-                                        hideCollapseButton={state.profile.content.count() < 1}
-                                        headerCollapsed={this.props.headerCollapsed}
-                                        toolbarCustom
-                                        toolBar={secondaryToolbarWidgets.length === 0 ? null : (
+                                // Both bars go in the frame's header slot, which spans the side tab
+                                // columns, so the side tabs and their panels start below them.
+                                header={allWidgets.length < 1 && secondaryToolbarWidgets.length < 1 ? null : (
+                                    <React.Fragment>
+                                        {allWidgets.length > 0 && (
+                                            <AuthoringPrimaryToolbar
+                                                entity={state.itemWithChanges}
+                                                widgets={allWidgets}
+                                            />
+                                        )}
+                                        {secondaryToolbarWidgets.length > 0 && (
                                             <AuthoringSecondaryToolbar
                                                 entity={state.itemWithChanges}
                                                 widgets={secondaryToolbarWidgets}
                                             />
                                         )}
+                                    </React.Fragment>
+                                )}
+                                main={(
+                                    <Layout.AuthoringMain
+                                        noPaddingForContent
+                                        hideCollapseButton={state.profile.content.count() < 1}
+                                        headerCollapsed={this.props.headerCollapsed}
                                         headerPadding={{
                                             top: 8,
                                             bottom: state.profile.header.count() < 1 ? 8 : undefined,

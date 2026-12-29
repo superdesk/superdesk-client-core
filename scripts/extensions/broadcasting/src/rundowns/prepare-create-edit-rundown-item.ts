@@ -44,10 +44,8 @@ export type IRundownItemActionNext = ICreate | IEdit | IPreview | null;
 function getRundownItemAuthoringStorage(id: IRundownItem['_id']): IAuthoringStorage<IRundownItem> {
     class AutoSaveRundownItem implements IAuthoringAutoSave<IRundownItem> {
         get() {
-            return httpRequestJsonLocal<IRundownItem>({
-                method: 'GET',
-                path: `/rundown_items/${id}`,
-            });
+            // Rundown items are not autosaved. Resolving with the item would mark it as changed.
+            return Promise.reject();
         }
 
         delete() {

@@ -308,6 +308,12 @@ declare module 'superdesk-api' {
         autoFocus?: boolean; // defaults to true; will focus first input
 
         /**
+         * Added to the root element so a consumer can scope styles to its own editor.
+         * The root is `display: contents`, so it only works as an ancestor in descendant selectors.
+         */
+        className?: string;
+
+        /**
          * This method is only relevant if you're conditionally hiding this component
          * e.g. rendering inside a closed accordion
          *

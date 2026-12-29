@@ -122,6 +122,8 @@ export class AuthoringIntegrationWrapperSidebar extends React.PureComponent<IPro
             id: widget._id,
             badgeValue: this.state.badges[widget._id] ?? null,
             type: widget.buttonType,
+            // a pinned widget has its own panel, and unpinning is done from that panel's header
+            disabled: widget._id === sideWidget?.pinnedId,
         }));
 
         return (

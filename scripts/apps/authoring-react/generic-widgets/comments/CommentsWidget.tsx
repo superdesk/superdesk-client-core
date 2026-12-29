@@ -29,6 +29,11 @@ import {COMMENTS_WIDGET_GENERIC_ID} from '.';
 const getLabel = () => gettext('Comments');
 
 interface IProps<T> extends IGenericSidebarComponentProps<T> {
+    /**
+     * The id the widget is registered under, when a wrapper registers it under its own. The heading
+     * matches it against the pinned widget to tell whether it is pinned.
+     */
+    widgetId?: string;
     getComments: () => Promise<Array<IComment>>;
     addComment(comment: string): Promise<void>;
 }
@@ -244,7 +249,7 @@ class CommentsWidget<T> extends React.PureComponent<IProps<T>, IState> {
                 footerClassName="authoring-widget__footer"
                 header={(
                     <AuthoringWidgetHeading
-                        widgetId={COMMENTS_WIDGET_GENERIC_ID}
+                        widgetId={this.props.widgetId ?? COMMENTS_WIDGET_GENERIC_ID}
                         widgetName={getLabel()}
                         editMode={false}
                     />

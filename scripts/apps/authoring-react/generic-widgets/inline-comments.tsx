@@ -25,7 +25,13 @@ import {ContentState, convertToRaw} from 'draft-js';
 // Can't call `gettext` in the top level
 const getLabel = () => gettext('Inline comments');
 
-type IProps<T> = React.ComponentProps<IGenericSideWidget<T>['component']>;
+type IProps<T> = React.ComponentProps<IGenericSideWidget<T>['component']> & {
+    /**
+     * The id the widget is registered under, when a wrapper registers it under its own. The heading
+     * matches it against the pinned widget to tell whether it is pinned.
+     */
+    widgetId?: string;
+};
 
 type IInlineCommentsTab = 'resolved' | 'unresolved';
 
@@ -289,7 +295,7 @@ export class InlineCommentsWidget<T> extends React.PureComponent<IProps<T>, ISta
                 bodyClassName="authoring-widget__body"
                 header={(
                     <AuthoringWidgetHeading
-                        widgetId={COMMENTS_WIDGET_ID}
+                        widgetId={this.props.widgetId ?? COMMENTS_WIDGET_ID}
                         widgetName={getLabel()}
                         editMode={false}
                     />

@@ -83,8 +83,8 @@ export class AuthoringPrimaryToolbar<T> extends React.PureComponent<IBarProps<T>
 }
 
 /**
- * The row below the top bar, authoring-react's counterpart of angular's `.authoring-sticky`, and
- * `muted` like it.
+ * The row below the top bar, authoring-react's counterpart of angular's `.authoring-sticky`. It spans
+ * the side tabs and is `base`, lighter than the top bar and the header below, so it stands apart.
  */
 export class AuthoringSecondaryToolbar<T> extends React.PureComponent<IBarProps<T>> {
     render() {
@@ -92,9 +92,9 @@ export class AuthoringSecondaryToolbar<T> extends React.PureComponent<IBarProps<
 
         return (
             <SubNav
-                color="muted"
+                color="base"
                 {...subNavProps}
-                className="authoring-secondary-toolbar"
+                className="authoring-secondary-toolbar pe-1"
                 data-test-id="authoring-secondary-toolbar"
             >
                 <ToolbarWidgetGroups
