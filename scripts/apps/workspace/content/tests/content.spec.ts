@@ -170,6 +170,59 @@ describe('superdesk.apps.workspace.content', () => {
             expect(fields.length).toBe(1);
             expect(fields[0]._id).toBe('foo');
         }));
+
+        describe('setup authoring', () => {
+            const profile = {
+                schema: {headline: {type: 'string'}},
+                editor: {headline: {enabled: true}},
+            };
+
+            beforeEach(inject((api, $q) => {
+                spyOn(api, 'getAll').and.returnValue($q.when([]));
+                spyOn(api, 'find').and.returnValue($q.when(profile));
+            }));
+
+            ['picture', 'audio', 'video'].forEach((type) => {
+                [null, undefined].forEach((profileId) => {
+                    it(`uses the ${type} profile when the item profile is ${profileId}`,
+                        (done) => inject((api, content, $rootScope) => {
+                            const scope = $rootScope.$new();
+                            const item = {type, profile: profileId};
+
+                            content.setupAuthoring(item.profile, scope, item).then((result) => {
+                                expect(api.find).toHaveBeenCalledWith('content_types', type);
+                                expect(result).toEqual(profile);
+                                expect(scope.schema).toEqual(profile.schema);
+                                expect(scope.editor).toEqual(profile.editor);
+                                expect(scope.fields).toEqual([]);
+                                expect(item.profile).toBe(profileId);
+                                done();
+                            });
+
+                            $rootScope.$digest();
+                        }));
+                });
+
+                it(`preserves an explicit ${type} profile`, (done) => inject((api, content, $rootScope) => {
+                    content.setupAuthoring('custom-profile', $rootScope.$new(), {type})
+                        .then(() => {
+                            expect(api.find).toHaveBeenCalledWith('content_types', 'custom-profile');
+                            done();
+                        });
+
+                    $rootScope.$digest();
+                }));
+            });
+
+            [null, undefined].forEach((profileId) => {
+                it(`still requires a profile for text items when the profile is ${profileId}`,
+                    inject((api, content, $rootScope) => {
+                        expect(() => content.setupAuthoring(profileId, $rootScope.$new(), {type: 'text'}))
+                            .toThrowError('profile ID must be provided');
+                        expect(api.find).not.toHaveBeenCalled();
+                    }));
+            });
+        });
     });
 
     describe('content profiles controller', () => {
