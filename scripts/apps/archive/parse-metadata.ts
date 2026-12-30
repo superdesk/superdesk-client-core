@@ -11,6 +11,25 @@ type RawMetadata = {
 
 type ExiftoolOptions = Parameters<typeof parseMetadata>[1];
 
+const zeroperlUrl: string = require('@6over3/zeroperl-ts/zeroperl.wasm');
+
+// exiftool asks for "./zeroperl.wasm", which would be relative to the current page
+const withBundledWasm = (options?: ExiftoolOptions): ExiftoolOptions => ({
+    ...options,
+    fetch: () => (options?.fetch ?? window.fetch.bind(window))(zeroperlUrl),
+});
+
+let pendingExtraction: Promise<unknown> = Promise.resolve();
+
+// exiftool shares its interpreter and output buffers between calls, so they must not overlap
+const parseSequentially = (f: File, options: ExiftoolOptions) => {
+    const result = pendingExtraction.then(() => parseMetadata<any>(f, options));
+
+    pendingExtraction = result.catch(() => null);
+
+    return result;
+};
+
 const getMetadata = (f: File, options?: ExiftoolOptions) =>
     (f.type.startsWith('video/')
         ? getVideoMetadata(f, options)
@@ -21,17 +40,17 @@ const getVideoMetadata = (
     f: File,
     options?: ExiftoolOptions,
 ): Promise<RawMetadata> =>
-    parseMetadata<any>(f, {
+    parseSequentially(f, {
         args: [EXIFTOOL_ARGS.showGroupNames, EXIFTOOL_ARGS.JSON, EXIFTOOL_ARGS.XMP],
         transform: (d) => JSON.parse(d),
-        ...options,
+        ...withBundledWasm(options),
     }).then((r) => ({...r, contentType: IContentProfileType.video}));
 
 const getPictureMetadata = (
     f: File,
     options?: ExiftoolOptions,
 ): Promise<RawMetadata> =>
-    parseMetadata<any>(f, {
+    parseSequentially(f, {
         args: [
             EXIFTOOL_ARGS.showGroupNames,
             EXIFTOOL_ARGS.JSON,
@@ -41,7 +60,7 @@ const getPictureMetadata = (
             ...EXIFTOOL_ARGS.COMPOSITE,
         ],
         transform: (d) => JSON.parse(d),
-        ...options,
+        ...withBundledWasm(options),
     }).then((r) => ({...r, contentType: IContentProfileType.picture}));
 
 const processMetadata = (metadata: RawMetadata): Partial<IPTCMetadata> => {

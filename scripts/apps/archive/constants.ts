@@ -160,7 +160,7 @@ export const IPTC_XMP_TAGS = {
 export const XMP_IPTC_TAGS = getInvertObject(IPTC_XMP_TAGS);
 
 export const EXIFTOOL_ARGS = {
-    COMPOSITE: ['-use MWG', '-mwg:all'],
+    COMPOSITE: ['-use', 'MWG', '-mwg:all'],
     IPTC: '-iptc:all',
     JSON: '-j',
     showDuplicates: '-a',

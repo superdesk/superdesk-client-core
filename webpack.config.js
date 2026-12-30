@@ -75,6 +75,7 @@ module.exports = function makeConfig(grunt) {
             new webpack.DefinePlugin({
                 __SUPERDESK_CONFIG__: JSON.stringify(sdConfig),
             }),
+            new webpack.IgnorePlugin(/^node:fs\/promises$/), // only used by zeroperl outside of browsers
             new MiniCssExtractPlugin({
                 filename: '[name].bundle.css',
                 chunkFilename: '[id].bundle.css',
@@ -96,6 +97,8 @@ module.exports = function makeConfig(grunt) {
                 'external-apps': path.join(process.cwd(), 'dist', 'app-importer.generated.js'),
                 'shallow-equal': 'shallow-equal/dist/index',
                 '@uswriting/exiftool/cjs': require.resolve('@uswriting/exiftool/cjs'),
+                '@6over3/zeroperl-ts/zeroperl.wasm': require.resolve('@6over3/zeroperl-ts/zeroperl.wasm'),
+                '@6over3/zeroperl-ts$': require.resolve('@6over3/zeroperl-ts'),
 
                 /**
                  * Ensure that react is loaded only once.
@@ -199,6 +202,19 @@ module.exports = function makeConfig(grunt) {
                 {
                     test: /\.(png|gif|jpeg|jpg|woff|woff2|eot|ttf|svg)(\?.*$|$)/,
                     loader: 'file-loader',
+                },
+                {
+                    test: /\.cjs$/,
+                    include: /@(uswriting[\\/]exiftool|6over3[\\/]zeroperl-ts)[\\/]/,
+                    type: 'javascript/auto',
+                    loader: require.resolve('./tasks/webpack-exiftool-loader'),
+                },
+                {
+                    // emit as a file, webpack 4 would otherwise compile it as a module
+                    test: /zeroperl\.wasm$/,
+                    type: 'javascript/auto',
+                    loader: 'file-loader',
+                    options: {esModule: false},
                 },
             ],
         },

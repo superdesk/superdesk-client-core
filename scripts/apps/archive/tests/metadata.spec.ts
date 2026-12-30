@@ -80,6 +80,17 @@ describe('process item metadata', () => {
         for (const [k, v] of Object.entries(expected)) expect(result[k]).toEqual(v);
     });
 
+    it('keeps metadata when extracting multiple files at once', async () => {
+        const files = await Promise.all(['metadata.jpg', 'metadata.mov', 'metadata.jpg'].map(fetchFile));
+        const results = await Promise.all(
+            files.map((file) => getMetadata(file, {fetch: exiftoolFetchPolyfill})),
+        );
+
+        expect(results.map((result) => result['Headline'])).toEqual(
+            ['The Headline (ref2014)', 'Your Headline 2', 'The Headline (ref2014)'],
+        );
+    });
+
     it('{} for item with no metadata', async () => {
         for (const filename of ['empty_metadata.jpg', 'empty_metadata.mov']) {
             const file = await fetchFile(filename);
