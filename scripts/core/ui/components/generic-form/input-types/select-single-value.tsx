@@ -123,7 +123,7 @@ export function getSelectSingleValue(
                         invalid={(this.props.issues ?? []).length > 0}
                         data-test-id={`gform-input--${this.props.formField.field}`}
                         error={this.props.issues[0]}
-                        disabled={this.props.disabled}
+                        disabled={this.props.disabled || this.props.formField.component_parameters?.disabled === true}
                     >
                         <Option value="">{getFirstItemMessage()}</Option>
                         {

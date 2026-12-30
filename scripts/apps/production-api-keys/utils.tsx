@@ -56,4 +56,6 @@ export interface IProductionApiKeyConfig extends IBaseRestApiResponse {
     password: string;
     name: string;
     scope: Array<string>;
+    client_type?: 'service' | 'mcp';
+    redirect_uri?: string | null;
 }

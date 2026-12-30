@@ -46,12 +46,13 @@ export class FormViewEdit<T extends object> extends React.Component<IProps<T>> {
                                 disabled={!this.props.editMode}
                                 issues={get(this.props.issues, item.field) || []}
                                 previewOutput={false}
-                                onChange={(nextValue, fieldName) =>
+                                onChange={(nextValue, fieldName) => {
                                     this.props.handleFieldChange(
                                         item.field != null ? item.field : fieldName,
                                         nextValue,
-                                    )
-                                }
+                                    );
+                                    item.onChange?.(nextValue, this.props.handleFieldChange);
+                                }}
                             />
                         );
                     } else {
