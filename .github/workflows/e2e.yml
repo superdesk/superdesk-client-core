@@ -107,7 +107,7 @@ jobs:
     # so a restored cache could keep modules compiled from the registry copy.
     - name: Cache webpack build cache
       if: ${{ !inputs.ui-framework-artifact }}
-      uses: actions/cache@v5.0.5
+      uses: actions/cache@v6.1.0
       with:
         path: e2e/client/node_modules/.cache
         key: webpack-e2e-${{ runner.os }}-node${{ matrix.node-version }}-${{ hashFiles('e2e/client/package-lock.json', 'webpack.config.js') }}
@@ -182,7 +182,7 @@ jobs:
 
     - name: Cache Playwright browsers
       id: playwright-cache
-      uses: actions/cache@v5.0.5
+      uses: actions/cache@v6.1.0
       with:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
@@ -207,7 +207,7 @@ jobs:
     - name: Restore Playwright system deps packages
       id: playwright-deps-cache
       if: steps.playwright-deps.outputs.key
-      uses: actions/cache/restore@v5.0.5
+      uses: actions/cache/restore@v6.1.0
       with:
         path: ${{ runner.temp }}/playwright-debs
         key: playwright-debs-${{ runner.os }}-${{ steps.playwright-deps.outputs.key }}
@@ -248,7 +248,7 @@ jobs:
     - name: Save Playwright system deps packages
       if: steps.playwright-debs-collect.outcome == 'success'
       continue-on-error: true
-      uses: actions/cache/save@v5.0.5
+      uses: actions/cache/save@v6.1.0
       with:
         path: ${{ runner.temp }}/playwright-debs
         key: playwright-debs-${{ runner.os }}-${{ steps.playwright-deps.outputs.key }}
