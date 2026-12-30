@@ -28,7 +28,7 @@ jobs:
   prepare-e2e-server:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         # `inputs.ref` is only set when called from another repo, where checkout
         # would otherwise default to the caller's repository.
@@ -63,7 +63,7 @@ jobs:
       matrix:
         node-version: ['22']
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         repository: ${{ inputs.ref && 'superdesk/superdesk-client-core' || github.repository }}
         ref: ${{ inputs.ref }}
